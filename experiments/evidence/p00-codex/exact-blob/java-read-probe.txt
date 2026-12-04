@@ -1,0 +1,7 @@
+metadata/manifest.jsonl: 40 UTF-8 lines
+evidence/evidence_registry.jsonl: 42 UTF-8 lines
+questions/dev.jsonl: 20 UTF-8 lines
+gold/dev.jsonl: 20 UTF-8 lines
+evidence_slices=42/42; supplementary_code_point=pass
+java_version=17.0.12
+exit_code=0

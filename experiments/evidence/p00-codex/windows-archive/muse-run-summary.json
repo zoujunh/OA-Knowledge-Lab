@@ -1,0 +1,56 @@
+{
+  "python_version": "3.14.3",
+  "platform": "win32",
+  "tracked_copies_unchanged": true,
+  "control_copy_unchanged_by_execution": true,
+  "runs": [
+    {
+      "cwd": "datasets/OA-KB-Eval-V0.2",
+      "command": "python -I -X utf8 -B scripts/validate_dataset.py --output ../../evidence/muse-v02-results.json",
+      "exit_code": 1,
+      "stderr_bytes": 0,
+      "script_sha256": "72893dcbb1cde1b6c6c28113e5f7e67c8d474223cb4bebc9eb2be210bb73f5ec",
+      "total_checks": 33,
+      "passed": 32,
+      "failed": 1,
+      "warnings": 0,
+      "skipped": 0,
+      "failure_ids": [
+        "sha256"
+      ],
+      "upstream_reference": "reports/validation-results.json",
+      "matches_upstream_json": false,
+      "matches_upstream_after_crlf_normalization": false,
+      "result_sha256": "246a147effb8a7699a1acb78eb5015ea11648e54ebf8e99bc35d3d0b92f051da",
+      "upstream_sha256": "57cabdf568a5a0ff071befa6794756b65128dcd824fd2c91083acb0877d16844"
+    },
+    {
+      "cwd": "datasets/v01-control",
+      "command": "python -I -X utf8 -B scripts/validate_dataset.py --output ../../evidence/muse-v01-control-results.json",
+      "exit_code": 1,
+      "stderr_bytes": 0,
+      "script_sha256": "72893dcbb1cde1b6c6c28113e5f7e67c8d474223cb4bebc9eb2be210bb73f5ec",
+      "total_checks": 33,
+      "passed": 24,
+      "failed": 9,
+      "warnings": 0,
+      "skipped": 0,
+      "failure_ids": [
+        "sha256",
+        "principal-complete",
+        "evidence-roles",
+        "superseded-evidence",
+        "gold-readable",
+        "assertion-evidence-map",
+        "cross-doc-real",
+        "coverage-consistency",
+        "rejected-gloss"
+      ],
+      "upstream_reference": "reports/validation-run1-first.json",
+      "matches_upstream_json": false,
+      "matches_upstream_after_crlf_normalization": false,
+      "result_sha256": "522a7cb5681ae6d521cd32523b9f0869d407ba5fe776cdb4b25a2ce264bf29b5",
+      "upstream_sha256": "cc607891bd3ed4fe446a2e48eecc915cce75aba65f53bca854e9233431b0f4d6"
+    }
+  ]
+}

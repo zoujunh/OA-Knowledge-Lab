@@ -1,0 +1,177 @@
+{
+  "checks": [
+    {
+      "id": "strict-jsonl",
+      "pass": true,
+      "detail": {
+        "rows": [
+          40,
+          42,
+          20,
+          20
+        ],
+        "UTF-8": true,
+        "BOM": false,
+        "CRLF": false,
+        "duplicate_keys": false
+      }
+    },
+    {
+      "id": "stable-ids-and-joins",
+      "pass": true,
+      "detail": {
+        "invalid_ids": [],
+        "documents": 40,
+        "evidence": 42,
+        "paired_questions": 20
+      }
+    },
+    {
+      "id": "corpus-bijection-and-sha256",
+      "pass": true,
+      "detail": {
+        "physical_files": 40,
+        "SHA-256_mismatches": [],
+        "invalid_paths": [],
+        "code_points": 67328
+      }
+    },
+    {
+      "id": "version-link-dates",
+      "pass": true,
+      "detail": {
+        "links": [
+          [
+            "HR-001",
+            "LC-001"
+          ],
+          [
+            "AT-002",
+            "LC-003"
+          ]
+        ],
+        "date_gaps_or_overlap": []
+      }
+    },
+    {
+      "id": "manifest-matrix-coverage",
+      "pass": true,
+      "detail": {
+        "rows": 40,
+        "scope_counts": {
+          "all": 33,
+          "manager+hr": 1,
+          "tech+admin-dept": 1,
+          "hr+manager": 1,
+          "tech": 2,
+          "hr": 1,
+          "admin-dept": 1
+        }
+      }
+    },
+    {
+      "id": "evidence-section-bounds",
+      "pass": true,
+      "detail": {
+        "examined": 42,
+        "mismatch": []
+      }
+    },
+    {
+      "id": "gold-authorization",
+      "pass": true,
+      "detail": {
+        "question_evidence_links": 36,
+        "unreadable": [],
+        "nullable_department": 16,
+        "nullable_note": 16,
+        "Q17_dep002_readable": false,
+        "Q17_gold": [
+          "EV-038"
+        ]
+      }
+    },
+    {
+      "id": "assertions-exact-linkage",
+      "pass": true,
+      "detail": {
+        "assertion_groups": 42,
+        "errors": [],
+        "alternative_evidence_entries": 0,
+        "logic": {
+          "AND": 42
+        },
+        "group_sizes": {
+          "1": 42
+        },
+        "used_evidence": 33
+      }
+    },
+    {
+      "id": "partition-inventory",
+      "pass": true,
+      "detail": {
+        "jsonl": [
+          "evidence/evidence_registry.jsonl",
+          "gold/dev.jsonl",
+          "metadata/manifest.jsonl",
+          "questions/dev.jsonl"
+        ],
+        "partitions": {
+          "questions": [
+            "questions/dev.jsonl"
+          ],
+          "gold": [
+            "gold/dev.jsonl"
+          ]
+        }
+      }
+    }
+  ],
+  "temporal_observations": {
+    "gold_outside_interval": [
+      [
+        "DEV-Q19",
+        "EV-030",
+        "before-effective",
+        "2026-10-20",
+        "2026-11-15"
+      ],
+      [
+        "DEV-Q20",
+        "EV-023",
+        "after-expiry",
+        "2026-11-30",
+        "2026-10-15"
+      ],
+      [
+        "DEV-Q20",
+        "EV-024",
+        "after-expiry",
+        "2026-11-30",
+        "2026-10-15"
+      ]
+    ],
+    "future_effective_marked_current_at_baseline": [
+      "NT-006"
+    ]
+  },
+  "cross_document_gold": {
+    "DEV-Q12": [
+      "HR-004",
+      "LC-001"
+    ],
+    "DEV-Q13": [
+      "AT-001",
+      "LC-003"
+    ],
+    "DEV-Q14": [
+      "AT-003",
+      "NT-003"
+    ],
+    "DEV-Q15": [
+      "AT-003",
+      "AT-007"
+    ]
+  }
+}

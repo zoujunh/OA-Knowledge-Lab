@@ -1,0 +1,53 @@
+{
+  "python_version": "3.14.3",
+  "platform": "win32",
+  "tracked_copies_unchanged": true,
+  "control_copy_unchanged_by_execution": true,
+  "runs": [
+    {
+      "cwd": "datasets/OA-KB-Eval-V0.2",
+      "command": "python -I -X utf8 -B scripts/validate_dataset.py --output ../../evidence/muse-v02-results.json",
+      "exit_code": 0,
+      "stderr_bytes": 0,
+      "script_sha256": "7af80c5ffc7a263677e7a4427a503e110cb0b3c2a16ad4d93297d78992326e9d",
+      "total_checks": 33,
+      "passed": 33,
+      "failed": 0,
+      "warnings": 0,
+      "skipped": 0,
+      "failure_ids": [],
+      "upstream_reference": "reports/validation-results.json",
+      "matches_upstream_json": true,
+      "matches_upstream_after_crlf_normalization": true,
+      "result_sha256": "57cabdf568a5a0ff071befa6794756b65128dcd824fd2c91083acb0877d16844",
+      "upstream_sha256": "d35c972475f8d01d874716b794f5aabcab68bc358b177b2daafea30e06a1f694"
+    },
+    {
+      "cwd": "datasets/v01-control",
+      "command": "python -I -X utf8 -B scripts/validate_dataset.py --output ../../evidence/muse-v01-control-results.json",
+      "exit_code": 1,
+      "stderr_bytes": 0,
+      "script_sha256": "7af80c5ffc7a263677e7a4427a503e110cb0b3c2a16ad4d93297d78992326e9d",
+      "total_checks": 33,
+      "passed": 25,
+      "failed": 8,
+      "warnings": 0,
+      "skipped": 0,
+      "failure_ids": [
+        "principal-complete",
+        "evidence-roles",
+        "superseded-evidence",
+        "gold-readable",
+        "assertion-evidence-map",
+        "cross-doc-real",
+        "coverage-consistency",
+        "rejected-gloss"
+      ],
+      "upstream_reference": "reports/validation-run1-first.json",
+      "matches_upstream_json": true,
+      "matches_upstream_after_crlf_normalization": true,
+      "result_sha256": "cc607891bd3ed4fe446a2e48eecc915cce75aba65f53bca854e9233431b0f4d6",
+      "upstream_sha256": "165b2602d26d9f96c5ed2a54e26eb52bc1368cb0977566db839ae4dfd563242b"
+    }
+  ]
+}
