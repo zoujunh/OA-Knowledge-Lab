@@ -1,0 +1,71 @@
+# === 环境变量与本地凭据 ===
+.env
+.env.*
+!.env.example
+!.env.template
+
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*secret*
+*credential*
+*token*
+!docs/**/AI_GITHUB_COLLABORATION_PROTOCOL.md
+
+# === 本地 IDE / 编辑器 / 系统配置 ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === 数据库转储与本地库文件 ===
+*.sql
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# === 模型权重与大体积检查点 ===
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.ggml
+*.ckpt
+*.h5
+models/
+checkpoints/
+weights/
+
+# === 日志与敏感运行输出（保留明确脱敏的测试证据） ===
+*.log
+logs/raw/
+logs/sensitive/
+!*sanitized*.log
+!*redacted*.log
+!docs/**/evidence/**
+!experiments/**/evidence/**
+
+# === 构建产物与依赖缓存 ===
+node_modules/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
