@@ -1,0 +1,125 @@
+{
+  "manifest": {
+    "retained_ids": 40,
+    "added_ids": [],
+    "removed_ids": [],
+    "changed_fields": {
+      "AT-001": [
+        "sha256"
+      ],
+      "AT-002": [
+        "sha256"
+      ],
+      "AT-003": [
+        "sha256"
+      ],
+      "AT-004": [
+        "sha256"
+      ],
+      "AT-005": [
+        "sha256"
+      ],
+      "AT-006": [
+        "sha256"
+      ],
+      "AT-007": [
+        "sha256"
+      ],
+      "AT-008": [
+        "sha256"
+      ],
+      "LC-001": [
+        "sha256"
+      ],
+      "LC-003": [
+        "sha256"
+      ],
+      "LC-004": [
+        "sha256"
+      ],
+      "NT-001": [
+        "sha256"
+      ],
+      "NT-002": [
+        "sha256"
+      ],
+      "NT-003": [
+        "sha256"
+      ],
+      "NT-004": [
+        "sha256"
+      ],
+      "NT-005": [
+        "sha256"
+      ],
+      "NT-009": [
+        "sha256"
+      ],
+      "ORG-002": [
+        "sha256"
+      ],
+      "ORG-003": [
+        "sha256"
+      ],
+      "ORG-004": [
+        "sha256"
+      ],
+      "ORG-005": [
+        "sha256"
+      ],
+      "ORG-006": [
+        "sha256"
+      ]
+    }
+  },
+  "questions": {
+    "retained_ids": 20,
+    "added_ids": [],
+    "removed_ids": [],
+    "changed_fields": {
+      "DEV-Q12": [
+        "question"
+      ],
+      "DEV-Q13": [
+        "question"
+      ],
+      "DEV-Q14": [
+        "question"
+      ],
+      "DEV-Q15": [
+        "question"
+      ]
+    }
+  },
+  "evidence": {
+    "retained_ids": 31,
+    "added_ids": [
+      "EV-032",
+      "EV-033",
+      "EV-034",
+      "EV-035",
+      "EV-036",
+      "EV-037",
+      "EV-038",
+      "EV-039",
+      "EV-040",
+      "EV-041",
+      "EV-042"
+    ],
+    "removed_ids": [],
+    "changed_fields": {
+      "EV-025": [
+        "char_start",
+        "char_end"
+      ],
+      "EV-026": [
+        "char_start",
+        "char_end"
+      ],
+      "EV-027": [
+        "char_start",
+        "char_end"
+      ]
+    }
+  }
+}
