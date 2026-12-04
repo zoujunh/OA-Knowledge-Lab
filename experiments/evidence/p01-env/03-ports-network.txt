@@ -1,0 +1,90 @@
+=== 03-ports-network (read-only) ===
+--- Listening TCP Ports (loopback & wildcard only; non-loopback IPs redacted) ---
+Port=80 Addr=:: Proc=PID_4
+Port=135 Addr=:: Proc=PID_1684
+Port=135 Addr=0.0.0.0 Proc=PID_1684
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=139 Addr=<NON_LOOPBACK_REDACTED> Proc=PID_4
+Port=445 Addr=:: Proc=PID_4
+Port=902 Addr=0.0.0.0 Proc=PID_6524
+Port=912 Addr=0.0.0.0 Proc=PID_6524
+Port=1001 Addr=127.0.0.1 Proc=PID_4
+Port=1042 Addr=127.0.0.1 Proc=PID_19396
+Port=2869 Addr=:: Proc=PID_4
+Port=3306 Addr=:: Proc=PID_7336
+Port=3847 Addr=127.0.0.1 Proc=PID_28488
+Port=4709 Addr=127.0.0.1 Proc=PID_20748
+Port=5040 Addr=0.0.0.0 Proc=PID_15460
+Port=5283 Addr=127.0.0.1 Proc=PID_16756
+Port=7250 Addr=:: Proc=PID_24516
+Port=7680 Addr=:: Proc=PID_4172
+Port=7778 Addr=127.0.0.1 Proc=PID_5788
+Port=9012 Addr=127.0.0.1 Proc=PID_18472
+Port=9013 Addr=127.0.0.1 Proc=PID_18472
+Port=9014 Addr=127.0.0.1 Proc=PID_19628
+Port=9757 Addr=127.0.0.1 Proc=PID_7120
+Port=10000 Addr=127.0.0.1 Proc=PID_20952
+Port=10808 Addr=127.0.0.1 Proc=PID_33240
+Port=11180 Addr=127.0.0.1 Proc=PID_16756
+Port=11200 Addr=0.0.0.0 Proc=PID_6244
+Port=13030 Addr=127.0.0.1 Proc=PID_6348
+Port=13031 Addr=127.0.0.1 Proc=PID_5812
+Port=13032 Addr=127.0.0.1 Proc=PID_5812
+Port=13418 Addr=127.0.0.1 Proc=PID_16756
+Port=16422 Addr=0.0.0.0 Proc=PID_6244
+Port=22112 Addr=127.0.0.1 Proc=PID_6348
+Port=24830 Addr=127.0.0.1 Proc=PID_5744
+Port=33060 Addr=:: Proc=PID_7336
+Port=42050 Addr=::1 Proc=PID_35464
+Port=48185 Addr=127.0.0.1 Proc=PID_11976
+Port=48806 Addr=127.0.0.1 Proc=PID_11976
+Port=49664 Addr=:: Proc=PID_1356
+Port=49664 Addr=0.0.0.0 Proc=PID_1356
+Port=49665 Addr=:: Proc=PID_1208
+Port=49665 Addr=0.0.0.0 Proc=PID_1208
+Port=49666 Addr=:: Proc=PID_2128
+Port=49666 Addr=0.0.0.0 Proc=PID_2128
+Port=49667 Addr=:: Proc=PID_3420
+Port=49667 Addr=0.0.0.0 Proc=PID_3420
+Port=49668 Addr=:: Proc=PID_3924
+Port=49668 Addr=0.0.0.0 Proc=PID_3924
+Port=49669 Addr=:: Proc=PID_5580
+Port=49669 Addr=0.0.0.0 Proc=PID_5580
+Port=49683 Addr=:: Proc=PID_1324
+Port=49683 Addr=0.0.0.0 Proc=PID_1324
+Port=49684 Addr=0.0.0.0 Proc=PID_11976
+Port=50005 Addr=:: Proc=PID_16756
+Port=50100 Addr=127.0.0.1 Proc=PID_5812
+Port=50923 Addr=127.0.0.1 Proc=PID_5788
+Port=51100 Addr=127.0.0.1 Proc=PID_13500
+Port=56555 Addr=:: Proc=PID_20748
+Port=60023 Addr=127.0.0.1 Proc=PID_21480
+Port=64035 Addr=127.0.0.1 Proc=PID_5828
+Port=64883 Addr=127.0.0.1 Proc=PID_19652
+Port=64884 Addr=127.0.0.1 Proc=PID_19652
+Port=64885 Addr=127.0.0.1 Proc=PID_20104
+Port=64886 Addr=127.0.0.1 Proc=PID_20104
+Port=64931 Addr=127.0.0.1 Proc=PID_35868
+Port=64932 Addr=127.0.0.1 Proc=PID_3876
+Port=64933 Addr=127.0.0.1 Proc=PID_8060
+Port=64935 Addr=127.0.0.1 Proc=PID_20104
+Port=64936 Addr=127.0.0.1 Proc=PID_20104
+--- Candidate Ports Availability Check ---
+Port 3306 : IN_USE (PID_7336)
+Port 5173 : FREE
+Port 5174 : FREE
+Port 5175 : FREE
+Port 8080 : FREE
+Port 8081 : FREE
+Port 8082 : FREE
+Port 8088 : FREE
+Port 8090 : FREE
+Port 11434 : FREE
+Port 15173 : FREE
+Port 18080 : FREE
+Port 18081 : FREE

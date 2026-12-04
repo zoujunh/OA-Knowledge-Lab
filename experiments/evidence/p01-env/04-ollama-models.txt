@@ -1,0 +1,5 @@
+=== 04-ollama-models (read-only) ===
+ollama CLI: NOT_FOUND (EXIT_CODE=1)
+--- LLM API Key / Request Check ---
+LLM API keys: NOT READ (per P01-01 prohibition)
+LLM API requests: NOT EXECUTED (per P01-01 prohibition; status = 未验证)

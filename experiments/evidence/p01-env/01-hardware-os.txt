@@ -1,0 +1,27 @@
+=== 01-hardware-os (read-only) ===
+--- OS (Get-CimInstance Win32_OperatingSystem) ---
+Caption                : Microsoft Windows 11 企业版
+Version                : 10.0.22000
+BuildNumber            : 22000
+OSArchitecture         : 64 位
+TotalVisibleMemorySize : 15987772
+FreePhysicalMemory     : 3231164
+RAM_TOTAL_GIB=15.25
+RAM_FREE_GIB=3.08
+--- CPU (Get-CimInstance Win32_Processor) ---
+Name                      : AMD Ryzen 7 6800H with Radeon Graphics         
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 3201
+--- Disk C: (Get-PSDrive C & Get-Volume -DriveLetter C) ---
+PSDrive C UsedGiB=310.16 FreeGiB=143.63
+Volume C FileSystem= SizeGiB=0 RemainingGiB=0
+--- GPU WMI (Get-CimInstance Win32_VideoController) ---
+Name                               AdapterRAM DriverVersion   Status
+----                               ---------- -------------   ------
+MuMu Virtual Display Adapter                  20.36.41.498    OK    
+NVIDIA GeForce RTX 3060 Laptop GPU 4293918720 32.0.15.9597    OK    
+AMD Radeon(TM) Graphics            536870912  31.0.12024.2005 OK
+--- nvidia-smi ---
+EXIT_CODE=0
+NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 721 MiB, 5274 MiB, 595.97

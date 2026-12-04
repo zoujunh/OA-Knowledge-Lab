@@ -1,0 +1,72 @@
+=== 02-toolchains-services (read-only) ===
+--- java -version ---
+EXIT_CODE=0
+java version "17.0.12" 2024-07-16 LTS
+Java(TM) SE Runtime Environment (build 17.0.12+8-LTS-286)
+Java HotSpot(TM) 64-Bit Server VM (build 17.0.12+8-LTS-286, mixed mode, sharing)
+--- javac -version ---
+EXIT_CODE=0
+javac 17.0.12
+--- JAVA_HOME ---
+JAVA_HOME=D:\CPU-Z\
+JAVA_HOME_EXISTS=False
+--- mvn -version ---
+EXIT_CODE=1
+'mvn' is not recognized as an internal or external command,
+operable program or batch file.
+--- node -v ---
+EXIT_CODE=0
+v24.15.0
+--- npm -v ---
+EXIT_CODE=0
+11.12.1
+--- python --version ---
+EXIT_CODE=0
+Python 3.14.3
+--- py --version ---
+EXIT_CODE=0
+Python 3.14.3
+--- pip --version ---
+EXIT_CODE=1
+'pip' is not recognized as an internal or external command,
+operable program or batch file.
+--- git ---
+git --version: git version 2.51.0.windows.1
+init.defaultBranch: main
+core.autocrlf: true
+credential.helper: manager
+--- mysql --version ---
+EXIT_CODE=0
+mysql  Ver 8.1.0 for Win64 on x86_64 (MySQL Community Server - GPL)
+--- MySQL Services (Get-Service *mysql*) ---
+Name    DisplayName  Status StartType
+----    -----------  ------ ---------
+MySQL81 MySQL81     Running Automatic
+--- ollama --version ---
+EXIT_CODE=1
+'ollama' is not recognized as an internal or external command,
+operable program or batch file.
+--- Ollama Process/Service ---
+Processes: None
+Services: None
+--- docker --version ---
+EXIT_CODE=1
+'docker' is not recognized as an internal or external command,
+operable program or batch file.
+--- wsl --version ---
+EXIT_CODE=0
+WSL Hr,g: 3.0.1.0
+
+�Q8hHr,g: 6.18.40.1-1
+
+WSLg Hr,g: 1.0.79
+
+MSRDC Hr,g: 1.2.7214
+
+Direct3D Hr,g: 1.611.1-81528511
+
+DXCore Hr,g: 10.0.26100.1-240331-1435.ge-release
+
+Windows Hr,g: 10.0.22000.2176
+
+
