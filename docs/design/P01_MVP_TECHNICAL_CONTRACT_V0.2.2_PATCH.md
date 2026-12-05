@@ -13,7 +13,7 @@
 ## 3. P1-06｜候选索引代次与 CAS 闭环
 构建开始时为每个 topic 原子捕获 E=source_epoch、N=publication_generation、B=active_build_id（NULL 也须精确比较）。候选索引目标固定为 N+1，唯一绑定 topic/build/E/N/N+1/index_content_hash。索引状态 building/ready/stale/failed；ready 只代表候选写入校验完成，绝不可查询。
 发布事务必须比较当前 E/N/B 与捕获值，并验证 build 审核、完整来源快照、ACL/policy hash、claim map 和候选索引 ready/目标代次。全部受影响 topic 通过后，在同一权威事务中将 publication_generation 设为 N+1、切换 active_build_id/active_index_generation_id、availability_state=available 并写不可变 PublicationEvent。提交前候选不可见；事务失败整体回滚。
-同代次 A/B 均捕获 N、B、E 且目标为 N+1：A 先成功后，B 因当前代次/active_build_id 不匹配返回 409，B 索引标 stale，不可查询。CAS 失败不允许回退旧索引。来源/ACL变化先递增 source_epoch、清空受影响 active 指针并置 unavailable，再重建。自然到期可不改变 generation，但运行时完整来源门禁仍必执行。多主题操作全成全败。
+同代次 A/B 均捕获 N、B、E 且目标为 N+1：A 先成功后，B 因当前代次/active_build_id 不匹配返回 409，B 索引标 stale，不可查询。CAS 失败不允许回退旧索引。来源/ACL/策略变化的权威失效事务必须同时递增 source_epoch 与 publication_generation，清空受影响 active 指针并置 unavailable，再重建。候选构建在失效事务提交后捕获新的 E/N，目标为 N+1。自然到期可不改变 generation，但运行时完整来源门禁仍必执行。多主题操作全成全败。
 
 ## 4. P1-08｜partial_amends 到 claim/section
 关系方向固定：source=被修订旧版本，target=修订新版本。partial_amends 必须包含 effective_at、旧版受影响 section/claim、新版对应 section/claim 及支持关系的 EvidenceAnchor。WikiContribution 必须绑定 claim_key、来源版本、来源 section、evidence anchor 和 relation scope。
