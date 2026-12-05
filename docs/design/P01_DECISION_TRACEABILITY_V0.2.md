@@ -7,7 +7,7 @@
 
 | 负责人决策 | 已批准要求摘要 | 主契约章节 | 数据模型 | API | 验收 | 状态 |
 |---|---|---|---|---|---|---|
-| D-01 | 当前有效知识为主问答；历史时点仅内部专项 | §6 | DocumentVersion、DatasetRelease、QueryRun | API-08/11/12 | W03/W12 | 已落实候选 |
+| D-01 | 仅 current 题进入主问答；historical-point/version-transition（DEV-Q14/Q19/Q20）转内部专项 | §6 | DocumentVersion、DatasetRelease、QueryRun | API-08/11/12 | W03/W12 | 已落实候选 |
 | D-02 | Lab admin 仅管理，不自动读正文 | §5 | ExperimentPrincipal、AccessScope | 全部正文 API | W04 | 已落实候选 |
 | D-03 | 同维度 OR；角色与部门 AND；服务端 principal；默认拒绝 | §5 | ExperimentPrincipal、AccessScope | API-08/09/10/14 | W04 | 已落实候选 |
 | D-04 | HR-004/LC-001 冲突保留并正确拒答 | §6.4/6.5、§15 | DocumentRelation、EvidenceAnchor | API-08/09/10 | W05 | 已落实候选 |
