@@ -43,7 +43,7 @@
 6. 修改 WikiBuild aggregate hash，使其与明细不一致；
 7. 把 required_for_build 改为 false；
 8. 仅改变数据库自然返回顺序但保持内容集合不变；
-9. 篡改已持久化的规范化 manifest 内容（字段值或规范化字节序列）但不重算合法 hash。
+9. 在测试夹具中篡改待校验的规范化 manifest 字节序列（字段值或字节内容）但不重算合法 hash；本用例不要求额外持久化 manifest blob。
 
 断言：
 - 1–7、9 均不得通过发布或 Wiki Evidence Detail；整个 build 派生内容 fail closed。

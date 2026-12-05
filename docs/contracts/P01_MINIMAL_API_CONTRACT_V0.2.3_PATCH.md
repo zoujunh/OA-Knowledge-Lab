@@ -10,7 +10,7 @@
 
 1. 校验身份、权限、请求格式与 Idempotency-Key。
 2. 在独立短控制事务中创建/取得 IdempotencyRecord processing reservation；同 key 不同 request hash 返回 409。
-3. 按稳定顺序取得相关 PolicyGuard 保护。
+3. 按 guard_key 稳定顺序取得相关 PolicyGuard 与 PrincipalMappingGuard 保护；仅读取映射的写事务取得共享保护，变更相应策略/映射的事务取得排他保护。
 4. 收集所有涉及的 LogicalDocument，按 logical_document_id 稳定升序取得排他 guard。
 5. 在 guard 保护下使用 current/locking read 重新读取 DocumentVersion、DocumentRelation、ACL/Policy、DocumentReview、AmendmentScope、WikiBuild、WikiContribution、BuildSourceSnapshot 和 SourceTopicMapping。
 6. 计算来源关系闭包与完整 affected topic set；若闭包扩展到未锁定 LogicalDocument，整体回滚并扩大集合后重试。

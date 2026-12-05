@@ -63,7 +63,7 @@ JCS 的实现库、精确版本和跨语言测试向量留待获授权的 P01-04
 
 对来源撤回、来源生命周期变化、ACL/Policy 收紧及其他会使来源不再可用的权威变更：
 
-- 所有当前 Active 或仍可能发布的候选 Build 中依赖该来源的主题，必须进入同一 affected topic set。
+- 所有当前 Active，以及状态为 building、validated、pending_review 或 ready 且尚未 stale/failed/rejected 的候选 Build 中依赖该来源的主题，必须进入同一 affected topic set。
 - 失效事务不得遗漏并发新增的 WikiContribution、BuildSourceSnapshot、DocumentRelation、AmendmentScope 或 source-to-topic mapping。
 - 所有受影响 TopicGeneration 必须同一权威事务全成全败；不得出现来源变更成功而任一受影响主题仍保持可服务的 Active 指针。
 - 旧候选不得在失效事务之后重新发布；索引异步清理不能替代权威失效。
@@ -77,6 +77,7 @@ LogicalDocument 是跨版本稳定身份，作为来源关系写入的逻辑串�
 - 一个 WikiBuild 涉及多个来源时，必须先收集其全部 logical_document_id，并按稳定升序取得全部 guard；不允许先锁某个 TopicGeneration 再补锁来源 guard。
 - 创建新 DocumentVersion、添加新 topic contribution、创建 BuildSourceSnapshot 或修改关系映射，均必须遵循同一 guard 协议。不能只锁已存在的子映射行，因为不存在的子行无法提供插入互斥。
 - 所有 guard 必须对应稳定存在的 LogicalDocument 权威记录；不存在、无法锁定或无法确认所属逻辑文档时拒绝该写事务。
+- Principal/role/department 映射变更必须取得对应 PrincipalMappingGuard 排他保护；读取该映射的写事务取得共享保护。所有 PrincipalMappingGuard 与 PolicyGuard 按 guard_key 稳定排序后再取得 LogicalDocument guard。
 - 若一个 AccessScope 被多个 LogicalDocument 共用，任何会改变该 scope 的写事务必须先取得 PolicyGuard 排他保护，并按稳定 ID 锁定全部受影响 LogicalDocument guard；无法完整枚举受影响根集合时拒绝变更。
 
 ### 3.3 映射版本与 current-read

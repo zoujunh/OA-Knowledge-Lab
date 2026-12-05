@@ -25,9 +25,10 @@ source_mapping_version 在相关映射或来源可用性发生变化的同一权
 | 实体 | 主键建议 | 关键属性 | 职责 |
 |---|---|---|---|
 | PolicyGuard | policy_domain_key | policy_version、policy_hash、updated_at | 为权限策略变更提供稳定串行化边界；读取策略的写事务取得共享保护，策略变更取得排他保护 |
+| PrincipalMappingGuard | principal_mapping_domain_key | mapping_version、mapping_hash、updated_at | 为 Principal/role/department 映射变更提供稳定串行化边界；读取映射的写事务取得共享保护，映射变更取得排他保护 |
 | SourceTopicMapping | mapping_id | logical_document_id、document_version_id、topic_key、mapping_version、mapping_hash、status | 显式表达来源版本与主题的权威映射；任何新增/删除/变更必须取得来源 LogicalDocument guard |
 
-一个 Lab 权限域可对应稳定 PolicyGuard。若未来采用多个权限域，必须定义统一稳定排序。具体锁模式与物理实现留待 P01-04。
+一个 Lab 权限域可对应稳定 PolicyGuard；Principal 身份映射域对应稳定 PrincipalMappingGuard。多个 guard 必须按 guard_key 稳定排序。具体锁模式与物理实现留待 P01-04。
 
 ## 3. DocumentRelation 与 AmendmentScope（P2-17）
 
