@@ -11,7 +11,7 @@ LogicalDocument 是跨版本稳定身份，增加以下逻辑属性：
 | 属性 | 语义 |
 |---|---|
 | source_mapping_version | 单调递增的来源关系/主题映射版本 |
-| source_mapping_hash | 当前来源关系与主题映射集合的确定性摘要 |
+| source_mapping_hash | 当前来源关系与主题映射集合的确定性摘要（source-mapping-manifest-jcs-v1） |
 | guard_identity | 对应稳定 LogicalDocument 权威记录的逻辑锁标识 |
 
 所有会改变来源版本、DocumentRelation、ACL/Policy 关联、DocumentReview、AmendmentScope、WikiContribution、BuildSourceSnapshot 或 source-to-topic mapping 的写事务，必须先取得相关 LogicalDocument guard。涉及多个逻辑文档时按 logical_document_id 稳定升序锁定。子映射行不存在时仍由稳定根记录提供插入互斥。
@@ -79,7 +79,7 @@ WikiBuild 增加或明确：
 | input_domain | shared_development_dataset / restricted_external_vault |
 | dataset_release_id | 开发集引用；受限外部输入为空 |
 | question_id / question_version_id | 开发集题目及不可变版本引用 |
-| external_opaque_ref | 受限外部存储的 opaque reference，不包含题目正文 |
+| external_opaque_ref | 受限外部存储的 opaque reference，不包含题目正文；不得是可直接访问的 bearer URL/token |
 | payload_sha256 | 原始 query payload 的 SHA-256 |
 | query_canonicalization_version | 输入哈希算法版本，首版 exact-utf8-v1 |
 | access_policy_ref | 读取该输入所需的授权策略引用 |
@@ -102,7 +102,7 @@ IdempotencyRecord 增加逻辑状态：
 - retryable_failure；
 - terminal_failure。
 
-同 key 不同 request hash 返回 409。可重试事务回滚后不得标记 succeeded；同 key + 同 hash 只有在 retryable_failure 且未超过实施规格限定的尝试次数时，才可重新读取权威状态并重新执行。成功提交后保存不可变结果引用，重复请求返回原结果。
+同 key 不同 request hash 返回 409。processing reservation 先由独立短控制事务持久化；业务事务成功时在同一业务事务内写入 succeeded 和不可变结果引用；业务事务回滚后由独立短控制事务写入 retryable_failure/terminal_failure。不得在已回滚的业务事务中声称已持久化失败状态。processing 状态异常遗留时的租约/恢复策略留待 P01-04。可重试事务回滚后不得标记 succeeded；同 key + 同 hash 只有在 retryable_failure 且未超过实施规格限定的尝试次数时，才可重新读取权威状态并重新执行。成功提交后重复请求返回原结果。
 
 ## 7. 关系、唯一性和完整性约束补充
 

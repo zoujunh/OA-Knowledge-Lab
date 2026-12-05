@@ -14,7 +14,7 @@
 | P1-06 | V0.2.2 §1/§3 | TopicGeneration/SearchIndexGeneration/PublicationEvent | API-07/16 | W09 RACE-01/02/04/07、W10 |
 | P1-08 | V0.2.2 §4；V0.2.3 §4 | AmendmentScope claim chain | API-07/09/10 | W05/W08/W09 |
 | P1-09 | §3 | LogicalDocument.source_mapping_version/hash、SourceTopicMapping | API-03/04/07/16 | W09 RACE-08 |
-| P2-10 | §3/§7 | PolicyGuard、LogicalDocument guard、完整实体关系 | 全部写 API | W09 RACE-01/03/07/08 |
+| P2-10 | §3.7、API §1 | PolicyGuard、LogicalDocument guard、完整实体关系 | 全部写 API | W09 RACE-01/03/07/08 |
 | P2-11 | 继承 V0.2.2 §3 | WikiBuild immutable snapshot、TopicGeneration active pointer | API-07 | W09 RACE-02/04 |
 | P2-12 | §5 | QueryInputReference、QueryRun replayability | API-08/12/13/17 | W12 |
 | P2-13 | §7 | IdempotencyRecord 状态与审计 | API-03/07/16 | W09 RACE-01/03/05/07/08 |

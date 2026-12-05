@@ -9,14 +9,14 @@
 凡会改变来源、权限、版本关系、Wiki 依赖或主题映射的写 API，必须遵守以下顺序：
 
 1. 校验身份、权限、请求格式与 Idempotency-Key。
-2. 锁定 IdempotencyRecord；同 key 不同 request hash 返回 409。
+2. 在独立短控制事务中创建/取得 IdempotencyRecord processing reservation；同 key 不同 request hash 返回 409。
 3. 按稳定顺序取得相关 PolicyGuard 保护。
 4. 收集所有涉及的 LogicalDocument，按 logical_document_id 稳定升序取得排他 guard。
 5. 在 guard 保护下使用 current/locking read 重新读取 DocumentVersion、DocumentRelation、ACL/Policy、DocumentReview、AmendmentScope、WikiBuild、WikiContribution、BuildSourceSnapshot 和 SourceTopicMapping。
 6. 计算来源关系闭包与完整 affected topic set；若闭包扩展到未锁定 LogicalDocument，整体回滚并扩大集合后重试。
 7. 记录并复核 source_mapping_version/hash；随后按 topic_key 字典序锁定全部 TopicGeneration。
 8. 最后处理 SearchIndexGeneration、PublicationEvent 和 AuditEvent。
-9. 所有来源变更、主题失效和成功事件同一权威事务全成全败。
+9. 所有来源变更、主题失效、成功 PublicationEvent/AuditEvent 及 IdempotencyRecord succeeded 结果引用必须在同一业务事务全成全败；业务事务回滚后由独立短控制事务更新 retryable_failure/terminal_failure。
 
 不得在持有 TopicGeneration 后再补锁 LogicalDocument；不得将锁前的 affected topic set 当作权威集合。具体 SQL/隔离级别由 P01-04 设计。
 

@@ -39,7 +39,8 @@ V0.2.3 继承负责人已批准的 L-007（D-01～D-18）及 L-008，不新增�
 3. 所有时间值先转换为 UTC RFC 3339 规范形式；空值必须显式表示为 null，不允许同一字段在缺失与 null 之间含混切换。
 4. sources 按 document_version_id 的 UTF-8 字节序升序排列；relation_scope_refs 按 relation_id、scope_id 的 UTF-8 字节序升序排列。重复键直接拒绝，不得依赖数据库自然返回顺序。
 5. 根对象及所有成员采用 RFC 8785 JSON Canonicalization Scheme（JCS）生成唯一 UTF-8、无 BOM 字节序列；不对字符串进行隐式 trim、大小写折叠或 Unicode 归一化。
-6. 对规范化字节计算 SHA-256，得到 build_source_snapshot_hash。WikiBuild 必须保存相同 schema_version 与 hash。
+6. 每条 source entry 先对除 snapshot_entry_hash 外的固定字段按同一 JCS 规则规范化并计算 SHA-256，得到 snapshot_entry_hash；该值随后作为 entry 字段参与根 manifest。根对象除 schema_version、build_id、topic_key、sources 外，还必须包含按 logical_document_id 排序的 source_mapping_versions 与 source_mapping_hashes。
+7. 对完整根 manifest 的规范化字节计算 SHA-256，得到 build_source_snapshot_hash。WikiBuild 必须保存相同 schema_version、source_mapping_versions、source_mapping_hashes 与 aggregate hash。
 
 JCS 的实现库、精确版本和跨语言测试向量留待获授权的 P01-04 实施规格锁定；本轮只冻结候选序列化语义，不选择具体实现依赖。
 
@@ -76,6 +77,7 @@ LogicalDocument 是跨版本稳定身份，作为来源关系写入的逻辑串�
 - 一个 WikiBuild 涉及多个来源时，必须先收集其全部 logical_document_id，并按稳定升序取得全部 guard；不允许先锁某个 TopicGeneration 再补锁来源 guard。
 - 创建新 DocumentVersion、添加新 topic contribution、创建 BuildSourceSnapshot 或修改关系映射，均必须遵循同一 guard 协议。不能只锁已存在的子映射行，因为不存在的子行无法提供插入互斥。
 - 所有 guard 必须对应稳定存在的 LogicalDocument 权威记录；不存在、无法锁定或无法确认所属逻辑文档时拒绝该写事务。
+- 若一个 AccessScope 被多个 LogicalDocument 共用，任何会改变该 scope 的写事务必须先取得 PolicyGuard 排他保护，并按稳定 ID 锁定全部受影响 LogicalDocument guard；无法完整枚举受影响根集合时拒绝变更。
 
 ### 3.3 映射版本与 current-read
 
@@ -90,7 +92,7 @@ LogicalDocument 增加单调递增的 source_mapping_version。以下任一权�
 
 取得全部 guard 后，服务端必须使用能够读取最新已提交权威值的 current/locking read 重新读取关系、权限和映射集合。不得复用取得 guard 前建立的旧一致性快照来计算最终 affected topic set。
 
-服务端对每个相关 LogicalDocument 记录 source_mapping_version，并计算该来源映射集合的确定性 hash。集合至少覆盖有效关系边、有效 AmendmentScope、来源贡献、BuildSourceSnapshot 依赖和 source-to-topic mapping。计算规则与字段范围须在 P01-04 实施规格中落成可重复算法。
+服务端对每个相关 LogicalDocument 记录 source_mapping_version，并计算该来源映射集合的确定性 hash。候选算法标识为 source-mapping-manifest-jcs-v1：使用 RFC 8785 JCS、UTF-8 无 BOM；manifest 固定包含 logical_document_id、source_mapping_version、相关 DocumentRelation、scope_manifest_hash、DocumentReview hash、AmendmentScope、WikiContribution、BuildSourceSnapshot 依赖、SourceTopicMapping 及关联 AccessScope/Policy 版本与 hash。各集合按稳定 ID/复合键排序，重复键拒绝，空值显式为 null；对规范化 manifest 字节计算 SHA-256。集合必须覆盖 Active 与仍可能发布的候选 Build 依赖，排除 failed/rejected/stale 等不可发布候选。P01-04 锁定 JCS 实现库和跨语言测试向量，但不得改变上述字段范围和排序语义。
 
 ### 3.4 affected topic set 发现与锁定协议
 
@@ -115,11 +117,31 @@ LogicalDocument 增加单调递增的 source_mapping_version。以下任一权�
 ### 3.6 事务失败、重试与幂等
 
 - 多主题失效、来源状态变更、generation 更新和成功 PublicationEvent/AuditEvent 必须同一权威事务全成全败。
+- IdempotencyRecord 采用两段式状态管理：先在短控制事务中创建/取得 processing reservation；业务事务成功时，在同一业务事务内将记录置为 succeeded 并保存结果引用；业务事务回滚后，在独立短控制事务中将 processing 更新为 retryable_failure 或 terminal_failure。不得把失败记录与已回滚的业务事务放在同一个已回滚事务中。
 - 事务回滚后不得留下成功的来源撤回状态、部分 TopicGeneration 更新或成功 PublicationEvent。
 - IdempotencyRecord 同 key + 同 request hash 的已成功请求返回原成功结果；同 key + 不同 request hash 返回 409。
-- 对可重试的死锁/锁超时，记录 retryable_failure 与 attempt count；同 key + 同 hash 仅允许有界重新执行，且每次必须重新读取权威状态、重新发现完整集合。不得直接重放旧 affected topic set。
+- 对可重试的死锁/锁超时，记录 retryable_failure 与 attempt count；同 key + 同 hash 仅允许有界重新执行，且每次必须重新读取权威状态、重新发现完整集合。不得直接重放旧 affected topic set。遗留 processing 状态的租约/恢复策略留待 P01-04 明确。
 - 业务冲突、来源已撤回、mapping version 不匹配或 CAS 已变化返回 409；权威依赖不可用返回 503；权限不可见统一按 404 策略处理。
 - 具体隔离级别、SQL 锁语句、超时与重试数值由 P01-04 另行设计和审查，不在本候选补丁中定值。
+
+### 3.7 P2-10｜全局实体锁序
+
+所有涉及上述权威数据的写事务必须遵循同一全序；允许跳过不涉及的层级，但禁止持有后序锁后再申请前序锁：
+
+1. IdempotencyRecord（principal + operation + key 稳定排序；先取得 processing reservation）。
+2. PolicyGuard / PrincipalMappingGuard（guard key 稳定排序；读取策略的写事务取得共享保护，修改策略取得排他保护）。
+3. LogicalDocument 根 guard（logical_document_id 稳定升序；所有来源关系/主题映射变更均取排他保护）。
+4. DocumentVersion（document_version_id 稳定升序）。
+5. DocumentRelation（relation_id 稳定升序）。
+6. AccessScope / ACL / Policy 版本行（稳定 ID 升序）。
+7. DocumentReview / AmendmentScope（稳定 ID 升序）。
+8. WikiBuild（build_id 稳定升序）。
+9. WikiContribution / BuildSourceSnapshot / SourceTopicMapping（按实体类型，再按稳定 ID 或复合键排序）。
+10. TopicGeneration（topic_key 字典序升序）。
+11. SearchIndexGeneration（index_generation_id 稳定升序）。
+12. PublicationEvent / AuditEvent（仅追加，事务末尾写入）。
+
+涉及多个 LogicalDocument、DocumentVersion、Relation 或 TopicGeneration 时必须先完成集合发现，再按对应层级稳定排序。闭包扩展时整体回滚并从最前层重新取得扩展后的锁集合。任何代码路径不得先锁 TopicGeneration 再补锁来源根 guard。PolicyGuard 的具体共享/排他实现、数据库隔离级别和 SQL 锁语句留待 P01-04，但逻辑顺序不得改变。
 
 ## 4. P2-17｜partial_amends 的 claim 身份与链式传播
 
@@ -134,7 +156,7 @@ LogicalDocument 增加单调递增的 source_mapping_version。以下任一权�
 
 - DocumentRelation 仍采用 source=旧版本、target=新版本的方向。
 - relation 必须保存 scope_complete、scope_manifest_hash、scope_validation_status；只有经审核的完整 scope manifest 才能声明未列出的旧 claim 未被本次局部修订影响。
-- AmendmentScope manifest 必须覆盖所有被本次修订影响的 source claim，并明确一对一 target claim 映射；manifest hash 必须与实际 scope 行集合一致。
+- AmendmentScope manifest 必须覆盖所有被本次修订影响的 source claim，并明确一对一 target claim 映射；manifest hash 必须与实际 scope 行集合一致。候选规范化算法为 amendment-scope-manifest-jcs-v1：以 relation_id 为根，按 source_document_version_id、source_section_version_id、source_claim_key、target_document_version_id、target_section_version_id、target_claim_key、effective_at、evidence_anchor_id 的固定字段序列化，按 source claim 复合键排序，使用 RFC 8785 JCS + UTF-8 无 BOM 生成字节并计算 SHA-256；scope_complete 只能在该 hash 与完整 scope 行集合一致且审核事件绑定该 hash 后成立。
 - 只有 scope_complete=true、manifest hash 一致、所有映射均有有效 EvidenceAnchor 且不存在冲突时，未列入该 relation scope 的旧 claim 才可按“本次未修订”继续有效。
 - scope 缺失、未完成、哈希不符或不能证明覆盖完整时，不得把“没有映射记录”解释为“未修改”；相关 claim/topic fail closed。
 - V0.2.3 MVP 暂不自动处理 claim split、merge 或一对多/多对一映射；出现此类情况标记 unresolved 并 fail closed，须另行批准扩展契约。

@@ -43,11 +43,11 @@
 6. 修改 WikiBuild aggregate hash，使其与明细不一致；
 7. 把 required_for_build 改为 false；
 8. 仅改变数据库自然返回顺序但保持内容集合不变；
-9. 篡改规范化 manifest 数组顺序/字段值但不重算合法 hash。
+9. 篡改已持久化的规范化 manifest 内容（字段值或规范化字节序列）但不重算合法 hash。
 
 断言：
 - 1–7、9 均不得通过发布或 Wiki Evidence Detail；整个 build 派生内容 fail closed。
-- 8 在服务端按规定排序后应得到同一 canonical manifest hash，不得因数据库自然顺序导致不稳定。
+- 8 在服务端按规定排序后应得到同一 canonical manifest hash，不得因数据库自然顺序导致不稳定。底层明细行的自然读取顺序不构成篡改；服务端必须先按规范排序再序列化。
 - API-07、API-09、API-10 使用同一完整快照门禁；不得只校验单条 evidence 来源。
 
 ## W09｜并发、撤回和多主题原子性（P2-13）
@@ -122,7 +122,7 @@ Given：权威发现 T1/T2/T3，所有来源 guard 已锁定，mapping version/h
 
 When：屏障在更新 T1、T2 后、更新 T3 前注入失败。
 
-Then：来源状态、source_mapping_version、T1/T2/T3 epoch/generation/active pointers 全部回滚；无成功 PublicationEvent/AuditEvent；IdempotencyRecord 不得为 succeeded。可重试失败只允许同 key + 同 hash 有界重试，重试必须重新发现和校验完整集合。
+Then：来源状态、source_mapping_version、T1/T2/T3 epoch/generation/active pointers 全部回滚；无成功 PublicationEvent/AuditEvent；业务事务回滚后 IdempotencyRecord 经独立短控制事务置为 retryable_failure 或 terminal_failure，不得为 succeeded。可重试失败只允许同 key + 同 hash 有界重试，重试必须重新发现和校验完整集合。
 
 成功路径：三个主题全部更新，事件记录覆盖完整集合，不允许部分提交。
 
