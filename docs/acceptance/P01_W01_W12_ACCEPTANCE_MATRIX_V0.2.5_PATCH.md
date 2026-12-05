@@ -126,3 +126,12 @@
 ## 执行状态
 
 本补丁只新增验收设计。W01–W12、RACE-01～11 均 Not Run；没有执行程序、API、数据库、并发、权限、索引或性能测试。
+
+
+### W05-API18 补充｜编制者身份与 Inventory Hash 绑定
+
+- API-18 的 inventory_creator_principal_id 必须由服务端从认证身份写入，客户端提交同名字段必须拒绝或忽略并记录安全审计。
+- ClaimInventory 的 claim-inventory-jcs-v2 根对象必须包含 inventory_creator_principal_id；对该字段做任何变化都必须改变 inventory_manifest_hash。
+- created_at 仅为服务端审计元数据，不进入 inventory_manifest_hash。
+- 使用相同 inventory 内容、不同认证编制者建立两个独立 fixture，断言两份 inventory hash 不同。
+- API-19 attestor 与 DocumentVersion creator 或 inventory creator 任一相同均返回 403 REVIEWER_NOT_INDEPENDENT；两者均不同时允许继续按完整性审核流程。
