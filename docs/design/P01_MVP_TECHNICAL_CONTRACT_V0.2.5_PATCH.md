@@ -211,3 +211,16 @@ V0.2.4 已定义的数据模型继续有效。本补丁新增最小 API 生命�
 - P1-01 DEV-Q05/Gold 冲突仍留 P01-03；本轮不读取或修改 Gold、Manifest、数据集。
 - 不定义物理表、DDL、SQL、隔离级别、具体租约时长或最大重试次数。
 - 不代表测试已执行、契约已冻结或 P01-03/P01-04/P02 获得授权。
+
+
+## 4.1 ClaimInventory 规范化根对象身份字段补充（P2-17）
+
+本节明确覆盖并替代 V0.2.4 主契约 §6.1 中 ClaimInventory 的旧根对象字段清单，避免逻辑模型、API 与哈希输入不一致。
+
+- schema_version 升级为固定值 claim-inventory-jcs-v2。
+- 根对象必须且仅包含：schema_version、inventory_id、inventory_version、document_version_id、inventory_creator_principal_id、canonical_text_sha256、normalization_version、section_inventory、claims、section_count、claim_count。
+- inventory_creator_principal_id 是创建 API-18 时由服务端从已认证 principal 绑定的非空身份标识，必须纳入 inventory_manifest_hash 的 JCS 输入；客户端不得提供或覆盖。
+- created_at 是服务端审计元数据，保存在 ClaimInventory 记录中，但不进入规范化内容 hash；避免同一内容因传输/提交时间差异改变内容身份。
+- inventory_version 为大于等于 1 的安全整数；inventory_creator_principal_id 为非空 JSON string；其余字段类型、数组排序、offset、计数和 SHA-256 规则继承 V0.2.4 §6.1。
+- 相同 canonical 内容由不同编制者创建时，因为 inventory_creator_principal_id 不同而具有不同 inventory_manifest_hash；这使编制责任被不可变清单身份覆盖。
+- API-19 的 attestor 必须同时不同于 DocumentVersion.creator_principal_id 与 inventory_creator_principal_id；attestor 可等于 publisher。该约束仅用于 ClaimInventory 完整性 attestation，不改变 L-008 对 Raw Document Version reviewer/publisher 的规则。
