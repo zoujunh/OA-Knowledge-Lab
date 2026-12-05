@@ -14,7 +14,7 @@ Raw evidence 只校验自身来源。Wiki evidence 必须 evidence→build_id→
 按负责人批准方案 A：reviewer!=creator、publisher!=creator；reviewer 可等于 publisher。creator 必须由服务端导入审计事件/DocumentVersion.created_by 唯一权威关联，不接受客户端 actor。审核绑定版本 hash，发布引用最新有效 approved review。
 
 ## API-16｜expectedSourceEpochs（P2-09）
-affected topic set 由服务端根据 DocumentRelation、WikiContribution、BuildSourceSnapshot 和权威 topic mapping 推导。客户端只能提供完整 If-Match map，例如 `{"topic-a":7,"topic-b":3}`。键集合必须与服务端推导集合完全相等；缺项、多项、未知 topic、非整数或 epoch 不匹配均 409 EXPECTED_SOURCE_EPOCHS_MISMATCH。客户端不得决定失效范围；多主题更新同事务全成全败。
+affected topic set 由服务端根据 DocumentRelation、WikiContribution、BuildSourceSnapshot 和权威 topic mapping 推导。客户端只能提供完整 If-Match map，例如 `{"topic-a":7,"topic-b":3}`。键集合必须与服务端推导集合完全相等；缺项、多项、未知 topic、非整数或 epoch 不匹配均 409 EXPECTED_SOURCE_EPOCHS_MISMATCH。客户端不得决定失效范围；同一权威事务中对每个受影响主题递增 source_epoch 与 publication_generation、清空 active build/index 指针并置 unavailable；多主题更新同事务全成全败。后续 Build 在失效提交后捕获新的 E/N，target=N+1。
 
 ## API-08｜asOf 多通道（P2-15）
 普通 /search 禁止客户端指定 asOf。Body 字段（含大小写/别名）、query 参数（含重复项）或任何约定 asOf header（大小写不敏感）出现即 400 CLIENT_AS_OF_NOT_ALLOWED，不得静默忽略。服务端只从不可变 ExperimentConfigVersion 注入 as_of。API-17 只接受 approvedScenarioId，由服务端解析时点。
