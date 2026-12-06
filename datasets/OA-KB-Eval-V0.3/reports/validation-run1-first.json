@@ -1,0 +1,267 @@
+{
+  "dataset": "OA-KB-Eval V0.3",
+  "total_checks": 43,
+  "passed": 33,
+  "failed": 10,
+  "warnings": 0,
+  "checks": [
+    {
+      "id": "count-category",
+      "name": "文档数量及分类（40 份：8/8/10/6/4/4）",
+      "status": "pass",
+      "detail": "实际：{'人事与请假制度': 8, '考勤及补卡制度': 8, '企业通知公告': 10, '组织与办公指南': 6, '部门内部资料': 4, '修订、撤回及冲突版本': 4}，合计 40"
+    },
+    {
+      "id": "files-exist",
+      "name": "文件存在",
+      "status": "pass",
+      "detail": "全部存在"
+    },
+    {
+      "id": "files-empty",
+      "name": "空文件检查",
+      "status": "pass",
+      "detail": "无空文件"
+    },
+    {
+      "id": "dup-doc-id",
+      "name": "doc_id 重复检查",
+      "status": "pass",
+      "detail": "无重复"
+    },
+    {
+      "id": "dup-version",
+      "name": "doc_id+version_id 重复检查",
+      "status": "pass",
+      "detail": "无重复"
+    },
+    {
+      "id": "sha256",
+      "name": "SHA-256 哈希校验",
+      "status": "pass",
+      "detail": "40 份全部一致"
+    },
+    {
+      "id": "version-relations",
+      "name": "文档版本关系有效性",
+      "status": "pass",
+      "detail": "替代链一致：HR-001→LC-001、AT-002→LC-003；LC-002 已撤回"
+    },
+    {
+      "id": "references-exist",
+      "name": "文档引用目标存在",
+      "status": "pass",
+      "detail": "manifest 引用与正文引用目标均存在"
+    },
+    {
+      "id": "fields-complete",
+      "name": "权限与版本字段完整、日期合法",
+      "status": "pass",
+      "detail": "40 份字段完整，日期均为 YYYY-MM-DD 且生效日不早于发布日"
+    },
+    {
+      "id": "meta-vs-text",
+      "name": "元数据与文档正文一致",
+      "status": "pass",
+      "detail": "标题/发布部门/发布日期/生效日期 40 份全部一致"
+    },
+    {
+      "id": "dup-question-id",
+      "name": "开发集问题编号重复",
+      "status": "pass",
+      "detail": "20 道编号无重复"
+    },
+    {
+      "id": "gold-coverage",
+      "name": "gold 与 questions 一一对应",
+      "status": "pass",
+      "detail": "questions=20，gold=20"
+    },
+    {
+      "id": "question-types",
+      "name": "开发集题型分布（4/4/3/4/3/2）",
+      "status": "pass",
+      "detail": "实际：{'事实直查': 4, '同义改写': 4, '数字与条件边界': 3, '跨文档综合': 4, '无答案拒答': 3, '时效与版本识别': 2}"
+    },
+    {
+      "id": "answerable-count",
+      "name": "可回答/拒答题数",
+      "status": "pass",
+      "detail": "可回答 17 道，拒答 3 道"
+    },
+    {
+      "id": "evidence-locatable",
+      "name": "标准证据可定位至原文（引用+字符偏移）",
+      "status": "pass",
+      "detail": "42 条证据全部可定位"
+    },
+    {
+      "id": "gold-evidence-exists",
+      "name": "gold 引用的证据均存在于证据登记表",
+      "status": "pass",
+      "detail": "全部存在"
+    },
+    {
+      "id": "noanswer-basis",
+      "name": "无答案题具有拒答依据",
+      "status": "pass",
+      "detail": "3 道无答案题均有明确拒答原因"
+    },
+    {
+      "id": "formal-five-states",
+      "name": "D-009 五态出现在 HR-001",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "formal-work-hours",
+      "name": "D-010 上下班时间 09:00/17:30 出现在 AT-001",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "id": "formal-no-sixth-state",
+      "name": "无第六种主状态表述（命中行均含否定词）",
+      "status": "pass",
+      "detail": "全部命中行均为“不得增加/不设第六种主状态”的否定表述"
+    },
+    {
+      "id": "length-stats",
+      "name": "文档长度统计",
+      "status": "pass",
+      "detail": "总字符 67328；最短 631（NT-006），最长 4022（AT-003）；分布 {'<800': 10, '800-1500': 12, '1500-2500': 13, '>2500': 5}"
+    },
+    {
+      "id": "dup-exact",
+      "name": "完全重复内容",
+      "status": "pass",
+      "detail": "无完全重复文档"
+    },
+    {
+      "id": "dup-near",
+      "name": "高度重复内容（8 字 shingle Jaccard ≥ 0.5）",
+      "status": "pass",
+      "detail": "无高度重复文档对"
+    },
+    {
+      "id": "principal-complete",
+      "name": "提问主体完整（principal_role/as_of/query_type）",
+      "status": "pass",
+      "detail": "20 道题主体与时点标注完整"
+    },
+    {
+      "id": "asof-consistency",
+      "name": "as_of 与查询类型一致（历史查询须标注时点）",
+      "status": "pass",
+      "detail": "as_of 与 query_type 全部一致"
+    },
+    {
+      "id": "evidence-roles",
+      "name": "证据角色标注完整（role/status/scope 与清单一致）",
+      "status": "pass",
+      "detail": "42 条证据角色标注完整"
+    },
+    {
+      "id": "superseded-evidence",
+      "name": "失效/已替代文档证据引用合规",
+      "status": "pass",
+      "detail": "gold 未引用失效/已替代证据（历史/撤回类引用均合规）"
+    },
+    {
+      "id": "gold-readable",
+      "name": "gold 证据均为提问主体可读（拒答不得要求读取受限正文）",
+      "status": "pass",
+      "detail": "全部 gold 证据均在提问主体可读范围内"
+    },
+    {
+      "id": "assertion-evidence-map",
+      "name": "必需断言证据组合覆盖（AND/OR 标注完整）",
+      "status": "pass",
+      "detail": "20 道题断言—证据映射完整"
+    },
+    {
+      "id": "cross-doc-real",
+      "name": "跨文档题真实跨文档（gold 来自≥2 份授权有效文档）",
+      "status": "pass",
+      "detail": "4 道跨文档题均需结合≥2 份授权有效文档"
+    },
+    {
+      "id": "coverage-consistency",
+      "name": "覆盖统计自洽（直接/间接/预留与 gold 一致）",
+      "status": "pass",
+      "detail": "直接 33 条 / 间接 0 条 / 预留 9 条，与覆盖表一致"
+    },
+    {
+      "id": "rejected-gloss",
+      "name": "REJECTED 中文译法统一为“已驳回”（全库无“已拒绝”）",
+      "status": "pass",
+      "detail": "全库 REJECTED 均译为“已驳回”"
+    },
+    {
+      "id": "clause-refs-full",
+      "name": "内部“第 X 条”引用全量校验",
+      "status": "pass",
+      "detail": "全部内部条款引用均可解析到对应条款"
+    },
+    {
+      "id": "sick-leave-policy-consistency",
+      "name": "F01 病假证明要求一致性（HR-004 与 LC-001 统一为≥3 天）",
+      "status": "fail",
+      "detail": "HR-004 第 2.2 条未同步为 3 天以上（含 3 天）须提供医院诊断证明; HR-004 仍残留旧版 1 天以上（含 1 天）病假证明表述; HR-004 未明确与现行 LC-001 的配套关系"
+    },
+    {
+      "id": "personal-leave-policy-consistency",
+      "name": "F02 事假提前申请时间一致性（统一为提前 2 个工作日）",
+      "status": "fail",
+      "detail": "HR-004 第 3.1 条未统一为提前 2 个工作日; HR-004 仍残留提前 1 个工作日; HR-004 仍保留陈旧的 HR-001 现行规则引用"
+    },
+    {
+      "id": "approval-boundary-three-days",
+      "name": "F03 D-009 三天审批边界明确（3 天整仅主管终审）",
+      "status": "fail",
+      "detail": "LC-001 仍存在含糊的「请假 3 天以上」表述; LC-001 第 3.2 条未明确为「请假超过 3 天（不含 3 天）」; EV-033 引用未同步为「超过 3 天（不含 3 天）」"
+    },
+    {
+      "id": "cross-doc-q12-real",
+      "name": "F04 DEV-Q12 真实跨文档（审批流归 LC-001，工资计发归 HR-004）",
+      "status": "fail",
+      "detail": "HR-004 第 2.1 条仍重复定义 ≤3 天/>3 天审批流程"
+    },
+    {
+      "id": "cross-doc-q13-real",
+      "name": "F04 DEV-Q13 真实跨文档（时限/重算流程归 LC-003，D-010 依据归 AT-001）",
+      "status": "fail",
+      "detail": "LC-003 第 3.6 条未剥离直接 D-010 规则说明或未引用 AT-001; AT-001 第 3.6 条未同时满足：说明 D-010 + 引用现行 LC-003 + 去除陈旧 AT-002 引用"
+    },
+    {
+      "id": "q15-outing-completeness",
+      "name": "F05 DEV-Q15 普通外出场景完整性（含外出事由/地点/预计返回时间）",
+      "status": "fail",
+      "detail": "DEV-Q15 标准答案遗漏「外出地点」; DEV-Q15 required_facts 遗漏「外出地点」"
+    },
+    {
+      "id": "emergency-outing-completeness",
+      "name": "F05 DEV-Q15 紧急外出场景完整性（1 个工作日补办/紧急原因/主管核实）",
+      "status": "fail",
+      "detail": "DEV-Q15 题干未明确询问紧急情况处理; DEV-Q15 标准答案缺少紧急外出要素：1 个工作日; DEV-Q15 标准答案缺少紧急外出要素：紧急原因; DEV-Q15 标准答案缺少紧急外出要素：部门主管核实; DEV-Q15 缺少紧急外出证据 EV-043"
+    },
+    {
+      "id": "temporal-interval-consistency",
+      "name": "F06 时间元数据区间一致性（publish<=effective<=expiry 与正文一致）",
+      "status": "fail",
+      "detail": "NT-003 正文未明确 2026-08-31 截止与 2026-09-01 不再适用; NT-006 正文仍存在与生效日 2026-12-01 矛盾的「自 2026 年 12 月 18 日起生效」"
+    },
+    {
+      "id": "temporal-boundary-tests",
+      "name": "F06 时点边界验证（NT-003/NT-006 五类边界点首尾包含）",
+      "status": "fail",
+      "detail": "NT-003 as_of=2026-09-01 预期 False，实际 True; NT-006 as_of=2026-12-01 预期 True，实际 False; NT-006 as_of=2026-12-10 预期 True，实际 False; NT-006 as_of=2026-12-19 预期 False，实际 True"
+    },
+    {
+      "id": "manifest-expiry-consistency",
+      "name": "F06 Manifest 与 DOCUMENT_INDEX 失效日期一致性",
+      "status": "fail",
+      "detail": "NT-003 expiry_date 应为 2026-08-31，实为 None; NT-006 effective/expiry 应为 2026-12-01/2026-12-18，实为 2026-12-18/None; DOCUMENT_INDEX.md 中 NT-003 日期行未更新为 2026-08-31; DOCUMENT_INDEX.md 中 NT-006 日期行未更新为 2026-12-01 / 2026-12-18"
+    }
+  ]
+}
