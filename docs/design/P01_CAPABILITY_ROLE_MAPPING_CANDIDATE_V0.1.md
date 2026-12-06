@@ -89,6 +89,7 @@ WP-04 的目标是为 OA Knowledge Lab 形成一份可供负责人审批的角�
 - Principal 必须从服务端认证上下文解析。
 - PrincipalMappingDomain 是服务端 role_set / department_set 的权威映射域；客户端不得提交或覆盖 principal、role、department、tenant 或 access_scope。
 - 同一 Principal 在同一维度可有多个有效映射值；其合并规则严格遵循 D-03。
+- 但 role_set 同时包含 admin 与 employee/manager/hr 时，D-02 的 admin 管理边界与 D-03 的 role OR 语义存在未决交叉；WP04-D08 获批前，候选按映射冲突 fail closed，不得用普通角色值绕过 admin 边界。
 - 未知 Principal、disabled Principal、缺少 role/department 必要属性、映射冲突或无法取得完整当前映射时，正文授权默认 DENY。
 - 不根据用户名、邮箱后缀、文档发布部门或客户端参数推测 role/department。
 
