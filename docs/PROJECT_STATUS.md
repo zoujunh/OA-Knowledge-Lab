@@ -71,7 +71,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 | 工作包 | 内容 | 当前状态 | 交付物 |
 |---|---|---|---|
 | WP-01 | 总体模块与实施边界 | **工作初稿已提交，待 P01-04 整体独立审查** | [P01_MVP_MODULE_ARCHITECTURE_V0.1.md](design/P01_MVP_MODULE_ARCHITECTURE_V0.1.md) |
-| WP-02 | 物理数据模型与 DDL 规格 | 待编制 | — |
+| WP-02 | 物理数据模型与 DDL 规格 | **V0.1 工作初稿已提交，待定向独立审查** | [P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.1.md](design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.1.md) |
 | WP-03 | API-01～API-21 实施矩阵 | 待编制 | — |
 | WP-04 | Capability 与角色映射候选 | 待编制 | — |
 | WP-05 | 模型、Embedding 与 JCS 运行规格 | 待编制 | — |
