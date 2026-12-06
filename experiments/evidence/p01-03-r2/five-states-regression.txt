@@ -1,0 +1,44 @@
+# R1-01 Five-States Negative Regression Results (13 cases)
+Summary: 13/13 matched expected
+
+[OK] normal_five_states | expected=pass | actual=pass
+[OK] delete_DRAFT | expected=fail | actual=fail
+    -> LC-001 §4 缺少必需状态：DRAFT（草稿）
+    -> LC-001 §4 定义状态数量应为 5，实际为 4
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] delete_PENDING | expected=fail | actual=fail
+    -> LC-001 §4 缺少必需状态：PENDING（待审批）
+    -> LC-001 §4 定义状态数量应为 5，实际为 4
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] delete_APPROVED | expected=fail | actual=fail
+    -> LC-001 §4 缺少必需状态：APPROVED（已批准）
+    -> LC-001 §4 定义状态数量应为 5，实际为 4
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] delete_REJECTED | expected=fail | actual=fail
+    -> LC-001 §4 缺少必需状态：REJECTED（已驳回）
+    -> LC-001 §4 定义状态数量应为 5，实际为 4
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] delete_WITHDRAWN | expected=fail | actual=fail
+    -> LC-001 §4 缺少必需状态：WITHDRAWN（已撤回）
+    -> LC-001 §4 定义状态数量应为 5，实际为 4
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] add_CANCELLED_keeping_five_and_prohibition | expected=fail | actual=fail
+    -> LC-001 §4 出现未授权状态：CANCELLED（已取消）
+    -> LC-001 §4 定义状态数量应为 5，实际为 6
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] add_sixth_state_ARCHIVED_new_clause | expected=fail | actual=fail
+    -> LC-001 §4 出现未授权状态：ARCHIVED（已归档）
+    -> LC-001 §4 定义状态数量应为 5，实际为 6
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] add_bare_sixth_state_PAUSED | expected=fail | actual=fail
+    -> LC-001 §4 状态定义区域存在未配对/未授权英文状态词：['PAUSED']
+[OK] duplicate_DRAFT | expected=fail | actual=fail
+    -> LC-001 §4 重复定义状态：DRAFT（出现 2 次）
+    -> LC-001 §4 定义状态数量应为 5，实际为 6
+[OK] mismatch_REJECTED_cn | expected=fail | actual=fail
+    -> LC-001 §4 英文状态与中文名称不匹配：REJECTED（已拒绝），应为 REJECTED（已驳回）
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] mismatch_DRAFT_cn_swapped | expected=fail | actual=fail
+    -> LC-001 §4 英文状态与中文名称不匹配：DRAFT（待审批），应为 DRAFT（草稿）
+    -> LC-001 §4 解析状态集合与预期五态集合不完全一致
+[OK] non_interference_revision_note_outside_sec4 | expected=pass | actual=pass

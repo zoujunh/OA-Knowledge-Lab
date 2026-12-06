@@ -1,0 +1,40 @@
+# R1-02 Stale Normative Reference Negative Regression Results (15 cases)
+Summary: 15/15 matched expected
+
+[OK] pass_historical_comparison | expected=pass | actual=pass
+[OK] pass_supersession_statement | expected=pass | actual=pass
+[OK] pass_current_LC001_LC003 | expected=pass | actual=pass
+[OK] pass_parenthetical_supersession | expected=pass | actual=pass
+[OK] pass_inheritance_clause | expected=pass | actual=pass
+[OK] fail_current_normative_HR001 | expected=fail | actual=fail
+    -> HR-002: 禁止的失效制度直接指令引用「按 HR-001」
+    -> HR-002: 失效制度作为当前业务执行依据「HR-001《请假管理制度》执行」
+[OK] fail_current_normative_AT002 | expected=fail | actual=fail
+    -> AT-006: 禁止的失效制度直接指令引用「按 AT-002」
+    -> AT-006: 失效制度作为当前业务执行依据「AT-002《补卡管理办法》办理」
+[OK] fail_mixed_history_tag_masking_HR001 | expected=fail | actual=fail
+    -> HR-004: 禁止的失效制度直接指令引用「按 HR-001」
+    -> HR-004: 现行时态与失效制度混用/掩盖「当前审批仍按 HR-001」
+    -> HR-004: 将已失效制度表述为继续有效/仍按执行「仍按 HR-001」
+    -> HR-004: 失效制度作为当前业务执行依据「HR-001 执行」
+[OK] fail_mixed_original_tag_masking_AT002 | expected=fail | actual=fail
+    -> AT-001: 禁止的失效制度直接指令引用「依据原版 AT-002」
+    -> AT-001: 现行时态与失效制度混用/掩盖「现行补卡规则依据原版 AT-002」
+    -> AT-001: 失效制度作为当前业务执行依据「AT-002 执行」
+[OK] fail_mixed_revision_note_masking_HR001 | expected=fail | actual=fail
+    -> LC-001: 禁止的失效制度直接指令引用「按 HR-001」
+    -> LC-001: 现行时态与失效制度混用/掩盖「目前仍按 HR-001」
+    -> LC-001: 将已失效制度表述为继续有效/仍按执行「仍按 HR-001」
+    -> LC-001: 失效制度作为当前业务执行依据「HR-001 办理」
+[OK] fail_unqualified_related_docs_line | expected=fail | actual=fail
+    -> NT-006: 未明确标注为历史追溯或替代关系的失效制度引用「- 相关制度引用：AT-001《考勤管理制度》、HR-001《请假管理制度》。」
+[OK] pass_historical_notice_past_scoped | expected=pass | actual=pass
+[OK] fail_historical_notice_current_masking | expected=fail | actual=fail
+    -> NT-002: 禁止的失效制度直接指令引用「按 HR-001」
+    -> NT-002: 现行时态与失效制度混用/掩盖「当前审批仍按 HR-001」
+    -> NT-002: 将已失效制度表述为继续有效/仍按执行「仍按 HR-001」
+    -> NT-002: 失效制度作为当前业务执行依据「HR-001 执行」
+[OK] fail_manifest_related_docs_HR001 | expected=fail | actual=fail
+    -> HR-004 manifest.related_docs 仍含未标记替代的失效引用 HR-001
+[OK] fail_manifest_related_docs_AT002 | expected=fail | actual=fail
+    -> AT-006 manifest.related_docs 仍含未标记替代的失效引用 AT-002

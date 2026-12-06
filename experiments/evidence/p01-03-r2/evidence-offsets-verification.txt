@@ -1,0 +1,47 @@
+# OA-KB-Eval V0.3-R2 Evidence Offsets Verification (43 entries, Unicode code-point offsets)
+
+[MATCH] EV-001 | HR-001 (V1.0) | 1797..1818 | len=21 | role=reserved
+[MATCH] EV-002 | HR-001 (V1.0) | 1819..1849 | len=30 | role=reserved
+[MATCH] EV-003 | AT-001 (V1.0) | 620..679 | len=59 | role=current
+[MATCH] EV-004 | AT-001 (V1.0) | 1026..1094 | len=68 | role=current
+[MATCH] EV-005 | AT-002 (V1.0) | 659..691 | len=32 | role=reserved
+[MATCH] EV-006 | AT-002 (V1.0) | 1320..1364 | len=44 | role=reserved
+[MATCH] EV-007 | AT-002 (V1.0) | 470..525 | len=55 | role=reserved
+[MATCH] EV-008 | LC-003 (V2.0) | 368..413 | len=45 | role=current
+[MATCH] EV-009 | AT-004 (V1.0) | 963..988 | len=25 | role=current
+[MATCH] EV-010 | AT-004 (V1.0) | 571..626 | len=55 | role=current
+[MATCH] EV-011 | HR-003 (V1.0) | 448..474 | len=26 | role=current
+[MATCH] EV-012 | HR-004 (V1.0) | 302..331 | len=29 | role=current
+[MATCH] EV-013 | LC-001 (V2.0) | 435..533 | len=98 | role=current
+[MATCH] EV-014 | HR-001 (V1.0) | 893..951 | len=58 | role=historical
+[MATCH] EV-015 | AT-005 (V1.0) | 458..499 | len=41 | role=current
+[MATCH] EV-016 | AT-005 (V1.0) | 501..550 | len=49 | role=current
+[MATCH] EV-017 | AT-008 (V1.0) | 498..529 | len=31 | role=current
+[MATCH] EV-018 | NT-001 (V1.0) | 119..162 | len=43 | role=current
+[MATCH] EV-019 | NT-003 (V1.0) | 141..191 | len=50 | role=current
+[MATCH] EV-020 | NT-003 (V1.0) | 192..224 | len=32 | role=reserved
+[MATCH] EV-021 | AT-003 (V1.0) | 1104..1155 | len=51 | role=current
+[MATCH] EV-022 | AT-003 (V1.0) | 1188..1224 | len=36 | role=current
+[MATCH] EV-023 | LC-002 (V1.0) | 224..271 | len=47 | role=withdrawal-record
+[MATCH] EV-024 | LC-002 (V1.0) | 812..863 | len=51 | role=withdrawal-record
+[MATCH] EV-025 | LC-004 (V1.0) | 730..762 | len=32 | role=conflict-notice
+[MATCH] EV-026 | LC-004 (V1.0) | 782..828 | len=46 | role=conflict-notice
+[MATCH] EV-027 | LC-004 (V1.0) | 410..460 | len=50 | role=current
+[MATCH] EV-028 | DEP-002 (V1.0) | 108..178 | len=70 | role=restricted
+[MATCH] EV-029 | HR-001 (V1.0) | 952..1003 | len=51 | role=reserved
+[MATCH] EV-030 | LC-001 (V2.0) | 180..258 | len=78 | role=current
+[MATCH] EV-031 | LC-003 (V2.0) | 176..267 | len=91 | role=reserved
+[MATCH] EV-032 | LC-001 (V2.0) | 648..671 | len=23 | role=current
+[MATCH] EV-033 | LC-001 (V2.0) | 673..709 | len=36 | role=current
+[MATCH] EV-034 | LC-003 (V2.0) | 496..591 | len=95 | role=current
+[MATCH] EV-035 | LC-003 (V2.0) | 776..881 | len=105 | role=current
+[MATCH] EV-036 | LC-003 (V2.0) | 883..955 | len=72 | role=current
+[MATCH] EV-037 | LC-004 (V1.0) | 462..529 | len=67 | role=current
+[MATCH] EV-038 | ORG-002 (V1.0) | 613..701 | len=88 | role=current
+[MATCH] EV-039 | AT-007 (V1.0) | 444..521 | len=77 | role=current
+[MATCH] EV-040 | HR-004 (V1.0) | 591..637 | len=46 | role=current
+[MATCH] EV-041 | AT-001 (V1.0) | 1531..1613 | len=82 | role=current
+[MATCH] EV-042 | LC-001 (V2.0) | 535..595 | len=60 | role=current
+[MATCH] EV-043 | AT-007 (V1.0) | 1217..1285 | len=68 | role=current
+
+Summary: 43 entries checked, 43/43 exact Unicode code-point MATCH

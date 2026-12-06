@@ -1,18 +1,18 @@
-# OA-KB-Eval V0.3（V0.3-R1 整改版）数据集验证报告
+# OA-KB-Eval V0.3（V0.3-R2 最终候选版）数据集验证报告
 
 验证日期：2026-12-06
-验证脚本：`scripts/validate_dataset.py`（仅 Python 标准库；在历史输入版本 V0.2 的 33 项检查基础上，V0.3 新增 10 项 F01–F06 专项检查，V0.3-R1 新增 `formal-five-states-regression` 与 `no-stale-normative-refs` 2 项检查，合计 45 项）
+验证脚本：`scripts/validate_dataset.py`（仅 Python 标准库；在历史输入版本 V0.2 的 33 项检查基础上，V0.3 新增 10 项 F01–F06 专项检查，V0.3-R1/R2 新增 5 项独立审查强化检查：`formal-five-states-regression`、`no-stale-normative-refs`、`stale-normative-refs-regression`、`historical-notice-temporal-boundary`、`doc-stats-sync`，合计 48 项）
 运行命令（在 `OA-KB-Eval-V0.3` 目录下执行）：
 
 ```bash
-python scripts/validate_dataset.py --output reports/validation-results.json
+python scripts/validate_dataset.py --output reports/validation-results.json --dump-regression-dir ../../experiments/evidence/p01-03-r2
 ```
 
-原始结果：`reports/validation-results.json`（V0.3-R1 最终通过版：45 passed, 0 failed, 0 warnings）；V0.3 首次运行结果：`reports/validation-run1-first.json`（33 passed, 10 failed, 0 warnings）；V0.3-R1 整改前运行结果：`reports/validation-r1-first.json`（43 passed, 2 failed, 0 warnings）。
+原始结果：`reports/validation-results.json`（V0.3-R2 最终通过版：48 passed, 0 failed, 0 warnings）；V0.3 首次运行结果：`reports/validation-run1-first.json`（33 passed, 10 failed, 0 warnings）；V0.3-R1 整改前运行结果：`reports/validation-r1-first.json`（43 passed, 2 failed, 0 warnings）；V0.3-R2 整改前运行日志：`experiments/evidence/p01-03-r2/validation-r2-before-fix.txt`（45 passed, 3 failed, 0 warnings）。
 
-## 1. 自动化检查结果（V0.3-R1 最终）
+## 1. 自动化检查结果（V0.3-R2 最终）
 
-合计 45 项检查：**通过 45，失败 0，警告 0**。
+合计 48 项检查：**通过 48，失败 0，警告 0**。
 
 | # | 检查项 | 结果 |
 |---|---|---|
@@ -33,29 +33,32 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 | 15 | 标准证据可定位至原文（43 条，引用+字符偏移） | 通过 |
 | 16 | gold 引用的证据均存在于证据登记表 | 通过 |
 | 17 | 无答案题具有拒答依据（3 道） | 通过 |
-| 18 | D-009 五态与禁增第六态出现在现行 LC-001 §4（P1-01） | 通过 |
-| 19 | D-010 上下班时间 09:00/17:30 出现在 AT-001 | 通过 |
-| 20 | 无第六种主状态表述（命中行均为否定表述） | 通过 |
-| 21 | 文档长度统计（总字符 68,293） | 通过 |
-| 22 | 完全重复内容 | 通过（无完全重复文档） |
-| 23 | 高度重复内容（8 字 shingle Jaccard ≥ 0.5） | 通过（无高度重复文档对） |
-| 24 | 提问主体完整（principal_role/as_of/query_type） | 通过 |
-| 25 | as_of 与查询类型一致（历史查询须标注时点） | 通过 |
-| 26 | 证据角色标注完整（role/status/scope 与清单一致） | 通过 |
-| 27 | 失效/已替代文档证据引用合规 | 通过 |
-| 28–33 | V0.2 既有一致性检查（gold 可读性、断言覆盖、跨文档、覆盖自洽、REJECTED 译法、内部条款引用） | 通过 |
-| 34 | `sick-leave-policy-consistency`（F01 病假证明≥3 天统一） | 通过 |
-| 35 | `personal-leave-policy-consistency`（F02 事假提前 2 个工作日统一） | 通过 |
-| 36 | `approval-boundary-three-days`（F03 D-009 超过 3 天不含 3 天） | 通过 |
-| 37 | `cross-doc-q12-real`（F04 DEV-Q12 真实跨文档） | 通过 |
-| 38 | `cross-doc-q13-real`（F04 DEV-Q13 真实跨文档） | 通过 |
-| 39 | `q15-outing-completeness`（F05 普通外出三要素完整） | 通过 |
-| 40 | `emergency-outing-completeness`（F05 紧急外出 1 个工作日补办完整） | 通过 |
-| 41 | `temporal-interval-consistency`（F06 时间区间与正文一致） | 通过 |
-| 42 | `temporal-boundary-tests`（F06 NT-003/NT-006 五类边界点首尾包含） | 通过 |
-| 43 | `manifest-expiry-consistency`（F06 Manifest 与索引失效日期一致） | 通过 |
-| 44 | `formal-five-states-regression`（P1-01 五态验证器 6 项负向回归自测） | 通过 |
-| 45 | `no-stale-normative-refs`（P1-02 现行制度无失效规范性引用） | 通过 |
+| 18 | `formal-five-states`（D-009 五态与禁增第六态精确出现在现行 `LC-001 §4`） | 通过 |
+| 19 | `formal-five-states-regression`（R1-01 五态验证器 13 项负向回归自测） | 通过 |
+| 20 | D-010 上下班时间 09:00/17:30 出现在 AT-001 | 通过 |
+| 21 | 无第六种主状态表述（命中行均为否定表述） | 通过 |
+| 22 | 文档长度统计（总字符 69,517） | 通过 |
+| 23 | 完全重复内容 | 通过（无完全重复文档） |
+| 24 | 高度重复内容（8 字 shingle Jaccard ≥ 0.5） | 通过（无高度重复文档对） |
+| 25 | 提问主体完整（principal_role/as_of/query_type） | 通过 |
+| 26 | as_of 与查询类型一致（历史查询须标注时点） | 通过 |
+| 27 | 证据角色标注完整（role/status/scope 与清单一致） | 通过 |
+| 28 | 失效/已替代文档证据引用合规 | 通过 |
+| 29–34 | V0.2 既有一致性检查（gold 可读性、断言覆盖、跨文档、覆盖自洽、REJECTED 译法、内部条款引用） | 通过 |
+| 35 | `sick-leave-policy-consistency`（F01 病假证明≥3 天统一） | 通过 |
+| 36 | `personal-leave-policy-consistency`（F02 事假提前 2 个工作日统一） | 通过 |
+| 37 | `approval-boundary-three-days`（F03 D-009 超过 3 天不含 3 天） | 通过 |
+| 38 | `cross-doc-q12-real`（F04 DEV-Q12 真实跨文档） | 通过 |
+| 39 | `cross-doc-q13-real`（F04 DEV-Q13 真实跨文档） | 通过 |
+| 40 | `q15-outing-completeness`（F05 普通外出三要素完整） | 通过 |
+| 41 | `emergency-outing-completeness`（F05 紧急外出 1 个工作日补办完整） | 通过 |
+| 42 | `temporal-interval-consistency`（F06 时间区间与正文一致） | 通过 |
+| 43 | `temporal-boundary-tests`（F06 NT-003/NT-006 五类边界点首尾包含） | 通过 |
+| 44 | `manifest-expiry-consistency`（F06 Manifest 与索引失效日期一致） | 通过 |
+| 45 | `no-stale-normative-refs`（R1-02 现行制度与历史通知无失效规范性引用） | 通过 |
+| 46 | `stale-normative-refs-regression`（R1-02 失效规范性引用 15 项负向回归自测） | 通过 |
+| 47 | `historical-notice-temporal-boundary`（R1-03/R1-08 历史通知时效边界与 NT-001 加班引用修正） | 通过 |
+| 48 | `doc-stats-sync`（R1-04/06/07 文档长度统计与配套文档同步校验） | 通过 |
 
 ## 2. 检查执行过程：各阶段运行如实记录（不只报最终通过）
 
@@ -67,15 +70,28 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 
 在 V0.3（`cef593f2...`）基础上升级为 45 项检查、尚未整改语料与 `DEV-Q13` 前运行，原始结果见 `reports/validation-r1-first.json`：**45 项中通过 43 项、失败 2 项、警告 0**（`cross-doc-q13-real` 检出 `DEV-Q13` 仍把 `AT-002` 与 `LC-003` 并列；`no-stale-normative-refs` 检出 67 处失效规范性引用）。
 
-### V0.3-R1 最终运行
+### V0.3-R1 最终运行（2026-12-06）
 
-全部 P1-01～P1-03、P2-01～P2-02 整改、SHA-256 重算与偏移重算完成后运行，原始结果见 `reports/validation-results.json`：**45 项全部通过，失败 0，警告 0**。
+P1-01～P1-03、P2-01～P2-02 整改后运行：**45 项通过，失败 0，警告 0**（历史基线 `3ab305e1...`）。
+
+### V0.3-R2 整改前运行——R1-01～R1-09 增强检查对未整改 V0.3-R1（2026-12-06）
+
+升级为 48 项检查后、尚未整改历史通知与配套文档前运行，原始日志见 `experiments/evidence/p01-03-r2/validation-r2-before-fix.txt`：**48 项中通过 45 项、失败 3 项、警告 0**（`no-stale-normative-refs` 检出 `NT-001/002/004/008` 20 处失效规范性引用；`historical-notice-temporal-boundary` 检出 `NT-001` 加班引用及四份通知时效边界缺失；`doc-stats-sync` 检出 `DATASET_VALIDATION_REPORT.md`、`DATASET_DESIGN.md` 与 `DEV_SET_COVERAGE.md` 的统计与口径滞后）。
+
+### V0.3-R2 最终运行（2026-12-06）
+
+全部 R1-01～R1-09 整改、SHA-256 重算与偏移重算完成后运行，原始结果见 `reports/validation-results.json` 与 `experiments/evidence/p01-03-r2/validation-r2-final.txt`：**48 项全部通过，失败 0，警告 0**。
 
 ## 3. 长度统计详情
 
-- 语料总字符数：68,293（按 Python len() 计，含 Markdown 标记与空白；历史输入版本 V0.2 为 67,328，当前候选版本 V0.3-R1 净增 965 字符）。
-- 最短：631 字符（NT-006）；最长：4,022 字符（AT-003）。
-- 分布：<800 字符 10 份（通知类）；800–1,500 字符 12 份；1,500–2,500 字符 13 份；>2,500 字符 5 份。
+- 语料总字符数：**69,517**（按 Python `len()` 计，含 Markdown 标记与空白；历史输入版本 V0.2 为 67,328，V0.3-R1 为 68,293，当前最终候选版本 V0.3-R2 较 V0.2 净增 2,189 字符、较 V0.3-R1 净增 1,224 字符）。
+- 最短：**640** 字符（`NT-009`）；最长：**4,050** 字符（`AT-003`）。
+- 分布：
+  - `<800` 字符：**6** 份（`NT-009` 640、`NT-007` 647、`NT-005` 679、`NT-010` 713、`NT-003` 728、`NT-006` 796）
+  - `800–1,500` 字符：**11** 份（`NT-001` 941、`NT-008` 1,033、`NT-002` 1,106、`NT-004` 1,141、`DEP-003` 1,211、`DEP-004` 1,255、`DEP-001` 1,293、`DEP-002` 1,314、`HR-003` 1,430、`LC-002` 1,433、`LC-004` 1,464）
+  - `1,500–2,500` 字符：**18** 份（`ORG-003` 1,511、`HR-008` 1,515、`HR-007` 1,516、`HR-002` 1,527、`HR-006` 1,527、`ORG-004` 1,600、`HR-004` 1,663、`ORG-005` 1,712、`ORG-002` 1,834、`LC-003` 1,840、`ORG-006` 1,843、`AT-006` 1,861、`AT-007` 2,035、`AT-005` 2,057、`AT-002` 2,181、`LC-001` 2,250、`AT-004` 2,310、`AT-008` 2,451）
+  - `>2,500` 字符：**5** 份（`HR-005` 3,109、`ORG-001` 3,466、`HR-001` 3,912、`AT-001` 3,923、`AT-003` 4,050）
+- 历史基线对照（V0.3-R1 `3ab305e1...`，不含 R2 通知时效边界补记）：总字符 68,293，最短 `NT-009`（640），最长 `AT-003`（4,050），分布 `<800` 10 份、`800–1,500` 7 份、`1,500–2,500` 18 份、`>2,500` 5 份。
 
 ## 4. 语义检查（人工/LLM 辅助检查，非脚本结论）
 
@@ -84,14 +100,14 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 | 检查内容 | 方法 | 结果 |
 |---|---|---|
 | 企业背景一致性 | 通读 4 类文档头部与组织架构描述；核对部门、身份、演示账号 | 通过：企业名、四个部门、四类身份、演示账号 zhangsan 全库一致 |
-| 业务制度无意外冲突 | 逐份核对关键数字口径（审批流、上下班时间、补卡、年假、调休） | 通过；V0.2 新增的承继条款（LC-003 §2.4/§3.5/§3.6）与 AT-002 原文逐字核对一致，无新规则 |
-| 不违反已批准规则 | 逐条对照 D-009/D-010/D-008；grep“第六种”全部命中均为否定表述 | 通过；REJECTED 全库统一为“已驳回”，与 D-009 一致 |
-| 跨文档关联合理 | 核对 manifest related_docs 与正文引用；验证脚本检查引用目标存在 | 通过；DEV-Q12～Q15 改题后均须结合两份授权有效文档（见第 1 节第 30 项） |
+| 业务制度无意外冲突 | 逐份核对关键数字口径（审批流、上下班时间、补卡、年假、调休、NT-001 加班引用） | 通过；V0.2 承继条款（LC-003 §2.4/§3.5/§3.6）与 AT-002 原文一致；NT-001 加班引用已由 HR-001 修正为 AT-004 |
+| 不违反已批准规则 | 逐条对照 D-009/D-010/D-008；grep“第六种”全部命中均为否定表述 | 通过；REJECTED 全库统一为“已驳回”，与 D-009 一致；LC-001 §4 精确解析五态通过 |
+| 跨文档关联合理 | 核对 manifest related_docs 与正文引用；验证脚本检查引用目标存在 | 通过；DEV-Q12～Q15 改题后均须结合两份授权有效文档（见第 1 节 `cross-doc-real`） |
 | 标准答案有证据支撑 | 20 道题的参考答案逐题核对 gold_evidence 原文与断言—证据映射 | 通过；DEV-Q11 第二档须以 EV-016 为据、DEV-Q20 须以 EV-021 补足具体时间、DEV-Q18 四条断言各有证据 |
 | 问题无明显歧义 | 逐题检查时点、身份、版本限定词 | 通过；涉及时点的题均有 as_of 与 query_type；DEV-Q13 题干已明示工作日假设 |
-| 星期表述核实 | `date -d` 核实 DEV-Q13 的星期与工作日 | 通过：2026-09-08 星期二、2026-09-09 星期三、2026-09-10 星期四，均为工作日；9 月 10 日提交为缺卡后第 2 个工作日 |
-| 内部条款引用 | 验证脚本全量校验（第 33 项），不再仅抽查 | 通过：全部内部“第 X 条”引用均可解析到对应条款（含 V0.2 新增的 LC-001 §8.5/§8.6、LC-003 §2.4/§3.5/§3.6/§7.5、LC-004 §1.3、ORG-002 制度清单第 4 项） |
-| 术语统一核实 | grep 全库“已拒绝”“正式制度” | 通过：全库 0 处“已拒绝”、0 处“正式制度”；“正式 OA 规则”（D-008/D-009/D-010 的正确称谓）保留 71 处 |
+| 星期表述核实 | 核实 DEV-Q13 的星期与工作日 | 通过：2026-09-08 星期二、2026-09-09 星期三、2026-09-10 星期四，均为工作日；9 月 10 日提交为缺卡后第 2 个工作日 |
+| 内部条款引用 | 验证脚本全量校验（第 34 项 `clause-refs-full`），不再仅抽查 | 通过：全部内部“第 X 条”引用均可解析到对应条款（含 LC-001 §8.5/§8.6、LC-003 §2.4/§3.5/§3.6/§7.5、LC-004 §1.3、ORG-002 制度清单第 4 项） |
+| 术语统一核实 | grep 全库“已拒绝”“正式制度” | 通过：全库 0 处“已拒绝”、0 处“正式制度”；“正式 OA 规则”（D-008/D-009/D-010 的正确称谓）共 85 处 |
 
 ## 5. V0.1 编制过程中发现并修复的语料问题（沿用 V0.1 记录）
 
@@ -108,12 +124,17 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 - 开发集 20 道题全部补齐提问主体/as_of/查询类型标注；DEV-Q12～Q15 改题为真正跨文档题；DEV-Q17 的 gold 改用可读证据；DEV-Q11 删除单条替代证据；DEV-Q18/Q20 补齐缺失的证据片段。
 - 验证脚本由 23 项增至 33 项，新增 10 项审查对应检查。
 
-## 7. 已知缺陷与残留风险（需负责人 / P01 确认）
+## 7. 当前残留风险、设计边界与已解决历史缺陷
 
-1. **NT-003 自动失效的状态建模**：NT-003 正文载明“自 2026 年 8 月 31 日起自动失效”，属通知有效期而非版本替代；清单 status 保持 current，时点问题以 as_of 判定适用性。是否引入 expired 状态，由后续 P01 决定。
-2. **HR-004 第 2.1 条的陈旧交叉引用**：HR-004 第 2.1 条称审批流“与 HR-001 一致”，HR-001 已整体失效；该句所述审批流内容本身与 LC-001 一致，但引用对象陈旧。V0.2 未改动（修订最小化；该句不进入任何 gold），列为剩余已知问题。
-3. **asof-consistency 检查的空通过**：第一次运行时该检查因 as_of 字段全部缺失而无可核对内容，按通过计；最终版中 20 道题均有 as_of，该检查已实质生效（见最终结果）。
-4. **DEV-Q13 的工作日假设已明示但仍为假设**：题干已明示 2026-09-08 至 09-10 均为工作日且该时段无公司调休安排；语料中无该时段调休安排，答案成立，但正式命题时仍应复核。
-5. **长度按字符计**：长度统计按 Python len()（含 Markdown 标记）计算，与按汉字数统计的结果不同；报告中两种口径均已说明，正式实验如需按词/Token 计应另行统计。
-6. **未做 Embedding/检索实验**：本轮只修订语料与开发集，未运行任何 Embedding 模型比较或检索实验；语料对各类实验的实际适用性待后续实验验证。
-7. **LC-004 转述的第二来源仍未收入语料库**：《技术部加班调休补充说明》原文未收入本语料库，仅由 LC-004 转述其相关条款；后续须以专项场景独立验证冲突发现与裁决流程。
+### 7.1 当前残留风险与设计边界（需负责人 / P01 确认）
+
+1. **Manifest 16 字段与时间适用性边界**：`NT-003`、`NT-006` 已在 Manifest 中设定明确的 `effective_date`/`expiry_date` 闭区间；`NT-001`、`NT-002`、`NT-004`、`NT-008` 为特定历史事件/阶段通知，原文未另设文件失效日期，Manifest `status` 保持 `current`（仅表示文本未修订或撤回）且 `expiry_date` 保持 `null`（不凭空编造日期，不擅自修改 Manifest 16 字段契约），已在正文附则补充「时效与适用边界说明」。是否引入更细粒度的事件有效期字段，留待 `P01` 决定。
+2. **`DEV-Q13` 的工作日假设已明示但仍为假设**：题干已明示 `2026-09-08` 至 `09-10` 均为工作日且该时段无公司调休安排；语料中无该时段调休安排，答案成立，但正式命题时仍应复核。
+3. **长度按字符计**：长度统计按 Python `len()`（含 Markdown 标记与空白）计算，与按汉字数或 Token 数统计的结果不同；正式实验如需按词/Token 计应另行统计。
+4. **未做 Embedding/检索实验**：本轮只修订语料与开发集，未运行任何 Embedding 模型比较或检索实验；语料对各类实验的实际适用性待后续实验验证。
+5. **`LC-004` 转述的第二来源仍未收入语料库**：《技术部加班调休补充说明》原文未收入本语料库，仅由 `LC-004` 转述其相关条款；后续须以专项场景独立验证冲突发现与裁决流程。
+
+### 7.2 已解决的历史缺陷归档（不再为当前缺陷）
+
+1. **[已于 V0.3 解决] `HR-004` 第 2.1 条的陈旧交叉引用**：V0.2 中 `HR-004 §2.1` 曾称审批流“与 `HR-001` 一致”；V0.3（F04）及 V0.3-R1 已将 `HR-004` 第 1.1/2.1/2.2/2.4/3.1/6/附则全部更新为引用现行 `LC-001`，当前语料中该缺陷已彻底清除。
+2. **[已于 V0.2 解决] `asof-consistency` 检查的空通过**：V0.1 首次运行时因 `as_of` 字段缺失而空通过；V0.2 起 20 道开发集问题已全部补齐 `as_of` 与 `query_type`，该检查已实质生效。

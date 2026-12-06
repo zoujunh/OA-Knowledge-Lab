@@ -1,0 +1,44 @@
+# OA-KB-Eval V0.3-R2 Corpus SHA-256 Verification (40 files, UTF-8 LF bytes)
+
+[MATCH] HR-001 | corpus/hr/HR-001.md | bytes=9430 | chars=3912 | crlf=False | sha256=7e1bc55d9a10425f87e4359a86e3823517af9375095d3247c2586df6720ae8fc
+[MATCH] HR-002 | corpus/hr/HR-002.md | bytes=3517 | chars=1527 | crlf=False | sha256=3616819998393daf364cdbc2e5c3008ac18aa81172955218ee726db6c35bdebe
+[MATCH] HR-003 | corpus/hr/HR-003.md | bytes=3286 | chars=1430 | crlf=False | sha256=8f33442cc3bd8d8a4245fbc75480489db3a4ddab841f8d94be6b5e60bbaeb70f
+[MATCH] HR-004 | corpus/hr/HR-004.md | bytes=3909 | chars=1663 | crlf=False | sha256=8cb67b8a4eedbdaf2b5da38aeb7ebd4ad8aa8f2d1683c6acd14d6c55fa8adffc
+[MATCH] HR-005 | corpus/hr/HR-005.md | bytes=7761 | chars=3109 | crlf=False | sha256=e5237851e09f817329a748a0a0fbb3e5a3e0a6845ee2ffe0d1a76a2f9fb54a53
+[MATCH] HR-006 | corpus/hr/HR-006.md | bytes=3595 | chars=1527 | crlf=False | sha256=d34d657ee37dabb348669f6feeb7143cc261193605d6f103969fd830d0afd541
+[MATCH] HR-007 | corpus/hr/HR-007.md | bytes=3672 | chars=1516 | crlf=False | sha256=88b8adf98991f4bc840d62f93e04d9864fa93d71e7d6a656de53da51e0b48e3d
+[MATCH] HR-008 | corpus/hr/HR-008.md | bytes=3629 | chars=1515 | crlf=False | sha256=d573c06ecd7284adf57853fd47b6f5585fc3c951cc1445a431ab108c7cef130a
+[MATCH] AT-001 | corpus/attendance/AT-001.md | bytes=9135 | chars=3923 | crlf=False | sha256=b5db98498d6f587b7b86bd465a95db57206a39a0a0b6a38f4b5daae3010fca66
+[MATCH] AT-002 | corpus/attendance/AT-002.md | bytes=5245 | chars=2181 | crlf=False | sha256=e71bb8fe5e9af3f9aed1019eb4cbc8e2b17bac0a0cf19cb8a1a67a94fd474c96
+[MATCH] AT-003 | corpus/attendance/AT-003.md | bytes=9970 | chars=4050 | crlf=False | sha256=03662bb86311f2b18c8b8800799d9a51d062108bbc75538ec27834a0c962b18c
+[MATCH] AT-004 | corpus/attendance/AT-004.md | bytes=5642 | chars=2310 | crlf=False | sha256=7ffa10edccef6808f277c5a6fce16a682e38c21cb0341e0175babd84fdbd2a3a
+[MATCH] AT-005 | corpus/attendance/AT-005.md | bytes=4965 | chars=2057 | crlf=False | sha256=bb053c4bc7bfeb4db7aa03efd75242257d9e2106b1fd6d735bd532e03a127860
+[MATCH] AT-006 | corpus/attendance/AT-006.md | bytes=4575 | chars=1861 | crlf=False | sha256=283462c509ccecabfb327cc59f8d7d231172993d6759b3aadb20a80c6b5ffc27
+[MATCH] AT-007 | corpus/attendance/AT-007.md | bytes=5053 | chars=2035 | crlf=False | sha256=61175cc4aa683a0bea961f5bc2a68eed8918a22a33b11710d13aeeb6023fbeb8
+[MATCH] AT-008 | corpus/attendance/AT-008.md | bytes=5869 | chars=2451 | crlf=False | sha256=7979fbd7195c2cf97e7a001bc859807dd4890db59a59dcbdaf84418c736b3042
+[MATCH] NT-001 | corpus/notices/NT-001.md | bytes=2191 | chars=941 | crlf=False | sha256=fa61c90735cceb8d2f50f5b2660567c2a740b6cdf172fa01d42dfbbfc753429d
+[MATCH] NT-002 | corpus/notices/NT-002.md | bytes=2496 | chars=1106 | crlf=False | sha256=2e6b650d55087b23ffb0c7370c86b944ade792d55af28fb13877734fa189f5b7
+[MATCH] NT-003 | corpus/notices/NT-003.md | bytes=1508 | chars=728 | crlf=False | sha256=28f95cf0aace7770a54d508707e3b19224a2dd0a088b40b8a962edaeab33eb8c
+[MATCH] NT-004 | corpus/notices/NT-004.md | bytes=2525 | chars=1141 | crlf=False | sha256=f54b1bcbbc422ae3c7fd9d897b7c8499bc2b323c4c3f3288702fdbef0f979649
+[MATCH] NT-005 | corpus/notices/NT-005.md | bytes=1541 | chars=679 | crlf=False | sha256=981001e169a54a14e02e372c2152289f123ac9a37b1dfd7e5b000e13ef05c754
+[MATCH] NT-006 | corpus/notices/NT-006.md | bytes=1752 | chars=796 | crlf=False | sha256=f785ca6808a24899bd27bcc78d2c3e9ca21f1f5e6be69c3a7f85bb4a37d81b01
+[MATCH] NT-007 | corpus/notices/NT-007.md | bytes=1509 | chars=647 | crlf=False | sha256=36894861863548c2d67d5aeea0061cc7f8ffc446464dbba3b561552f84ca6207
+[MATCH] NT-008 | corpus/notices/NT-008.md | bytes=2321 | chars=1033 | crlf=False | sha256=027ea284700f541c5590fd9414c180f0c6b37c2084134b5f972f8bcb4dabc758
+[MATCH] NT-009 | corpus/notices/NT-009.md | bytes=1446 | chars=640 | crlf=False | sha256=2a320e1149133f80b20202697ff9db1daa488dc2e3617c45d4d166019da6a244
+[MATCH] NT-010 | corpus/notices/NT-010.md | bytes=1605 | chars=713 | crlf=False | sha256=7d1c2703092d401fede67af11f13913f7887a79c958061a2547daa0c1e0c46e9
+[MATCH] ORG-001 | corpus/organization/ORG-001.md | bytes=8740 | chars=3466 | crlf=False | sha256=d2045404664b6aede5ded8ecaa7f095c60eda22412fd23a435cbdff79b1f717a
+[MATCH] ORG-002 | corpus/organization/ORG-002.md | bytes=4390 | chars=1834 | crlf=False | sha256=f1e7ee6383815edaa7d6080302b6dd4a04e3fbf56706099043270058a6019654
+[MATCH] ORG-003 | corpus/organization/ORG-003.md | bytes=3691 | chars=1511 | crlf=False | sha256=4d43d288a85d148d9e00e802756ccea4b8e68569675e6200ef149a3075e0227a
+[MATCH] ORG-004 | corpus/organization/ORG-004.md | bytes=4012 | chars=1600 | crlf=False | sha256=60bdc27c6c939df3d27900e349ff81b13d6fc7959941fef7d7b3c1701ee6a78c
+[MATCH] ORG-005 | corpus/organization/ORG-005.md | bytes=4224 | chars=1712 | crlf=False | sha256=4865b78d914c9bfb216e562f2bb8d94b5b2532d85cd2a38e01f6e42abd9f68e4
+[MATCH] ORG-006 | corpus/organization/ORG-006.md | bytes=4599 | chars=1843 | crlf=False | sha256=82f08a105f55c42c38a47aa60021921a45b04e3e9f527d8d2b89adfc8fc391cc
+[MATCH] DEP-001 | corpus/department/DEP-001.md | bytes=3129 | chars=1293 | crlf=False | sha256=909f0577cdd72b9f7148046b7d74b97d3d6456b50933f3a4abaaf75c23603d2d
+[MATCH] DEP-002 | corpus/department/DEP-002.md | bytes=3280 | chars=1314 | crlf=False | sha256=ccc19faf8739470ec61aa67634bde17e350e8b497796ef3f6f2a7d0f96ca3c17
+[MATCH] DEP-003 | corpus/department/DEP-003.md | bytes=3029 | chars=1211 | crlf=False | sha256=fd7867ab0b1c6cdabc1eb73fd2a20a06d083d757e97675c79e1651815b2b2518
+[MATCH] DEP-004 | corpus/department/DEP-004.md | bytes=3053 | chars=1255 | crlf=False | sha256=44c0e91034906f063a0082ad5071cf4fe0b778ccb6a92588e82d716e98d352c0
+[MATCH] LC-001 | corpus/lifecycle/LC-001.md | bytes=5236 | chars=2250 | crlf=False | sha256=51adcde3a8757843e73d8cfa112a031958686aff77bd8107dee688b33b38d0b4
+[MATCH] LC-002 | corpus/lifecycle/LC-002.md | bytes=3346 | chars=1433 | crlf=False | sha256=55e82215a641104cea1d987e65e0473e684b0fc20875171769e8b607d2cef2f1
+[MATCH] LC-003 | corpus/lifecycle/LC-003.md | bytes=4454 | chars=1840 | crlf=False | sha256=5ac9cca04072645a45358e8df753983e8da14b17f5bf194d9ca521a987386938
+[MATCH] LC-004 | corpus/lifecycle/LC-004.md | bytes=3616 | chars=1464 | crlf=False | sha256=7d3a0712e59288751ef5092e411f5fbd22cfc9ec52e526a75e0734f3b811c6d0
+
+Summary: 40 files checked, 40/40 MATCH, crlf_files=0

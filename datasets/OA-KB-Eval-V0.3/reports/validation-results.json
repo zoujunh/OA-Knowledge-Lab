@@ -1,7 +1,7 @@
 {
-  "dataset": "OA-KB-Eval V0.3",
-  "total_checks": 45,
-  "passed": 45,
+  "dataset": "OA-KB-Eval V0.3-R2",
+  "total_checks": 48,
+  "passed": 48,
   "failed": 0,
   "warnings": 0,
   "checks": [
@@ -109,15 +109,15 @@
     },
     {
       "id": "formal-five-states",
-      "name": "D-009 五态与禁增第六态出现在现行 LC-001 §4",
+      "name": "D-009 五态与禁增第六态精确出现在现行 LC-001 §4",
       "status": "pass",
-      "detail": "LC-001 §4 完整包含 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 及不增设第六态"
+      "detail": "LC-001 §4 解析状态集合精确等于 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 且含不增设第六态"
     },
     {
       "id": "formal-five-states-regression",
-      "name": "P1-01 五态验证器负向回归自测（6 项破坏用例均应检出）",
+      "name": "R1-01 五态验证器负向回归自测（13 项用例含新增第六态/删除/重复/译名不匹配/非误报）",
       "status": "pass",
-      "detail": "6 项破坏用例全部被 check_lc001_five_states 检出"
+      "detail": "13/13 用例全部符合预期"
     },
     {
       "id": "formal-work-hours",
@@ -135,7 +135,7 @@
       "id": "length-stats",
       "name": "文档长度统计",
       "status": "pass",
-      "detail": "总字符 68293；最短 640（NT-009），最长 4050（AT-003）；分布 {'<800': 10, '800-1500': 7, '1500-2500': 18, '>2500': 5}"
+      "detail": "总字符 69517；最短 640（NT-009），最长 4050（AT-003）；分布 {'<800': 6, '800-1500': 11, '1500-2500': 18, '>2500': 5}"
     },
     {
       "id": "dup-exact",
@@ -271,9 +271,27 @@
     },
     {
       "id": "no-stale-normative-refs",
-      "name": "P1-02 现行制度无失效规范性引用（HR-001/AT-002 仅限历史或替代说明）",
+      "name": "R1-02 现行制度与历史通知无失效规范性引用（历史标记不能掩盖错误现行引用）",
       "status": "pass",
-      "detail": "全部现行制度已切换至 LC-001/LC-003，无失效规范性引用"
+      "detail": "全部现行制度及历史通知边界均符合规范，无失效规范性引用"
+    },
+    {
+      "id": "stale-normative-refs-regression",
+      "name": "R1-02 失效规范性引用负向回归自测（15 项用例含历史标记掩盖与 Manifest 检查）",
+      "status": "pass",
+      "detail": "15/15 用例全部符合预期"
+    },
+    {
+      "id": "historical-notice-temporal-boundary",
+      "name": "R1-03/R1-08 历史通知时效适用边界与 NT-001 加班引用修正",
+      "status": "pass",
+      "detail": "NT-001 已修正引用 AT-004，NT-001/002/004/008 均已明确时效适用边界且未编造 expiry_date"
+    },
+    {
+      "id": "doc-stats-sync",
+      "name": "R1-04/06/07 文档长度统计与配套文档同步校验",
+      "status": "pass",
+      "detail": "总字符 69517、最短 NT-009(640)、最长 AT-003(4050)、分布 {'<800': 6, '800-1500': 11, '1500-2500': 18, '>2500': 5} 与配套文档一致"
     }
   ]
 }

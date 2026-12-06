@@ -1,15 +1,16 @@
 # -*- coding: utf-8 -*-
-"""OA-KB-Eval V0.3 语料质量检查脚本（仅使用 Python 标准库）.
+"""OA-KB-Eval V0.3-R2 语料质量检查脚本（仅使用 Python 标准库）.
 
 用法（在 OA-KB-Eval-V0.3 目录下执行）：
-    python scripts/validate_dataset.py [--output reports/validation-results.json]
+    python scripts/validate_dataset.py [--output reports/validation-results.json] [--dump-regression-dir ../../experiments/evidence/p01-03-r2]
 
-检查范围 = V0.2 全部 33 项检查 + V0.3 新增 F01–F06 专项检查（10 项）：
- sick-leave-policy-consistency, personal-leave-policy-consistency,
- approval-boundary-three-days, cross-doc-q12-real, cross-doc-q13-real,
- q15-outing-completeness, emergency-outing-completeness,
- temporal-interval-consistency, temporal-boundary-tests,
- manifest-expiry-consistency。
+检查范围（合计 48 项）= V0.2 全部 33 项检查 + V0.3 新增 F01–F06 专项检查（10 项）
++ V0.3-R1/R2 独立审查强化检查（5 项）：
+  formal-five-states-regression（D-009 五态精确解析与 13 项负向回归）、
+  no-stale-normative-refs（现行制度/历史通知失效规范性引用检查）、
+  stale-normative-refs-regression（失效引用 14 项负向回归）、
+  historical-notice-temporal-boundary（NT-001/002/004/008 业务修正与时效边界）、
+  doc-stats-sync（文档长度统计与配套文档同步校验）。
 本脚本只能确定程序可检查的事实；语义审查见
 reports/DATASET_VALIDATION_REPORT.md 的人工检查部分，脚本通过不等于
 语义审查通过。
@@ -57,11 +58,13 @@ def valid_date(s):
         return False
 
 
-# ---- V0.2 新增：访问范围可读性判定（见 metadata/ACCESS_SCOPE_MATRIX.md） ----
-# admin（系统管理员）仅负责系统权限管理与流程配置，不直接查阅任何文档
-# 正文内容（依据 AT-008 第 4.1 条、HR-001 第 4.3 条）；因此 admin 不能作为
-# 问答题的提问主体使用可读文档作答。角色与部门为“与”关系：部门范围须
-# 部门匹配，角色范围须角色匹配；“+”表示并集（任一即可）。
+# ---- V0.2/V0.3 候选实验访问范围可读性判定（见 metadata/ACCESS_SCOPE_MATRIX.md） ----
+# 边界说明：D-008 仅正式确认四类基准身份（admin/manager/hr/employee）；
+# admin（系统管理员）在本数据集候选访问矩阵中不作为问答题的提问主体
+# （参考实验性规则 AT-008 第 4.1 条「不直接查阅报表内容」、ORG-006 第 1.2 条
+# 「仅用于系统维护」及历史版本 HR-001 第 4.3 条），此实验配置不构成已批准的
+# 正式 OA RBAC 契约。角色与部门为“与”关系：部门范围须部门匹配，角色范围须角色匹配；
+# “+”表示并集（任一即可）。
 def can_read(role, dept, scope):
     if role == "admin":
         return False
@@ -80,10 +83,311 @@ def can_read(role, dept, scope):
     return False
 
 
+# ---- R1-01：D-009 五态精确解析与负向回归测试（独立模块级函数） ----
+EXPECTED_FIVE_STATES = [
+    ("DRAFT", "草稿"),
+    ("PENDING", "待审批"),
+    ("APPROVED", "已批准"),
+    ("REJECTED", "已驳回"),
+    ("WITHDRAWN", "已撤回"),
+]
+EXPECTED_FIVE_STATE_MAP = dict(EXPECTED_FIVE_STATES)
+
+
+def extract_lc001_section4(doc_text):
+    m_sec = re.search(r"## 4\. 请假状态管理\s*(.+?)(?=\n## |\Z)", doc_text, flags=re.S)
+    return m_sec.group(1) if m_sec else None
+
+
+def parse_lc001_defined_states(sec_text):
+    cleaned = re.sub(r"\b(?:HR|AT|NT|ORG|DEP|LC|EV|DEV|FAM)-\d{3}\b", " ", sec_text)
+    cleaned = re.sub(r"\bD-\d{3}\b", " ", cleaned)
+    cleaned = re.sub(r"\bV\d+(?:\.\d+)?\b", " ", cleaned)
+
+    parsed_pairs = []
+    occupied_spans = []
+
+    pair_pat = re.compile(r"\b([A-Z][A-Z0-9_]{1,})\s*[（(]([^）)\r\n]+)[）)]")
+    for m in pair_pat.finditer(cleaned):
+        parsed_pairs.append((m.group(1).strip(), m.group(2).strip()))
+        occupied_spans.append(m.span())
+
+    table_pat = re.compile(r"^\|\s*([A-Z][A-Z0-9_]{1,})\s*\|\s*([^\|\r\n]+?)\s*\|", flags=re.M)
+    for m in table_pat.finditer(cleaned):
+        if any(not (m.end() <= s or m.start() >= e) for s, e in occupied_spans):
+            continue
+        parsed_pairs.append((m.group(1).strip(), m.group(2).strip()))
+        occupied_spans.append(m.span())
+
+    chars = list(cleaned)
+    for s, e in occupied_spans:
+        for idx in range(s, e):
+            chars[idx] = " "
+    remainder = "".join(chars)
+    bare_tokens = [
+        tok for tok in re.findall(r"\b([A-Z][A-Z0-9_]{1,})\b", remainder)
+        if tok != "OA"
+    ]
+    return parsed_pairs, bare_tokens
+
+
+def validate_lc001_five_states(doc_text):
+    sec = extract_lc001_section4(doc_text)
+    if sec is None:
+        return ["LC-001 缺少「## 4. 请假状态管理」章节"]
+
+    errs = []
+    parsed_pairs, bare_tokens = parse_lc001_defined_states(sec)
+    if bare_tokens:
+        errs.append(f"LC-001 §4 状态定义区域存在未配对/未授权英文状态词：{bare_tokens}")
+
+    code_counts = Counter(code for code, _ in parsed_pairs)
+    for code, cnt in code_counts.items():
+        if cnt > 1:
+            errs.append(f"LC-001 §4 重复定义状态：{code}（出现 {cnt} 次）")
+
+    for code, cn in parsed_pairs:
+        if code not in EXPECTED_FIVE_STATE_MAP:
+            errs.append(f"LC-001 §4 出现未授权状态：{code}（{cn}）")
+        elif cn != EXPECTED_FIVE_STATE_MAP[code]:
+            errs.append(f"LC-001 §4 英文状态与中文名称不匹配：{code}（{cn}），应为 {code}（{EXPECTED_FIVE_STATE_MAP[code]}）")
+
+    found_codes = set(code_counts.keys())
+    for code, cn in EXPECTED_FIVE_STATES:
+        if code not in found_codes:
+            errs.append(f"LC-001 §4 缺少必需状态：{code}（{cn}）")
+
+    if len(parsed_pairs) != 5:
+        errs.append(f"LC-001 §4 定义状态数量应为 5，实际为 {len(parsed_pairs)}")
+    if set(parsed_pairs) != set(EXPECTED_FIVE_STATES):
+        errs.append("LC-001 §4 解析状态集合与预期五态集合不完全一致")
+    if "不增设第六态" not in sec:
+        errs.append("LC-001 §4 缺少「不增设第六态」约束")
+    return errs
+
+
+def run_five_states_regression_tests(lc001_doc):
+    cases = [
+        ("normal_five_states", lc001_doc, True),
+        ("delete_DRAFT", lc001_doc.replace("DRAFT（草稿）、", ""), False),
+        ("delete_PENDING", lc001_doc.replace("PENDING（待审批）、", ""), False),
+        ("delete_APPROVED", lc001_doc.replace("APPROVED（已批准）、", ""), False),
+        ("delete_REJECTED", lc001_doc.replace("REJECTED（已驳回）、", ""), False),
+        ("delete_WITHDRAWN", lc001_doc.replace("、WITHDRAWN（已撤回）", ""), False),
+        ("add_CANCELLED_keeping_five_and_prohibition",
+         lc001_doc.replace("WITHDRAWN（已撤回）", "WITHDRAWN（已撤回）、CANCELLED（已取消）"), False),
+        ("add_sixth_state_ARCHIVED_new_clause",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 新增扩展状态：ARCHIVED（已归档）。"), False),
+        ("add_bare_sixth_state_PAUSED",
+         lc001_doc.replace("WITHDRAWN（已撤回）", "WITHDRAWN（已撤回）、PAUSED"), False),
+        ("duplicate_DRAFT",
+         lc001_doc.replace("WITHDRAWN（已撤回）", "WITHDRAWN（已撤回）、DRAFT（草稿）"), False),
+        ("mismatch_REJECTED_cn",
+         lc001_doc.replace("REJECTED（已驳回）", "REJECTED（已拒绝）"), False),
+        ("mismatch_DRAFT_cn_swapped",
+         lc001_doc.replace("DRAFT（草稿）", "DRAFT（待审批）"), False),
+        ("non_interference_revision_note_outside_sec4",
+         lc001_doc + "\n\n8.7 历史说明：外部讨论曾提及 CANCELLED（已取消）与 PAUSED（已暂停），本制度未采纳。", True),
+    ]
+    results = []
+    failures = []
+    for name, mutated, expected_valid in cases:
+        errs = validate_lc001_five_states(mutated)
+        actual_valid = (len(errs) == 0)
+        ok = (actual_valid == expected_valid)
+        results.append({
+            "case": name,
+            "expected": "pass" if expected_valid else "fail",
+            "actual": "pass" if actual_valid else "fail",
+            "ok": ok,
+            "errors": errs,
+        })
+        if not ok:
+            failures.append(f"{name}: expected={'pass' if expected_valid else 'fail'}, actual={'pass' if actual_valid else 'fail'}")
+    return results, failures
+
+
+# ---- R1-02：失效制度规范性引用检查与负向回归测试（独立模块级函数） ----
+SUPERSEDED_CURRENT_CUTOFF = "2026-11-15"
+
+
+def check_stale_normative_line(doc_id, line, is_historical_notice=False):
+    if "HR-001" not in line and "AT-002" not in line:
+        return []
+
+    errs = []
+    line_wo_switch_note = re.sub(r"[（(][^（）\n]*?(?:现行[^（）\n]*?(?:已切换为|切换为|以\s*LC-00[13]\s*为准))[^（）\n]*?[）)]", "", line)
+    has_current_tense = bool(re.search(r"(?:当前|目前|现行|仍按|仍以|仍执行|仍适用|继续按|继续适用)", line_wo_switch_note))
+    has_past_notice_scope = bool(is_historical_notice and re.search(
+        r"(?:2026\s*年春节期间|2026\s*年春节假期|本通知发布上线时|2026\s*年\s*10\s*月征求意见期间|当时有效|当时适用)", line
+    ))
+
+    # Stage 1A: Direct normative directive governing HR-001 / AT-002
+    direct_dir_pat = re.compile(
+        r"(?:按|按照|依据|依照|参照|遵循|执行|详见|参见|见|以|适用)\s*"
+        r"(?:现行|当前|目前|原版|历史版本)?\s*(?:的)?\s*"
+        r"(?:《[^》]+》\s*[（(]?\s*)?(?:原\s*)?(?:HR-001|AT-002)"
+    )
+    for m in direct_dir_pat.finditer(line):
+        prefix = line[max(0, m.start() - 6):m.start()]
+        if any(neg in prefix for neg in ("不得", "不再", "停止", "禁止")):
+            continue
+        if has_past_notice_scope and not has_current_tense:
+            continue
+        errs.append(f"{doc_id}: 禁止的失效制度直接指令引用「{m.group(0)}」")
+
+    # Stage 1B: Current-tense masking / active execution predicate on HR-001 / AT-002
+    curr_mask_pat = re.compile(r"(?:当前|目前|现行)[^。；\n]{0,24}?(?:HR-001|AT-002)")
+    for m in curr_mask_pat.finditer(line):
+        seg = m.group(0)
+        if re.search(r"LC-00[13].*(?:替代|取代)|(?:替代|取代).*(?:原\s*)?(?:HR-001|AT-002)", seg):
+            continue
+        if re.search(r"(?:切换为|已切换为|更新为|以\s*LC-00[13]\s*为准)", line) and re.search(r"(?:已失效|历史引用|不再有效|替代)", line):
+            continue
+        if re.search(r"(?:不得|禁止|停止)[^。；\n]{0,16}(?:HR-001|AT-002)", line):
+            continue
+        errs.append(f"{doc_id}: 现行时态与失效制度混用/掩盖「{seg}」")
+
+    still_active_pat = re.compile(
+        r"(?:仍按|仍以|仍执行|仍适用|继续按|继续适用|继续有效|仍有效|仍然有效)[^。；\n]{0,24}?(?:HR-001|AT-002)"
+        r"|(?:HR-001|AT-002)(?:《[^》]+》)?[^。；\n]{0,24}?(?:仍有效|仍然有效|继续有效)"
+    )
+    for m in still_active_pat.finditer(line):
+        seg = m.group(0)
+        if "承继" in line and "继续有效" in line and "AT-002" in line:
+            continue
+        if is_historical_notice and "征求意见期间" in line and "LC-001" in line and "失效" in line:
+            continue
+        errs.append(f"{doc_id}: 将已失效制度表述为继续有效/仍按执行「{seg}」")
+
+    exec_pred_pat = re.compile(
+        r"(?:HR-001|AT-002)(?:《[^》]+》)?(?:\s*第\s*[0-9.]+\s*条)?"
+        r"(?:[的]?(?:相关|有关)?(?:规定|审批流程|审批流|规则|条款|标准|要求|细则|办法))?\s*"
+        r"(?:执行|办理|审批|申请|处理|统计|适用)"
+    )
+    for m in exec_pred_pat.finditer(line):
+        ctx = line[max(0, m.start() - 12):m.start()]
+        if any(neg in ctx for neg in ("不得", "不再", "停止", "禁止")):
+            continue
+        if has_past_notice_scope and not has_current_tense:
+            continue
+        errs.append(f"{doc_id}: 失效制度作为当前业务执行依据「{m.group(0)}」")
+
+    if errs:
+        return errs
+
+    # Stage 2: Must match an explicit allowed historical / supersession / traceability pattern
+    allowed_patterns = [
+        r"(?:替代|取代)\s*(?:原\s*)?(?:HR-001|AT-002)",
+        r"(?:HR-001|AT-002)(?:《[^》]+》)?\s*(?:的修订版|——本修订版替代的原制度|自同日起失效|同时失效|整体失效|已被\s*LC-00[13]\s*替代|已于[^。；]*失效|已失效)",
+        r"原\s*(?:HR-001|AT-002)\s*(?:规定为|原规定|第\s*[0-9.]+\s*条)",
+        r"(?:承继自|自)\s*(?:原\s*)?(?:HR-001|AT-002)\s*第\s*[0-9.]+\s*条",
+        r"(?:本次修订未改变[^。；\n]*与\s*(?:原\s*)?(?:HR-001|AT-002)\s*一致|其余条款与\s*(?:原\s*)?(?:HR-001|AT-002)\s*一致)",
+        r"(?:不得引用|不得据此将已失效的|历史引用|历史修订对象|拟修订)\s*(?:原\s*)?(?:HR-001|AT-002)",
+    ]
+    if is_historical_notice:
+        allowed_patterns.extend([
+            r"(?:当时有效|当时适用)的\s*(?:HR-001|AT-002)",
+            r"对\s*(?:HR-001|AT-002)\s*的引用仅反映",
+            r"已失效的\s*(?:HR-001|AT-002)",
+            r"引用的历史(?:请假|补卡)?制度\s*(?:HR-001|AT-002)",
+        ])
+
+    if not any(re.search(p, line) for p in allowed_patterns):
+        errs.append(f"{doc_id}: 未明确标注为历史追溯或替代关系的失效制度引用「{line.strip()[:60]}」")
+    return errs
+
+
+def validate_stale_normative_refs(manifest, texts):
+    problems = []
+    for m in manifest:
+        did = m["doc_id"]
+        if m["status"] != "current":
+            continue
+        is_hist_notice = (m.get("source_type") == "simulated-notice" and m.get("effective_date", "") < SUPERSEDED_CURRENT_CUTOFF)
+        doc_text = texts[did]
+        for ln_no, line in enumerate(doc_text.splitlines(), 1):
+            for err in check_stale_normative_line(did, line, is_historical_notice=is_hist_notice):
+                problems.append(f"{did}:{ln_no} {err}")
+
+        for r in m.get("related_docs", []):
+            if r in ("HR-001", "AT-002"):
+                if not is_hist_notice:
+                    if r not in m.get("supersedes", []):
+                        problems.append(f"{did} manifest.related_docs 仍含未标记替代的失效引用 {r}")
+                else:
+                    if "时效与适用边界说明" not in doc_text or SUPERSEDED_CURRENT_CUTOFF not in doc_text:
+                        problems.append(f"{did} 历史通知 manifest.related_docs 含 {r} 但正文缺少时效与适用边界说明或 {SUPERSEDED_CURRENT_CUTOFF} 切换边界")
+    return problems
+
+
+def run_stale_ref_regression_tests(manifest, texts):
+    line_cases = [
+        ("pass_historical_comparison", "LC-001", "2.1 事假：须提前 2 个工作日（原 HR-001 规定为至少提前 1 个工作日）。", False, True),
+        ("pass_supersession_statement", "LC-003", "1.1 本修订版替代 AT-002，原 AT-002 自同日起失效。", False, True),
+        ("pass_current_LC001_LC003", "AT-001", "当前请假按现行 LC-001 执行，补卡按现行 LC-003 执行。", False, True),
+        ("pass_parenthetical_supersession", "AT-001", "7.1 员工可按现行 LC-003（替代原 AT-002）申请补卡。", False, True),
+        ("pass_inheritance_clause", "LC-003", "2.4 术语说明（V0.2 语料修订补记，自 AT-002 第 2.2 条承继，继续有效）：两者同义。", False, True),
+        ("fail_current_normative_HR001", "HR-002", "请假审批按 HR-001《请假管理制度》执行。", False, False),
+        ("fail_current_normative_AT002", "AT-006", "忘打卡员工按 AT-002《补卡管理办法》办理补卡手续。", False, False),
+        ("fail_mixed_history_tag_masking_HR001", "HR-004", "当前审批仍按 HR-001 执行（历史版本）。", False, False),
+        ("fail_mixed_original_tag_masking_AT002", "AT-001", "现行补卡规则依据原版 AT-002 执行。", False, False),
+        ("fail_mixed_revision_note_masking_HR001", "LC-001", "修订说明：请假流程目前仍按 HR-001 办理。", False, False),
+        ("fail_unqualified_related_docs_line", "NT-006", "- 相关制度引用：AT-001《考勤管理制度》、HR-001《请假管理制度》。", False, False),
+        ("pass_historical_notice_past_scoped", "NT-002", "1. 2026 年春节期间请假按当时适用的 HR-001《请假管理制度》执行（自 2026-11-15 起已被 LC-001 替代）。", True, True),
+        ("fail_historical_notice_current_masking", "NT-002", "当前审批仍按 HR-001 执行（历史版本）。", True, False),
+    ]
+    results = []
+    failures = []
+    for name, did, line, is_hn, expected_pass in line_cases:
+        errs = check_stale_normative_line(did, line, is_historical_notice=is_hn)
+        actual_pass = (len(errs) == 0)
+        ok = (actual_pass == expected_pass)
+        results.append({
+            "case": name,
+            "expected": "pass" if expected_pass else "fail",
+            "actual": "pass" if actual_pass else "fail",
+            "ok": ok,
+            "errors": errs,
+        })
+        if not ok:
+            failures.append(f"{name}: expected={'pass' if expected_pass else 'fail'}, actual={'pass' if actual_pass else 'fail'}")
+
+    # Manifest related_docs negative tests (mutated HR-004 and AT-006)
+    for name, target_did, bad_ref in (
+        ("fail_manifest_related_docs_HR001", "HR-004", "HR-001"),
+        ("fail_manifest_related_docs_AT002", "AT-006", "AT-002"),
+    ):
+        mut_manifest = []
+        for m in manifest:
+            m_copy = dict(m)
+            if m_copy["doc_id"] == target_did:
+                m_copy["related_docs"] = list(m_copy.get("related_docs", [])) + [bad_ref]
+            mut_manifest.append(m_copy)
+        m_errs = [e for e in validate_stale_normative_refs(mut_manifest, texts) if target_did in e and "related_docs" in e]
+        actual_pass = (len(m_errs) == 0)
+        ok = (actual_pass is False)
+        results.append({
+            "case": name,
+            "expected": "fail",
+            "actual": "pass" if actual_pass else "fail",
+            "ok": ok,
+            "errors": m_errs,
+        })
+        if not ok:
+            failures.append(f"{name}: expected=fail, actual={'pass' if actual_pass else 'fail'}")
+
+    return results, failures
+
+
 def main():
     out_path = None
     if "--output" in sys.argv:
         out_path = Path(sys.argv[sys.argv.index("--output") + 1])
+    dump_reg_dir = None
+    if "--dump-regression-dir" in sys.argv:
+        dump_reg_dir = Path(sys.argv[sys.argv.index("--dump-regression-dir") + 1])
 
     manifest = load_jsonl(BASE / "metadata/manifest.jsonl")
     registry = load_jsonl(BASE / "evidence/evidence_registry.jsonl")
@@ -259,41 +563,17 @@ def main():
           "pass" if not noans_problems else "fail",
           "3 道无答案题均有明确拒答原因" if not noans_problems else f"缺失：{noans_problems}")
 
-    # ---- 11. 正式规则一致性抽查（P1-01：以现行 LC-001 为准） ----
-    def check_lc001_five_states(doc_text):
-        m_sec = re.search(r"## 4\. 请假状态管理\s*(.+?)(?=\n## |\Z)", doc_text, flags=re.S)
-        if not m_sec:
-            return ["LC-001 缺少「## 4. 请假状态管理」章节"]
-        sec = m_sec.group(1)
-        errs = []
-        required_pairs = [
-            ("DRAFT", "草稿"),
-            ("PENDING", "待审批"),
-            ("APPROVED", "已批准"),
-            ("REJECTED", "已驳回"),
-            ("WITHDRAWN", "已撤回"),
-        ]
-        for code, cn in required_pairs:
-            if f"{code}（{cn}）" not in sec:
-                errs.append(f"LC-001 §4 缺少状态定义：{code}（{cn}）")
-        if "不增设第六态" not in sec:
-            errs.append("LC-001 §4 缺少「不增设第六态」约束")
-        return errs
-
+    # ---- 11. 正式规则一致性抽查（R1-01：以现行 LC-001 §4 为唯一现行规范依据） ----
     lc001_doc = (BASE / "corpus/lifecycle/LC-001.md").read_text(encoding="utf-8")
-    five_errs = check_lc001_five_states(lc001_doc)
-    check("formal-five-states", "D-009 五态与禁增第六态出现在现行 LC-001 §4",
+    five_errs = validate_lc001_five_states(lc001_doc)
+    check("formal-five-states", "D-009 五态与禁增第六态精确出现在现行 LC-001 §4",
           "pass" if not five_errs else "fail",
-          "LC-001 §4 完整包含 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 及不增设第六态" if not five_errs else "; ".join(five_errs))
+          "LC-001 §4 解析状态集合精确等于 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 且含不增设第六态" if not five_errs else "; ".join(five_errs))
 
-    reg_failures = []
-    for token in ("DRAFT（草稿）", "PENDING（待审批）", "APPROVED（已批准）", "REJECTED（已驳回）", "WITHDRAWN（已撤回）", "不增设第六态"):
-        mutated = lc001_doc.replace(token, "[REMOVED]")
-        if not check_lc001_five_states(mutated):
-            reg_failures.append(f"移除 {token} 未触发失败")
-    check("formal-five-states-regression", "P1-01 五态验证器负向回归自测（6 项破坏用例均应检出）",
-          "pass" if not reg_failures else "fail",
-          "6 项破坏用例全部被 check_lc001_five_states 检出" if not reg_failures else "; ".join(reg_failures))
+    five_reg_results, five_reg_failures = run_five_states_regression_tests(lc001_doc)
+    check("formal-five-states-regression", "R1-01 五态验证器负向回归自测（13 项用例含新增第六态/删除/重复/译名不匹配/非误报）",
+          "pass" if not five_reg_failures else "fail",
+          f"{len(five_reg_results)}/{len(five_reg_results)} 用例全部符合预期" if not five_reg_failures else "; ".join(five_reg_failures))
     at001 = (BASE / "corpus/attendance/AT-001.md").read_text(encoding="utf-8")
     check("formal-work-hours", "D-010 上下班时间 09:00/17:30 出现在 AT-001",
           "pass" if "09:00 上班" in at001 and "17:30 下班" in at001 else "fail", "")
@@ -357,7 +637,7 @@ def main():
         if q.get("principal_role") not in ("employee", "manager", "hr", "admin"):
             principal_problems.append(f"{q['question_id']} principal_role 非法：{q.get('principal_role')}")
         if q.get("principal_role") == "admin":
-            principal_problems.append(f"{q['question_id']} 不得以 admin 为提问主体（admin 无内容读取权）")
+            principal_problems.append(f"{q['question_id']} 不得以 admin 为提问主体（候选实验访问矩阵约定 admin 不参与内容问答）")
         if q.get("query_type") not in ("current", "historical-point", "version-transition", "refusal"):
             principal_problems.append(f"{q['question_id']} query_type 非法：{q.get('query_type')}")
         if not valid_date(q.get("as_of")):
@@ -773,30 +1053,88 @@ def main():
           "pass" if not f06_manifest_problems else "fail",
           "NT-003 与 NT-006 的 manifest 及索引一致" if not f06_manifest_problems else "; ".join(f06_manifest_problems))
 
-    # ---- 34. P1-02: 现行制度不得将已失效制度作为规范性依据 ----
-    # 排除已失效/撤回文档（HR-001/AT-002/LC-002）与替代生效日（2026-11-15）之前的历史通知（NT-001/NT-002/NT-004/NT-008）
-    hist_exempt_docs = {"HR-001", "AT-002", "LC-002", "NT-001", "NT-002", "NT-004", "NT-008"}
-    hist_markers = ("原 HR-001", "原 AT-002", "替代 HR-001", "替代 AT-002", "自 HR-001", "自 AT-002", "替代的原制度", "历史版本", "原版", "修订说明", "其余条款与 AT-002 一致")
-    stale_norm_problems = []
-    for m in manifest:
-        did = m["doc_id"]
-        if did in hist_exempt_docs or m["status"] != "current":
-            continue
-        for ln_no, line in enumerate(texts[did].splitlines(), 1):
-            if "HR-001" in line or "AT-002" in line:
-                if not any(mk in line for mk in hist_markers):
-                    stale_norm_problems.append(f"{did}:{ln_no}:{line.strip()[:60]}")
-        for r in m.get("related_docs", []):
-            if r in ("HR-001", "AT-002") and r not in m.get("supersedes", []):
-                stale_norm_problems.append(f"{did} manifest.related_docs 仍含未标记替代的失效引用 {r}")
-    check("no-stale-normative-refs", "P1-02 现行制度无失效规范性引用（HR-001/AT-002 仅限历史或替代说明）",
+    # ---- 34. R1-02: 现行制度与历史通知失效规范性引用检查 ----
+    stale_norm_problems = validate_stale_normative_refs(manifest, texts)
+    check("no-stale-normative-refs", "R1-02 现行制度与历史通知无失效规范性引用（历史标记不能掩盖错误现行引用）",
           "pass" if not stale_norm_problems else "fail",
-          "全部现行制度已切换至 LC-001/LC-003，无失效规范性引用" if not stale_norm_problems else f"发现 {len(stale_norm_problems)} 处：{'; '.join(stale_norm_problems[:5])}")
+          "全部现行制度及历史通知边界均符合规范，无失效规范性引用" if not stale_norm_problems else f"发现 {len(stale_norm_problems)} 处：{'; '.join(stale_norm_problems[:5])}")
+
+    stale_reg_results, stale_reg_failures = run_stale_ref_regression_tests(manifest, texts)
+    check("stale-normative-refs-regression", "R1-02 失效规范性引用负向回归自测（15 项用例含历史标记掩盖与 Manifest 检查）",
+          "pass" if not stale_reg_failures else "fail",
+          f"{len(stale_reg_results)}/{len(stale_reg_results)} 用例全部符合预期" if not stale_reg_failures else "; ".join(stale_reg_failures))
+
+    # ---- 35. R1-03 & R1-08: 历史通知时效边界与 NT-001 加班引用检查 ----
+    nt_boundary_problems = []
+    nt001_t = texts["NT-001"]
+    if "HR-001" in nt001_t or "AT-004" not in nt001_t:
+        nt_boundary_problems.append("NT-001 加班引用未从 HR-001 修正为 AT-004")
+    if "AT-004" not in by_id["NT-001"].get("related_docs", []) or "HR-001" in by_id["NT-001"].get("related_docs", []):
+        nt_boundary_problems.append("NT-001 manifest.related_docs 未同步为 AT-004")
+    for nt_id in ("NT-001", "NT-002", "NT-004", "NT-008"):
+        nt_m = by_id[nt_id]
+        nt_t = texts[nt_id]
+        if nt_m["status"] != "current" or nt_m["expiry_date"] is not None:
+            nt_boundary_problems.append(f"{nt_id} manifest status/expiry_date 擅自改变（{nt_m['status']}/{nt_m['expiry_date']}）")
+        if "时效与适用边界说明" not in nt_t:
+            nt_boundary_problems.append(f"{nt_id} 缺少「时效与适用边界说明」")
+        if nt_id in ("NT-002", "NT-004", "NT-008") and ("2026-11-15" not in nt_t or "LC-001" not in nt_t):
+            nt_boundary_problems.append(f"{nt_id} 缺少 2026-11-15 / LC-001 切换边界说明")
+    check("historical-notice-temporal-boundary", "R1-03/R1-08 历史通知时效适用边界与 NT-001 加班引用修正",
+          "pass" if not nt_boundary_problems else "fail",
+          "NT-001 已修正引用 AT-004，NT-001/002/004/008 均已明确时效适用边界且未编造 expiry_date" if not nt_boundary_problems else "; ".join(nt_boundary_problems))
+
+    # ---- 36. R1-04/05/06/07/09: 文档长度统计与配套文档同步检查 ----
+    sync_problems = []
+    total_chars = sum(lens.values())
+    min_id = min(lens, key=lens.get)
+    max_id = max(lens, key=lens.get)
+    val_rep_text = (BASE / "reports/DATASET_VALIDATION_REPORT.md").read_text(encoding="utf-8")
+    design_text = (BASE / "reports/DATASET_DESIGN.md").read_text(encoding="utf-8")
+    for label, doc_body in (("DATASET_VALIDATION_REPORT.md", val_rep_text), ("DATASET_DESIGN.md", design_text), ("DOCUMENT_INDEX.md", idx_text)):
+        if f"{total_chars:,}" not in doc_body and str(total_chars) not in doc_body:
+            sync_problems.append(f"{label} 总字符数未同步为 {total_chars}")
+        if label != "DOCUMENT_INDEX.md":
+            if f"{lens[min_id]}" not in doc_body or min_id not in doc_body:
+                sync_problems.append(f"{label} 最短文档未同步为 {min_id}({lens[min_id]})")
+            if f"{lens[max_id]:,}" not in doc_body and str(lens[max_id]) not in doc_body:
+                sync_problems.append(f"{label} 最长文档未同步为 {max_id}({lens[max_id]})")
+    if "43 条" not in design_text or "42 条" in design_text:
+        sync_problems.append("DATASET_DESIGN.md 证据条数未同步为 43 条")
+    if "HR-001 的五态清单" in cov_text or "LC-001 §4" not in cov_text:
+        sync_problems.append("DEV_SET_COVERAGE.md 五态依据未统一为 LC-001 §4")
+    check("doc-stats-sync", "R1-04/06/07 文档长度统计与配套文档同步校验",
+          "pass" if not sync_problems else "fail",
+          f"总字符 {total_chars}、最短 {min_id}({lens[min_id]})、最长 {max_id}({lens[max_id]})、分布 {buckets} 与配套文档一致" if not sync_problems else "; ".join(sync_problems))
+
+    if dump_reg_dir:
+        dump_reg_dir.mkdir(parents=True, exist_ok=True)
+        five_lines = [
+            f"# R1-01 Five-States Negative Regression Results ({len(five_reg_results)} cases)",
+            f"Summary: {sum(1 for r in five_reg_results if r['ok'])}/{len(five_reg_results)} matched expected",
+            "",
+        ]
+        for r in five_reg_results:
+            five_lines.append(f"[{'OK' if r['ok'] else 'FAIL'}] {r['case']} | expected={r['expected']} | actual={r['actual']}")
+            for e in r["errors"]:
+                five_lines.append(f"    -> {e}")
+        (dump_reg_dir / "five-states-regression.txt").write_bytes(("\n".join(five_lines) + "\n").encode("utf-8"))
+
+        stale_lines = [
+            f"# R1-02 Stale Normative Reference Negative Regression Results ({len(stale_reg_results)} cases)",
+            f"Summary: {sum(1 for r in stale_reg_results if r['ok'])}/{len(stale_reg_results)} matched expected",
+            "",
+        ]
+        for r in stale_reg_results:
+            stale_lines.append(f"[{'OK' if r['ok'] else 'FAIL'}] {r['case']} | expected={r['expected']} | actual={r['actual']}")
+            for e in r["errors"]:
+                stale_lines.append(f"    -> {e}")
+        (dump_reg_dir / "stale-refs-regression.txt").write_bytes(("\n".join(stale_lines) + "\n").encode("utf-8"))
 
     fails = [c for c in CHECKS if c["status"] == "fail"]
     warns = [c for c in CHECKS if c["status"] == "warn"]
     result = {
-        "dataset": "OA-KB-Eval V0.3",
+        "dataset": "OA-KB-Eval V0.3-R2",
         "total_checks": len(CHECKS),
         "passed": sum(1 for c in CHECKS if c["status"] == "pass"),
         "failed": len(fails),
@@ -805,7 +1143,7 @@ def main():
     }
     if out_path:
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        out_path.write_bytes(json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8"))
         print(f"\n结果已写入：{out_path}")
     print(f"\n合计 {len(CHECKS)} 项检查：通过 {result['passed']}，失败 {result['failed']}，警告 {result['warnings']}")
     sys.exit(1 if fails else 0)
