@@ -150,3 +150,16 @@ ScopeReviewEvent 增加 scope_version_id，且对每个 scope_version_id 最多�
 ### 1.1.1 WikiBuild 候选产物
 
 WikiBuild 持有候选生成内容的 artifact_ref、validation/review 结果和 workflow status。候选产物在 API-07 成功前不作为 WikiContribution 或 SourceTopicMapping 对外服务。API-07 成功后才把候选产物转换为当前 generation 的发布输出记录；TopicGeneration.active_build_id 是唯一服务指针。
+
+
+## 7. TopicMappingManifest 与双输入快照（R07-P1-01 补充）
+
+新增 TopicMappingManifest JCS v1，按 topic_key 唯一定位，字段为 schema_version、topic_key、topic_mapping_version、source_topic_mappings。source_topic_mappings 当前有效成员每项固定包含 mapping_id、logical_document_id、document_version_id、mapping_version；不含 workflow status。成员/绑定变化时 topic_mapping_version 恰递增一次并重算 topic_mapping_hash。
+
+SourceTopicMapping 是 TopicMappingManifest 的权威映射成员，不是 Wiki 发布输出。其新增、删除或绑定变化必须通过 topic_key 反向索引失效该主题候选 Build 与 TopicGeneration。
+
+BuildSourceSnapshot 升级为 build-source-snapshot-jcs-v3，增加 topic_mapping_snapshot（topic_key、topic_mapping_version、topic_mapping_hash），并保留 source_mapping_snapshots 和不可变 sources。sources 必须与当前 TopicMappingManifest 的有效成员集合完全对应。
+
+BuildSourceRef 是按 logical_document_id 和 topic_key 可反向枚举的派生索引，必须与 snapshot.sources 一一对应；其索引状态不进入任一输入 manifest hash。
+
+WikiContribution 仍是 API-07 发布输出。Build 创建/验证/审核/ready/active、BuildSourceRef 索引状态和 WikiContribution 发布不改变 source_mapping_version/hash 或 topic_mapping_version/hash。
