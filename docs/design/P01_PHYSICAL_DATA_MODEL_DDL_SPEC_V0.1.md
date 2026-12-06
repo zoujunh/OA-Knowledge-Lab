@@ -96,6 +96,11 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 ### 2.4 删除与更新策略
 
+- `principal_mapping_guard` 与 `principal_mapping_domain` 虽分别承担锁保护和当前映射域状态，但其 mapping_version/hash 必须在同一权威事务保持一致；任何不一致均 fail closed。
+- `policy_guard` 当前 policy_version/hash 必须与对应 `policy_version` / `policy_definition` 当前记录一致；不得使用旧缓存策略继续授权。
+- CapabilityDecision / CapabilityGrant 是从 AccessScopeBinding、PolicyBinding、PolicyVersion/PolicyDefinition 和当前 Principal 映射派生的只读判定结果；**不建立独立可变 capability_grant 权威表**。
+
+
 - Raw DocumentVersion、DocumentReview、ClaimInventory、Attestation、AmendmentScope、ScopeReviewEvent、BuildSourceSnapshot、PublicationEvent、AuditEvent、IdempotencyAttempt 等不可变记录不得物理覆盖或删除。
 - 需要撤回、替代、退休时使用冻结状态/版本语义；不使用级联删除历史。
 - 外键默认 \`ON DELETE RESTRICT\`，不采用 \`ON DELETE CASCADE\` 清除业务历史。
@@ -284,6 +289,8 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 ### 5.1 DocumentVersion 与 DocumentRelation
 
+**审核/发布职责分离（L-008）**：DocumentReview.reviewer_principal_id 与目标 DocumentVersion.creator_principal_id 必须不同；发布者也必须不同于 creator；reviewer 可以等于 publisher。该规则由同一权威事务中的服务端 Principal 校验，不能只依赖前端或审计日志。
+
 **DocumentVersion**
 
 - PK：\`document_version_id\`。
@@ -317,6 +324,8 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - claim_inventory_claim 的 claim 区间必须落在对应 section 区间内；claim_key 仅在精确 DocumentVersion/SectionVersion 范围内唯一。
 
 ### 5.3 AmendmentScope / ScopeReviewEvent
+
+- ScopeReviewEvent.reviewer_principal_id 必须不同于目标 DocumentVersion.creator_principal_id；reviewer 可等于 publisher，遵守 L-008。
 
 - \`amendment_scope\` 每个 scope_version_id 对应一个不可变根对象。
 - \`amendment_scope_entry\` 保存逐 Claim disposition；source/target 不适用字段必须显式 null。
@@ -430,11 +439,11 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - ApprovedScenario(scenario_id, version)；
 - QueryRun(query_run_id)；
 - RetrievalCandidate(query_run_id, rank)；
-- EvidenceUse(query_run_id, evidence_id)；
+- EvidenceUse(evidence_use_id)；另建普通索引 (query_run_id, evidence_id)，不擅自限制同一证据多次使用；
 - IdempotencyRecord(principal_id, operation, idempotency_key)；
 - IdempotencyAttempt(idempotency_record_id, attempt_id)；
 - PublicationEvent(topic_key, publication_generation)；
-- Attempt outcome AuditEvent(idempotency_record_id, attempt_id)。
+- Attempt outcome AuditEvent：仅对 event_kind=attempt_outcome 的行建立条件唯一键 (idempotency_record_id, attempt_id)；其他 AuditEvent 不受该唯一性限制。MySQL 可用两个生成列（非 outcome 行返回 NULL）实现条件唯一。
 
 ### 6.3 查询索引候选
 
@@ -757,7 +766,6 @@ CREATE TABLE build_source_snapshot (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_bin;
 
 CREATE TABLE build_source_snapshot_entry (
-  snapshot_entry_id VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
   build_id VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
   mapping_id VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
   mapping_version BIGINT UNSIGNED NOT NULL,
@@ -778,8 +786,7 @@ CREATE TABLE build_source_snapshot_entry (
   withdrawal_event_at DATETIME(6) NULL,
   relation_scope_refs_jcs MEDIUMBLOB NOT NULL,
   snapshot_entry_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  PRIMARY KEY (snapshot_entry_id),
-  UNIQUE KEY uk_snapshot_mapping (build_id, mapping_id),
+  PRIMARY KEY (build_id, mapping_id),
   UNIQUE KEY uk_snapshot_doc_version (build_id, document_version_id),
   KEY idx_snapshot_logical_document (logical_document_id, build_id),
   CONSTRAINT fk_snapshot_entry_root FOREIGN KEY (build_id)
@@ -870,7 +877,7 @@ CREATE TABLE idempotency_attempt (
 | WP02-O03 | 原始字节与 canonical text 的存储介质 | opaque storage key + 独立内容存储适配器 | 待 WP-06 资源、备份、权限评估；未授权安装/创建存储 |
 | WP02-O04 | MySQL 精确版本、collation、隔离级别、锁超时、驱动 | MySQL 8.x / InnoDB 候选 | WP-06 重新只读核验；未最终选型 |
 | WP02-O05 | Float32 vector_format、endianness、dimension、归一化 | Float32 BLOB 候选 | WP-05 评估；不得先定模型或维度 |
-| WP02-O06 | Idempotency 最大 attempt 次数、lease duration、退避 | 配置化候选参数 | 逻辑状态机冻结；具体参数待 WP-03/WP-05? 及负责人决定 |
+| WP02-O06 | Idempotency 最大 attempt 次数、lease duration、退避 | 配置化候选参数 | 逻辑状态机冻结；具体参数待 WP-03 / WP-08 补齐测试与错误语义后提交负责人决定 |
 | WP02-O07 | 56 张物理表是否需要合并/拆分 | 当前按不可变实体和子集合归一化 | 候选数量，不冻结；需 03 审查实现复杂度 |
 | WP02-O08 | 外键循环指针与 MySQL DDL 创建顺序 | 建表后 ALTER TABLE 加复合 FK | 待独立 SQL 静态审查；MySQL 不支持 DEFERRABLE |
 | WP02-O09 | source_topic_mapping 的历史版本留存方式 | 当前成员表 + TopicMappingManifest 历史 JCS snapshot | 待确认删除/重绑审计是否足够；不得复用 mapping_id |
