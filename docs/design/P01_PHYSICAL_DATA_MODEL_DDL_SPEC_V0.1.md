@@ -96,6 +96,10 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 ### 2.4 删除与更新策略
 
+- `access_scope_member` 是 AccessScope 的物理子项，不是新的独立锁排序实体；其增删改只能在对应 PolicyGuard 排他保护下完成，并与 ACLVersion / PolicyBinding / 来源投影的更新处于同一权威事务。
+- `principal_membership` 是 PrincipalMappingDomain 的物理子项；其增删改只能在 PrincipalMappingGuard 排他保护下完成，并与 PrincipalMappingDependency 及受影响 LogicalDocument / TopicGeneration 的更新处于同一权威事务。
+- 其他无独立锁层的子项（ClaimInventory sections/claims、AmendmentScope entries/evidence refs、WikiContribution relation refs）必须在其父逻辑实体已按冻结锁序取得锁后写入，不得自行创建反向锁序。
+
 - `principal_mapping_guard` 与 `principal_mapping_domain` 虽分别承担锁保护和当前映射域状态，但其 mapping_version/hash 必须在同一权威事务保持一致；任何不一致均 fail closed。
 - `policy_guard` 当前 policy_version/hash 必须与对应 `policy_version` / `policy_definition` 当前记录一致；不得使用旧缓存策略继续授权。
 - CapabilityDecision / CapabilityGrant 是从 AccessScopeBinding、PolicyBinding、PolicyVersion/PolicyDefinition 和当前 Principal 映射派生的只读判定结果；**不建立独立可变 capability_grant 权威表**。
@@ -113,7 +117,7 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 ### 3.1 JCS 字节必须单独保存
 
-以下哈希对象的权威 hash 必须对 RFC 8785 JCS + UTF-8 无 BOM 的规范化字节计算。候选物理存储使用 BLOB 保存确切字节，不使用 MySQL JSON 字段的内部存储或重新序列化结果作为 hash 输入：
+以下哈希对象的权威 hash 必须对 RFC 8785 JCS + UTF-8 无 BOM 的规范化字节计算。ACLVersion 也应保存其 ACL 快照的规范化字节（候选字段 acl_snapshot_jcs_bytes），使 acl_hash 可复核。候选物理存储使用 BLOB 保存确切字节，不使用 MySQL JSON 字段的内部存储或重新序列化结果作为 hash 输入：
 
 - SourceMappingManifest v3；
 - TopicMappingManifest v1；
@@ -177,6 +181,8 @@ L-007 要求原始字节与规范化文本分别保存、分别计算 SHA-256，
 - EvidenceAnchor 的 quote_text 属于受限正文数据，必须经过正文 capability 校验；不能因其位于元数据表就默认可读。
 
 ### 3.6 Embedding 向量
+
+ChunkRecord 物理表只保存来源身份、章节/字符坐标、chunker_version、token_count 和 chunk_content_hash。chunk_text 属于可重建派生索引内容，优先由 Lucene/Dense 索引或原始 canonical 内容提供；不将它作为新的权威逻辑字段。若 MVP 为性能增加数据库缓存，必须标记为派生缓存、受正文权限保护且可删除重建。
 
 R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、dtype、字节序、归一化和 tokenizer 尚未批准，归 WP-05。候选字段：
 
@@ -259,7 +265,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 41 | `chunk_record` | ChunkRecord | PK `chunk_id` | source_type、source_version_ref、document_version_id/wiki_build_id、section_version_id、start_cp/end_cp、canonical hash、chunker_version、token_count、chunk_text、content_hash |
+| 41 | `chunk_record` | ChunkRecord | PK `chunk_id` | source_type、source_version_ref、document_version_id/wiki_build_id、section_version_id、start_cp/end_cp、canonical hash、chunker_version、token_count、chunk_content_hash；不将 chunk_text 作为权威业务字段 |
 | 42 | `model_artifact` | ModelArtifact | PK `model_ref`；UK `digest`（按批准模型标识策略） | provider、model_name、digest、quantization、dimension、tokenizer、query/document prefix、pooling、normalization |
 | 43 | `embedding_record` | EmbeddingRecord | PK `embedding_id`；UK (`chunk_id, model_ref`) | dimension、vector_format、normalization、vector_bytes、content_hash、vector_sha256 |
 | 44 | `experiment_config_version` | ExperimentConfigVersion | PK `config_version_id`；UK (`config_key, version`) | config_hash、config_jcs_bytes、created_at；不可变 |
@@ -754,7 +760,6 @@ CREATE TABLE build_source_snapshot (
   topic_key VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin NOT NULL,
   topic_mapping_version BIGINT UNSIGNED NOT NULL,
   topic_mapping_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  source_mapping_snapshots_jcs MEDIUMBLOB NOT NULL,
   build_source_snapshot_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   manifest_jcs_bytes MEDIUMBLOB NOT NULL,
   created_at DATETIME(6) NOT NULL,
