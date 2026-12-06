@@ -249,7 +249,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 | 33 | `wiki_page` | WikiPage / topic metadata | PK `wiki_page_id`；UK `topic_key` | title、access_scope_id、lifecycle_status |
 | 34 | `wiki_build` | WikiBuild | PK `build_id` | topic_key、captured_source_epoch、expected_publication_generation、expected_active_build_id、schema/prompt/model refs、as_of、source snapshot hash、policy/ACL/principal mapping snapshots、artifact_ref、output_hash、candidate index ref、workflow status |
 | 35 | `build_source_snapshot` | BuildSourceSnapshot v3 根 | PK `build_id` | schema_version、topic_key、topic mapping version/hash、source_mapping_snapshots、build_source_snapshot_hash、manifest_jcs_bytes |
-| 36 | `build_source_snapshot_entry` | BuildSourceSnapshot.sources | PK `snapshot_entry_id`；UK (`build_id, mapping_id`)；UK (`build_id, document_version_id`) | mapping identity、source_entry_key、source document/version、raw/canonical hash、normalization、ACL/policy/validity snapshot、relation_scope_refs、snapshot_entry_hash |
+| 36 | `build_source_snapshot_entry` | BuildSourceSnapshot.sources | PK (`build_id, mapping_id`)；UK (`build_id, document_version_id`) | mapping identity 即 source_entry_key；source document/version、raw/canonical hash、normalization、ACL/policy/validity snapshot、relation_scope_refs、snapshot_entry_hash |
 | 37 | `build_source_ref` | BuildSourceRef（派生反向索引） | PK (`build_id, mapping_id`) | mapping_version、source_entry_key、logical_document_id、document_version_id、topic_key、index_state；不作为权威完整性来源 |
 | 38 | `wiki_contribution` | WikiContribution | PK `contribution_id` | build、document version、logical document、topic、evidence、claim_key、contribution_type、status、relation_scope_refs |
 | 39 | `topic_generation` | TopicGeneration | PK `topic_key` | source_epoch、publication_generation、active_build_id、active_index_generation_id、availability_state、updated_at、invalid_reason |
@@ -269,7 +269,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 | 48 | `experiment_run` | ExperimentRun | PK `run_id` | experiment_group、dataset_release_id、code_commit、config_hash/version、model_ref、prompt_hash、as_of、principal/mapping version、started_at、status |
 | 49 | `query_run` | QueryRun | PK `query_run_id` | run/input refs、query_mode、as_of/as_of_source、approved scenario、config version、principal/mapping version、generation snapshots、final revalidation、result/failure、query_hash、started/completed、latency |
 | 50 | `retrieval_candidate` | RetrievalCandidate | PK `candidate_id`；UK (`query_run_id, rank`) | source_type、chunk_id、score、generation、selected |
-| 51 | `evidence_use` | EvidenceUse | PK `evidence_use_id`；UK (`query_run_id, evidence_id`) | query_run、evidence、included_in_prompt、citation_emitted、validation_status |
+| 51 | `evidence_use` | EvidenceUse | PK `evidence_use_id`；INDEX (`query_run_id, evidence_id`) | query_run、evidence、included_in_prompt、citation_emitted、validation_status；不预设同一证据在一次 QueryRun 中只能出现一条使用记录 |
 
 ### 4.6 幂等、发布、审计与事务外发
 
@@ -278,7 +278,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 | 52 | `idempotency_record` | IdempotencyRecord | PK `idempotency_record_id`；UK (`principal_id, operation, idempotency_key`) | request_hash、status、current_attempt_id、attempt_count、lease_expires_at、result_ref、failure_code、created_at/updated_at |
 | 53 | `idempotency_attempt` | IdempotencyAttempt | PK `attempt_id`；UK (`idempotency_record_id, attempt_id`) | attempt_status、started_at/finished_at、outcome_code、outcome_audit_event_id、replay_safe |
 | 54 | `publication_event` | PublicationEvent | PK `publication_event_id`；UK (`topic_key, publication_generation`) | old/new generation、build/index ID、source_epoch、actor、request_id、event time、result hash |
-| 55 | `audit_event` | AuditEvent | PK `event_id`；UK (`idempotency_record_id, attempt_id`)（Attempt outcome 事件） | actor、action、target、request_id、before/after hash、result、occurred_at、trace_id；禁止正文/Gold |
+| 55 | `audit_event` | AuditEvent | PK `event_id`；Attempt outcome 事件采用条件唯一键 | actor、action、target、request_id、before/after hash、result、occurred_at、trace_id；禁止正文/Gold |
 | 56 | `transactional_outbox` | Transactional Outbox（技术支撑表） | PK `outbox_event_id`；UK `event_key` | event_type、aggregate_ref、payload bytes/hash、created_at、delivery_status、attempt_count、next_attempt_at、delivered_at |
 
 **候选规模：56 张物理表。** 这是为了表达当前逻辑实体、不可变子项、反向索引和审计而得到的归一化候选数量，不是负责人批准的最终表数量。任何合并/拆分需在 P01-04 整体审查前说明语义保持方式。
