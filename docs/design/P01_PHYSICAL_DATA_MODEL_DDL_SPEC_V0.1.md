@@ -164,7 +164,7 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 ### 3.4 BuildSourceSnapshot v3
 
 - `build_source_snapshot` 为不可变根记录，捕获 topic_mapping_snapshot、source_mapping_snapshots、sources 和根 hash。
-- `build_source_snapshot_entry` 按 mapping_id 一一保存来源项；`source_entry_key=mapping_id\)。
+- `build_source_snapshot_entry` 按 mapping_id 一一保存来源项；`source_entry_key=mapping_id )。
 - 每个 entry 必须记录 mapping_id、mapping_version、logical_document_id、document_version_id、原始/规范化 hash、normalization_version、权限/有效期快照、relation_scope_refs 和 snapshot_entry_hash。
 - 同一 topic 的 document_version_id 不得重复。
 - `build_source_ref` 是派生反向索引；必须与 Snapshot.sources 按 mapping_id 双向核对；不能作为 Build 集合完整性的唯一权威。
@@ -193,7 +193,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - `vector_sha256`；
 - `model_ref`、`chunk_id`、`content_hash`。
 
-向量长度必须等于 `dimension * 4\) bytes（仅在 float32 候选被批准后）；NaN、Infinity、全零或维度不符向量拒绝入库。不得在 WP-02 将 float32-le、模型维度或模型版本写成最终冻结选型。
+向量长度必须等于 `dimension × 4 bytes（仅在 float32 候选被批准后）；NaN、Infinity、全零或维度不符向量拒绝入库。不得在 WP-02 将 float32-le、模型维度或模型版本写成最终冻结选型。
 
 ---
 
@@ -220,7 +220,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 | 8 | `access_scope` | AccessScope | PK `access_scope_id` | policy_domain_key、role_mode、department_mode、metadata_visibility、body_visibility、policy_version |
 | 9 | `access_scope_member` | AccessScope allow-set 子项 | PK (`access_scope_id, dimension, member_key`) | 将 role_allow_set / department_allow_set 规范化；空集合 DENY，显式 UNRESTRICTED 由 mode 表达 |
 | 10 | `access_scope_binding` | AccessScopeBinding | PK `binding_id` | logical_document_id、access_scope_id、policy_domain_key、binding_version、status、created_at/changed_at |
-| 11 | `acl_version` | ACLVersion | PK `acl_version_id\)；UK (`logical_document_id, acl_version`) | logical_document_id、access_scope_id、acl_hash、policy_version/hash、created_at；不可变权限快照 |
+| 11 | `acl_version` | ACLVersion | PK `acl_version_id )；UK (`logical_document_id, acl_version`) | logical_document_id、access_scope_id、acl_hash、acl_snapshot_jcs_bytes、policy_version/hash、created_at；不可变权限快照 |
 | 12 | `policy_guard` | PolicyGuard | PK `policy_domain_key` | 当前 policy_version/hash、updated_at；稳定锁行 |
 | 13 | `policy_version` | PolicyVersion | PK (`policy_domain_key, policy_version`) | policy_hash、created_at、created_by；版本历史 |
 | 14 | `policy_definition` | PolicyDefinition | PK (`policy_domain_key, policy_version`) | schema_version、definition_jcs_bytes、policy_hash；不可变规范化策略定义 |
