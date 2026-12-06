@@ -87,7 +87,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - 未授权：P02 业务代码开发、软件安装、系统环境变量修改、模型下载/运行、数据库连接/DDL/DML、外部/付费 API 请求、修改正式 OA 工程或数据库、修改 P01-02 冻结文件、修改 P01-03 V0.3/Gold/Manifest、合并 `main`。
 - WP-04 V0.2-R1 验收仅代表候选规格文档工作包交付被接受；D01A、D01B、D02、D03、D04、D05、D07A、D07B、D08 的具体候选方案仍待负责人逐项裁定，不得据此发放 capability。
 - WP-04 的 P04-A01～P04-A62 均为测试规格，状态全部 Not Run；本次验收不代表数据库、HTTP、并发或真实权限测试通过。
-- WP-05 当前仅有 V0.1 候选规格初稿；D-13 仅指定 Qwen3-Embedding-0.6B 为优先轻量可行性评估候选，不代表最终选型；BGE-M3 与 BGE-small-zh-v1.5 仍为对照/备选。
+- WP-05 V0.1 第一轮独立审查结论为 REVISE REQUIRED；V0.2 Candidate 已由 ChatGPT 定向修订并提交 PR #3，等待 Codex 独立审查；D-13 仅指定 Qwen3-Embedding-0.6B 为优先轻量可行性评估候选，不代表最终选型；BGE-M3 与 BGE-small-zh-v1.5 仍为对照/备选。
 - WP-05 未授权安装/下载/运行模型、调用 Ollama、外部/付费 API、数据库连接/DDL/DML、P02 代码开发或真实测试；所有模型/JCS 选择仍待独立审查和负责人批准。
 - WP-05 规格文件：V0.1 原件保留；V0.2 Candidate `docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md` 等待 Codex 独立审查及负责人裁定；当前 DRAFT / NOT APPROVED，测试 Not Run。
 - 负责人验收记录见 `docs/DECISIONS.md` L-013；独立复审报告见 `docs/reviews/WP-04_CHATGPT_INDEPENDENT_REVIEW_V0.2-R1.md`。
