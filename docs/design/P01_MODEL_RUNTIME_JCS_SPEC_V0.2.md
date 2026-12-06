@@ -21,7 +21,7 @@
 - 阅读已归档研究、冻结契约、数据模型和 API 实施矩阵；
 - 核对模型卡、官方运行时文档、Maven 元数据和开源实现源码；
 - 形成模型/运行时比较、接口契约、版本身份规则、JCS 候选库分析和测试规格；
-- 在 `docs/p01-04-implementation-spec` 分支提交 Markdown 规格。
+- 在 `docs/p01-04-implementation-spec` 及其基于该分支的独立修订/审查分支提交 Markdown 规格；通过 GitHub PR 交接，未经负责人授权不合并 main。
 
 本阶段禁止：
 - 下载模型、安装或升级 Ollama、运行模型推理；
