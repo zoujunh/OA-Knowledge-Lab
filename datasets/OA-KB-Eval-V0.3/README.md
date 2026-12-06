@@ -2,9 +2,9 @@
 
 **数据集名称：** OA-KB-Eval V0.3（候选实验数据集）
 **模拟企业：** 云帆科技有限公司（虚构的中小型企业）
-**数据集状态：** 候选版本，已完成 P01-03 针对 F01–F06 六项缺陷的全面修订并通过 43 项自动化检查；仍须 ChatGPT 独立审查及负责人批准后方可冻结。
-**编制 / 修订：** MUSE-003（V0.1/V0.2）；Antigravity Pro（P01-03 V0.3 修订）
-**编制日期：** 2026-12-04（V0.1）；2026-12-05（V0.2）；2026-12-06（V0.3 修订）
+**数据集状态：** 候选版本（`V0.3-R1` 独立审查整改版），已完成 P01-03 F01–F06 修订及 P1-01～P1-03、P2-01～P2-02 整改，并通过 45 项自动化检查；仍须 ChatGPT 独立复审及负责人批准后方可冻结。
+**编制 / 修订：** MUSE-003（历史输入版本 V0.1/V0.2）；Antigravity Pro（当前候选版本 V0.3 及 V0.3-R1 整改）
+**编制日期：** 2026-12-04（V0.1 历史版本）；2026-12-05（V0.2 历史输入版本）；2026-12-06（V0.3 / V0.3-R1 当前候选版本）
 **语料基准日（现行有效版本判定日）：** 2026-12-04
 
 ## 重要声明
@@ -18,8 +18,8 @@
 ## 目录结构
 
 ```text
-OA-KB-Eval-V0.2/
-├── README.md                          本文件
+OA-KB-Eval-V0.3/
+├── README.md                          本文件（当前候选版本 V0.3-R1）
 ├── corpus/                            原始模拟企业文档（40 份，只存放原始文档）
 │   ├── hr/            人事与请假制度 8 份
 │   ├── attendance/    考勤及补卡制度 8 份
@@ -45,19 +45,20 @@ OA-KB-Eval-V0.2/
     ├── BUSINESS_RULE_MAPPING.md       正式业务规则映射
     ├── DEV_SET_COVERAGE.md            开发集覆盖与预留隔离记录
     ├── DATASET_VALIDATION_REPORT.md   质量检查报告
-    ├── validation-results.json        自动化检查原始结果（最终通过版）
-    ├── validation-run1-first.json     自动化检查首次运行原始结果（含 8 项失败，如实记录）
-    ├── V0_3_REVISION_NOTES.md         V0.3 修订说明（F01–F06 逐项回应与验证）
-    ├── V0_2_REVISION_NOTES.md         V0.2 修订说明（P1/P2 逐项回应与差异清单）
-    ├── V0_2_DELIVERY_SUMMARY.md       V0.2 交付说明
-    └── MUSE_003_DELIVERY_REPORT.md    MUSE-003 交付报告（V0.2 版）
+    ├── validation-results.json        自动化检查原始结果（V0.3-R1 最终通过版：45 passed, 0 failed, 0 warnings）
+    ├── validation-run1-first.json     V0.3 首次运行原始结果（43 项检查：33 passed, 10 failed, 0 warnings）
+    ├── validation-r1-first.json       V0.3-R1 整改前运行原始结果（45 项检查：43 passed, 2 failed, 0 warnings）
+    ├── V0_3_REVISION_NOTES.md         V0.3 与 V0.3-R1 修订说明（F01–F06 及审查整改记录）
+    ├── V0_2_REVISION_NOTES.md         历史来源：V0.2 修订说明
+    ├── V0_2_DELIVERY_SUMMARY.md       历史来源：V0.2 交付说明
+    └── MUSE_003_DELIVERY_REPORT.md    历史来源：MUSE-003 交付报告（V0.2 版）
 ```
 
 ## 快速使用
 
 ```bash
-# 质量检查（在 OA-KB-Eval-V0.2 目录下执行）
-python3 scripts/validate_dataset.py --output reports/validation-results.json
+# 质量检查（在 OA-KB-Eval-V0.3 目录下执行）
+python scripts/validate_dataset.py --output reports/validation-results.json
 ```
 
 ## 模拟企业背景
@@ -74,4 +75,4 @@ python3 scripts/validate_dataset.py --output reports/validation-results.json
 
 ## 已知限制
 
-见 `reports/V0_3_REVISION_NOTES.md` 与 `reports/DATASET_VALIDATION_REPORT.md`。本数据集通过自动化检查 43 项全部通过，但自动化检查通过不等于语义审查通过，仍需 ChatGPT 独立审查与负责人批准。
+见 `reports/V0_3_REVISION_NOTES.md` 与 `reports/DATASET_VALIDATION_REPORT.md`。本数据集 V0.3 首次运行为 43 项检查（33 passed, 10 failed, 0 warnings），V0.3-R1 整改前运行为 45 项检查（43 passed, 2 failed, 0 warnings），最终运行为 **45 passed, 0 failed, 0 warnings**；自动化检查通过不等于独立验收通过，仍需 ChatGPT 独立复审与负责人批准。

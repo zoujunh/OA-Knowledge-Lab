@@ -1,7 +1,7 @@
 {
   "dataset": "OA-KB-Eval V0.3",
-  "total_checks": 43,
-  "passed": 43,
+  "total_checks": 45,
+  "passed": 45,
   "failed": 0,
   "warnings": 0,
   "checks": [
@@ -109,9 +109,15 @@
     },
     {
       "id": "formal-five-states",
-      "name": "D-009 五态出现在 HR-001",
+      "name": "D-009 五态与禁增第六态出现在现行 LC-001 §4",
       "status": "pass",
-      "detail": ""
+      "detail": "LC-001 §4 完整包含 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 及不增设第六态"
+    },
+    {
+      "id": "formal-five-states-regression",
+      "name": "P1-01 五态验证器负向回归自测（6 项破坏用例均应检出）",
+      "status": "pass",
+      "detail": "6 项破坏用例全部被 check_lc001_five_states 检出"
     },
     {
       "id": "formal-work-hours",
@@ -129,7 +135,7 @@
       "id": "length-stats",
       "name": "文档长度统计",
       "status": "pass",
-      "detail": "总字符 67837；最短 640（NT-009），最长 4022（AT-003）；分布 {'<800': 10, '800-1500': 11, '1500-2500': 14, '>2500': 5}"
+      "detail": "总字符 68293；最短 640（NT-009），最长 4050（AT-003）；分布 {'<800': 10, '800-1500': 7, '1500-2500': 18, '>2500': 5}"
     },
     {
       "id": "dup-exact",
@@ -262,6 +268,12 @@
       "name": "F06 Manifest 与 DOCUMENT_INDEX 失效日期一致性",
       "status": "pass",
       "detail": "NT-003 与 NT-006 的 manifest 及索引一致"
+    },
+    {
+      "id": "no-stale-normative-refs",
+      "name": "P1-02 现行制度无失效规范性引用（HR-001/AT-002 仅限历史或替代说明）",
+      "status": "pass",
+      "detail": "全部现行制度已切换至 LC-001/LC-003，无失效规范性引用"
     }
   ]
 }

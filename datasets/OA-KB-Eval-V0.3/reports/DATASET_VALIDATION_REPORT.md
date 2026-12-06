@@ -1,18 +1,18 @@
-# OA-KB-Eval V0.3 数据集验证报告
+# OA-KB-Eval V0.3（V0.3-R1 整改版）数据集验证报告
 
 验证日期：2026-12-06
-验证脚本：`scripts/validate_dataset.py`（仅 Python 标准库；V0.3 在 V0.2 的 33 项检查基础上新增 10 项 F01–F06 专项检查，共 43 项）
-运行命令（在 OA-KB-Eval-V0.3 目录下执行）：
+验证脚本：`scripts/validate_dataset.py`（仅 Python 标准库；在历史输入版本 V0.2 的 33 项检查基础上，V0.3 新增 10 项 F01–F06 专项检查，V0.3-R1 新增 `formal-five-states-regression` 与 `no-stale-normative-refs` 2 项检查，合计 45 项）
+运行命令（在 `OA-KB-Eval-V0.3` 目录下执行）：
 
 ```bash
 python scripts/validate_dataset.py --output reports/validation-results.json
 ```
 
-原始结果：`reports/validation-results.json`（最终通过版）；首次运行原始结果：`reports/validation-run1-first.json`（含 10 项 F01–F06 预期失败，如实保留）。
+原始结果：`reports/validation-results.json`（V0.3-R1 最终通过版：45 passed, 0 failed, 0 warnings）；V0.3 首次运行结果：`reports/validation-run1-first.json`（33 passed, 10 failed, 0 warnings）；V0.3-R1 整改前运行结果：`reports/validation-r1-first.json`（43 passed, 2 failed, 0 warnings）。
 
-## 1. 自动化检查结果（最终）
+## 1. 自动化检查结果（V0.3-R1 最终）
 
-合计 43 项检查：**通过 43，失败 0，警告 0**。
+合计 45 项检查：**通过 45，失败 0，警告 0**。
 
 | # | 检查项 | 结果 |
 |---|---|---|
@@ -33,10 +33,10 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 | 15 | 标准证据可定位至原文（43 条，引用+字符偏移） | 通过 |
 | 16 | gold 引用的证据均存在于证据登记表 | 通过 |
 | 17 | 无答案题具有拒答依据（3 道） | 通过 |
-| 18 | D-009 五态出现在 HR-001 | 通过 |
+| 18 | D-009 五态与禁增第六态出现在现行 LC-001 §4（P1-01） | 通过 |
 | 19 | D-010 上下班时间 09:00/17:30 出现在 AT-001 | 通过 |
 | 20 | 无第六种主状态表述（命中行均为否定表述） | 通过 |
-| 21 | 文档长度统计（总字符 67,837） | 通过 |
+| 21 | 文档长度统计（总字符 68,293） | 通过 |
 | 22 | 完全重复内容 | 通过（无完全重复文档） |
 | 23 | 高度重复内容（8 字 shingle Jaccard ≥ 0.5） | 通过（无高度重复文档对） |
 | 24 | 提问主体完整（principal_role/as_of/query_type） | 通过 |
@@ -54,45 +54,26 @@ python scripts/validate_dataset.py --output reports/validation-results.json
 | 41 | `temporal-interval-consistency`（F06 时间区间与正文一致） | 通过 |
 | 42 | `temporal-boundary-tests`（F06 NT-003/NT-006 五类边界点首尾包含） | 通过 |
 | 43 | `manifest-expiry-consistency`（F06 Manifest 与索引失效日期一致） | 通过 |
-| 28 | gold 证据均为提问主体可读（拒答不得要求读取受限正文） | 通过 |
-| 29 | 必需断言证据组合覆盖（AND/OR 标注完整） | 通过 |
-| 30 | 跨文档题真实跨文档（gold 来自≥2 份授权有效文档） | 通过 |
-| 31 | 覆盖统计自洽（直接 33 / 间接 0 / 预留 9，与覆盖表一致） | 通过 |
-| 32 | REJECTED 中文译法统一为“已驳回”（全库无“已拒绝”） | 通过 |
-| 33 | 内部“第 X 条”引用全量校验 | 通过 |
+| 44 | `formal-five-states-regression`（P1-01 五态验证器 6 项负向回归自测） | 通过 |
+| 45 | `no-stale-normative-refs`（P1-02 现行制度无失效规范性引用） | 通过 |
 
-## 2. 检查执行过程：三次运行如实记录（不只报最终通过）
+## 2. 检查执行过程：各阶段运行如实记录（不只报最终通过）
 
-### 第一次运行——新验证脚本对未修订内容（2026-12-05）
+### V0.3 首次运行——F01–F06 修订前（2026-12-06）
 
-在 V0.2 目录复制完成、验证脚本已增强但问题/答案/证据/语料尚未修订时运行，原始结果见 `reports/validation-run1-first.json`：**33 项中通过 25 项、失败 8 项、警告 0**。失败项：
+在从历史输入版本 V0.2 完整复制并升级至 43 项检查后、尚未修订语料/Gold 前运行，原始结果见 `reports/validation-run1-first.json`：**43 项中通过 33 项、失败 10 项、警告 0**（10 项失败均为新增 F01–F06 检查）。
 
-| 失败检查 | 失败原因（摘要） |
-|---|---|
-| principal-complete | 20 道题全部缺少 principal_role / as_of / query_type 字段 |
-| evidence-roles | 31 条证据全部缺少 evidence_role 标注 |
-| superseded-evidence | 全部 gold 引用因 evidence_role 缺失而无法判定是否失效引用 |
-| gold-readable | 20 道题全部因 principal_role 缺失而无法判定 gold 证据可读性 |
-| assertion-evidence-map | 20 道题全部缺少 assertion_evidence 标注 |
-| cross-doc-real | DEV-Q12～Q15 的 gold 证据来自 0 份授权有效文档（角色未标注） |
-| coverage-consistency | DEV_SET_COVERAGE.md 缺少 COVERAGE-CHECK 标记行 |
-| rejected-gloss | AT-001:65 将 REJECTED 译为“已拒绝” |
+### V0.3-R1 整改前运行——P1-01～P1-03 增强检查对未整改 V0.3（2026-12-06）
 
-其中 `asof-consistency` 与 `clause-refs-full` 在第一次运行中即通过：前者因 as_of 字段缺失而无可核对内容（空 vacuously 通过，见第 7 节说明）；后者说明 V0.1 的内部条款引用本身全部可解析，V0.2 是把抽查升级为全量程序校验，而非修复了引用错误。
+在 V0.3（`cef593f2...`）基础上升级为 45 项检查、尚未整改语料与 `DEV-Q13` 前运行，原始结果见 `reports/validation-r1-first.json`：**45 项中通过 43 项、失败 2 项、警告 0**（`cross-doc-q13-real` 检出 `DEV-Q13` 仍把 `AT-002` 与 `LC-003` 并列；`no-stale-normative-refs` 检出 67 处失效规范性引用）。
 
-事后核对：用最终版验证脚本对一份未修订的 V0.1 原始副本重跑，得到完全相同的 25 通过 / 8 失败、失败项完全一致，确认首次运行记录与最终版脚本一致，未因脚本中途调整而失真。
+### V0.3-R1 最终运行
 
-### 第二次运行——修订完成后、覆盖表更新前
-
-语料、问题、答案、证据登记表、manifest 全部修订完成后运行：**33 项中通过 32 项、失败 1 项**，仅 `coverage-consistency` 失败（DEV_SET_COVERAGE.md 尚未写入 COVERAGE-CHECK 标记行）。其余 32 项（含全部新增检查）均已通过。
-
-### 第三次运行——最终
-
-覆盖表按实际 gold 重算并写入标记行后运行：**33 项全部通过，失败 0，警告 0**（见第 1 节）。
+全部 P1-01～P1-03、P2-01～P2-02 整改、SHA-256 重算与偏移重算完成后运行，原始结果见 `reports/validation-results.json`：**45 项全部通过，失败 0，警告 0**。
 
 ## 3. 长度统计详情
 
-- 语料总字符数：67,328（按 Python len() 计，含 Markdown 标记与空白；V0.1 为 66,242，V0.2 净增 1,086 字符，来自 LC-001/LC-003/LC-004/ORG-002 的补记段落与术语统一）。
+- 语料总字符数：68,293（按 Python len() 计，含 Markdown 标记与空白；历史输入版本 V0.2 为 67,328，当前候选版本 V0.3-R1 净增 965 字符）。
 - 最短：631 字符（NT-006）；最长：4,022 字符（AT-003）。
 - 分布：<800 字符 10 份（通知类）；800–1,500 字符 12 份；1,500–2,500 字符 13 份；>2,500 字符 5 份。
 
