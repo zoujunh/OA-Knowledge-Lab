@@ -148,3 +148,9 @@ SourceMappingManifest v3 仅覆盖：
 - 对应接口不存在 /api/v1 的并行 alias、redirect 或兼容路由。
 - 使用 /api/v1 调用任一 API-18～API-21 路径均返回 404，且不得触发业务副作用或创建成功审计事件。
 - 正式 OA 的 API 路径与 Lab 路径保持隔离。
+
+
+### W05-API19/20/21-COMPETITION｜跨接口指针竞争
+- API-19 替换 Attestation 与 API-20 pin 同一 Attestation 并发：Inventory 锁保证串行；若 API-19 先成功，API-20 使用旧 ID 必须失败；若 API-20 先成功 pin，API-19 必须返回 INVENTORY_ATTESTATION_PINNED。
+- API-20 推进 Scope 版本与 API-21 审核旧当前版本并发：API-20 先提交则 API-21 返回 SCOPE_VERSION_STALE；API-21 先提交则 API-20 只有在 expected_scope_version 仍匹配时才可创建新版本，并使旧批准版本历史化、当前新版本 unresolved。
+- 两类竞争均验证不存在死锁、last-write-wins、双 current pointer 或双终态事件；失败方不得产生部分 manifest/hash/TopicGeneration 更新。
