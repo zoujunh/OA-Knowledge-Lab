@@ -146,7 +146,7 @@ P01-03 V0.3 的 AccessScope Matrix 使用 all、hr、manager+hr、tech、tech+ad
 
 候选：对三类普通查询角色（employee、manager、hr）开放矩阵所列元数据；department 维度显式 UNRESTRICTED。admin 的管理界面元数据权限不由本矩阵授予，须另行裁定。
 
-元数据范围只覆盖可安全披露的标识、标题、类别、发布部门、状态、访问范围和有效时间等已批准字段；不得包含 canonical_text、quote_text、正文片段、Gold、受限 Evidence 或可推断的敏感内容。具体字段白名单须在实现前与 API-14 响应契约逐字段核对。
+P01-03 矩阵明确将 access_scope、status、expiry_date 作为可读元数据；doc_id、title、category、department 等字段虽存在于 Manifest，但是否进入 API-14 对外白名单仍须逐字段核准。不得包含 canonical_text、quote_text、正文片段、Gold、受限 Evidence 或可推断的敏感内容。
 
 ### 5.2 六种正文范围映射
 
@@ -187,7 +187,7 @@ P01-03 V0.3 的 AccessScope Matrix 使用 all、hr、manager+hr、tech、tech+ad
 
 - **普通查询主体**：employee、manager、hr；候选只获得范围受限的元数据/正文读取、Search 和 Evidence Detail。
 - **HR 内容维护候选**：role=hr AND department=hr；候选承担 Raw 内容录入/版本维护、Wiki Build/Validate、ClaimInventory 创建和 AmendmentScope 提交。
-- **主管审核候选**：role=manager，department 维度 UNRESTRICTED；候选承担 Wiki 审核/发布、Raw 审核/发布、Inventory Attestation 和 AmendmentScope Review。
+- **审核/发布候选**：role=[manager, hr]，department 维度 UNRESTRICTED；候选承担 Wiki 审核/发布、Raw 审核/发布、Inventory Attestation 和 AmendmentScope Review，但必须逐资源满足正文读取与 reviewer 独立性约束。
 - **admin**：只保留管理职责，不分配 API-01～API-21 的正文读取或业务操作 capability。管理平面 capability 不在冻结 API-01～API-21 矩阵中，本文件不创造名称。
 - **研究操作员 / evaluator**：不属于四类基准角色的自动扩展；实验 Run 管理和历史专项评测需负责人明确指定受控 Principal 后才可映射。
 
@@ -200,8 +200,8 @@ P01-03 V0.3 的 AccessScope Matrix 使用 all、hr、manager+hr、tech、tech+ad
 | API-03 | document_withdrawer | HR 内容维护候选 | 仅必要元数据；完整失效与 Guard 规则不变 | 待批准 |
 | API-04 | lab:wiki:build | HR 内容维护候选 | 对完整来源集合逐一具备 lab:document:read-content；D-API04 与 D-RELEASE 门禁仍有效 | 待批准 |
 | API-05 | lab:wiki:validate | HR 内容维护候选 | 必须对 Snapshot 全部来源具备 lab:document:read-content；索引 ready 规则不变 | 待批准 |
-| API-06 | lab:wiki:review | 主管审核候选 | 对候选全部来源具备正文读取权；不得覆盖冻结审核事件规则 | 待批准 |
-| API-07 | lab:wiki:publish | 主管审核候选 | 全来源正文权限、双 Manifest、CAS、索引和事件门禁全部通过 | 待批准 |
+| API-06 | lab:wiki:review | manager 或 hr 审核候选 | 对候选全部来源具备正文读取权；缺少任一来源读取权则拒绝，不得裁剪来源集合 | 待批准 |
+| API-07 | lab:wiki:publish | manager 或 hr 发布候选 | 全来源正文权限、双 Manifest、CAS、索引和事件门禁全部通过；不得因发布角色扩大来源范围 | 待批准 |
 | API-08 | lab:search:execute | employee、manager、hr | 每个实际返回正文候选均单独通过 lab:document:read-content；Run/InputReference 唯一解析门禁不变 | 待批准 |
 | API-09 | lab:evidence:read | employee、manager、hr | 同时具备 lab:document:read-content；重新验证 hash、offset、generation | 待批准 |
 | API-10 | lab:qa:execute | 不分配 | 生成层尚未获批准；保持关闭，不因角色矩阵而启用 | 禁用 |
@@ -209,13 +209,13 @@ P01-03 V0.3 的 AccessScope Matrix 使用 all、hr、manager+hr、tech、tech+ad
 | API-12 | lab:experiment:query:record | 受控研究操作员（待指定） | executionRef 签发/验证/重放协议未获批准，外部写入路径保持关闭 | 禁用/待决 |
 | API-13 | lab:experiment:run:read | 受控研究操作员（待指定） | 仅授权元数据和脱敏结果，不暴露 Gold | 待决 |
 | API-14 | lab:document:read-metadata | employee、manager、hr | 只读白名单元数据；不得推导正文读取权；admin 管理元数据权限另行裁定 | 待批准 |
-| API-15 | document_reviewer | 主管审核候选 | reviewer != DocumentVersion creator；同时具备正文读取权；L-008 | 待批准 |
-| API-16 | document_publisher | 主管审核候选 | publisher != DocumentVersion creator；reviewer 可以等于 publisher；L-008 | 待批准 |
+| API-15 | document_reviewer | manager 或 hr 审核候选 | reviewer != DocumentVersion creator；同时具备正文读取权；L-008 | 待批准 |
+| API-16 | document_publisher | manager 或 hr 发布候选 | publisher != DocumentVersion creator；reviewer 可以等于 publisher；L-008 | 待批准 |
 | API-17 | evaluator | 受控 evaluator Principal（待指定） | 仅 approvedScenarioId 范围；同时具备正文读取权；不自动授予任何基准角色 | 待决 |
 | API-18 | lab:claim-inventory:create | HR 内容维护候选 | 绑定不可变 DocumentVersion；同时具备正文读取权 | 待批准 |
-| API-19 | lab:claim-inventory:attest | 主管审核候选 | reviewer != DocumentVersion creator 且 != inventory creator；current Inventory CAS 不变 | 待批准 |
+| API-19 | lab:claim-inventory:attest | manager 或 hr 审核候选 | reviewer != DocumentVersion creator 且 != inventory creator；current Inventory CAS 不变 | 待批准 |
 | API-20 | lab:amendment-scope:submit | HR 内容维护候选 | 对 relation source/target 两侧版本均具备正文读取权 | 待批准 |
-| API-21 | lab:amendment-scope:review | 主管审核候选 | reviewer != target DocumentVersion creator；reviewer 可等于 publisher；Scope CAS 不变 | 待批准 |
+| API-21 | lab:amendment-scope:review | manager 或 hr 审核候选 | reviewer != target DocumentVersion creator；reviewer 可等于 publisher；Scope CAS 不变 | 待批准 |
 
 ### 6.3 通用正文读取 Capability
 
@@ -292,10 +292,10 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 | P04-A17 | employee / tech | Wiki(all + hr sources) | DENY | Wiki 权限取所有来源交集，结果限 hr |
 | P04-A18 | hr / hr | Wiki(all + hr sources) | ALLOW candidate | Wiki 不扩大来源权限 |
 | P04-A19 | hr 内容维护候选 | API-15，creator=同一 Principal | DENY | L-008 reviewer != creator |
-| P04-A20 | manager 审核候选 | API-16，creator=同一 Principal | DENY | L-008 publisher != creator |
-| P04-A21 | manager 审核候选 | API-15 reviewer 与 API-16 publisher 为同一非 creator Principal | ALLOW candidate | L-008 不强制 reviewer != publisher |
-| P04-A22 | manager 审核候选 | API-19，inventory creator=同一 Principal | DENY | API-19 reviewer 独立性 |
-| P04-A23 | manager 审核候选 | API-21，target DV creator=同一 Principal | DENY | API-21 reviewer 独立性 |
+| P04-A20 | manager/hr 审核候选 | API-16，creator=同一 Principal | DENY | L-008 publisher != creator |
+| P04-A21 | manager/hr 审核候选 | API-15 reviewer 与 API-16 publisher 为同一非 creator Principal | ALLOW candidate | L-008 不强制 reviewer != publisher |
+| P04-A22 | manager/hr 审核候选 | API-19，inventory creator=同一 Principal | DENY | API-19 reviewer 独立性 |
+| P04-A23 | manager/hr 审核候选 | API-21，target DV creator=同一 Principal | DENY | API-21 reviewer 独立性 |
 | P04-A24 | admin | API-08 / API-09 | DENY | 管理角色不自动获得查询正文权限 |
 | P04-A25 | employee / tech | API-10 | DENY / disabled | 生成层未获批准 |
 | P04-A26 | employee / tech | API-17 | DENY | 普通员工不是 evaluator |
@@ -318,10 +318,10 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 
 | 编号 | 决策事项 | 本文推荐候选 | 影响 | 状态 |
 |---|---|---|---|---|
-| WP04-D01 | 是否批准 HR 内容维护 / manager 审核的操作职责分组 | 建议采用第 6.2 的最小职责分离矩阵 | API-01～07、15～16、18～21 的角色映射 | NEEDS_OWNER_DECISION |
+| WP04-D01 | 是否批准 HR 内容维护 / manager 审核的操作职责分组 | 建议采用第 6.2 的最小职责分离矩阵；审核/发布候选按 manager 或 hr 且必须通过资源级正文读取门禁 | API-01～07、15～16、18～21 的角色映射 | NEEDS_OWNER_DECISION |
 | WP04-D02 | admin 是否可读取 API-14 的安全元数据白名单 | 普通问答范围排除 admin；管理界面元数据读取另行决定 | API-14、管理平面 | NEEDS_OWNER_DECISION |
 | WP04-D03 | hr AccessScope 是否仅按 role=hr 判断 | 当前候选采用 role=hr、department UNRESTRICTED | DEP-002 等 HR-only 文档 | NEEDS_OWNER_DECISION |
-| WP04-D04 | manager 操作 capability 是否跨部门适用 | 当前候选 role=manager、department UNRESTRICTED | 审核/发布与审批职责 | NEEDS_OWNER_DECISION |
+| WP04-D04 | manager/hr 审核操作 capability 是否跨部门适用 | 当前候选 role=manager、department UNRESTRICTED | 审核/发布与审批职责 | NEEDS_OWNER_DECISION |
 | WP04-D05 | 研究操作员和 evaluator 的身份定义 | 不加入四类基准角色；通过受控 Principal 单独指定 | API-11～13、API-17 | NEEDS_OWNER_DECISION |
 | WP04-D06 | API-10 QA 生成能力是否继续关闭 | 继续关闭，等待生成层单独批准 | API-10 | CARRY_FORWARD / NEEDS_OWNER_DECISION |
 | WP04-D07 | metadata 字段白名单 | 只允许非正文安全元数据；逐字段核对 API-14 | API-14、拒答与资源枚举风险 | NEEDS_OWNER_DECISION |
