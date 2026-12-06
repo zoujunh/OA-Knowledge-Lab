@@ -6,7 +6,7 @@
 
 检查范围（合计 48 项）= V0.2 全部 33 项检查 + V0.3 新增 F01–F06 专项检查（10 项）
 + V0.3-R1/R2 独立审查强化检查（5 项）：
-  formal-five-states-regression（D-009 五态精确解析与 25 项回归）、
+  formal-five-states-regression（D-009 五态精确解析与 30 项回归）、
   no-stale-normative-refs（现行制度/历史通知失效规范性引用检查）、
   stale-normative-refs-regression（失效引用 15 项负向回归）、
   historical-notice-temporal-boundary（NT-001/002/004/008 业务修正与时效边界）、
@@ -102,6 +102,11 @@ _TABLE_HEADER_TOKENS = {
     "状态", "状态名称", "中文名称", "英文代码", "说明", "含义", "备注", "编号", "项目",
 }
 _BULLET_LABEL_TOKENS = {"说明", "备注", "注意", "规则属性", "修订说明"}
+_NON_STATE_LABEL_SUFFIX_PAT = re.compile(
+    r"(?:操作|说明|规则|流程|节点|步骤|职责|权限|要求|原则|方式|方法|条件|时限|范围|对象|人员|"
+    r"主管|经理|员工|管理员|申请人|审批人|部门|系统|记录|处理|管理|提示|注意|备注|事项|情形|"
+    r"场景|示例|例外|口径|依据|标准|办法|制度|手册|指南)$"
+)
 
 
 def extract_lc001_section4(doc_text):
@@ -113,13 +118,13 @@ def _extract_cn_only_states_from_section4(sec_text):
     cn_only_states = []
     pair_pat = re.compile(r"\b([A-Z][A-Z0-9_]{1,})\s*[（(]([^）)\r\n]+)[）)]")
     def_head_pat = re.compile(
-        r"^(?P<head>.*?(?:五态管理|主状态|请假状态|状态管理|状态集合|状态清单|状态包括|状态包含|状态分为|状态为|"
+        r"^(?P<head>.*?(?:请假状态管理|五态管理|状态管理|主状态|请假状态|状态集合|状态清单|状态包括|状态包含|状态分为|状态为|"
         r"(?:新增|增设|增加|扩展|补充|定义|设立)(?:第[六七八九十\d]+[态种])?(?:主|请假|扩展|补充|额外)?状态|"
         r"(?:新增|增设|增加)第[六七八九十\d]+[态种]))"
         r"\s*(?:[:：]|(?:包括|包含|分为|为)\s*[:：]?)\s*(?P<body>.+)$"
     )
     def_head_multiline_pat = re.compile(
-        r"^(?P<head>.*?(?:五态管理|主状态|请假状态|状态集合|状态清单|状态表|"
+        r"^(?P<head>.*?(?:请假状态管理|五态管理|状态管理|主状态|请假状态|状态集合|状态清单|状态表|"
         r"(?:新增|增设|增加|扩展|补充|定义|设立)(?:第[六七八九十\d]+[态种])?(?:主|请假|扩展|补充|额外)?状态|"
         r"(?:新增|增设|增加)第[六七八九十\d]+[态种]))"
         r"\s*(?:如下|以下|包括|包含|分为)?\s*[:：]\s*$"
@@ -136,6 +141,15 @@ def _extract_cn_only_states_from_section4(sec_text):
     )
     list_item_pat = re.compile(r"^\s*(?:[-*•+]|\d+[.)、]|[（(]\d+[）)])\s*(.+)$")
     table_sep_pat = re.compile(r"^\|[\s:\-|]+\|$")
+
+    def _is_valid_cn_state_candidate(cand):
+        return (
+            re.fullmatch(r"[\u4e00-\u9fff]{2,8}", cand)
+            and cand not in _NON_STATE_PROSE_TOKENS
+            and cand not in _TABLE_HEADER_TOKENS
+            and cand not in _BULLET_LABEL_TOKENS
+            and not _NON_STATE_LABEL_SUFFIX_PAT.search(cand)
+        )
 
     pending_state_def_block = False
     in_table = False
@@ -171,10 +185,6 @@ def _extract_cn_only_states_from_section4(sec_text):
                         in_state_table = True
                         state_table_col = idx
                         break
-                if not in_state_table and pending_state_def_block and cells:
-                    if cells[0] not in ("流程节点", "操作", "角色", "职责", "说明", "项目", "编号"):
-                        in_state_table = True
-                        state_table_col = 0
                 continue
             if table_sep_pat.match(stripped):
                 continue
@@ -184,11 +194,7 @@ def _extract_cn_only_states_from_section4(sec_text):
                     cand = re.sub(r"[（(][^）)]*[）)]$", "", cell).strip("「」『』“”\"\"《》【】 ")
                     if cand.endswith("状态") and len(cand) > 2:
                         cand = cand[:-2]
-                    if (
-                        re.fullmatch(r"[\u4e00-\u9fff]{2,8}", cand)
-                        and cand not in _NON_STATE_PROSE_TOKENS
-                        and cand not in _TABLE_HEADER_TOKENS
-                    ):
+                    if _is_valid_cn_state_candidate(cand):
                         _add_hit(cand, stripped)
             continue
         else:
@@ -223,7 +229,7 @@ def _extract_cn_only_states_from_section4(sec_text):
                 item = item.strip("「」『』“”\"\"《》【】 ")
                 if item.endswith("状态") and len(item) > 2:
                     item = item[:-2]
-                if re.fullmatch(r"[\u4e00-\u9fff]{2,8}", item) and item not in _NON_STATE_PROSE_TOKENS:
+                if _is_valid_cn_state_candidate(item):
                     _add_hit(item, stripped)
             continue
 
@@ -251,7 +257,7 @@ def _extract_cn_only_states_from_section4(sec_text):
                         item = item.strip("「」『』“”\"\"《》【】 ")
                         if item.endswith("状态") and len(item) > 2:
                             item = item[:-2]
-                        if re.fullmatch(r"[\u4e00-\u9fff]{2,8}", item) and item not in _NON_STATE_PROSE_TOKENS:
+                        if _is_valid_cn_state_candidate(item):
                             _add_hit(item, sub)
                     continue
 
@@ -400,6 +406,21 @@ def run_five_states_regression_tests(lc001_doc):
         ("non_interference_business_list_and_table_with_five_states_note",
          lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
                            "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 业务流转说明：\n- 申请人操作：提交前可保存草稿，审批前可撤回。\n- 主管操作：在 2 个工作日内完成审批。\n\n| 角色 | 职责 |\n|---|---|\n| 部门主管 | 审核请假申请 |"), True),
+        ("add_sixth_state_chinese_status_mgmt_multiline",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 状态管理：\n- 已取消"), False),
+        ("add_sixth_state_chinese_with_description_in_list",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 五态管理：\n- 已取消：申请人主动取消请假申请。"), False),
+        ("non_interference_five_states_mgmt_applicant_action_list",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 五态管理：\n- 申请人操作：审批通过前可以撤回申请。"), True),
+        ("non_interference_five_states_mgmt_manager_action_list",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 五态管理：\n- 主管操作：在 2 个工作日内完成审批。"), True),
+        ("non_interference_five_states_mgmt_process_table",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 五态管理：\n\n| 申请流程 | 说明 |\n|---|---|\n| 部门主管 | 审批请假申请 |"), True),
     ]
     results = []
     failures = []
@@ -410,6 +431,17 @@ def run_five_states_regression_tests(lc001_doc):
         if ok and name == "add_sixth_state_chinese_multiline_multi_states":
             err_blob = "\n".join(errs)
             if "已取消" not in err_blob or "已暂停" not in err_blob:
+                ok = False
+        if ok and name in (
+            "add_sixth_state_chinese_only",
+            "add_sixth_state_chinese_inline_list",
+            "add_sixth_state_chinese_multiline_list",
+            "add_sixth_state_chinese_multiline_indented_list",
+            "add_sixth_state_chinese_state_table",
+            "add_sixth_state_chinese_status_mgmt_multiline",
+            "add_sixth_state_chinese_with_description_in_list",
+        ):
+            if "已取消" not in "\n".join(errs):
                 ok = False
         results.append({
             "case": name,
@@ -786,7 +818,7 @@ def main():
           "LC-001 §4 解析状态集合精确等于 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 且含不增设第六态" if not five_errs else "; ".join(five_errs))
 
     five_reg_results, five_reg_failures = run_five_states_regression_tests(lc001_doc)
-    check("formal-five-states-regression", "R1-01/P1-01 五态验证器负向回归自测（25 项用例含跨行中文第六态/防误报/删除/重复/译名不匹配）",
+    check("formal-five-states-regression", "R1-01/P1-01 五态验证器负向回归自测（30 项用例含跨行中文第六态/防误报/删除/重复/译名不匹配）",
           "pass" if not five_reg_failures else "fail",
           f"{len(five_reg_results)}/{len(five_reg_results)} 用例全部符合预期" if not five_reg_failures else "; ".join(five_reg_failures))
     at001 = (BASE / "corpus/attendance/AT-001.md").read_text(encoding="utf-8")
