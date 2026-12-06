@@ -186,6 +186,13 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 - `mapping_id` 全局唯一且不可变；`mapping_version` 单调递增；同一 topic 内 document_version_id 不重复。
 - 空 TopicMappingManifest 可以存在，但 API-04 不得据此创建 Build。
 
+**TopicMappingManifest v1 固定结构：**
+
+- 根对象仅含 `schema_version`、`topic_key`、`topic_mapping_version`、`source_topic_mappings`。
+- 每个成员仅含 `mapping_id`、`logical_document_id`、`document_version_id`、`mapping_version`；mapping_id 全局唯一，按 mapping_id UTF-8 字节序排序。
+- 物理字段 `member_state`、created_at、changed_at 不属于 JCS；只能用于成员保留/撤销管理，不得改变 manifest 字段集合。
+- 主题映射成员变更只递增 topic_mapping_version/hash；不得顺带递增来源 LogicalDocument.source_mapping_version/hash，除非同一事务另有独立来源数组发生变化。
+
 ### 3.4 BuildSourceSnapshot v3
 
 - `build_source_snapshot` 为不可变根记录，捕获 topic_mapping_snapshot、source_mapping_snapshots、sources 和根 hash。
@@ -194,6 +201,16 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 - 同一 topic 的 document_version_id 不得重复。
 - `build_source_ref` 是派生反向索引；必须与 Snapshot.sources 按 mapping_id 双向核对；不能作为 Build 集合完整性的唯一权威。
 - Snapshot / Ref 任意缺失、重复、额外或错绑，均 fail closed。
+
+**BuildSourceSnapshot v3 固定结构：**
+
+- 根对象：`schema_version`、`build_id`、`topic_key`、`topic_mapping_snapshot`、`source_mapping_snapshots`、`sources`。
+- `topic_mapping_snapshot` 绑定 topic_key、topic_mapping_version、topic_mapping_hash。
+- `source_mapping_snapshots` 每项仅含 logical_document_id、source_mapping_version、source_mapping_hash；按 logical_document_id UTF-8 字节序排序且不得重复。
+- 每个 sources entry 至少包含 source_entry_key、mapping_id、mapping_version、document_version_id、logical_document_id、raw_bytes_sha256、canonical_text_sha256、normalization_version、captured_source_epoch、access_scope_id、policy_version、policy_hash、acl_hash、published_at、effective_from、valid_until_exclusive、withdrawal_event_at、relation_scope_refs、snapshot_entry_hash。
+- source_entry_key 必须等于 mapping_id；sources 按 document_version_id UTF-8 字节序排序且不得重复；relation_scope_refs 按 (relation_id, scope_manifest_hash) 排序且 relation_id 不重复。
+- source entry 的 snapshot_entry_hash 不包含自身；根 build_source_snapshot_hash 在 entry hash 计算完成后再计算。JCS 字节、时间戳、null/缺失和额外字段校验均继承冻结契约。
+- 仅允许已发布、构建时点已生效、未撤回且权限可验证的来源进入可发布快照；withdrawal_event_at 在可构建来源快照中必须为 null。
 
 ### 3.5 原始字节与规范化文本
 
@@ -354,6 +371,15 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - claim_inventory_section 必须覆盖 DocumentVersion 全部 SectionVersion；无 claim 章节也必须有一行，claim_count=0。
 - claim_inventory_claim 的 claim 区间必须落在对应 section 区间内；claim_key 仅在精确 DocumentVersion/SectionVersion 范围内唯一。
 
+**ClaimInventory 固定 JCS 字段：**
+
+- 根对象：schema_version、inventory_id、inventory_version、document_version_id、canonical_text_sha256、normalization_version、section_inventory、claims、section_count、claim_count。
+- section_inventory 每项：section_version_id、canonical_text_sha256、start_cp、end_cp、claim_count；必须覆盖该 DocumentVersion 全部 SectionVersion，无 claim 章节也必须记录。
+- claims 每项：section_version_id、claim_key、start_cp、end_cp、claim_text_sha256、evidence_anchor_id；claim 区间必须位于对应 section 区间内。
+- inventory_manifest_hash 对根对象（不含 hash 自身）按 RFC 8785 JCS + UTF-8 无 BOM 计算。ClaimInventory / section / claim 子行创建后不可变。
+
+**ClaimInventoryAttestation 固定字段：** attestation_id、inventory_id、inventory_version、inventory_manifest_hash、reviewer_principal_id、attested_at、result（complete/incomplete/rejected）、review_note_hash。Attestation 不回写 Inventory hash；只有 complete + current inventory CAS 成功才可提升当前指针。
+
 ### 5.3 AmendmentScope / ScopeReviewEvent
 
 - ScopeReviewEvent.reviewer_principal_id 必须不同于目标 DocumentVersion.creator_principal_id；reviewer 可等于 publisher，遵守 L-008。
@@ -365,6 +391,13 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - API-20 推进 DocumentRelation.current_scope_version/current_scope_version_id 与两侧 manifest 投影必须同事务。
 - API-21 的终态事件、当前指针、relations 与 amendment_scope_refs 投影、SourceMappingManifest 更新和主题失效必须同事务。
 - current Inventory 被替代时，相关当前 Scope 指针置 null、计数保留，relations 与 amendment_scope_refs 均置 unresolved；旧 Scope/ReviewEvent 保留不可变历史。
+
+**AmendmentScope 固定 JCS 字段：**
+
+- 根对象：schema_version、relation_id、source_claim_inventory_id/hash、source_inventory_attestation_id、target_claim_inventory_id/hash、target_inventory_attestation_id、source_claim_count、target_claim_count、entries。
+- 每条 entry：scope_entry_id、relation_id、disposition、source_document_version_id、source_section_version_id、source_claim_key、source_claim_text_sha256、target_document_version_id、target_section_version_id、target_claim_key、target_claim_text_sha256、evidence_anchor_refs、reason_code、validation_status。
+- 不适用的一侧字段必须显式 null；disposition 取 mapped、carried_forward、unchanged、removed、added，逐 Claim 覆盖约束继承 V0.2.4 §6.2。
+- `scope_manifest_hash` 不包含自身；ScopeReviewEvent 作为独立不可变审核事件绑定 scope_version_id/hash，不回写 Scope hash。
 
 ### 5.4 TopicMappingManifest / SourceTopicMapping
 
