@@ -6,9 +6,9 @@
 
 检查范围（合计 48 项）= V0.2 全部 33 项检查 + V0.3 新增 F01–F06 专项检查（10 项）
 + V0.3-R1/R2 独立审查强化检查（5 项）：
-  formal-five-states-regression（D-009 五态精确解析与 13 项负向回归）、
+  formal-five-states-regression（D-009 五态精确解析与 17 项回归）、
   no-stale-normative-refs（现行制度/历史通知失效规范性引用检查）、
-  stale-normative-refs-regression（失效引用 14 项负向回归）、
+  stale-normative-refs-regression（失效引用 15 项负向回归）、
   historical-notice-temporal-boundary（NT-001/002/004/008 业务修正与时效边界）、
   doc-stats-sync（文档长度统计与配套文档同步校验）。
 本脚本只能确定程序可检查的事实；语义审查见
@@ -92,11 +92,98 @@ EXPECTED_FIVE_STATES = [
     ("WITHDRAWN", "已撤回"),
 ]
 EXPECTED_FIVE_STATE_MAP = dict(EXPECTED_FIVE_STATES)
+EXPECTED_FIVE_CN_NAMES = {cn for _, cn in EXPECTED_FIVE_STATES}
+
+_NON_STATE_PROSE_TOKENS = {
+    "以下五种", "以下状态", "如下", "五种", "五态", "五种主状态", "五态管理",
+    "主状态", "请假状态", "状态", "全部", "其余", "原制度", "本制度",
+}
+_TABLE_HEADER_TOKENS = {
+    "状态", "状态名称", "中文名称", "英文代码", "说明", "含义", "备注", "编号", "项目",
+}
+_BULLET_LABEL_TOKENS = {"说明", "备注", "注意", "规则属性", "修订说明"}
 
 
 def extract_lc001_section4(doc_text):
     m_sec = re.search(r"## 4\. 请假状态管理\s*(.+?)(?=\n## |\Z)", doc_text, flags=re.S)
     return m_sec.group(1) if m_sec else None
+
+
+def _extract_cn_only_states_from_section4(sec_text):
+    cn_only_states = []
+    pair_pat = re.compile(r"\b([A-Z][A-Z0-9_]{1,})\s*[（(]([^）)\r\n]+)[）)]")
+    def_head_pat = re.compile(
+        r"^(?P<head>.*?(?:五态管理|主状态|请假状态|状态管理|状态集合|状态清单|状态包括|状态包含|状态分为|状态为|"
+        r"(?:新增|增设|增加|扩展|补充|定义|设立)(?:第[六七八九十\d]+[态种])?(?:主|请假|扩展|补充|额外)?状态|"
+        r"(?:新增|增设|增加)第[六七八九十\d]+[态种]))"
+        r"\s*(?:[:：]|(?:包括|包含|分为|为)\s*[:：]?)\s*(?P<body>.+)$"
+    )
+    prohibit_head_pat = re.compile(r"(?:不|不得|禁止|严禁|未)(?:增设|增加|设立|新增|定义|包含|包括|采纳)")
+    direct_decl_pat1 = re.compile(
+        r"(?:新增|增设|增加|设立|扩展|补充)\s*[「“\"『]?([\u4e00-\u9fff]{2,8})[」”\"』]?\s*(?:为主状态|主状态|状态)"
+    )
+    direct_decl_pat2 = re.compile(
+        r"(?:新增|增设|增加|设立|扩展|补充)\s*(?:主状态|请假状态|扩展状态|第六态|状态)\s*[「“\"『]([\u4e00-\u9fff]{2,8})[」”\"』]"
+    )
+    table_cn_pat = re.compile(r"^\|\s*([\u4e00-\u9fff]{2,8})\s*\|")
+    bullet_cn_pat = re.compile(r"^\s*[-*•]\s*(?:状态\s*[:：]\s*)?[「“\"『]?([\u4e00-\u9fff]{2,8})[」”\"』]?\s*[:：]")
+
+    for line_no, raw_line in enumerate(sec_text.splitlines(), 1):
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        cm = re.match(r"^(\d+\.\d+)\b", stripped)
+        loc = f"{cm.group(1)}（§4 第 {line_no} 行）" if cm else f"§4 第 {line_no} 行"
+        masked = pair_pat.sub("§PAIR§", stripped)
+        seen_in_line = set()
+
+        def _add_hit(name, excerpt):
+            if name not in seen_in_line:
+                seen_in_line.add(name)
+                cn_only_states.append((loc, name, excerpt))
+
+        # C3: Markdown table row or bullet defining a Chinese-only state
+        tm = table_cn_pat.match(masked)
+        if tm and tm.group(1) not in _TABLE_HEADER_TOKENS:
+            _add_hit(tm.group(1), stripped)
+        bm = bullet_cn_pat.match(masked)
+        if bm and bm.group(1) not in _BULLET_LABEL_TOKENS:
+            _add_hit(bm.group(1), stripped)
+
+        for sub in re.split(r"[。；;]", masked):
+            sub = sub.strip()
+            if not sub:
+                continue
+
+            # C1: Definition head + separator + enumeration
+            hm = def_head_pat.match(sub)
+            if hm:
+                head_txt = hm.group("head")
+                body_txt = hm.group("body")
+                if not prohibit_head_pat.search(head_txt):
+                    for raw_item in re.split(r"[、，,和与及/]", body_txt):
+                        item = raw_item.strip()
+                        if not item or "§PAIR§" in item:
+                            continue
+                        item = re.sub(r"[（(][^）)]*[）)]$", "", item).strip()
+                        item = item.strip("「」『』“”\"\"《》【】 ")
+                        if item.endswith("状态") and len(item) > 2:
+                            item = item[:-2]
+                        if re.fullmatch(r"[\u4e00-\u9fff]{2,8}", item) and item not in _NON_STATE_PROSE_TOKENS:
+                            _add_hit(item, sub)
+                    continue
+
+            # C2: Direct clause-level declaration without colon
+            for pat in (direct_decl_pat1, direct_decl_pat2):
+                for dm in pat.finditer(sub):
+                    prefix = sub[max(0, dm.start() - 6):dm.start()]
+                    if re.search(r"(?:不|不得|禁止|严禁|未|任何)", prefix):
+                        continue
+                    cand = dm.group(1).strip()
+                    if cand not in _NON_STATE_PROSE_TOKENS:
+                        _add_hit(cand, sub)
+
+    return cn_only_states
 
 
 def parse_lc001_defined_states(sec_text):
@@ -128,7 +215,8 @@ def parse_lc001_defined_states(sec_text):
         tok for tok in re.findall(r"\b([A-Z][A-Z0-9_]{1,})\b", remainder)
         if tok != "OA"
     ]
-    return parsed_pairs, bare_tokens
+    cn_only_states = _extract_cn_only_states_from_section4(sec_text)
+    return parsed_pairs, bare_tokens, cn_only_states
 
 
 def validate_lc001_five_states(doc_text):
@@ -137,9 +225,15 @@ def validate_lc001_five_states(doc_text):
         return ["LC-001 缺少「## 4. 请假状态管理」章节"]
 
     errs = []
-    parsed_pairs, bare_tokens = parse_lc001_defined_states(sec)
+    parsed_pairs, bare_tokens, cn_only_states = parse_lc001_defined_states(sec)
     if bare_tokens:
         errs.append(f"LC-001 §4 状态定义区域存在未配对/未授权英文状态词：{bare_tokens}")
+
+    for loc, cn_name, excerpt in cn_only_states:
+        if cn_name in EXPECTED_FIVE_CN_NAMES:
+            errs.append(f"LC-001 §4 {loc} 存在缺少英文代码的独立中文状态定义：「{cn_name}」（原文：{excerpt[:40]}）")
+        else:
+            errs.append(f"LC-001 §4 {loc} 出现未授权中文独立状态定义（禁止新增第六态）：「{cn_name}」（原文：{excerpt[:40]}）")
 
     code_counts = Counter(code for code, _ in parsed_pairs)
     for code, cnt in code_counts.items():
@@ -157,8 +251,9 @@ def validate_lc001_five_states(doc_text):
         if code not in found_codes:
             errs.append(f"LC-001 §4 缺少必需状态：{code}（{cn}）")
 
-    if len(parsed_pairs) != 5:
-        errs.append(f"LC-001 §4 定义状态数量应为 5，实际为 {len(parsed_pairs)}")
+    total_defined = len(parsed_pairs) + len(cn_only_states)
+    if total_defined != 5:
+        errs.append(f"LC-001 §4 定义状态总数应为 5，实际为 {total_defined}（配对 {len(parsed_pairs)} + 独立中文 {len(cn_only_states)}）")
     if set(parsed_pairs) != set(EXPECTED_FIVE_STATES):
         errs.append("LC-001 §4 解析状态集合与预期五态集合不完全一致")
     if "不增设第六态" not in sec:
@@ -189,6 +284,16 @@ def run_five_states_regression_tests(lc001_doc):
          lc001_doc.replace("DRAFT（草稿）", "DRAFT（待审批）"), False),
         ("non_interference_revision_note_outside_sec4",
          lc001_doc + "\n\n8.7 历史说明：外部讨论曾提及 CANCELLED（已取消）与 PAUSED（已暂停），本制度未采纳。", True),
+        ("add_sixth_state_chinese_only",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 新增主状态：已取消。"), False),
+        ("add_sixth_state_chinese_inline_list",
+         lc001_doc.replace("WITHDRAWN（已撤回）", "WITHDRAWN（已撤回）、已取消"), False),
+        ("non_interference_ordinary_chinese_prose_in_sec4",
+         lc001_doc.replace("4.3 本次修订未改变五态管理规则，与原 HR-001 一致。",
+                           "4.3 本次修订未改变五态管理规则，与原 HR-001 一致。\n\n4.4 员工提交请假申请后应关注审批进度，如取消行程应在审批通过前及时撤回。"), True),
+        ("non_interference_chinese_state_in_history_outside_sec4",
+         lc001_doc + "\n\n8.8 历史说明：早期讨论曾提及新增主状态：已取消，最终未采纳。", True),
     ]
     results = []
     failures = []
@@ -571,7 +676,7 @@ def main():
           "LC-001 §4 解析状态集合精确等于 DRAFT/PENDING/APPROVED/REJECTED/WITHDRAWN 且含不增设第六态" if not five_errs else "; ".join(five_errs))
 
     five_reg_results, five_reg_failures = run_five_states_regression_tests(lc001_doc)
-    check("formal-five-states-regression", "R1-01 五态验证器负向回归自测（13 项用例含新增第六态/删除/重复/译名不匹配/非误报）",
+    check("formal-five-states-regression", "R1-01/P1-01 五态验证器负向回归自测（17 项用例含中文独立第六态/删除/重复/译名不匹配/非误报）",
           "pass" if not five_reg_failures else "fail",
           f"{len(five_reg_results)}/{len(five_reg_results)} 用例全部符合预期" if not five_reg_failures else "; ".join(five_reg_failures))
     at001 = (BASE / "corpus/attendance/AT-001.md").read_text(encoding="utf-8")
@@ -1084,11 +1189,58 @@ def main():
           "pass" if not nt_boundary_problems else "fail",
           "NT-001 已修正引用 AT-004，NT-001/002/004/008 均已明确时效适用边界且未编造 expiry_date" if not nt_boundary_problems else "; ".join(nt_boundary_problems))
 
-    # ---- 36. R1-04/05/06/07/09: 文档长度统计与配套文档同步检查 ----
+    # ---- 36. R1-04/05/06/07/09 & P2-01: 文档长度统计（含四区间分布）与配套文档同步检查 ----
+    expected_length_buckets = {"<800": 6, "800-1500": 11, "1500-2500": 18, ">2500": 5}
+
+    def extract_report_length_buckets(doc_body):
+        bucket_pats = {
+            "<800": r"`<800`\s*字符[：:\s]*\*{0,2}(\d+)\*{0,2}\s*份",
+            "800-1500": r"`800[–\-]1,?500`\s*字符[：:\s]*\*{0,2}(\d+)\*{0,2}\s*份",
+            "1500-2500": r"`1,?500[–\-]2,?500`\s*字符[：:\s]*\*{0,2}(\d+)\*{0,2}\s*份",
+            ">2500": r"`>2,?500`\s*字符[：:\s]*\*{0,2}(\d+)\*{0,2}\s*份",
+        }
+        parsed = {}
+        for k, pat in bucket_pats.items():
+            bm = re.search(pat, doc_body)
+            parsed[k] = int(bm.group(1)) if bm else None
+        return parsed
+
+    def validate_length_bucket_distribution(actual_buckets, target_buckets, label):
+        errs = []
+        for k in ("<800", "800-1500", "1500-2500", ">2500"):
+            if actual_buckets.get(k) != target_buckets[k]:
+                errs.append(f"{label}区间 {k} 数量不一致：预期 {target_buckets[k]} 份，实际 {actual_buckets.get(k)} 份")
+        return errs
+
+    def run_length_bucket_regression_tests(actual_buckets):
+        reg_cases = [
+            ("valid_baseline_6_11_18_5", dict(actual_buckets), True),
+            ("fail_single_bucket_changed", {"<800": 7, "800-1500": 11, "1500-2500": 18, ">2500": 5}, False),
+            ("fail_same_total_40_shifted_distribution", {"<800": 7, "800-1500": 10, "1500-2500": 18, ">2500": 5}, False),
+            ("fail_same_total_40_old_r1_distribution", {"<800": 10, "800-1500": 7, "1500-2500": 18, ">2500": 5}, False),
+        ]
+        reg_results = []
+        reg_failures = []
+        for rname, cand_buckets, exp_ok in reg_cases:
+            r_errs = validate_length_bucket_distribution(cand_buckets, expected_length_buckets, f"回归测试[{rname}]")
+            act_ok = (len(r_errs) == 0)
+            ok = (act_ok == exp_ok)
+            reg_results.append({
+                "case": rname,
+                "expected": "pass" if exp_ok else "fail",
+                "actual": "pass" if act_ok else "fail",
+                "ok": ok,
+                "errors": r_errs,
+            })
+            if not ok:
+                reg_failures.append(f"{rname}: expected={'pass' if exp_ok else 'fail'}, actual={'pass' if act_ok else 'fail'}")
+        return reg_results, reg_failures
+
     sync_problems = []
     total_chars = sum(lens.values())
     min_id = min(lens, key=lens.get)
     max_id = max(lens, key=lens.get)
+    sync_problems.extend(validate_length_bucket_distribution(buckets, expected_length_buckets, "语料实际长度分布"))
     val_rep_text = (BASE / "reports/DATASET_VALIDATION_REPORT.md").read_text(encoding="utf-8")
     design_text = (BASE / "reports/DATASET_DESIGN.md").read_text(encoding="utf-8")
     for label, doc_body in (("DATASET_VALIDATION_REPORT.md", val_rep_text), ("DATASET_DESIGN.md", design_text), ("DOCUMENT_INDEX.md", idx_text)):
@@ -1099,13 +1251,17 @@ def main():
                 sync_problems.append(f"{label} 最短文档未同步为 {min_id}({lens[min_id]})")
             if f"{lens[max_id]:,}" not in doc_body and str(lens[max_id]) not in doc_body:
                 sync_problems.append(f"{label} 最长文档未同步为 {max_id}({lens[max_id]})")
+            doc_buckets = extract_report_length_buckets(doc_body)
+            sync_problems.extend(validate_length_bucket_distribution(doc_buckets, buckets, f"{label} 长度分布"))
+    bucket_reg_results, bucket_reg_failures = run_length_bucket_regression_tests(buckets)
+    sync_problems.extend(bucket_reg_failures)
     if "43 条" not in design_text or "42 条" in design_text:
         sync_problems.append("DATASET_DESIGN.md 证据条数未同步为 43 条")
     if "HR-001 的五态清单" in cov_text or "LC-001 §4" not in cov_text:
         sync_problems.append("DEV_SET_COVERAGE.md 五态依据未统一为 LC-001 §4")
-    check("doc-stats-sync", "R1-04/06/07 文档长度统计与配套文档同步校验",
+    check("doc-stats-sync", "R1-04/06/07 & P2-01 文档长度统计（含四区间分布逐项校验）与配套文档同步校验",
           "pass" if not sync_problems else "fail",
-          f"总字符 {total_chars}、最短 {min_id}({lens[min_id]})、最长 {max_id}({lens[max_id]})、分布 {buckets} 与配套文档一致" if not sync_problems else "; ".join(sync_problems))
+          f"总字符 {total_chars}、最短 {min_id}({lens[min_id]})、最长 {max_id}({lens[max_id]})、四区间 {buckets} 逐项一致且 {len(bucket_reg_results)}/{len(bucket_reg_results)} 分布回归通过" if not sync_problems else "; ".join(sync_problems))
 
     if dump_reg_dir:
         dump_reg_dir.mkdir(parents=True, exist_ok=True)
