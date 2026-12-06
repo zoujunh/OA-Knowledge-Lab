@@ -32,3 +32,12 @@
 - 正式 OA D-009、D-016、D-017、D-018、V2.0、任务书和九张核心表不变。
 - 本补丁不将任何候选技术约束标记为负责人已批准。
 - W01–W12、RACE-01～12 均 Not Run；追踪完成不等于测试通过。
+
+
+## R07-P1-01 追加追踪：第二类输入 TopicMappingManifest
+
+source_topic_mappings 从 SourceMappingManifest v3 移至 TopicMappingManifest v1，不能视为删除或发布输出。BuildSourceSnapshot v3 同时捕获两类输入：
+- SourceMappingManifest v3：八类来源输入的 source_mapping_version/hash；
+- TopicMappingManifest v1：当前 topic 的 topic_mapping_version/hash。
+
+API-04 创建快照不改变两类输入 hash；API-07 必须同时校验两类 hash 和 TopicGeneration CAS；API-07 发布输出不回写两类 hash。验收对应 W08-C、RACE-12B。
