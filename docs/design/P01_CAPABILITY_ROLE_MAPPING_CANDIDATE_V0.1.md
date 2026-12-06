@@ -301,6 +301,7 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 | P04-A26 | employee / tech | API-17 | DENY | 普通员工不是 evaluator |
 | P04-A27 | evaluator Principal | API-17，scenario 不允许该 Principal | DENY | evaluator 仍受场景范围约束 |
 | P04-A28 | 任意 Principal | PolicyVersion 或 mapping hash 已变化 | DENY / 重算 | 不得复用旧 CapabilityDecision |
+| P04-A29 | role_set 同时包含 admin 与 employee/manager/hr | 任意正文范围 | DENY（临时 fail-closed，待裁定） | D-02 admin 管理边界与 D-03 多 role OR 的交叉语义未明确 |
 
 ### 8.1 Wiki 交集规则示例
 
@@ -325,6 +326,7 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 | WP04-D05 | 研究操作员和 evaluator 的身份定义 | 不加入四类基准角色；通过受控 Principal 单独指定 | API-11～13、API-17 | NEEDS_OWNER_DECISION |
 | WP04-D06 | API-10 QA 生成能力是否继续关闭 | 继续关闭，等待生成层单独批准 | API-10 | CARRY_FORWARD / NEEDS_OWNER_DECISION |
 | WP04-D07 | metadata 字段白名单 | 只允许非正文安全元数据；逐字段核对 API-14 | API-14、拒答与资源枚举风险 | NEEDS_OWNER_DECISION |
+| WP04-D08 | 同一 Principal 同时映射 admin 与普通查询角色时的正文权限 | 在明确决策前将该组合视为映射冲突并 fail closed；不得让 OR 语义无意绕过 D-02 | PrincipalMappingDomain、AccessScope 判定 | NEEDS_OWNER_DECISION |
 
 负责人批准前：
 - 不创建任何授权配置；
@@ -355,7 +357,7 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 - WP-01、WP-02、WP-03 文件未修改。
 - 未新增 API 路径、capability 名称、角色值、部门值、数据库表/列或业务状态。
 - 未执行数据库连接、DDL/DML、Java/前端代码开发、HTTP 测试或并发测试。
-- 第 8 节 28 个场景仅为验收设计，状态均为 Not Run。
+- 第 8 节 29 个场景仅为验收设计，状态均为 Not Run。
 - 具体角色授权须负责人批准后才能进入后续实现；本文件不构成 P02 授权。
 
 **WP-04 当前结论：** 已形成基于 L-007 D-02/D-03、L-008、P01-02 V0.2.7 和 P01-03 V0.3 的角色/部门/Capability 候选矩阵，等待负责人审查和决策。
