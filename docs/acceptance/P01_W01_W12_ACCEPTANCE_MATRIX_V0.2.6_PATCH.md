@@ -141,3 +141,10 @@ SourceMappingManifest v3 仅覆盖：
 ## 执行状态
 
 本补丁只增加验收设计。W01–W12、RACE-01～12 仍为 Not Run；没有实际程序、API、数据库锁等待、事务回滚、权限执行或性能测试证据。
+
+
+### W05-API-PATH｜API 根路径一致性
+- 静态检查 API-01～API-21 的所有最终路径均以 /api/lab/v1 开头。
+- 对应接口不存在 /api/v1 的并行 alias、redirect 或兼容路由。
+- 使用 /api/v1 调用任一 API-18～API-21 路径均返回 404，且不得触发业务副作用或创建成功审计事件。
+- 正式 OA 的 API 路径与 Lab 路径保持隔离。
