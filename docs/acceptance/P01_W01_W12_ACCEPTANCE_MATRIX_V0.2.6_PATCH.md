@@ -154,3 +154,38 @@ SourceMappingManifest v3 仅覆盖：
 - API-19 替换 Attestation 与 API-20 pin 同一 Attestation 并发：Inventory 锁保证串行；若 API-19 先成功，API-20 使用旧 ID 必须失败；若 API-20 先成功 pin，API-19 必须返回 INVENTORY_ATTESTATION_PINNED。
 - API-20 推进 Scope 版本与 API-21 审核旧当前版本并发：API-20 先提交则 API-21 返回 SCOPE_VERSION_STALE；API-21 先提交则 API-20 只有在 expected_scope_version 仍匹配时才可创建新版本，并使旧批准版本历史化、当前新版本 unresolved。
 - 两类竞争均验证不存在死锁、last-write-wins、双 current pointer 或双终态事件；失败方不得产生部分 manifest/hash/TopicGeneration 更新。
+
+
+### W08-C｜TopicMappingManifest v1 与 Build 第二输入快照
+
+本节进一步明确：source_topic_mappings 不被丢弃，也不属于 Wiki 发布输出；它是独立 TopicMappingManifest v1 的权威输入成员。
+
+- 对同一 topic_key 的 source_topic_mappings 成员新增、删除、logical_document_id/document_version_id/topic_key/mapping_version 变化，topic_mapping_version 恰递增一次，topic_mapping_hash 重算。
+- 无投影变化的 no-op 不递增；同一 topic_mapping_version 不得对应两个 hash。
+- BuildSourceSnapshot v3 必须捕获 topic_mapping_version/hash；sources 与当前 TopicMappingManifest 成员完全对应。
+- API-04 创建 Build/Snapshot/BuildSourceRef 不改变 source_mapping_version/hash 或 topic_mapping_version/hash。
+- Build 的 building/validated/pending_review/ready/active/failed/rejected/stale 状态变化不改变两类输入 manifest。
+- API-07 发布前必须同时验证来源 SourceMappingManifest 与 TopicMappingManifest；任一过期均拒绝且不产生 PublicationEvent。
+- API-07 成功只创建/替换 WikiContribution、TopicGeneration、active_build_id 和 PublicationEvent；不改变两类输入 manifest。
+- TopicMappingManifest 成员变化必须通过 BuildSourceRef.topic_key 反向枚举该 topic 全部候选/已发布 Build，标记候选 stale、清空 active pointer 并使 generation unavailable；反向集合不完整时 fail closed。
+
+**W08-B 术语修正：** API-07 发布输出仅包括 WikiContribution、TopicGeneration、active_build_id 与 PublicationEvent。SourceTopicMapping 是 TopicMappingManifest v1 的权威输入成员，不是发布输出；其变化按 W08-C 验证。
+
+### RACE-12B｜TopicMapping 更新与 Build 发布竞争
+
+初始：topic T 的 TopicMappingManifest version/hash=V20/H20；Build B 的 BuildSourceSnapshot v3 捕获 V20/H20。
+
+**交错 A：映射更新先提交**
+1. TopicMapping 更新取得完整相关 Guard、LogicalDocument、WikiBuild/BuildSourceRef 与 TopicGeneration 锁。
+2. 更新 source_topic_mappings 成员，topic_mapping_version/hash 变为 V21/H21；标记旧候选 Build stale、清空 active_build_id、使 generation unavailable 后提交。
+3. API-07 随后发现 B 快照仍为 V20/H20，返回 TOPIC_MAPPING_SNAPSHOT_STALE；不得发布。
+
+**交错 B：发布先提交**
+1. API-07 验证 V20/H20 与当前一致并成功 CAS 发布。
+2. TopicMapping 更新随后取得同一 topic 的保护，推进到 V21/H21，标记相关 Build stale、清空 active_build_id 并使新 generation unavailable。
+3. 最终不得继续服务基于旧 TopicMappingManifest 的 generation。
+
+**通用断言**
+- Build lifecycle 状态和 API-07 发布输出不改变 topic_mapping_version/hash。
+- 映射成员变化必须改变 topic_mapping_version/hash。
+- 真实 observer/barrier 验证锁等待与串行结果，不使用 sleep 推断。
