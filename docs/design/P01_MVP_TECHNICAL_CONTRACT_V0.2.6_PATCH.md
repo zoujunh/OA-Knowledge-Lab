@@ -249,3 +249,8 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 4. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
 5. 退休对应 BuildSourceRef 索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
 6. 任一 BuildSourceRef 缺失、重复或与不可变 BuildSourceSnapshot 不一致时 fail closed；不得只失效已发现的部分主题。
+
+
+### 1.9 候选内容与已发布贡献的边界
+
+候选阶段生成的 Wiki 内容、校验结果和人工审核材料属于 WikiBuild 的候选产物/引用，不提前写入 WikiContribution 或 SourceTopicMapping。只有 API-07 发布事务成功时，才创建或替换当前 generation 对应的 WikiContribution 与 SourceTopicMapping。该边界确保候选内容不会被查询层误认为已发布内容，也避免候选 Build 的生成/审核状态改变来源输入 hash。
