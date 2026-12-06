@@ -24,9 +24,10 @@
 
 SourceMappingManifest 是构建输入的权威身份清单，不是 WikiBuild 工作流状态表，也不是已发布 Wiki 输出清单。必须分离：
 
-- **来源输入投影**：决定某一来源是否仍是当前可用输入，以及其版本、关系、权限和审核依据。
+- **来源输入投影**：由 SourceMappingManifest v3 决定来源版本、关系、权限和审核依据。
+- **主题映射输入**：由 TopicMappingManifest v1 决定当前 source_topic_mappings 成员。
 - **Build 生命周期**：building、validated、pending_review、ready、active、failed、rejected、stale 等状态。
-- **Wiki 发布输出**：已发布 generation 对应的 WikiContribution 与 SourceTopicMapping。
+- **Wiki 发布输出**：已发布 generation 对应的 WikiContribution。
 
 后两类不得反向改变其所依赖的来源输入 hash。禁止把 Build 自身状态或 Build 产出的发布记录纳入 Build 自己验证的 source_mapping_hash。
 
@@ -54,24 +55,24 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 - wiki_contributions；
 - source_topic_mappings。
 
-它们分别属于构建依赖反向索引或 Wiki 发布输出，不是来源输入身份。任何旧文件中将其列入 SourceMappingManifest 的内容，均由本条覆盖。
+其中 build_source_refs 是 BuildSourceSnapshot 的派生反向索引；wiki_contributions 是 Wiki 发布输出；source_topic_mappings 是独立 TopicMappingManifest v1 的权威主题映射输入。三者均不属于 SourceMappingManifest，但 source_topic_mappings 仍受独立 topic_mapping_version/hash 管理。任何旧文件中将三者列入 SourceMappingManifest 的内容，均由本条覆盖。
 
 ### 1.3 BuildSourceSnapshot 与 BuildSourceRef
 
-1. BuildSourceSnapshot 是 API-04 创建候选 Build 时生成的不可变输入快照。它只捕获每个来源 LogicalDocument 的 source_mapping_version/hash，以及来源项自身固定内容字段和 snapshot_entry_hash。
+1. BuildSourceSnapshot 是 API-04 创建候选 Build 时生成的不可变双输入快照，捕获 TopicMappingManifest 的 topic_mapping_version/hash、每个来源 LogicalDocument 的 source_mapping_version/hash，以及来源项自身固定内容字段和 snapshot_entry_hash。
 2. 创建 BuildSourceSnapshot 不修改来源输入，不递增 source_mapping_version/hash。
 3. BuildSourceSnapshot 创建后，其 source_mapping_snapshots、sources 和 hash 均不可原地修改；修订必须创建新的 Build。
 4. build_source_refs 改为 BuildSourceSnapshot 的派生反向索引，用于从 LogicalDocument 枚举所有引用该来源的候选/已发布 Build。它必须与 BuildSourceSnapshot 在同一权威事务创建、核对和移除；索引不一致时 fail closed，不得按部分集合执行失效。
 5. build_source_refs 的工作流状态只属于 WikiBuild/索引元数据，不进入 SourceMappingManifest JCS 投影，不触发 source_mapping_version/hash 递增。
 6. 对同一 Build 的 BuildSourceSnapshot 与 build_source_refs 必须一一对应；反向索引的每条记录都必须能在不可变 snapshot.sources 中找到完全相同的 source_entry_key、logical_document_id、document_version_id 和 topic_key。
 
-### 1.4 WikiContribution 与 SourceTopicMapping
+### 1.4 WikiContribution 与 SourceTopicMapping 的职责
 
-1. WikiContribution 和 SourceTopicMapping 是 API-07 成功发布后的输出记录，不是来源输入。
-2. 两者只在 API-07 发布事务中创建/替换，并与 TopicGeneration CAS、active_build_id、PublicationEvent 同一权威事务提交。
-3. 其 candidate/active/stale/removed 等工作流或服务状态不进入 SourceMappingManifest JCS v3，不改变 source_mapping_version/hash。
-4. TopicGeneration.active_build_id 是查询可服务性的权威指针；不能仅凭 WikiContribution 或 SourceTopicMapping 的 status 判定主题可服务。
-5. 来源变更/撤回必须依据 BuildSourceSnapshot 的完整反向依赖集合，锁定并失效所有受影响 TopicGeneration；同时清空相关 active_build_id。输出记录的失效/清理与 TopicGeneration 更新同一事务完成。
+1. WikiContribution 是 API-07 成功发布后的输出记录；SourceTopicMapping 是 TopicMappingManifest v1 的权威映射输入成员，不是发布输出。
+2. WikiContribution 只在 API-07 发布事务中创建/替换，并与 TopicGeneration CAS、active_build_id、PublicationEvent 同一权威事务提交。
+3. SourceTopicMapping 的当前有效成员由 TopicMappingManifest v1 规范化；其成员变化更新 topic_mapping_version/hash，不更新 source_mapping_version/hash。
+4. WikiContribution 的状态不进入 SourceMappingManifest 或 TopicMappingManifest JCS 投影。TopicGeneration.active_build_id 是查询可服务性的权威指针；不能仅凭 WikiContribution 状态判定主题可服务。
+5. 来源输入变更按 BuildSourceRef 的 logical_document_id 反向索引失效相关 Build/topic；主题映射变更按 topic_key 反向索引失效该主题的 Build/topic。相关失效、active_build_id 清空与对应输入版本/hash 更新必须同一事务完成。
 6. Build 创建、校验、审核、ready、失败或发布，不得把自己的工作流状态写回来源输入 manifest。
 
 ### 1.5 source_mapping_version/hash 的唯一递增条件
@@ -81,7 +82,7 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 - 八个数组的规范化字节或成员集合发生实际变化：同一权威事务递增一次并重算 hash；
 - 同一事务修改多个来源输入字段：仍只递增一次；
 - 幂等 no-op：不递增；
-- Build 状态变化、BuildSourceSnapshot 创建、BuildSourceRef 索引状态变化、WikiContribution/SourceTopicMapping 发布或状态变化：不递增；
+- Build 状态变化、BuildSourceSnapshot 创建、BuildSourceRef 索引状态变化、WikiContribution 发布或状态变化：不递增 source_mapping_version/hash；TopicMappingManifest 变化只递增 topic_mapping_version/hash；
 - 同一 source_mapping_version 不得对应不同 source_mapping_hash；
 - 来源输入变更、版本/hash 更新、完整受影响主题集合失效必须同一事务全成全败。
 
@@ -90,18 +91,19 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 **API-04 创建候选 Build：**
 
 1. 先按既有 Guard 全序锁定来源涉及的 PolicyGuard / PrincipalMappingGuard、LogicalDocument 和必要业务实体。
-2. 锁后 current-read 重新计算完整来源依赖集合和八数组 manifest。
-3. 记录每个 LogicalDocument 的当前 source_mapping_version/hash。
-4. 在同一事务创建不可变 BuildSourceSnapshot 和对应 build_source_refs 派生索引；不修改来源 manifest。
+2. 锁后 current-read 重新计算目标 topic 的 TopicMappingManifest v1 和所有来源的八数组 SourceMappingManifest v3。
+3. 记录 topic_mapping_version/hash，以及每个 LogicalDocument 的 source_mapping_version/hash。
+4. 在同一事务创建包含两类输入快照的不可变 BuildSourceSnapshot v3 和对应 build_source_refs 派生索引；不修改任一输入 manifest。
 5. 提交前复核 snapshot.sources 与反向索引完全一致；失败整体回滚。
 
 **API-07 发布 Build：**
 
 1. 按既有锁序取得所有来源 Guard、LogicalDocument、WikiBuild 和目标 TopicGeneration 锁。
-2. 锁后重新读取完整 BuildSourceSnapshot 与当前八数组 manifest。
-3. 对每个来源 LogicalDocument，当前 source_mapping_version/hash 必须与 BuildSourceSnapshot 捕获值完全一致；任何一项不一致，返回 409 SOURCE_SNAPSHOT_STALE，不创建 PublicationEvent，不更新 active_build_id。
-4. TopicGeneration 必须通过既有 expected generation / CAS 门禁；不匹配返回 409 VERSION_CONFLICT。
-5. 全部通过后，在同一权威事务创建/替换 WikiContribution、SourceTopicMapping，更新 active_build_id 和 TopicGeneration，写唯一 PublicationEvent，并将 WikiBuild 标记 active。
+2. 锁后重新读取 BuildSourceSnapshot v3、当前 TopicMappingManifest v1 和所有来源的 SourceMappingManifest v3。
+3. 对每个来源 LogicalDocument，当前 source_mapping_version/hash 必须与 BuildSourceSnapshot 捕获值一致；否则返回 409 SOURCE_SNAPSHOT_STALE。
+4. 当前 topic_mapping_version/hash 必须与 BuildSourceSnapshot.topic_mapping_snapshot 一致；否则返回 409 TOPIC_MAPPING_SNAPSHOT_STALE。
+5. TopicGeneration 必须通过 expected generation / CAS 门禁；不匹配返回 409 VERSION_CONFLICT。
+6. 全部通过后，在同一权威事务创建/替换 WikiContribution，更新 active_build_id 和 TopicGeneration，写唯一 PublicationEvent，并将 WikiBuild 标记 active。SourceTopicMapping 不在发布时创建；它由 TopicMappingManifest 管理。
 6. API-07 发布输出不改变 source_mapping_version/hash；不得用发布后重新计算 source_mapping_hash 的方式掩盖快照失配。
 
 ### 1.7 构建与来源变更的确定性交错
@@ -253,7 +255,7 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 
 ### 1.9 候选内容与已发布贡献的边界
 
-候选阶段生成的 Wiki 内容、校验结果和人工审核材料属于 WikiBuild 的候选产物/引用，不提前写入 WikiContribution 或 SourceTopicMapping。只有 API-07 发布事务成功时，才创建或替换当前 generation 对应的 WikiContribution 与 SourceTopicMapping。该边界确保候选内容不会被查询层误认为已发布内容，也避免候选 Build 的生成/审核状态改变来源输入 hash。
+候选阶段生成的 Wiki 内容、校验结果和人工审核材料属于 WikiBuild 的候选产物/引用，不提前写入 WikiContribution。只有 API-07 发布事务成功时，才创建或替换当前 generation 对应的 WikiContribution；SourceTopicMapping 由独立 TopicMappingManifest v1 管理。该边界确保候选内容不会被查询层误认为已发布内容，也避免候选 Build 的生成/审核状态改变来源输入 hash。
 
 
 ### 1.10 规范性补充：TopicMappingManifest 与双输入快照
