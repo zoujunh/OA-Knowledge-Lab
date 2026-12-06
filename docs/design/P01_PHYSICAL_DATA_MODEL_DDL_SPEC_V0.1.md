@@ -337,9 +337,9 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 ### 4.2.1 AccessScope / Capability 物理语义
 
-- \`access_scope_member.dimension=ROLE\` 的多个 allow 值按 OR；\`dimension=DEPARTMENT\` 的多个 allow 值按 OR；ROLE 维度结果与 DEPARTMENT 维度结果按 AND 组合，继承 L-007 D-03。
-- 空 allow set 必须判 DENY；只有显式 \`UNRESTRICTED\` mode 才表示该维度不限制。不得把空集合解释为全员可见。
-- \`metadata_visibility\` 与 \`body_visibility\` 独立存储、独立计算；metadata 可见不推导正文可见。
+- `access_scope_member.dimension=ROLE` 的多个 allow 值按 OR；`dimension=DEPARTMENT` 的多个 allow 值按 OR；ROLE 维度结果与 DEPARTMENT 维度结果按 AND 组合，继承 L-007 D-03。
+- 空 allow set 必须判 DENY；只有显式 `UNRESTRICTED` mode 才表示该维度不限制。不得把空集合解释为全员可见。
+- `metadata_visibility` 与 `body_visibility` 独立存储、独立计算；metadata 可见不推导正文可见。
 - Lab admin 管理身份不自动获得正文读取权。
 - CapabilityDecision 是服务端只读派生结果；不创建独立可变 CapabilityGrant 权威表。
 - AccessScope 的成员行是物理子项，所有变更必须在 PolicyGuard 排他保护下进行；PolicyVersion/PolicyDefinition/ACLVersion、PolicyBinding、AccessScopeBinding 与受影响来源 manifest / TopicGeneration 必须按冻结事务边界一致更新。
