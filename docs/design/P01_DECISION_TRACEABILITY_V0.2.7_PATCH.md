@@ -10,7 +10,7 @@
 | 第八轮问题 | 主技术契约 V0.2.7 | 逻辑模型 V0.2.7 | API 契约 V0.2.7 | 验收矩阵 V0.2.7 |
 |---|---|---|---|---|
 | R08-P1-01 逻辑模型错误定义 SourceTopicMapping 为 API-07 发布输出 | §1.4 明确 SourceTopicMapping 是 TopicMappingManifest 输入 | §1.3 删除冲突定义，明确 SourceTopicMapping 不是发布输出 | §9、§11、§14 明确 API-07 不创建映射成员 | W08-D、W08-B |
-| R08-P2-01 API-04/TopicMapping 并发与空映射 | §1.6、§1.8、§1.10、§6.1 | §3 增加 TopicMappingManifest layer 85 锁 | §11 API-04 锁后 current-read、闭包扩大整体回滚、空集合拒绝 | W09-LOCK-ORDER-V027、RACE-13 |
+| R08-P2-01 API-04/TopicMapping 并发与空映射 | §1.6、§1.8、§1.10、§6.1 | §3 增加 TopicMappingManifest layer 85 锁 | §11 完整成员元组 current-read、映射更新锁闭包扩大整体回滚、空集合拒绝 | W09-LOCK-ORDER-V027、RACE-13-A～D |
 | R08-P2-02 mapping/Snapshot/Ref 身份关联 | §1.3、§1.10 | §1.2、§1.3、§7 固定 mapping_id/version 一一对应 | §11、§12、§14 固定 source_entry_key=mapping_id | W08-D、RACE-14 |
 | R08-P2-03 Attempt 恢复终态歧义 | §2.2、§2.3、§6.3 | §2 固定 Record/Attempt 合法终态组合 | 继承主契约恢复规则，写 API 受同一状态机约束 | RACE-15 |
 | R08-P2-04 DocumentVersion 当前 Inventory 选择 | §4.1.1、§6.4 | §4 增加 inventory_sequence/current_inventory 指针 | §12、§13 增加 API-18/19 双 CAS 与 current 选择 | W05-CURRENT-INVENTORY、RACE-16 |

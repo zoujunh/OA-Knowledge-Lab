@@ -4,19 +4,21 @@
 - 分支：docs/p01-02-contract-v09。
 - 状态：V0.2.7 Candidate；待第九轮 03 独立复审；未冻结、未实施。
 - 适用范围：独立 OA Knowledge Lab；不改变正式 OA。
-- 上游：V0.2、V0.2.1～V0.2.5，必须按版本顺序累积阅读。
+- 上游：V0.2、V0.2.1～V0.2.6；必须按版本顺序累积阅读。V0.2.7 仅覆盖本补丁明确列出的 R08 问题及对应契约。
 - 本补丁集中处理 R08-P1-01、R08-P2-01～06 及 R08-P2-07 测试覆盖；保留 V0.2.6 双输入快照、CAS、Attempt 和权限原则，不重写总体架构。
 
 ## 0. 版本优先级
 
-本补丁只在明确列出的范围内覆盖 V0.2.5：
+本补丁以 P01-02 V0.2.6 Candidate 固定 HEAD `f4dac0fcc468bba421950aad1dec035dadaf7af0` 为直接修订基线。必须将 V0.2、V0.2.1～V0.2.6 按版本顺序累积阅读；V0.2.7 不是独立重写，也不替代未覆盖的既有规则。
 
-1. 本补丁 §1 完整替代 V0.2.5 §3.1～§3.3 中 SourceMappingManifest 的 11 数组定义、build_source_refs 状态变化递增规则，以及 BuildSourceSnapshot 与 source_mapping_hash 的比较规则。
-2. 本补丁 §2 完整替代 V0.2.5 §2.3、§2.4 中 Attempt 终态与租约接管的歧义。
-3. 本补丁 §3 完整替代 V0.2.5 §2.5 的 entity_type_rank 表。
-4. 本补丁 §4 完整补充并约束 V0.2.5 §4 的 API-18～API-21 生命周期。
-5. API 路径与权限以配套 V0.2.6 最小 API 契约为准。
-6. 未被本补丁明确覆盖的 V0.2～V0.2.5 规则继续有效；发生冲突时，以本补丁对应条款为准。
+1. 本补丁 §1 与 §6.1 覆盖 SourceMappingManifest、TopicMappingManifest、BuildSourceSnapshot、BuildSourceRef、API-04/API-07 及来源/主题映射变更失效规则；与 V0.2.6 及更早版本在这些事项上的冲突，以本补丁为准。
+2. 本补丁 §2 与 §6.3 覆盖 IdempotencyAttempt 终态、Record/Attempt 组合及租约恢复资格；与 V0.2.6 及更早版本冲突时，以本补丁为准。
+3. 本补丁 §3 覆盖全局锁排序表及 entity_type_rank 唯一性；与 V0.2.6 及更早版本的锁排序表冲突时，以本补丁为准。
+4. 本补丁 §4 与 §6.4～§6.5 覆盖当前 ClaimInventory 选择、Attestation 提升、AmendmentScope 版本和双投影同步；与 V0.2.6 及更早版本冲突时，以本补丁为准。
+5. 本补丁 §6.6 覆盖 CapabilityGrant/CapabilityDecision 权威来源、权限撤销和 Guard 串行化；与 V0.2.6 及更早版本冲突时，以本补丁为准。
+6. 配套最小 API 契约 V0.2.7 的 §10～§16 覆盖 API-01～API-21 权限矩阵、API-04/TopicMapping 并发、API-18～API-21 当前 Inventory/Scope 生命周期及相关错误语义；与 V0.2.6 及更早版本对应条款冲突时，以 V0.2.7 API 补丁为准。
+7. 配套逻辑模型、验收矩阵、决策追踪和整改清单用于跨文件展开与验收映射；不得据此降低本主契约和 API 契约的规范性要求。
+8. 未被 V0.2.7 明确覆盖的 V0.2.6 及更早规则继续有效；不得把未覆盖事项解释为自动删除或重新批准。
 
 ## 1. R07-P1-01 / R07-P2-03｜分离来源输入身份与 Wiki 构建/发布生命周期
 
@@ -73,7 +75,7 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 2. WikiContribution 只在 API-07 发布事务中创建/替换，并与 TopicGeneration CAS、active_build_id、PublicationEvent 同一权威事务提交。
 3. SourceTopicMapping 的当前有效成员由 TopicMappingManifest v1 规范化；其成员变化更新 topic_mapping_version/hash，不更新 source_mapping_version/hash。
 4. WikiContribution 的状态不进入 SourceMappingManifest 或 TopicMappingManifest JCS 投影。TopicGeneration.active_build_id 是查询可服务性的权威指针；不能仅凭 WikiContribution 状态判定主题可服务。
-5. 来源输入变更按 BuildSourceRef 的 logical_document_id 反向索引失效相关 Build/topic；主题映射变更按 topic_key 反向索引失效该主题的 Build/topic。相关失效、active_build_id 清空与对应输入版本/hash 更新必须同一事务完成。
+5. 来源输入变更必须先以不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举相关 Build/topic；主题映射变更必须按 topic_key 从不可变 BuildSourceSnapshot 完整枚举相关 Build。BuildSourceRef 仅是派生加速索引，必须与 Snapshot 集合双向核对，绝不得单独作为完整性权威；缺失、重复、额外或错绑均 fail closed。相关失效、active_build_id 清空与对应输入版本/hash 更新必须同一事务完成。
 6. Build 创建、校验、审核、ready、失败或发布，不得把自己的工作流状态写回来源输入 manifest。
 
 ### 1.5 source_mapping_version/hash 的唯一递增条件
@@ -309,7 +311,7 @@ API-20 只能引用 DocumentVersion.current_inventory_id 对应的 Inventory，�
 - 正式 OA D-009 五态、3 天阈值、D-016 V2.0、D-017、D-018、九张核心表和正式任务书均不变。
 - P01-01 DEV-Q05/Gold 冲突仍留给 P01-03；本轮不读取、修改或冻结 Gold、Manifest、数据集。
 - 本补丁不定义物理 DDL、SQL、数据库隔离级别、锁超时、具体租约时长或最大重试次数。
-- W01–W12、RACE-01～12 均为测试设计；本补丁不声称测试已执行。
+- W01–W12、RACE-01～17 均为测试设计；本补丁不声称测试已执行。
 - 本补丁不代表技术契约冻结，不授权 P01-03、P01-04 或 P02。
 
 
@@ -341,14 +343,18 @@ DocumentVersion 的 inventory_sequence 用于候选版本分配；current_invent
 
 ### 6.5 relations 与 amendment_scope_refs 当前投影一致性
 
-对每个 partial_amends relation：
-- relations.relation_id 与 amendment_scope_refs.relation_id 一致；
-- 两侧 scope_manifest_hash 必须相等；
-- relations.validation_status 与 amendment_scope_refs.scope_validation_status 必须相等；
-- amendment_scope_refs.scope_review_event_id 必须指向当前 Scope 版本的唯一 ReviewEvent；未审核时显式 null；
-- 无 Scope 时两侧均为 unresolved/null；Scope 被 Inventory 更新失效时保留最后 Scope hash 作为历史投影但两侧均置 unresolved，DocumentRelation.current_scope_version_id=null；
-- API-20 创建新版本时两侧原子替换为新 hash/unresolved/null review event；API-21 approved/rejected 时两侧原子同步状态和 review event。
-上述投影与 source_mapping_version/hash、TopicGeneration 失效同事务提交。
+对**已经创建过 AmendmentScope** 的 partial_amends relation，relations 与 amendment_scope_refs 是同一当前/最近 Scope 状态的双投影，必须保持：
+- relation_id 一致；
+- relations.scope_manifest_hash = amendment_scope_refs.scope_manifest_hash；
+- relations.validation_status = amendment_scope_refs.scope_validation_status；
+- amendment_scope_refs.scope_review_event_id 指向当前 Scope 版本的唯一终态 ReviewEvent；尚未审核时显式 null。
+- API-20 创建新版本时，两侧原子替换为新 hash/unresolved/null review event；API-21 approved/rejected 时，两侧原子同步状态和 review event。
+
+首次尚无 Scope 时，relations 投影为 validation_status=unresolved、scope_manifest_hash=null；amendment_scope_refs 数组中**不存在该 relation 的成员**，该缺项明确表示 null 投影，不代表遗漏写入。API-20 首次创建 Scope 时，必须在同一事务首次创建该成员并写入相同 hash、unresolved 状态和 null review event。
+
+当前 Inventory 被替代而使既有 Scope 失效时，DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留；保留 amendment_scope_refs 成员及最后 Scope hash 作为历史定位，但 relations 与 amendment_scope_refs 两侧均置 unresolved，历史 ReviewEvent 仅保留为不可变历史引用。任何一侧更新失败，整个事务回滚。
+
+SourceMappingManifest 的 relations 与 amendment_scope_refs 投影必须在同一事务重算；一个事务涉及同一 LogicalDocument 多项变更时 source_mapping_version 只递增一次。
 
 ### 6.6 CapabilityGrant 权威来源与撤销串行化
 

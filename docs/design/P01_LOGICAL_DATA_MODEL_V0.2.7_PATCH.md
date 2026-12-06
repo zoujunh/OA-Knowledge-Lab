@@ -162,13 +162,13 @@ ScopeReviewEvent 增加 scope_version_id，且对每个 scope_version_id 最多�
 
 ### 5.1 relations 与 amendment_scope_refs 的当前投影一致性
 
-对每个 partial_amends DocumentRelation，relations 与 amendment_scope_refs 是同一当前/最近 Scope 状态的双投影，必须保持：
+对**已经创建过 AmendmentScope** 的 partial_amends DocumentRelation，relations 与 amendment_scope_refs 是同一当前/最近 Scope 状态的双投影，必须保持：
 - relation_id 一致；
 - relations.scope_manifest_hash = amendment_scope_refs.scope_manifest_hash；
 - relations.validation_status = amendment_scope_refs.scope_validation_status；
 - scope_review_event_id 指向该 Scope 版本唯一终态 ReviewEvent；未审核时显式 null。
 
-首次没有 Scope 时，relations.validation_status=unresolved、scope_manifest_hash=null，amendment_scope_refs 不存在。API-20 创建 Scope 后，两侧在同一事务写入相同 scope_manifest_hash 和 unresolved 状态；API-21 approved/rejected 后，两侧同步写入相同状态、hash 和 review event。当前 Inventory 被替代而使旧 Scope 失效时，DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留；两侧保留最近 scope_manifest_hash 作为历史定位，但均置 unresolved，review event 保留为历史引用。任何一侧更新失败，整个事务回滚。
+首次尚无 Scope 时，relations.validation_status=unresolved、scope_manifest_hash=null；amendment_scope_refs 数组中不存在该 relation 的成员，该缺项明确表示 null 投影。API-20 首次创建 Scope 时，两侧在同一事务写入同一条引用、相同 scope_manifest_hash 和 unresolved 状态。当前 Inventory 被替代而使旧 Scope 失效时，DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留；amendment_scope_refs 成员保留最后 Scope hash 作为历史定位，但两侧均置 unresolved，ReviewEvent 保留为不可变历史引用。任何一侧更新失败，整个事务回滚。
 
 SourceMappingManifest 的 relations 与 amendment_scope_refs 投影必须在同一事务重算；一个事务涉及同一 LogicalDocument 多项变更时 source_mapping_version 只递增一次。
 

@@ -4,7 +4,7 @@
 - 分支：docs/p01-02-contract-v09。
 - 状态：V0.2.7 候选 API 契约；未实现；待第九轮 03 独立复审。
 - 适用范围：独立 OA Knowledge Lab。
-- 本补丁覆盖 V0.2.5 API-18～API-21 的版本/审核生命周期、权限矩阵和 API 根路径；其余接口契约继续有效。
+- 本补丁以 V0.2.6 API 契约为直接上游；V0.2.7 §10～§16 对 API-01～API-21 的权限、API-04/TopicMapping 并发、API-18～API-21 Inventory/Scope 生命周期及相关错误语义作规范性覆盖。未被明确覆盖的 V0.2.6 及更早接口规则继续有效。
 
 ## 1. 唯一 API 根路径（R07-P2-06）
 
@@ -237,18 +237,20 @@ API-04/API-07/TopicMapping 更新必须在相关 WikiBuild 锁后、TopicMapping
 
 API-04 和任何 SourceTopicMapping 新增、删除、重绑、版本更新路径必须遵循以下统一规则：
 
-1. 无锁 tentative discovery 只用于收集候选集合，不作为权威集合。
-2. 先按全局顺序取得全部相关 Guard、LogicalDocument、DocumentVersion、DocumentRelation、权限/审核实体、WikiBuild；随后取得 TopicMappingManifest（lock layer 85）根锁。
-3. TopicMappingManifest 根锁取得后执行 current-read，重新计算完整成员集合和 version/hash。
-4. 若映射成员集合导致来源 LogicalDocument/DocumentVersion 集合发生任何扩张或收缩，必须整体回滚，从第一层重新发现并取得完整集合；不得在持有 TopicMappingManifest 后补取更早锁。
-5. API-04 仅允许非空 TopicMappingManifest；空集合返回 409 TOPIC_HAS_NO_SOURCES，不创建 Build/Snapshot/Ref。
-6. TopicMapping 更新时，以不可变 BuildSourceSnapshot 按 topic_key 完整枚举所有相关 Build，并与 BuildSourceRef 反向集合双向核对；任一不一致返回 BUILD_SOURCE_REF_INTEGRITY_FAILURE 并整体回滚。
-7. API-04 创建 Snapshot 后，sources 与 TopicMappingManifest 成员按 mapping_id 一一对应；BuildSourceRef 按相同 mapping_id 一一对应。source_entry_key=mapping_id。
-8. API-07 发布前同时验证 SourceMappingManifest、TopicMappingManifest 和 TopicGeneration CAS。
+1. **Tentative discovery**：无锁阶段只收集候选 TopicMappingManifest 版本/hash、完整成员元组集合（mapping_id、mapping_version、logical_document_id、document_version_id）、来源 Guard/实体闭包，以及按不可变 BuildSourceSnapshot 枚举的相关 WikiBuild 集合；该结果仅用于规划锁集合，不是权威状态。
+2. **先锁前置闭包**：按全局锁序一次性取得全部相关 PolicyGuard/PrincipalMappingGuard、LogicalDocument、DocumentVersion、DocumentRelation、权限/审核/Inventory/Scope 实体和 WikiBuild 锁；随后才取得 TopicMappingManifest（lock layer 85）根锁。不得先锁根记录再补取 layer 80 或更早的锁。
+3. **根锁后 current-read**：取得 TopicMappingManifest 根锁后，重新读取当前 topic_mapping_version/hash 和完整 source_topic_mappings 成员元组集合，并重新枚举不可变 BuildSourceSnapshot 对应的 Build 集合。
+4. **API-04 发现结果失效时整体重启**：若当前 manifest version/hash、任一成员元组（包括 mapping_id/mapping_version，即使 LogicalDocument/DocumentVersion 集合没有变化）或所需来源实体闭包与 tentative discovery 不一致，必须整体回滚、释放全部锁，从第一层重新发现并取得完整锁集合；禁止只按旧映射继续，也禁止在当前事务补锁。重启后只能使用根锁下确认的当前完整成员集合构建 Snapshot。
+5. **空来源拒绝**：TopicMappingManifest 当前有效成员集合为空时，API-04 返回 409 TOPIC_HAS_NO_SOURCES；不得创建 WikiBuild、BuildSourceSnapshot、BuildSourceRef 或 PublicationEvent。空 Manifest 可以存在，首条映射通过正常映射变更事务加入。
+6. **映射更新的 Build 锁闭包**：映射更新事务锁定 TopicMappingManifest 根记录后，以不可变 BuildSourceSnapshot 按 topic_key 完整枚举相关 Build，并与 BuildSourceRef 反向集合双向核对。若 Snapshot 枚举出的 Build 集合与本事务已锁定的 WikiBuild 集合扩大或缩小（包括 API-04 在等待根锁期间新提交的 Build），必须整体回滚，从第一层重新发现并锁定完整集合；禁止持有 layer 85 根锁后补取 layer 80 WikiBuild 锁。Snapshot/Ref 缺失、重复、额外或错绑时返回 409 BUILD_SOURCE_REF_INTEGRITY_FAILURE 并整体回滚。
+7. **Snapshot/Ref 一一对应**：API-04 创建 Snapshot 后，sources 与 TopicMappingManifest 当前成员按 mapping_id 一一对应；BuildSourceRef 按相同 mapping_id 一一对应。每项 mapping_id/mapping_version/logical_document_id/document_version_id 必须相等，source_entry_key=mapping_id。
+8. **API-07 双输入发布门禁**：API-07 发布前同时验证所有 SourceMappingManifest、TopicMappingManifest 和 TopicGeneration CAS；任一输入过期均拒绝，不创建 PublicationEvent、不更新 active_build_id。
+9. **映射变更原子失效**：映射成员变更、topic_mapping_version/hash 更新、全部受影响候选 Build stale、active_build_id 清空和 TopicGeneration unavailable 必须同一权威事务全成全败；闭包不完整时 fail closed。
 
 错误语义：
 - 409 TOPIC_HAS_NO_SOURCES：topic 没有有效映射成员；
 - 409 TOPIC_MAPPING_SET_MISMATCH：客户端期望集合与服务端权威集合不一致；
+- 409 TOPIC_MAPPING_SNAPSHOT_STALE：Build 捕获的 TopicMappingManifest 已过期；
 - 409 BUILD_SOURCE_REF_INTEGRITY_FAILURE：Snapshot/Ref 反向索引缺失、重复、额外或错绑。
 
 ## 12. API-18｜候选 Inventory 版本分配（覆盖本文件原 API-18）
@@ -277,10 +279,12 @@ API-19 请求体必须包含 expected_attestation_version 与 expected_current_i
 
 ## 14. API-20/API-21｜relations 与 amendment_scope_refs 原子同步（覆盖本文件原 API-20/API-21 对应状态投影）
 
+首次尚无 AmendmentScope 时，relations.validation_status=unresolved、scope_manifest_hash=null；amendment_scope_refs 数组中不存在该 relation 的成员，该缺项明确表示 null 投影。API-20 首次创建 Scope 时，必须在同一事务首次创建对应 amendment_scope_refs 成员。
+
 API-20 创建新 Scope 版本时，在同一权威事务：
 - 推进 DocumentRelation.current_scope_version/current_scope_version_id；
 - 更新 relations.validation_status=unresolved、scope_manifest_hash=新 Scope hash；
-- 更新 amendment_scope_refs.scope_validation_status=unresolved、scope_manifest_hash=同一 hash、scope_review_event_id=null；
+- 创建或更新 amendment_scope_refs 成员，设置 scope_validation_status=unresolved、scope_manifest_hash=同一 hash、scope_review_event_id=null；
 - 更新所有相关 LogicalDocument source_mapping_version/hash；
 - 失效受影响 TopicGeneration。
 
@@ -290,7 +294,7 @@ API-21 approved/rejected 时，在同一权威事务同步：
 - amendment_scope_refs.scope_review_event_id；
 - ScopeReviewEvent 唯一终态、current review pointer、SourceMappingManifest 和 TopicGeneration 失效。
 
-必须满足 relation_id、scope hash、validation status 双投影完全一致。任一侧写入失败，整个事务回滚。若当前 Inventory 被替代，旧 Scope 指针清空且两侧均置 unresolved；旧 Scope 本体不可修改，旧 ReviewEvent 保留历史。
+必须满足已存在 Scope 引用时 relation_id、scope hash、validation status 双投影完全一致。任一侧写入失败，整个事务回滚。若当前 Inventory 被替代，旧 Scope 指针清空且两侧均置 unresolved；旧 Scope 本体不可修改，旧 ReviewEvent 保留历史。
 
 ## 15. 权限撤销与 API 执行的事务语义（R08-P2-06）
 
@@ -309,3 +313,4 @@ API-01～API-21 的权限决策必须使用 §10 的 operation capability matrix
 | 409 | CURRENT_INVENTORY_VERSION_CONFLICT | API-19 当前 Inventory 指针 CAS 失败 |
 | 409 | CURRENT_INVENTORY_IMMUTABLE | 不允许替换已选 current Inventory 的 Attestation |
 | 409 | INVENTORY_VERSION_STALE | 较旧或非最新候选 Inventory 不得成为 current |
+| 409 | TOPIC_MAPPING_SNAPSHOT_STALE | Build 捕获的 TopicMappingManifest 版本/hash 已过期 |

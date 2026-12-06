@@ -89,13 +89,13 @@ SourceMappingManifest v3 仅覆盖：
 - BuildSourceRef 不一致时 fail closed；
 - API-07 发布前重新验证所有来源 hash 与 TopicGeneration CAS；
 - 来源 hash 不匹配返回 SOURCE_SNAPSHOT_STALE，不产生 PublicationEvent，不更新 active_build_id；
-- API-07 发布输出仅更新 TopicGeneration/active_build_id/PublicationEvent，不回写来源 hash；
-- 来源更新必须通过完整 BuildSourceRef 反向集合找到所有受影响 Build/topic 并失效；反向集合不完整时 fail closed。
+- API-07 发布输出仅更新 WikiContribution、TopicGeneration、active_build_id、PublicationEvent，不回写来源 hash；
+- 来源更新必须以不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举所有受影响 Build/topic，再与 BuildSourceRef 双向核对；BuildSourceRef 仅作派生加速索引，不能单独作为完整性权威；缺失、重复、额外或错绑时 fail closed。
 
 ## W09｜并发交错与全局锁序（R07-P2-01/02/07）
 
 ### W09-LOCK-ORDER｜实体类型严格全序
-- 读取 V0.2.6 主契约锁序表，断言每个 lock_layer_rank 内 entity_type_rank 唯一。
+- 读取 V0.2.7 主契约 §3 锁序表，断言每个 lock_layer_rank 内 entity_type_rank 唯一。
 - 对所有实体类型构造相同 stable_id 的测试键，验证不同类型仍可排序且排序结果稳定。
 - 复合 ID 使用长度前缀编码；包含分隔符、Unicode 和前缀重叠的 ID 不得产生相同编码。
 - 两个事务按完整排序键取得多实体锁，不产生反向锁序；禁止持锁后补取低序锁。
@@ -124,7 +124,7 @@ SourceMappingManifest v3 仅覆盖：
 1. API-07 锁定完整来源 Guard、L1 和 TopicGeneration。
 2. 验证 snapshot=V10/H10 与当前输入一致，CAS 发布 G10→G11，写 active_build_id 与唯一 PublicationEvent。
 3. 来源更新事务随后取得相同 Guard，改变来源输入并递增至 V11/H11。
-4. 来源更新必须通过完整 BuildSourceRef 反向集合发现 L1 对应 topic，清空 active_build_id 并使 G11 不可服务。
+4. 来源更新必须以不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举 L1 对应 Build/topic，再与 BuildSourceRef 双向核对；BuildSourceRef 仅作派生加速索引。随后清空 active_build_id 并使 G11 不可服务；若 Snapshot/Ref 不一致必须 fail closed。
 5. 最终不得继续提供基于 H10 的旧 generation。
 
 **交错 B：来源变更先于发布**
@@ -141,7 +141,7 @@ SourceMappingManifest v3 仅覆盖：
 
 ## 执行状态
 
-本补丁只增加验收设计。W01–W12、RACE-01～12 仍为 Not Run；没有实际程序、API、数据库锁等待、事务回滚、权限执行或性能测试证据。
+本补丁只增加验收设计。W01–W12、RACE-01～17 仍为 Not Run；没有实际程序、API、数据库锁等待、事务回滚、权限执行或性能测试证据。
 
 
 ### W05-API-PATH｜API 根路径一致性
@@ -168,7 +168,7 @@ SourceMappingManifest v3 仅覆盖：
 - Build 的 building/validated/pending_review/ready/active/failed/rejected/stale 状态变化不改变两类输入 manifest。
 - API-07 发布前必须同时验证来源 SourceMappingManifest 与 TopicMappingManifest；任一过期均拒绝且不产生 PublicationEvent。
 - API-07 成功只创建/替换 WikiContribution、TopicGeneration、active_build_id 和 PublicationEvent；不改变两类输入 manifest。
-- TopicMappingManifest 成员变化必须通过 BuildSourceRef.topic_key 反向枚举该 topic 全部候选/已发布 Build，标记候选 stale、清空 active pointer 并使 generation unavailable；反向集合不完整时 fail closed。
+- TopicMappingManifest 成员变化必须以不可变 BuildSourceSnapshot 按 topic_key 完整枚举该 topic 全部候选/已发布 Build，再与 BuildSourceRef.topic_key 集合双向核对；BuildSourceRef 仅作派生加速索引。全部相关 Build 锁定且集合完整后，才标记候选 stale、清空 active pointer 并使 generation unavailable；集合不一致或锁闭包变化时 fail closed 并整体重启。
 
 **W08-B 术语修正：** API-07 发布输出仅包括 WikiContribution、TopicGeneration、active_build_id 与 PublicationEvent。SourceTopicMapping 是 TopicMappingManifest v1 的权威输入成员，不是发布输出；其变化按 W08-C 验证。
 
@@ -260,25 +260,31 @@ SourceMappingManifest v3 仅覆盖：
 
 ## RACE-13｜API-04 创建 Snapshot 与 TopicMapping 更新竞争（R08-P2-01）
 
-初始 topic T 的 TopicMappingManifest version/hash=V10/H10，成员 M1→L1/DV1。
+初始：topic T 的 TopicMappingManifest version/hash=V10/H10，成员 M1→L1/DV1。所有交错均使用真实事务屏障/锁等待观察，不使用 sleep 推断顺序。
 
-**交错 A：映射更新先提交**
-1. API-04 无锁发现 V10/H10 和 L1。
-2. 映射事务新增 M2→L2，取得 L1/L2、TopicMappingManifest 根锁，提交 V11/H11。
-3. API-04 取得前置锁与 TopicMappingManifest 根锁后 current-read 发现 V11/H11 和 L1/L2。
-4. API-04 整体回滚，不创建 Build/Snapshot/Ref；从第一层重试并锁定 L1/L2。
-5. 最终 Snapshot.sources 与 V11/H11 的两个映射成员完全对应。
+**交错 A：映射更新先提交，API-04 必须重新发现**
+1. API-04 无锁发现 V10/H10 和完整成员 M1→L1/DV1。
+2. 映射事务新增 M2→L2/DV2，取得完整前置锁及 TopicMappingManifest 根锁，提交 V11/H11。
+3. API-04 取得锁后 current-read 发现 V11/H11 和 M1、M2 完整成员集合。
+4. API-04 整体回滚，不创建 Build/Snapshot/Ref；从第一层重新发现并锁定 L1/L2。
+5. 最终 Snapshot.sources 与 V11/H11 当前映射成员一一对应。
 
-**交错 B：API-04 先取得 TopicMappingManifest 根锁**
-1. API-04 锁定 L1 和 TopicMappingManifest，current-read 确认 V10/H10。
-2. API-04 创建 Snapshot/Ref 并提交。
-3. 映射更新等待根锁，随后取得完整前置锁并推进 V11/H11。
-4. 映射更新完整枚举 Snapshot/Ref，将旧 Build 标记 stale、清空 active 指针、使 TopicGeneration unavailable。
-5. API-07 使用旧快照必须返回 TOPIC_MAPPING_SNAPSHOT_STALE。
+**交错 B：映射更新在等待根锁期间，API-04 提交了新 Build**
+1. 映射更新先完成 tentative discovery，并锁定当时已存在的完整 WikiBuild 闭包；随后等待被 API-04 持有的 TopicMappingManifest 根锁。
+2. API-04 在根锁保护下创建 Build B-new、Snapshot 和 Ref，并提交。
+3. 映射更新取得根锁后 current-read，按 Snapshot 重新枚举发现 B-new 不在本事务已锁定的 WikiBuild 集合中。
+4. 映射更新必须整体回滚并释放全部锁；从第一层重新 discovery，将 B-new 纳入 WikiBuild 锁集合后重新执行。
+5. 重试成功后，映射更新与 topic_mapping_version/hash 变更、全部相关 Build stale、active pointer 清空和 TopicGeneration unavailable 同事务提交；不得留下未失效 Build。
 
-**交错 C：初始映射为空，第一条映射并发加入**
+**交错 C：映射身份变化但来源文档集合不变**
+1. API-04 tentative discovery 发现 M1→L1/DV1，mapping_id=M1。
+2. 并发映射事务保持同一 L1/DV1，但删除 M1 并新增全新、不可变 mapping_id=M2；TopicMappingManifest version/hash 随成员变化而更新。
+3. API-04 current-read 发现 manifest version/hash 或成员元组与 tentative discovery 不同；即使 LogicalDocument/DocumentVersion 集合仍为 {L1/DV1}，也必须整体回滚并重新发现。
+4. 重试后 Snapshot.sources、BuildSourceRef 与当前 TopicMappingManifest 的 mapping_id/mapping_version/来源身份完全一致；不得引用已删除的 M1。
+
+**交错 D：初始映射为空，第一条映射并发加入**
 - API-04 若先锁根记录并读到空集合，返回 TOPIC_HAS_NO_SOURCES，不创建任何 Build 对象；
-- 映射更新若先提交第一条映射，API-04 必须检测版本变化并从第一层重试；
+- 映射更新若先提交第一条映射，API-04 必须检测 manifest version/hash 变化并从第一层重试；
 - 不得创建空 sources Build 或无 Ref 的 Build。
 
 ## RACE-14｜BuildSourceRef 缺失/重复/错绑与空来源反向索引（R08-P2-01/02）
