@@ -565,7 +565,7 @@ buildId 同时是 candidateBuildId，后续 API-07 路径参数必须与其相�
 **请求。** 只允许 approvedScenarioId ✓ 与 queryInputRefId ✓。前者解析至唯一批准的 ApprovedScenarioVersion，后者解析至不可变的查询引用。不收原始 query，也不接受任何 Body/Query/Header 的 asOf/date 别名、空值或代理合并值。重复 JSON object key 优先 400 VALIDATION_ERROR，其他时点注入为 400 CLIENT_AS_OF_NOT_ALLOWED。
 
 **读取与 Run 绑定（IR-02 修复）。** 只允许受控 evaluator 和场景准许的资源范围。服务端锁定 ApprovedScenarioVersion、唯一撤销事件和 QueryInputReference 后，按现有物理字段解析 ExperimentRun，不增加请求字段：
-1. Run 的 config_version_id 必须等于场景 config_version_id，config_hash 必须等于场景 config_hash，principal_id 必须等于当前 evaluator；principal_mapping_version 必须与当前受保护 PrincipalMapping 版本一致。
+1. Run 的 config_version_id 必须等于场景 config_version_id，config_hash 必须等于场景 config_hash，principal_id 必须等于当前 evaluator；principal_mapping_version 必须与当前受保护 PrincipalMapping 版本一致；Run.dataset_release_id 本身也必须满足 D-RELEASE-01 已批准的不可变/封存状态门禁，即使本次 InputReference 属于 restricted_external_vault。
 2. 若 InputReference 属于 shared_development_dataset，Run.dataset_release_id 还必须等于 InputReference.dataset_release_id；若属于 restricted_external_vault，该 InputReference 不带 Release，Run 只按相同场景配置和当前 evaluator 匹配。
 3. 候选 Run 必须恰好一条；零条按 404 NOT_FOUND_OR_NOT_VISIBLE，多条按 409 VERSION_CONFLICT。禁止按最近 started_at、最大 ID 或任意“当前 Run”挑选。没有唯一 Run 时不创建 QueryRun、不进入检索。
 4. QueryRun 由服务端分配唯一 queryRunId，写入真实 run_id、query_input_ref_id、scenario_version_id、config_version_id、query_mode=historical_special、as_of=ApprovedScenarioVersion.as_of、as_of_source=server_evaluator_config 及受保护身份/代次快照。
@@ -653,7 +653,7 @@ buildId 同时是 candidateBuildId，后续 API-07 路径参数必须与其相�
 | 分支 | Run / 输入引用解析 | 写表 49 的规则 |
 |---|---|---|
 | 开发集主检索（API-08） | 不增加冻结请求字段。按当前 Principal + 请求 experimentGroup 唯一解析 ExperimentRun；再仅在该 Run.dataset_release_id 内，以 exact-utf8-v1 query hash 唯一解析 shared_development_dataset QueryInputReference。零条/多条均 fail closed，不按最新 Run 或全库文本猜测 | 写真实 run_id、query_input_ref_id、config_version_id、query_mode=current_main、as_of、as_of_source、principal_id、principal_mapping_version、generation snapshots 和最终复核；queryRunId 由服务端分配并在成功响应中必填 |
-| 历史专项（API-17） | approvedScenarioId 解析到固定场景版本、配置 hash、允许 evaluator 和当前有效性；queryInputRefId 必须是真实授权引用。Run 通过 scenario.config_version_id + config_hash + 当前 evaluator 唯一解析；开发集引用还需匹配 dataset_release_id，受限 Vault 引用不具备 Release 字段 | 写真实 run_id、query_input_ref_id、scenario_version_id、config_version_id、query_mode=historical_special、scenario.as_of、server_evaluator_config 和受保护身份快照；零条/多条 Run 均不得进入检索 |
+| 历史专项（API-17） | approvedScenarioId 解析到固定场景版本、配置 hash、允许 evaluator 和当前有效性；queryInputRefId 必须是真实授权引用。Run 通过 scenario.config_version_id + config_hash + 当前 evaluator 唯一解析，且 Run 自身 Release 必须满足 D-RELEASE-01 封存门禁；开发集引用还需匹配 dataset_release_id，受限 Vault 引用不具备 Release 字段 | 写真实 run_id、query_input_ref_id、scenario_version_id、config_version_id、query_mode=historical_special、scenario.as_of、server_evaluator_config 和受保护身份快照；零条/多条 Run 均不得进入检索 |
 | API-12 可信执行回填 | API-08/API-17 已创建唯一 QueryRun。executionRef 必须由服务端签发并绑定该 queryRunId、Run/config/Input/Principal/执行身份；不得由调用方自报 | 只关联同一 query_run_id，不能新增第二条 QueryRun；凭据签发/验证/重放协议未获批准前 API-12 写入路径关闭 |
 | 引用真实但解引用不可用/完整性错误 | 已有授权 Run/config/InputReference，但实际 payload 无法验证 | 允许在既有列记录 unavailable、dereference_result、可披露失败原因与时间；query_hash 与 resolved_payload_sha256 同时 NULL。不可向无权调用者披露引用或 payload，不计精确复现 |
 | 临时输入，无不可变引用（API-08/12） | WP-02 表 49 要求非空 query_input_ref_id，表 47 仅开发集版本或受限外部引用两类 | 保持持久化检索路径关闭；不得伪造 ref、写空 FK 或将临时输入记作已执行成功。候选 A/B 仍须另行版本化审批，当前 WP-02 不变 |
