@@ -230,3 +230,11 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 - 本补丁不定义物理 DDL、SQL、数据库隔离级别、锁超时、具体租约时长或最大重试次数。
 - W01–W12、RACE-01～12 均为测试设计；本补丁不声称测试已执行。
 - 本补丁不代表技术契约冻结，不授权 P01-03、P01-04 或 P02。
+
+
+### 4.4 Current Scope 的 Manifest 投影边界
+
+- SourceMappingManifest v3 的 amendment_scope_refs 对每个 DocumentRelation 只投影其 current_scope_version_id 指向的当前 Scope 版本及其当前 ScopeReviewEvent 引用/validation status。
+- 被 superseded 的历史 Scope 与历史 ScopeReviewEvent 保留在不可变审计历史中，不作为当前来源输入投影成员；历史版本不得被 API-21 再次审核。
+- API-20 推进 current_scope_version_id 时，必须用新当前版本原子替换该 relation 的 amendment_scope_refs 投影；API-21 写入当前版本唯一终态 ReviewEvent 时，原子更新该投影。
+- 当前 Scope 指针为空或当前 Scope 未经 approved 审核时，关系不得被视为 validated；相关主题 fail closed。
