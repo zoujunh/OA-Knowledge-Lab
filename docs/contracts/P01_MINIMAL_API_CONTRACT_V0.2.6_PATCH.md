@@ -150,3 +150,24 @@ API-18～API-21 均为写 API，必须使用 Idempotency-Key，并遵守统一�
 | 409 | SCOPE_ALREADY_REVIEWED | 当前 Scope 版本已有终态审核事件 |
 | 409 | SOURCE_SNAPSHOT_STALE | API-07 的来源输入快照已过期 |
 
+
+
+## 8. API-18～API-21 的全局锁序补充
+
+各 API 的步骤描述不得被解释为跳过统一锁序。凡需更新 SourceMappingManifest 或 affected TopicGeneration，必须先发现并锁定完整的相关 Guard 集合，再按主契约 V0.2.6 §3 顺序执行：
+
+1. 相关 PolicyGuard / PrincipalMappingGuard；
+2. 所有 source/target LogicalDocument 根记录，按 stable ID 全序；
+3. DocumentVersion；
+4. DocumentRelation（适用时）；
+5. ClaimInventory；
+6. ClaimInventoryAttestation；
+7. AmendmentScope；
+8. ScopeReviewEvent；
+9. WikiBuild / BuildSourceSnapshot / BuildSourceRef（适用时）；
+10. TopicGeneration；
+11. 事务末尾追加 PublicationEvent / AuditEvent。
+
+API-19 的 Attestation pin 检查通过 ClaimInventory 锁串行化；任何 API-20 在创建 Scope 引用前必须先取得相同 Inventory 锁。API-19 不得在持有 Inventory 锁后反向申请 DocumentRelation 锁。
+
+API-20 的 Scope 版本 CAS、API-21 的审核 CAS 与来源 manifest 更新必须在同一事务中完成。若 API-20 与 API-21 竞争，先取得完整前置锁并成功提交的一方决定 current_scope_version；后到方按 SCOPE_VERSION_CONFLICT 或 SCOPE_VERSION_STALE 失败，不得反向补锁或覆盖。
