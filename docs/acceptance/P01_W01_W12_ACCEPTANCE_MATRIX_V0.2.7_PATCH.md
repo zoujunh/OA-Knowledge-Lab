@@ -270,7 +270,8 @@ SourceMappingManifest v3 仅覆盖：
 5. 最终 Snapshot.sources 与 V11/H11 当前映射成员一一对应。
 
 **交错 B：映射更新在等待根锁期间，API-04 提交了新 Build**
-1. 映射更新先完成 tentative discovery，并锁定当时已存在的完整 WikiBuild 闭包；随后等待被 API-04 持有的 TopicMappingManifest 根锁。
+前置条件：topic T 尚无已提交的 WikiBuild、BuildSourceSnapshot 或 BuildSourceRef，因此映射更新 tentative discovery 得到的 WikiBuild 锁集合为空。
+1. 映射更新完成 tentative discovery（现有 WikiBuild 锁集合为空），随后等待被 API-04 持有的 TopicMappingManifest 根锁。
 2. API-04 在根锁保护下创建 Build B-new、Snapshot 和 Ref，并提交。
 3. 映射更新取得根锁后 current-read，按 Snapshot 重新枚举发现 B-new 不在本事务已锁定的 WikiBuild 集合中。
 4. 映射更新必须整体回滚并释放全部锁；从第一层重新 discovery，将 B-new 纳入 WikiBuild 锁集合后重新执行。
