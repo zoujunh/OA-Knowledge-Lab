@@ -4,7 +4,7 @@
 - 分支：docs/p01-02-contract-v09。
 - 状态：V0.2.7 候选逻辑模型；与 V0.2～V0.2.6 累积阅读；非 DDL、未实施。
 - 适用范围：独立 OA Knowledge Lab；不映射正式 OA 九张核心表。
-- 优先级：本补丁覆盖 V0.2.5 中对应实体字段和 SourceMappingManifest 11 数组定义；其他未冲突内容继续有效。
+- 优先级：本补丁覆盖 V0.2.6 中对应实体字段、SourceMappingManifest v3 与 TopicMappingManifest v1 的定义；其他未冲突内容继续有效。
 
 ## 1. SourceMappingManifest v3｜仅表达来源输入身份（R07-P1-01）
 
@@ -59,6 +59,10 @@ TopicMappingManifest 是每个 topic_key 的权威映射根记录，JCS v1 字�
 
 API-07 不创建、不修改、不删除 SourceTopicMapping。只有来源—主题映射写路径可变更成员，并必须在同一事务推进 topic_mapping_version/hash、失效受影响 Build 和 TopicGeneration。TopicGeneration.active_build_id 是查询服务的权威指针；WikiContribution 才是 API-07 发布输出。
 
+## 1.4 WikiBuild 候选产物与 WikiContribution 发布输出
+
+WikiBuild 持有候选生成内容的 artifact_ref、validation/review 结果和 workflow status。候选产物在 API-07 成功前不作为 WikiContribution 对外服务。API-07 成功后才将候选产物转化为当前 generation 的 WikiContribution。SourceTopicMapping 不属于 WikiBuild 发布产物，而由 TopicMappingManifest v1 独立管理。TopicGeneration.active_build_id 是唯一服务指针。
+
 ## 2. IdempotencyAttempt｜重试状态与审计
 
 IdempotencyAttempt 固定字段至少包括：
@@ -74,11 +78,13 @@ IdempotencyAttempt 固定字段至少包括：
 
 状态约束：
 - processing 只能转换为 succeeded、retryable_failure、terminal_failure 或 abandoned；
-- 上述终态不可再转换；
+- 所有终态不可再转换；
 - 每个完成 Attempt 恰有一个 outcome AuditEvent；
 - terminal_failure 永不自动重试；
 - retryable_failure 仅在操作策略允许且预算未耗尽时可领取新 Attempt；
-- abandoned 仅在租约恢复已取得 IdempotencyRecord 锁并证明旧业务事务结束后产生；P01-02 写 API 的副作用必须事务化或通过 transactional outbox 延迟执行，确保未提交事务不产生外部副作用。满足 replay_safe 且预算允许时可创建新 Attempt，否则记录 terminal_failure 并停止自动恢复。
+- abandoned 只表示旧 Attempt 已被新 Attempt 原子替代；只有 replay_safe=true、request_hash 相同、旧业务事务已结束且重试预算有余额时，才可在同一恢复控制事务创建后继 Attempt；
+- 若 replay_safe=false 或预算耗尽，旧 Attempt 与 IdempotencyRecord 同一恢复控制事务直接转 terminal_failure，写 RECOVERY_NOT_REPLAY_SAFE 或 RETRY_BUDGET_EXHAUSTED；不得先将旧 Attempt 标记 abandoned；
+- Record=terminal_failure 时 current_attempt_id 必须指向 terminal_failure Attempt；Record=processing 时必须且只能有一个 current Attempt=processing；不得出现 Record=terminal_failure 且 current Attempt=abandoned/processing。
 
 IdempotencyRecord.current_attempt_id 必须指向唯一当前 Attempt。Record 与 Attempt 的状态、attempt_count、current_attempt_id、outcome AuditEvent 在同一权威事务维护。
 
@@ -128,15 +134,17 @@ DocumentVersion 增加：
 - current_inventory_id：当前 complete Attestation 已确认的 Inventory ID，初始 null；
 - current_inventory_version：当前已选版本，初始 0。
 
+只有 current_inventory_id 指向的 Inventory 才是 API-20 可使用的当前 Inventory。claim_inventory_attestations 当前投影仅包含该 current Inventory 的 current_attestation_id；非 current 候选、历史 Attestation 和被替代 Inventory 的 Attestation 保留在不可变审计历史，不进入当前来源输入投影。
+
 ClaimInventory 增加：
 - inventory_version：由 DocumentVersion.inventory_sequence CAS 分配的单调版本；
 - attestation_version：安全整数，初始 0；
 - current_attestation_id：初始 null；
 - immutable inventory_manifest_hash。
 
-API-18 仅创建不可变候选 Inventory，使用 expected_inventory_sequence CAS 递增 DocumentVersion.inventory_sequence；不得推进 current_inventory_id/current_inventory_version。API-19 对 result=complete 的 Attestation，必须额外使用 expected_current_inventory_version CAS，将该候选提升为当前 Inventory；inventory_version 必须大于当前值。incomplete/rejected 只保留在候选 Inventory 历史，不得替代当前 Inventory。
+API-18 仅创建不可变候选 Inventory，使用 expected_inventory_sequence CAS 递增 DocumentVersion.inventory_sequence；不得推进 current_inventory_id/current_inventory_version。API-19 对 result=complete 的 Attestation，必须额外使用 expected_current_inventory_version CAS，将该候选提升为当前 Inventory；候选 inventory_version 必须等于 DocumentVersion.inventory_sequence 且大于 current_inventory_version。较旧候选不得迟到覆盖较新候选。incomplete/rejected 只保留在候选 Inventory 历史，不得替代当前 Inventory。
 
-每个 Inventory 可保留多条历史 Attestation，但 current_attestation_id 唯一指向该 Inventory 当前 Attestation。API-20 只能引用 DocumentVersion.current_inventory_id 对应的 Inventory，且 Attestation ID 必须等于该 Inventory.current_attestation_id、result=complete。不能从多个 Inventory 中按时间戳或“最新 complete”自行挑选。
+每个 Inventory 可保留多条历史 Attestation，但 current_attestation_id 唯一指向该 Inventory 当前 Attestation。API-19 不允许对已是 DocumentVersion.current_inventory_id 的 Inventory 再创建替代 Attestation；需要改变审核依据时必须通过 API-18 创建新 Inventory。API-20 只能引用 DocumentVersion.current_inventory_id 对应的 Inventory，且 Attestation ID 必须等于该 Inventory.current_attestation_id、result=complete。不能从多个 Inventory 中按时间戳或“最新 complete”自行挑选。
 
 当前 Inventory/Attestation 被新 complete Inventory 替代时，引用旧 Inventory 的当前 AmendmentScope 必须失效；旧 Scope/ReviewEvent 保留不可变历史。相关 DocumentRelation.current_scope_version_id 清空、current_scope_version 计数保留，关系 Manifest 投影同步为 unresolved。
 
@@ -169,24 +177,6 @@ SourceMappingManifest 的 relations 与 amendment_scope_refs 投影必须在同�
 - 本补丁仅为逻辑模型，不定义物理表数量、SQL 类型、索引实现或 DDL。
 - 不改变 L-007、L-008、正式 OA D-009、D-016、D-017、D-018、V2.0 设计基线、任务书或九张核心表。
 - 本补丁不代表 API 已实现、测试已执行或技术契约冻结。
-
-
-### 1.1.1 WikiBuild 候选产物
-
-WikiBuild 持有候选生成内容的 artifact_ref、validation/review 结果和 workflow status。候选产物在 API-07 成功前不作为 WikiContribution 或 SourceTopicMapping 对外服务。API-07 成功后才把候选产物转换为当前 generation 的发布输出记录；TopicGeneration.active_build_id 是唯一服务指针。
-
-
-## 7. TopicMappingManifest 与双输入快照（R07-P1-01 补充）
-
-新增 TopicMappingManifest JCS v1，按 topic_key 唯一定位，字段为 schema_version、topic_key、topic_mapping_version、source_topic_mappings。source_topic_mappings 当前有效成员每项固定包含 mapping_id、logical_document_id、document_version_id、mapping_version；不含 workflow status。成员/绑定变化时 topic_mapping_version 恰递增一次并重算 topic_mapping_hash。
-
-SourceTopicMapping 是 TopicMappingManifest 的权威映射成员，不是 Wiki 发布输出。其新增、删除或绑定变化必须通过 topic_key 反向索引失效该主题候选 Build 与 TopicGeneration。
-
-BuildSourceSnapshot 升级为 build-source-snapshot-jcs-v3，增加 topic_mapping_snapshot（topic_key、topic_mapping_version、topic_mapping_hash），并保留 source_mapping_snapshots 和不可变 sources。sources 必须与当前 TopicMappingManifest 的有效成员集合完全对应。
-
-BuildSourceRef 是按 logical_document_id 和 topic_key 可反向枚举的派生索引，必须与 snapshot.sources 一一对应；其索引状态不进入任一输入 manifest hash。
-
-WikiContribution 仍是 API-07 发布输出。Build 创建/验证/审核/ready/active、BuildSourceRef 索引状态和 WikiContribution 发布不改变 source_mapping_version/hash 或 topic_mapping_version/hash。
 
 
 ## 7. TopicMappingManifest 与 BuildSourceSnapshot/Ref 的身份约束（R08-P2-02）
