@@ -155,24 +155,24 @@ API-18～API-21 均为写 API，必须使用 Idempotency-Key，并遵守统一�
 
 ## 8. API-18～API-21 的全局锁序补充
 
-各 API 的步骤描述不得被解释为跳过统一锁序。凡需更新 SourceMappingManifest 或 affected TopicGeneration，必须先发现并锁定完整的相关 Guard 集合，再按主契约 V0.2.6 §3 顺序执行：
+各 API 的步骤描述不得被解释为跳过统一锁序。写 API 先锁 IdempotencyRecord→IdempotencyAttempt，再按主契约 V0.2.7 §3 的三元键顺序锁定：
 
-1. 相关 PolicyGuard / PrincipalMappingGuard；
+1. PolicyGuard / PrincipalMappingGuard；
 2. 所有 source/target LogicalDocument 根记录，按 stable ID 全序；
 3. DocumentVersion；
 4. DocumentRelation（适用时）；
-5. ClaimInventory；
-6. ClaimInventoryAttestation；
-7. AmendmentScope；
-8. ScopeReviewEvent；
-9. WikiBuild / BuildSourceSnapshot / BuildSourceRef（适用时）；
+5. AccessScopeBinding / ACLVersion / PolicyVersion / PolicyDefinition；
+6. DocumentReview / ClaimInventory / ClaimInventoryAttestation / AmendmentScope / ScopeReviewEvent；
+7. WikiBuild；
+8. TopicMappingManifest（lock layer 85，stable ID=topic_key）；
+9. WikiContribution / BuildSourceSnapshot / BuildSourceSnapshotEntry / SourceTopicMapping / PrincipalMappingDependency / BuildSourceRef，按 entity_type_rank 与 stable ID 全序；
 10. TopicGeneration；
-11. 事务末尾追加 PublicationEvent / AuditEvent。
+11. SearchIndexGeneration；
+12. 事务末尾追加 PublicationEvent / AuditEvent。
 
-API-19 的 Attestation pin 检查通过 ClaimInventory 锁串行化；任何 API-20 在创建 Scope 引用前必须先取得相同 Inventory 锁。API-19 不得在持有 Inventory 锁后反向申请 DocumentRelation 锁。
+API-19 必须先锁 DocumentVersion 和所有受影响 DocumentRelation，再锁 ClaimInventory/Attestation；API-20 创建 Scope 引用前必须先取得两侧 DocumentVersion/DocumentRelation 与 Inventory 锁。API-19 不得在持有 Inventory 锁后反向申请 DocumentRelation 锁。
 
-API-20 的 Scope 版本 CAS、API-21 的审核 CAS 与来源 manifest 更新必须在同一事务中完成。若 API-20 与 API-21 竞争，先取得完整前置锁并成功提交的一方决定 current_scope_version；后到方按 SCOPE_VERSION_CONFLICT 或 SCOPE_VERSION_STALE 失败，不得反向补锁或覆盖。
-
+API-04/API-07/TopicMapping 更新必须在相关 WikiBuild 锁后、TopicMappingManifest 根锁之后，按顺序处理 Snapshot、SourceTopicMapping 和 BuildSourceRef。闭包变化整体回滚，从第一层重取锁；不得后补低序锁。
 
 ## 9. API-04 / API-07 的双输入快照与 TopicMappingManifest
 
@@ -263,15 +263,17 @@ API-18 请求体增加 expected_inventory_sequence，初始为 0。
 
 ## 13. API-19｜Attestation 与当前 Inventory 双 CAS（覆盖本文件原 API-19）
 
-API-19 请求体增加 expected_current_inventory_version。
+API-19 请求体必须包含 expected_attestation_version 与 expected_current_inventory_version。
 
-1. 必须先锁所属 DocumentVersion，再锁该 DocumentVersion 涉及的全部 DocumentRelation（按 relation_id 全序），之后才锁 ClaimInventory/Attestation；禁止先锁 Inventory 后反向申请 DocumentRelation。
-2. expected_attestation_version 匹配后创建不可变 Attestation，并推进该 Inventory.current_attestation_id。
-3. result=incomplete/rejected 时只保留候选 Inventory 的审核历史，不推进 DocumentVersion.current_inventory_id/current_inventory_version，不更新当前来源 Manifest。
-4. result=complete 时，CAS 检查 expected_current_inventory_version；候选 inventory_version 必须大于当前版本。匹配后才提升 DocumentVersion.current_inventory_id/current_inventory_version。
-5. 新 current Inventory 替代旧版本时，所有引用旧 Inventory 的当前 AmendmentScope 必须失效：DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留；relations 与 amendment_scope_refs 两侧投影同步置 unresolved。旧 Scope/ReviewEvent 保留不可变历史。
-6. current Inventory 指针、当前 claim_inventory_attestations 投影、所有相关 LogicalDocument source_mapping_version/hash、完整受影响 Build/topic 失效和 TopicGeneration 失效必须同一权威事务全成全败。
-7. expected_current_inventory_version 过期返回 409 CURRENT_INVENTORY_VERSION_CONFLICT；迟到的较旧 Inventory 返回 409 INVENTORY_VERSION_STALE。
+1. 先锁所属 DocumentVersion，再锁该版本涉及的全部 DocumentRelation（按 relation_id 全序），之后才锁 ClaimInventory/Attestation；禁止先锁 Inventory 后反向申请 DocumentRelation。
+2. 锁后检查 expected_current_inventory_version 与 DocumentVersion.current_inventory_version；不匹配返回 409 CURRENT_INVENTORY_VERSION_CONFLICT，不创建 Attestation。
+3. 已经是 DocumentVersion.current_inventory_id 的 Inventory 不允许再创建替代 Attestation，返回 409 CURRENT_INVENTORY_IMMUTABLE；需要修订必须通过 API-18 创建新 Inventory。
+4. 检查 expected_attestation_version 与 ClaimInventory.attestation_version；不匹配返回 409 ATTESTATION_VERSION_CONFLICT。
+5. result=incomplete/rejected：只对非 current 候选 Inventory 创建不可变 Attestation，推进该候选的 attestation_version/current_attestation_id；不推进 DocumentVersion.current_inventory_id/current_inventory_version，不更新当前来源 Manifest。
+6. result=complete：候选 inventory_version 必须等于 DocumentVersion.inventory_sequence 且大于 current_inventory_version；否则返回 409 INVENTORY_VERSION_STALE，且不创建 Attestation。满足后在同一事务创建不可变 complete Attestation、推进候选 current_attestation_id，并提升 DocumentVersion.current_inventory_id/current_inventory_version。
+7. 新 current Inventory 替代旧版本时，所有引用旧 Inventory 的当前 AmendmentScope 必须失效：DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留；relations 与 amendment_scope_refs 两侧投影同步置 unresolved。旧 Scope/ReviewEvent 保留不可变历史。
+8. SourceMappingManifest 的 claim_inventory_attestations 当前投影只包含 DocumentVersion.current_inventory_id 对应 Inventory 的 current_attestation_id；非 current 候选及历史 Attestation 不进入当前投影。
+9. current Inventory 指针、当前 Attestation 投影、所有相关 LogicalDocument source_mapping_version/hash、完整受影响 Build/topic 失效和 TopicGeneration 失效必须同一权威事务全成全败。任一更新失败整体回滚。
 
 ## 14. API-20/API-21｜relations 与 amendment_scope_refs 原子同步（覆盖本文件原 API-20/API-21 对应状态投影）
 
@@ -305,5 +307,5 @@ API-01～API-21 的权限决策必须使用 §10 的 operation capability matrix
 | 409 | BUILD_SOURCE_REF_INTEGRITY_FAILURE | Snapshot 与 Ref 双向集合不一致 |
 | 409 | INVENTORY_SEQUENCE_CONFLICT | API-18 候选 Inventory 序号 CAS 失败 |
 | 409 | CURRENT_INVENTORY_VERSION_CONFLICT | API-19 当前 Inventory 指针 CAS 失败 |
-| 409 | INVENTORY_VERSION_STALE | 较旧 Inventory 不得覆盖较新 current Inventory |
-
+| 409 | CURRENT_INVENTORY_IMMUTABLE | 不允许替换已选 current Inventory 的 Attestation |
+| 409 | INVENTORY_VERSION_STALE | 较旧或非最新候选 Inventory 不得成为 current |
