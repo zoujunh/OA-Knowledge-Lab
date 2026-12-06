@@ -79,7 +79,7 @@ SourceMappingManifest v3 仅覆盖：
 - pending_review→ready；
 - ready→active（必须经 API-07 原子发布）；
 - Build failed/rejected/stale；
-- API-07 创建/替换 WikiContribution、SourceTopicMapping 和 active_build_id；
+- API-07 创建/替换 WikiContribution 并更新 active_build_id；SourceTopicMapping 属于 TopicMappingManifest v1，按 W08-C 单独验证；
 - BuildSourceRef 索引退休。
 
 同时断言：
