@@ -231,7 +231,7 @@ ChunkerProfile 至少包含：
 | 字段 | 规则 |
 |---|---|
 | schema_version | 固定 chunker-profile-jcs-v1 |
-| chunker_version | 与 ChunkRecord.chunker_version 完全相等；必须是路径安全标识 |
+| chunker_version | 与 ChunkRecord.chunker_version 完全相等；必须匹配 ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$，以保证路径安全 |
 | algorithm_id / algorithm_version | 分块算法及实现版本 |
 | tokenizer.name / revision | Tokenizer 精确名称与不可变 revision |
 | tokenizer.artifact_digest | Tokenizer 子制品清单 SHA-256，小写 64 位十六进制 |
@@ -266,7 +266,7 @@ WP-02 ExperimentRun 已有 run_id、model_ref、config_version_id 等字段，�
 experiments/runs/<run_id>/model-token-counts.jsonl
 ~~~
 
-每行至少包含 run_id、chunk_id、model_ref、model_runtime_digest、tokenizer_identity_digest、input_kind（query/document）、input_sha256、token_count、counting_profile。run_id 必须引用 ExperimentRun.run_id；model_runtime_digest 必须等于 ModelArtifact.digest；tokenizer_identity_digest 必须等于 ModelRuntimeIdentity.tokenizer.artifact_digest。涉及模型专属计数的 Embedding 实验不得使用 model_ref=null。该 JSONL 是实验产物，不是新增数据库表或正式 API。
+每行至少包含 run_id、query_run_id、query_input_ref_id、chunk_id、model_ref、model_runtime_digest、tokenizer_identity_digest、input_kind（query/document）、input_sha256、token_count、counting_profile。run_id 必须引用 ExperimentRun.run_id；model_runtime_digest 必须等于 ModelArtifact.digest；tokenizer_identity_digest 必须等于 ModelRuntimeIdentity.tokenizer.artifact_digest。对于 input_kind=document，chunk_id 必填，query_run_id/query_input_ref_id 必须为 null；对于 input_kind=query，query_run_id 和 query_input_ref_id 必填、chunk_id 必须为 null，且分别引用 QueryRun 与 QueryInputReference。input_sha256 对加入相应 query/document prefix 后、交给 Tokenizer 处理的最终 UTF-8 文本计算；special token 行为由 special_tokens_profile 固定。所有记录的 model_ref 必须与 ExperimentRun.model_ref 相等；涉及模型专属计数的 Embedding 实验不得使用 model_ref=null。该 JSONL 是实验产物，不是新增数据库表或正式 API。
 
 #### 3.5.5 超长输入处理
 
