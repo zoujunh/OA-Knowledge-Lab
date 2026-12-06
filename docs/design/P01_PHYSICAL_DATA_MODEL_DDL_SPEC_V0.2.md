@@ -2,7 +2,7 @@
 
 [Codex/物理数据模型修订] [P01-04·WP-02] [535d6d57d697995208fb17e6d97e54a4fb2e4ed5]
 
-**候选规格 · 2026-12-06 · 待 ChatGPT 独立审查和负责人验收**
+**候选规格 · R1 · 2026-12-06 · 待 ChatGPT（03）独立复审和负责人验收**
 
 | 输入 | 固定身份 |
 |---|---|
@@ -12,6 +12,7 @@
 | 已接受修订方案 | docs/reviews/P01_WP02_REVISION_PLAN_2026-12-06.md @ f83baefc146861debe909f9cca6392264f231072，Blob 2379a5d6d448f075239652688e73f1f46c29cc43 |
 | 独立技术意见 | eb373d653caad96e6f7b550ca48d771265af35a2，Blob 7110ad58d776c5359c118250b40c05ea9eae71ae |
 | 实施授权 | PR #1 评论及负责人后续对话确认 F-01 为冻结排名 |
+| R1 审查基线 | PR #2，Commit `7b50810f73e6a2dcad2ca1248bd32da038d5b635`，Blob `93de9033242a30c0029d84f0a97eb878abc674b1`，审查意见见 §9.1 |
 
 本规格保留 V0.1 原件。内容用于独立 OA Knowledge Lab 候选数据库。DDL、迁移、部署、模型、正式 OA 及 P02 开发均须各自授权。A 表示冻结规则，B 表示候选物理实现，C 表示负责人待裁定，D 表示后续工作包细节。本文中所有物理类型和建表语句为 B，含待裁定项的路径由 C 门禁保护。
 
@@ -56,18 +57,24 @@
 
 ### 2.2 Scope 双投影
 
-N 为已分配最新序号，H 为该版本摘要，E 为该版本唯一终态事件。当前 Scope 计数为零仅发生于首次；后续失效清 ID 并保留序号，借 relation_id + N 回查不可变根。
+N 为已分配最新的正序号，S 为当前 Scope 版本 ID，H 为该版本根的摘要，E 为该版本唯一的终态审核事件。表中字段均为 `document_relation` 权威行列，最后一列说明 Manifest 投影。在候选物理模型中，`scope_reviewed_by` 和 `scope_reviewed_at` 仅是**当前**事件的冗余投影，取自 E 的 `reviewer_principal_id` 与 `reviewed_at`。事件记录保存审核历史。
 
-| 动作 | current_scope_version | current_scope_version_id | scope_manifest_hash | validation_status | scope_review_event_id | relations | amendment_scope_refs |
-|---|---|---|---|---|---|---|---|
-| 首次无 Scope | 0 | NULL | NULL | unresolved | NULL | null hash，unresolved | 此 relation 无成员 |
-| API-20 创建 | N=N旧+1 | 新 Scope | H新 | unresolved | NULL | H新，unresolved | 新两侧 inventory hash/attestation，H新，unresolved，review ID 显式 null |
-| API-21 批准 | N | S | H | validated | E批准 | H，validated | 同 hash/状态，指向 E批准 |
-| API-21 驳回 | N | S | H | rejected | E拒绝 | H，rejected | 同 hash/状态，指向 E拒绝 |
-| Inventory 替换或已批准的失效触发 | N 保留 | NULL | H最近 | unresolved | 当前审核指针 NULL | H最近，unresolved | 成员保留原 inventory refs 与 H最近，unresolved；review ID 见 §8 |
-| 失效后 API-20 再建 | N+1 | S新 | H新 | unresolved | NULL | H新，unresolved | 替换成员，旧 Scope 与 ReviewEvent 所有字节保留 |
+| 生命周期 | scope_complete | scope_validation_status | scope_manifest_hash | current_scope_version | current_scope_version_id | current_scope_review_event_id | scope_reviewed_by | scope_reviewed_at | SourceMappingManifest v3 |
+|---|---:|---|---|---:|---|---|---|---|---|
+| 首次无 Scope | 0 | unresolved | NULL | 0 | NULL | NULL | NULL | NULL | relations 为 unresolved/null hash，amendment_scope_refs 无此 relation 成员 |
+| API-20 创建、待审核 | 0 | unresolved | H新 | N旧+1 | S新 | NULL | NULL | NULL | 两数组相同 H新/unresolved，refs 写新 Inventory/Attestation 及显式 null 事件 ID |
+| API-21 批准 | 1 | validated | H | N | S | E批准 | E审核人 | E时间 | 两数组同 H/validated，refs 写 E批准 |
+| API-21 驳回 | 0 | rejected | H | N | S | E驳回 | E审核人 | E时间 | 两数组同 H/rejected，refs 写 E驳回 |
+| API-19 替换当前 Inventory，已有 Scope 失效 | 0 | unresolved | H最近 | N保留 | NULL | NULL | NULL | NULL | 两数组同 H最近/unresolved，保留 refs 成员与原 Inventory/Attestation，历史事件 ID 取值见 §8 F-06 |
+| API-20 失效后重建或替换 | 0 | unresolved | H新 | N旧+1 | S新 | NULL | NULL | NULL | 原子替换为新 refs 及相同 H新/unresolved，refs 事件 ID 显式 null |
 
-A 只接受当前非空 Scope 指针申请审核，晚到拒绝。B 当前状态和历史清单分列，历史审核经 scope_version_id 唯一读取，不以时间戳择取。Scope JCS v2 根含 schema_version、relation_id、两侧 inventory ID/hash、两侧 attestation ID、两侧 claim_count、entries；entry 固定使用 T V0.2.4 §6.2 列表。entries 以 scope_entry_id，evidence_anchor_refs 以 evidence_id 排序。mapped/carried_forward 两侧均非空，后者 hash 相等；unchanged/removed 仅 source，added 仅 target。不适用侧固定字段全部显式 null。每侧 Claim 恰好一次且证据属相同版本。Scope hash 排除事件及自身，后者只记录审核证据。W05-SCOPE-PROJECTION 与 RACE-16/17 应覆盖以上各行、跨两个来源及任何一侧写失败。
+**行内条件。** §3.2 表 4 与 §6.1 的 CHECK 同时约束初次/已分配头形状、当前审核元数据和 complete/状态。拒绝零序号带 ID 或 hash、正序号缺 hash、unresolved 带当前审核 ID/人/时间、任一终态缺当前 Scope 或审核字段、validated/0 和 rejected/1。非空列与 `IS [NOT] NULL` 令这些形状检查得到确定的布尔结果。
+
+**同事务条件。** 按 §5 的现有锁闭包读取两侧 DV、Relation、Inventory/Attestation、Scope 与事件等权威行。在当前 Scope 非空时，核对 (relation_id,N,S,H) 与不可变 Scope 根，存在审核时按唯一 `scope_version_id` 核对事件同属该 relation/Scope、decision 与 complete/status 一致、审核人/时间与投影完全相等。等待审核的头要求不存在该 Scope 的终态事件。NULL 头且 N>0 时以 (relation_id,N) 定位最近不可变版本并核对 H，历史事件仍有效留存，当前有效 Scope 查询返回空。FK 可保证指定父行存在，摘要及事件内容比较由同事务执行。
+
+API-20 按 expected_scope_version CAS，核验两侧当前且 complete 的 Attestation，推进序号并原子清空当前审核列。API-21 对 (current_scope_version_id,expected_scope_version,无既有事件) 做 CAS，同事务插入唯一事件并更新当前投影，approved 仍需完整覆盖和防环验证。过期 Scope 返回冻结的 SCOPE_VERSION_STALE，过期提交版本返回 SCOPE_VERSION_CONFLICT，不完整批准返回 SCOPE_NOT_COMPLETE，竞争或重复审核沿用冻结冲突及幂等口径。API-19 使当前 Scope 失效时，原子清当前 Scope 和当前审核 ID/人/时间，保留 N、H、不可变 Scope/ReviewEvent，联动两侧来源及受影响 Topic。任一验证失败、任一侧投影失败或写入冲突整体回滚。当前审核列的清空不决定 Manifest 的 `scope_review_event_id`，该历史引用的序列化仍由 §8 F-06 门禁保护。依据 T7 §§4、6.5、L7 §5 与 A7 §§5–7、13–14。
+
+Scope JCS v2 根含 schema_version、relation_id、两侧 inventory ID/hash、两侧 attestation ID、两侧 claim_count、entries。entry 固定使用 T V0.2.4 §6.2 列表。entries 以 scope_entry_id，evidence_anchor_refs 以 evidence_id 排序。mapped/carried_forward 两侧均非空，后者 hash 相等。unchanged/removed 仅 source，added 仅 target。不适用侧固定字段全部显式 null。每侧 Claim 恰好一次且证据属相同版本，完整身份见表 27/30。Scope hash 排除审核事件及自身。W05-SCOPE-PROJECTION 与 RACE-16/17 应覆盖各行、任一侧写入失败及跨来源失效。
 
 ### 2.3 双输入与 SourceMapping
 
@@ -122,7 +129,7 @@ source_entry_key 等于 mapping_id；relation_scope_refs 为 (relation_id,scope_
 
 ### 3.1 类型片段与通用约束
 
-目录使用下面的可展开类型。普通列无后缀时 NOT NULL、无默认；? 表示 NULL DEFAULT NULL；= 明示默认。生成列不接收客户端写入。所有未单列声明的字符串列使用 utf8mb4_0900_bin。主键、UK、普通索引和 FK 单独列明；FK 子键若无同序前缀，安装 FK 时由 InnoDB 建索引。哈希一律应用校验小写 ASCII 64 hex，SID/Key 必须非空且无损解码；topic_key 还需冻结模式小写 ASCII 字母、数字和单连字符，拒绝大写、连续或首尾连字符。所有 V 限安全整数，业务正版本需大于零，显式 0 是代次/序号/空头初值。日期为日历日期，T 不接受时区缺失或超过六位微秒。全量复合键预算 2184 字节，候选前提为 InnoDB 16 KiB 页及 DYNAMIC 格式（3072 字节）。小页或不同引擎配置需在 WP-06 验证，不能降低唯一性。JCS 只对精确字节计算哈希，MEDIUMBLOB/LOB 容量、packet、堆及备份策略须受实测限制。
+目录使用下面的可展开类型。普通列无后缀时 NOT NULL、无默认；? 表示 NULL DEFAULT NULL；= 明示默认。生成列不接收客户端写入。所有未单列声明的字符串列使用 utf8mb4_0900_bin。主键、UK、普通索引和 FK 单独列明；FK 子键若无同序前缀，安装 FK 时由 InnoDB 建索引。哈希一律应用校验小写 ASCII 64 hex，SID/Key 必须非空且无损解码；topic_key 还需冻结模式小写 ASCII 字母、数字和单连字符，拒绝大写、连续或首尾连字符。所有 V 限安全整数，业务正版本需大于零，显式 0 是代次/序号/空头初值。日期为日历日期，T 不接受时区缺失或超过六位微秒。R1 两侧 Claim 五列键各 2112 字节，ValidationEvent 四列父键和 Build 的当前校验子键各 1152 字节。全量复合键预算仍为 2184 字节，候选前提为 InnoDB 16 KiB 页及 DYNAMIC 格式（3072 字节）。小页或不同引擎配置需在 WP-06 验证，不能降低唯一性。JCS 只对精确字节计算哈希，MEDIUMBLOB/LOB 容量、packet、堆及备份策略须受实测限制。
 
 | 类型 | SQL / 生成表达式 |
 |---|---|
@@ -178,8 +185,8 @@ API 02,03,20,21，依据 T4 §6,T7 §6.5。
 - 列 `relation_id:I`、`source_document_version_id:I`、`target_document_version_id:I`、`relation_type:S`、`effective_at:T?`、`relation_evidence_id:I?`、`scope_complete:B=0`、`scope_manifest_hash:H?`、`scope_validation_status:S='unresolved'`、`scope_reviewed_by:I?`、`scope_reviewed_at:T?`、`current_scope_version:V=0`、`current_scope_version_id:I?`、`current_scope_review_event_id:I?`。
 - PK `relation_id`。 索引 `source_document_version_id,relation_type`、`target_document_version_id,relation_type`。
 - FK（RESTRICT） `source_document_version_id` → `document_version(document_version_id)`、`target_document_version_id` → `document_version(document_version_id)`、`relation_evidence_id` → `evidence_anchor(evidence_id)`、`scope_reviewed_by` → `experiment_principal(principal_id)`、`relation_id,current_scope_version_id,current_scope_version` → `amendment_scope(relation_id,scope_version_id,scope_version)`、`relation_id,current_scope_version_id,current_scope_review_event_id` → `scope_review_event(relation_id,scope_version_id,scope_review_event_id)`。
-- CHECK `source_document_version_id <> target_document_version_id`；`relation_type IN ('full_supersedes','partial_amends','related')`；`relation_type='related' OR (effective_at IS NOT NULL AND relation_evidence_id IS NOT NULL)`；`current_scope_version_id IS NULL OR current_scope_version>0`；`current_scope_review_event_id IS NULL OR current_scope_version_id IS NOT NULL`；`scope_validation_status IN ('unresolved','validated','rejected')`；`scope_complete=0 OR (scope_validation_status='validated' AND current_scope_version_id IS NOT NULL AND current_scope_review_event_id IS NOT NULL AND scope_manifest_hash IS NOT NULL)`；`scope_complete IN (0,1)`；`current_scope_version <= 9007199254740991`。
-- 维护及验证 relation_id PK，两端 DV FK、证据按端点验证；类型/时间 CHECK；两端反查索引与 Scope head 三元组；防环。
+- CHECK `source_document_version_id <> target_document_version_id`；`relation_type IN ('full_supersedes','partial_amends','related')`；`relation_type='related' OR (effective_at IS NOT NULL AND relation_evidence_id IS NOT NULL)`；`(current_scope_version=0 AND current_scope_version_id IS NULL AND scope_manifest_hash IS NULL) OR (current_scope_version>0 AND scope_manifest_hash IS NOT NULL)`；`(scope_validation_status='unresolved' AND current_scope_review_event_id IS NULL AND scope_reviewed_by IS NULL AND scope_reviewed_at IS NULL) OR (scope_validation_status IN ('validated','rejected') AND current_scope_version_id IS NOT NULL AND current_scope_review_event_id IS NOT NULL AND scope_reviewed_by IS NOT NULL AND scope_reviewed_at IS NOT NULL)`；`(scope_validation_status='validated' AND scope_complete=1) OR (scope_validation_status IN ('unresolved','rejected') AND scope_complete=0)`；`current_scope_version <= 9007199254740991`。
+- 维护及验证两端证据匹配及防环。按 §2.2 检查当前 Scope 根和事件投影的全身份，审核人/时间是可清空的当前事件镜像。历史从 Scope/ReviewEvent 查询。
 
 #### 5. `document_review` · DocumentReview
 API 15,16，依据 A1 §§3–4。
@@ -357,7 +364,7 @@ API 18，依据 T4 §6.1。
 #### 27. `claim_inventory_claim` · ClaimInventory.claims 子项
 API 18,20，依据 T4 §6。
 - 列 `inventory_id:I`、`section_version_id:I`、`document_version_id:I`、`claim_key:I`、`start_cp:V`、`end_cp:V`、`claim_text_sha256:H`、`evidence_anchor_id:I`。
-- PK `inventory_id,section_version_id,claim_key`。 UK `inventory_id,section_version_id,claim_key,claim_text_sha256`。
+- PK `inventory_id,section_version_id,claim_key`。 UK `inventory_id,section_version_id,claim_key,claim_text_sha256,document_version_id`。
 - FK（RESTRICT） `inventory_id,section_version_id,document_version_id` → `claim_inventory_section(inventory_id,section_version_id,document_version_id)`、`document_version_id,section_version_id,evidence_anchor_id` → `evidence_anchor(document_version_id,section_version_id,evidence_id)`。
 - CHECK `start_cp <= 9007199254740991`；`end_cp <= 9007199254740991`；`start_cp < end_cp`。
 - 维护及验证 inventory/section/claim PK，FK inventory section 与 anchor，偏移/摘要验证，不可变。
@@ -382,9 +389,10 @@ API 20,21，依据 T7 §§4,6.5。
 API 20,21，依据 T4 §6.2。
 - 列 `scope_entry_id:I`、`scope_version_id:I`、`relation_id:I`、`disposition:S`、`source_inventory_id:I?`、`source_document_version_id:I?`、`source_section_version_id:I?`、`source_claim_key:I?`、`source_claim_text_sha256:H?`、`target_inventory_id:I?`、`target_document_version_id:I?`、`target_section_version_id:I?`、`target_claim_key:I?`、`target_claim_text_sha256:H?`、`reason_code:S?`、`validation_status:S`。
 - PK `scope_entry_id`。 UK `scope_version_id,source_inventory_id,source_section_version_id,source_claim_key`、`scope_version_id,target_inventory_id,target_section_version_id,target_claim_key`。
-- FK（RESTRICT） `scope_version_id` → `amendment_scope(scope_version_id)`、`source_inventory_id,source_section_version_id,source_claim_key,source_claim_text_sha256` → `claim_inventory_claim(inventory_id,section_version_id,claim_key,claim_text_sha256)`、`target_inventory_id,target_section_version_id,target_claim_key,target_claim_text_sha256` → `claim_inventory_claim(inventory_id,section_version_id,claim_key,claim_text_sha256)`。
+- FK（RESTRICT） `scope_version_id` → `amendment_scope(scope_version_id)`、`source_inventory_id,source_section_version_id,source_claim_key,source_claim_text_sha256,source_document_version_id` → `claim_inventory_claim(inventory_id,section_version_id,claim_key,claim_text_sha256,document_version_id)`、`target_inventory_id,target_section_version_id,target_claim_key,target_claim_text_sha256,target_document_version_id` → `claim_inventory_claim(inventory_id,section_version_id,claim_key,claim_text_sha256,document_version_id)`。
 - CHECK `disposition IN ('mapped','carried_forward','unchanged','removed','added')`；`((disposition='added') AND source_inventory_id IS NULL AND source_document_version_id IS NULL AND source_section_version_id IS NULL AND source_claim_key IS NULL AND source_claim_text_sha256 IS NULL) OR ((disposition<>'added') AND source_inventory_id IS NOT NULL AND source_document_version_id IS NOT NULL AND source_section_version_id IS NOT NULL AND source_claim_key IS NOT NULL AND source_claim_text_sha256 IS NOT NULL)`；`(disposition IN ('unchanged','removed') AND target_inventory_id IS NULL AND target_document_version_id IS NULL AND target_section_version_id IS NULL AND target_claim_key IS NULL AND target_claim_text_sha256 IS NULL) OR (disposition IN ('mapped','carried_forward','added') AND target_inventory_id IS NOT NULL AND target_document_version_id IS NOT NULL AND target_section_version_id IS NOT NULL AND target_claim_key IS NOT NULL AND target_claim_text_sha256 IS NOT NULL)`；`disposition<>'carried_forward' OR source_claim_text_sha256=target_claim_text_sha256`。
-- 维护及验证 entry_id PK，scope/version FK，两侧 claim 元组各唯一及成组 NULL，disposition/check、hash。
+- 维护及验证每侧的五列 FK 强制 Claim 的 Inventory、SectionVersion、Claim key、文本 hash 与 DocumentVersion 一致。原 disposition、成组 NULL 和每侧唯一性保持。缺省侧五列全 NULL 才允许跳过 FK，存在侧五列必须全非空。API-20 写入、API-21 核验时，在原有冻结闭包中用 Scope 根及 Relation 核对 `relation_id`、各侧 Inventory/Attestation 与来源/目标 DV，校验两侧覆盖、hash、偏移和证据；FK 不校验某个合法 Claim 是否属于**该 Scope 的指定侧**。
+- 断言：完整 mapped 且两侧各五列匹配对应 Claim 时通过 FK；固定 source 前四列只换其 DV 必须被 source FK 拒绝；固定 target 前四列只换其 DV 必须被 target FK 拒绝。若五列一起改成其他合法 Claim，但其 Inventory/DV 与 Scope 根/关系不符，由事务检查拒绝。半空身份在行内拒绝。
 
 #### 31. `amendment_scope_evidence_ref` · AmendmentScope evidence_anchor_refs
 API 20,21，依据 T4 §6.3。
@@ -412,15 +420,15 @@ API 04,06,08，依据 T7 §1.4。
 #### 34. `wiki_build` · WikiBuild
 API 04–07，依据 A2 §API-07,T7 §1.4。
 - 列 `build_id:I`、`wiki_page_id:I`、`topic_key:K`、`captured_source_epoch:V`、`expected_publication_generation:V`、`expected_active_build_id:I?`、`schema_version:S`、`prompt_version:S?`、`model_ref:I?`、`as_of:T`、`build_source_snapshot_hash:H`、`policy_version:V`、`policy_hash:H`、`source_acl_snapshot_hashes_jcs:J`、`final_access_scope_snapshot_jcs:J`、`principal_mapping_version:V`、`artifact_ref:X?`、`output_hash:H?`、`candidate_index_generation_id:I?`、`candidate_index_hash:H?`、`current_validation_event_id:I?`、`current_review_event_id:I?`、`workflow_status:S`、`created_by:I`、`created_at:T`。
-- PK `build_id`。 UK `build_id,topic_key`、`build_id,output_hash`、`build_id,topic_key,build_source_snapshot_hash`。 索引 `topic_key,workflow_status,created_at`。
-- FK（RESTRICT） `wiki_page_id,topic_key` → `wiki_page(wiki_page_id,topic_key)`、`topic_key` → `topic_generation(topic_key)`、`created_by` → `experiment_principal(principal_id)`、`model_ref` → `model_artifact(model_ref)`、`build_id,output_hash,current_validation_event_id` → `wiki_build_validation_event(build_id,output_hash,validation_event_id)`、`build_id,output_hash,current_validation_event_id,current_review_event_id` → `wiki_build_review_event(build_id,output_hash,validation_event_id,review_event_id)`、`candidate_index_generation_id,topic_key,build_id,candidate_index_hash` → `search_index_generation(index_generation_id,topic_key,build_id,index_content_hash)`。
-- CHECK `workflow_status IN ('building','validated','pending_review','ready','active','failed','rejected','stale')`；`(artifact_ref IS NULL) = (output_hash IS NULL)`；`(candidate_index_generation_id IS NULL) = (candidate_index_hash IS NULL)`；`current_validation_event_id IS NULL OR output_hash IS NOT NULL`；`current_review_event_id IS NULL OR current_validation_event_id IS NOT NULL`；`CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`captured_source_epoch <= 9007199254740991`；`expected_publication_generation <= 9007199254740991`；`policy_version <= 9007199254740991`；`policy_version>0`；`principal_mapping_version <= 9007199254740991`。
+- PK `build_id`。 UK `build_id,topic_key`、`build_id,output_hash,build_source_snapshot_hash`、`build_id,topic_key,build_source_snapshot_hash`。 索引 `topic_key,workflow_status,created_at`。
+- FK（RESTRICT） `wiki_page_id,topic_key` → `wiki_page(wiki_page_id,topic_key)`、`topic_key` → `topic_generation(topic_key)`、`created_by` → `experiment_principal(principal_id)`、`model_ref` → `model_artifact(model_ref)`、`build_id,output_hash,build_source_snapshot_hash,current_validation_event_id` → `wiki_build_validation_event(build_id,output_hash,build_source_snapshot_hash,validation_event_id)`、`build_id,output_hash,current_validation_event_id,current_review_event_id` → `wiki_build_review_event(build_id,output_hash,validation_event_id,review_event_id)`、`candidate_index_generation_id,topic_key,build_id,candidate_index_hash` → `search_index_generation(index_generation_id,topic_key,build_id,index_content_hash)`。
+- CHECK `workflow_status IN ('building','validated','pending_review','ready','active','failed','rejected','stale')`；`(artifact_ref IS NULL) = (output_hash IS NULL)`；`(candidate_index_generation_id IS NULL) = (candidate_index_hash IS NULL)`；`current_validation_event_id IS NULL OR output_hash IS NOT NULL`；`current_review_event_id IS NULL OR current_validation_event_id IS NOT NULL`；`CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`captured_source_epoch <= 9007199254740991`；`expected_publication_generation <= 9007199254740991`；`policy_version <= 9007199254740991`；`policy_version>0`；`principal_mapping_version <= 9007199254740991`；`principal_mapping_version>0`。
 - 维护及验证 build_id PK、build/topic UK；校验/审核事件 FK、候选 hash、E/N/B 与 index 绑定，内容不可变。
 
 #### 35. `build_source_snapshot` · BuildSourceSnapshot v3 根
 API 04,07，依据 T7 §1.10。
 - 列 `build_id:I`、`schema_version:S`、`topic_key:K`、`topic_mapping_version:V`、`topic_mapping_hash:H`、`build_source_snapshot_hash:H`、`manifest_jcs_bytes:J`、`created_at:T`。
-- PK `build_id`。 UK `build_id,topic_key`。 索引 `topic_key,build_id`。
+- PK `build_id`。 UK `build_id,topic_key`、`build_id,build_source_snapshot_hash`。 索引 `topic_key,build_id`。
 - FK（RESTRICT） `build_id,topic_key,build_source_snapshot_hash` → `wiki_build(build_id,topic_key,build_source_snapshot_hash)`、`topic_key,topic_mapping_version,topic_mapping_hash` → `topic_mapping_manifest_snapshot(topic_key,topic_mapping_version,topic_mapping_hash)`。
 - CHECK `schema_version='build-source-snapshot-jcs-v3'`；`CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`topic_mapping_version <= 9007199254740991`。
 - 维护及验证 build_id PK、同 topic 完整 FK，topic/version/hash 历史绑定，topic/build 索引、根 bytes，历史只读。
@@ -446,7 +454,7 @@ API 07,09,10，依据 T2 §4,T7 §1.4。
 - 列 `contribution_id:I`、`build_id:I`、`document_version_id:I`、`logical_document_id:I`、`topic_key:K`、`publication_generation:V`、`source_section_version_id:I`、`evidence_id:I`、`claim_key:I?`、`contribution_type:S`、`status:S`、`relation_scope_refs_jcs:J`。
 - PK `contribution_id`。 UK `contribution_id,build_id,publication_generation`。 索引 `build_id`、`document_version_id`。
 - FK（RESTRICT） `build_id,topic_key` → `wiki_build(build_id,topic_key)`、`logical_document_id,document_version_id` → `document_version(logical_document_id,document_version_id)`、`document_version_id,source_section_version_id,evidence_id` → `evidence_anchor(document_version_id,section_version_id,evidence_id)`。
-- CHECK `CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`publication_generation <= 9007199254740991`。
+- CHECK `CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`publication_generation <= 9007199254740991`；`publication_generation>0`。
 - 维护及验证 contribution PK，build/section/evidence 同版归属、发布 generation 与不可变发布输出绑定。
 
 #### 39. `topic_generation` · TopicGeneration
@@ -492,7 +500,7 @@ API 08，依据 L0 §4。
 API 08,11,12，依据 L2 §4。
 - 列 `config_version_id:I`、`config_key:I`、`version:V`、`experiment_as_of:T`、`config_hash:H`、`config_jcs_bytes:J`、`created_at:T`。
 - PK `config_version_id`。 UK `config_key,version`。
-- CHECK `version <= 9007199254740991`。
+- CHECK `version <= 9007199254740991`；`version>0`。
 - 维护及验证 config_version PK 与 key/version UK，固定 as_of/Top-K/hash/bytes，不可变。
 
 #### 45. `approved_scenario` · ApprovedScenarioVersion
@@ -500,7 +508,7 @@ API 17，依据 A4 §6。
 - 列 `scenario_version_id:I`、`scenario_id:I`、`version:V`、`approved_by:I`、`approved_at:T`、`as_of:T`、`purpose:X`、`allowed_evaluator_ids_jcs:J`、`config_version_id:I`、`config_hash:H`。
 - PK `scenario_version_id`。 UK `scenario_id,version`。
 - FK（RESTRICT） `approved_by` → `experiment_principal(principal_id)`、`config_version_id` → `experiment_config_version(config_version_id)`。
-- CHECK `version <= 9007199254740991`。
+- CHECK `version <= 9007199254740991`；`version>0`。
 - 维护及验证 scenario_version PK+scenario/version UK，批准状态/time/evaluator/config FK 与 as_of，Vault 启用前完整。
 
 #### 46. `approved_scenario_revocation_event` · ApprovedScenario revocation event（技术事件）
@@ -523,7 +531,7 @@ API 11,13，依据 A0 §§11–13。
 - 列 `run_id:I`、`experiment_group:S`、`dataset_release_id:I`、`code_commit:G`、`config_version_id:I`、`config_hash:H`、`model_ref:I?`、`prompt_hash:H?`、`as_of:T`、`principal_id:I`、`principal_mapping_version:V`、`started_at:T`、`completed_at:T?`、`status:S`。
 - PK `run_id`。 索引 `dataset_release_id,experiment_group,started_at`。
 - FK（RESTRICT） `dataset_release_id` → `dataset_release(release_id)`、`config_version_id` → `experiment_config_version(config_version_id)`、`model_ref` → `model_artifact(model_ref)`、`principal_id` → `experiment_principal(principal_id)`。
-- CHECK `principal_mapping_version <= 9007199254740991`。
+- CHECK `principal_mapping_version <= 9007199254740991`；`principal_mapping_version>0`。
 - 维护及验证 run PK，release/config/model/principal FK，commit/prompt hash、映射版本、开始结束、状态。
 
 #### 49. `query_run` · QueryRun
@@ -531,7 +539,7 @@ API 08,10,12,13,17，依据 L4 §6。
 - 列 `query_run_id:I`、`run_id:I`、`query_input_ref_id:I`、`config_version_id:I`、`scenario_version_id:I?`、`query_mode:S`、`as_of:T`、`as_of_source:S`、`principal_id:I`、`principal_mapping_version:V`、`generation_snapshots_jcs:J`、`final_revalidation_result:S?`、`final_revalidated_at:T?`、`result_class:S?`、`failure_code:S?`、`query_hash:H?`、`query_canonicalization_version:S`、`resolved_payload_sha256:H?`、`replayability:S`、`dereference_result:S?`、`dereferenced_at:T?`、`started_at:T`、`completed_at:T?`、`latency_ms:V?`、`input_tokens:V?`、`output_tokens:V?`、`cost_decimal:S?`、`output_opaque_ref:X?`。
 - PK `query_run_id`。 索引 `run_id,started_at`、`query_input_ref_id`。
 - FK（RESTRICT） `run_id` → `experiment_run(run_id)`、`query_input_ref_id` → `query_input_reference(query_input_ref_id)`、`config_version_id` → `experiment_config_version(config_version_id)`、`scenario_version_id` → `approved_scenario(scenario_version_id)`、`principal_id` → `experiment_principal(principal_id)`。
-- CHECK `query_canonicalization_version='exact-utf8-v1'`；`(resolved_payload_sha256 IS NULL) = (query_hash IS NULL)`；`query_hash IS NULL OR query_hash=resolved_payload_sha256`；`replayability IN ('replayable','restricted','not_replayable','unavailable')`；`principal_mapping_version <= 9007199254740991`；`latency_ms <= 9007199254740991`；`input_tokens <= 9007199254740991`；`output_tokens <= 9007199254740991`。
+- CHECK `query_canonicalization_version='exact-utf8-v1'`；`(resolved_payload_sha256 IS NULL) = (query_hash IS NULL)`；`query_hash IS NULL OR query_hash=resolved_payload_sha256`；`replayability IN ('replayable','restricted','not_replayable','unavailable')`；`principal_mapping_version <= 9007199254740991`；`latency_ms <= 9007199254740991`；`input_tokens <= 9007199254740991`；`output_tokens <= 9007199254740991`；`principal_mapping_version>0`。
 - 维护及验证 query PK，run/input/scenario/config FK，解引用全字段、hash、最终重验、latency，run/time 索引。
 
 #### 50. `retrieval_candidate` · RetrievalCandidate
@@ -571,7 +579,7 @@ API 07，依据 T7 §1.6。
 - 列 `publication_event_id:I`、`topic_key:K`、`prior_publication_generation:V`、`publication_generation:V`、`build_id:I`、`index_generation_id:I`、`source_epoch:V`、`actor_principal_id:I`、`request_id:I`、`occurred_at:T`、`result_hash:H`。
 - PK `publication_event_id`。 UK `topic_key,publication_generation`。
 - FK（RESTRICT） `build_id,topic_key` → `wiki_build(build_id,topic_key)`、`index_generation_id,topic_key,build_id,source_epoch,publication_generation` → `search_index_generation(index_generation_id,topic_key,build_id,source_epoch,target_publication_generation)`、`actor_principal_id` → `experiment_principal(principal_id)`。
-- CHECK `CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`prior_publication_generation <= 9007199254740991`；`publication_generation <= 9007199254740991`；`source_epoch <= 9007199254740991`。
+- CHECK `CHAR_LENGTH(topic_key) BETWEEN 1 AND 64`；`prior_publication_generation <= 9007199254740991`；`publication_generation <= 9007199254740991`；`source_epoch <= 9007199254740991`；`publication_generation>0`。
 - 维护及验证 event PK、topic/generation UK，build/index FK，旧/新 E/N、actor/time/hash，发布后不可变。
 
 #### 55. `audit_event` · AuditEvent
@@ -612,8 +620,8 @@ API 有外发的写，依据 T7 §2.2。
 #### 60. `wiki_build_validation_event` · 候选校验事件
 辅助表由对应父流程同一事务维护，除冻结例外均为不可变历史。
 - 列 `validation_event_id:I`、`build_id:I`、`output_hash:H`、`validation_seq:V`、`build_source_snapshot_hash:H`、`result:S`、`result_hash:H`、`reason_code:N?`、`validator_principal_id:I`、`validated_at:T`。
-- PK `validation_event_id`。 UK `build_id,output_hash,validation_event_id`、`build_id,validation_seq`。
-- FK（RESTRICT） `build_id,output_hash` → `wiki_build(build_id,output_hash)`、`validator_principal_id` → `experiment_principal(principal_id)`。
+- PK `validation_event_id`。 UK `build_id,output_hash,validation_event_id`、`build_id,validation_seq`、`build_id,output_hash,build_source_snapshot_hash,validation_event_id`。
+- FK（RESTRICT） `build_id,output_hash,build_source_snapshot_hash` → `wiki_build(build_id,output_hash,build_source_snapshot_hash)`、`validator_principal_id` → `experiment_principal(principal_id)`、`build_id,build_source_snapshot_hash` → `build_source_snapshot(build_id,build_source_snapshot_hash)`。
 - CHECK `result IN ('valid','invalid')`；`validation_seq <= 9007199254740991`；`validation_seq>0`。
 
 #### 61. `wiki_build_review_event` · 候选审核事件
@@ -628,7 +636,7 @@ API 有外发的写，依据 T7 §2.2。
 - 列 `wiki_evidence_id:I`、`contribution_id:I`、`build_id:I`、`publication_generation:V`。
 - PK `wiki_evidence_id`。 UK `contribution_id,build_id,publication_generation`。
 - FK（RESTRICT） `contribution_id,build_id,publication_generation` → `wiki_contribution(contribution_id,build_id,publication_generation)`。
-- CHECK `publication_generation <= 9007199254740991`。
+- CHECK `publication_generation <= 9007199254740991`；`publication_generation>0`。
 
 #### 63. `raw_lifecycle_event` · Raw 生命周期不可变事件
 辅助表由对应父流程同一事务维护，除冻结例外均为不可变历史。
@@ -636,6 +644,72 @@ API 有外发的写，依据 T7 §2.2。
 - PK `event_id`。 UK `document_version_id,lifecycle_revision`。
 - FK（RESTRICT） `document_version_id,canonical_text_sha256,normalization_version` → `document_version(document_version_id,canonical_text_sha256,normalization_version)`、`document_version_id,review_id` → `document_review(document_version_id,review_id)`、`actor_principal_id` → `experiment_principal(principal_id)`、`audit_event_id` → `audit_event(event_id)`。
 - CHECK `event_kind IN ('published','withdrawn')`；`event_kind<>'published' OR review_id IS NOT NULL`；`lifecycle_revision <= 9007199254740991`；`lifecycle_revision>0`。
+
+### 3.3 版本、代次及 Epoch 约束（R4）
+
+下表覆盖目录中数值版本、代次、Epoch、修订号及版本分配序号。各列仍适用 §3.1 的安全整数上界。业务版本从 1 分配。计数头、捕获值、期望值和事件历史引用按各自语义判断 0。版本标签（包括 schema、normalization、prompt、tokenizer 与 canonicalization）属于字符串标识。含 version/generation 的 ID 列是稳定引用，按 FK 和 NULL 规则解释。
+
+| 物理字段 | 允许 0 | 约束实现 | 依据 |
+|---|---|---|---|
+| `logical_document.source_mapping_version` | 否 | `CHECK (source_mapping_version>0)` | §2.3；SourceMapping 根从 1，实际投影变化递增 |
+| `document_version.lifecycle_revision` | 否 | `CHECK (lifecycle_revision>0)` | §4.1、§5，Raw 生命周期修订序号 |
+| `document_version.inventory_sequence` | 是 | 默认 0；API-18 在锁内校验期望序号后递增 | T7 §4.1、A7 §§12–13 |
+| `document_version.current_inventory_version` | 仅无当前 Inventory | CHECK 与 NULL 头成组；非空头正值且不超过分配序号 | T7 §4.1 |
+| `document_relation.current_scope_version` | 仅尚无 Scope | 默认 0；CHECK 与 ID/hash 同行约束，失效保留正值 | T7 §§4.2、6.5，§2.2 |
+| `document_review.review_seq` | 否 | `CHECK (review_seq>0)` | §4.1，DocumentReview 事件正序号 |
+| `access_scope.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `access_scope_binding.binding_version` | 否 | `CHECK (binding_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `acl_version.acl_version` | 否 | `CHECK (acl_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `acl_version.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `policy_guard.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `policy_version.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `policy_definition.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `policy_binding.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `principal_mapping_guard.mapping_version` | 否 | `CHECK (mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `principal_mapping_domain.mapping_version` | 否 | `CHECK (mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `principal_mapping_dependency.mapping_version` | 否 | `CHECK (mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `source_mapping_manifest_snapshot.source_mapping_version` | 否 | `CHECK (source_mapping_version>0)` | §2.3；SourceMapping 根从 1，实际投影变化递增 |
+| `topic_mapping_manifest.topic_mapping_version` | 是 | 初始空根默认 0；实际改变规范数组时递增 | §2.3 物理初值，T7 §1.10 输入门禁 |
+| `source_topic_mapping.mapping_version` | 否 | `CHECK (mapping_version>0)` | §2.3，SourceTopicMapping 成员历史正版本 |
+| `topic_mapping_manifest_snapshot.topic_mapping_version` | 是 | 允许初始空根的不可变历史行；锁内验证该历史元组 | §2.3 同一根的历史投影 |
+| `claim_inventory.inventory_version` | 否 | `CHECK (inventory_version>0)` | T7 §4，Inventory/审核/Scope 已分配版本 |
+| `claim_inventory.attestation_version` | 仅无当前 Attestation | CHECK 与 NULL 头成组，非空头正值 | T7 §4.1 |
+| `claim_inventory_attestation.inventory_version` | 否 | `CHECK (inventory_version>0)` | T7 §4，Inventory/审核/Scope 已分配版本 |
+| `claim_inventory_attestation.attestation_version` | 否 | `CHECK (attestation_version>0)` | T7 §4，Inventory/审核/Scope 已分配版本 |
+| `amendment_scope.scope_version` | 否 | `CHECK (scope_version>0)` | T7 §4，Inventory/审核/Scope 已分配版本 |
+| `amendment_scope.source_inventory_version` | 否 | 非空 FK 继承表 28 的正版本 CHECK | T7 §4.2，两侧审核身份 |
+| `amendment_scope.target_inventory_version` | 否 | 非空 FK 继承表 28 的正版本 CHECK | T7 §4.2，两侧审核身份 |
+| `wiki_build.captured_source_epoch` | 是 | 受锁读取得 E；允许初始计数器 | T2 §3、A2 API-07 |
+| `wiki_build.expected_publication_generation` | 是 | 受锁读取得 N；首发的期望值可为 0 | T2 §3、A2 API-07 |
+| `wiki_build.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `wiki_build.principal_mapping_version` | 否 | `CHECK (principal_mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `build_source_snapshot.topic_mapping_version` | 列允许；空映射不可建 Build | FK 精确引用 Mapping 历史；API-04 仍拒绝空来源 | §2.3、T7 §1.10 |
+| `build_source_snapshot_entry.mapping_version` | 否 | `CHECK (mapping_version>0)` | §2.3，SourceTopicMapping 成员历史正版本 |
+| `build_source_snapshot_entry.captured_source_epoch` | 是 | 保存来源捕获值；根字节与物化列锁内一致 | §2.3，T7 Snapshot v3 |
+| `build_source_snapshot_entry.policy_version` | 否 | `CHECK (policy_version>0)` | §4.1，已分配 Policy/ACL/Binding 正版本 |
+| `build_source_ref.mapping_version` | 否 | `CHECK (mapping_version>0)` | §2.3，SourceTopicMapping 成员历史正版本 |
+| `wiki_contribution.publication_generation` | 否 | `CHECK (publication_generation>0)` | T2 §3、L7 §1.4，已发布输出绑定 N+1 |
+| `topic_generation.source_epoch` | 是 | 默认 0；失效时随权威输入变化推进 | T2 §3，§5 |
+| `topic_generation.publication_generation` | 是 | 默认 0；active 五列 FK 绑定索引的正目标代次；成功发布推进 N+1 | T2 §3，§5 |
+| `search_index_generation.expected_publication_generation` | 是 | 候选期望 N；首发前可为 0 | T2 §3、A2 API-07 |
+| `search_index_generation.target_publication_generation` | 否 | CHECK target = expected + 1；expected 为非负 | T2 §3、A2 API-07 |
+| `search_index_generation.source_epoch` | 是 | 绑定候选捕获的 E；初值可为 0 | T2 §3、A2 API-07 |
+| `experiment_config_version.version` | 否 | `CHECK (version>0)` | §3.1 候选业务版本，从 1 分配 |
+| `approved_scenario.version` | 否 | `CHECK (version>0)` | §3.1 候选业务版本，从 1 分配 |
+| `experiment_run.principal_mapping_version` | 否 | `CHECK (principal_mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `query_run.principal_mapping_version` | 否 | `CHECK (principal_mapping_version>0)` | §4.1 PrincipalMapping 权威正版本（候选物理表示） |
+| `retrieval_candidate.generation` | 按来源可为 0 或 NULL | 可空观测值；若属于已发布 Wiki，服务时另验正的 active publication generation | L0 §4 与 §4.2 权威门禁 |
+| `publication_event.prior_publication_generation` | 是 | 事件旧 N 与发布 CAS 同事务；首发旧值 0 | T2 §3、A2 API-07 |
+| `publication_event.publication_generation` | 否 | `CHECK (publication_generation>0)` | T2 §3、L7 §1.4，已发布输出绑定 N+1 |
+| `publication_event.source_epoch` | 是 | 只复用发布时的 E；FK 匹配候选索引 | T2 §3、A2 API-07 |
+| `transactional_outbox.aggregate_generation` | 按事件可为 0 或 NULL | 随聚合/事件类型校验；允许记录合法初值或无代次 | §3.2 表 56 候选 Outbox 元数据 |
+| `source_topic_mapping_version.mapping_version` | 否 | `CHECK (mapping_version>0)` | §2.3，SourceTopicMapping 成员历史正版本 |
+| `build_snapshot_source_version.source_mapping_version` | 否 | `CHECK (source_mapping_version>0)` | §2.3；SourceMapping 根从 1，实际投影变化递增 |
+| `wiki_build_validation_event.validation_seq` | 否 | `CHECK (validation_seq>0)` | §4.2，Build 锁内分配事件正序号 |
+| `wiki_evidence_reference.publication_generation` | 否 | `CHECK (publication_generation>0)` | T2 §3、L7 §1.4，已发布输出绑定 N+1 |
+| `raw_lifecycle_event.lifecycle_revision` | 否 | `CHECK (lifecycle_revision>0)` | §4.1、§5，Raw 生命周期修订序号 |
+
+请求中的 expected_inventory_sequence、expected_current_inventory_version、expected_scope_version 可携带相应的 0 初值，expected_publication_generation 可为首发前的 0。均在冻结锁闭包内与当前值精确比较，版本或目标发布代次的正值由成功写入时分配。正值字段验证 0 拒绝、1 可进入后续校验。空 Topic 双头带 E/N=0、首发候选 expected=0 且 target=1 应通过形状检查；target=0、已发布 Contribution/事件/证据的代次 0 应失败。
 
 ## 4. 权威关系和 API 依赖
 
@@ -647,7 +721,14 @@ Release 写不可变 release_version_member(release_id,document_version_id) FK/P
 
 ### 4.2 Wiki 产物、审核、索引证据（A/B）
 
-候选 artifact_ref/output_hash 在 Build 事务内从 NULL 一次性写定，随后不可替换；若需要替换，创建新 Build。双 Snapshot 不可变，候选索引与候选产物身份锁内校验。API-05 校验的 identity、verdict、version/hash、UTC 保存不可变事件，API-06 审核绑定同一候选 hash、独立 reviewer、decision/time、同 Build。物理落点固定为 wiki_build_validation_event 和 wiki_build_review_event。validation PK validation_event_id、UK(build_id,validation_seq)、FK(build_id,output_hash)→WikiBuild。validation_seq 在 Build 锁下递增，保存同 Build.snapshot hash、result、result_hash、validator 和 UTC。相同幂等键回放原事件。不同幂等键的重新校验生成新序号，必须在待审或候选阶段完成并同事务清 current_review_event_id。审核 PK review_event_id，UK(validation_event_id)，FK(build_id,output_hash,validation_event_id) 指向该 Build 的确切校验；首次成功审核定结论，第二个审核同一 validation 返回冲突且不覆盖。API-06 仅在选中 validation=valid、Build 当前产物未变且该审核未完成时接受，reviewer != wiki_build.created_by。失败/拒绝后需新 Build 或经既有工作流明确允许的候选步骤；active/终态无改写。WikiBuild 通过目录中的两个复合 FK 分别引用当前校验与其唯一审核。AuditEvent 只记操作、失败或 outcome，不能取代这些不可变业务事件。发布验证候选验证、审核、双输入和 index ready 后同时 CAS E/N/B，设 active_build/index、availability、N+1 和 PublicationEvent。search_index_generation 的 index_type 为服务视图类型，artifact_ref 可指该视图的不可变索引清单。一个 active 指针代表该已批准视图；并行多个 active 视图仍须批准版本化能力，不能产生第二权威指针。Raw Evidence 可单源；Wiki 派生引用 ID 解出 build_id+generation+contribution+anchor，FK 或同事务验证全部同属；查询在响应前逐源重验权限、到期、撤回与 hash。
+候选 artifact_ref/output_hash 在 Build 事务内从 NULL 一次性写定，随后不可替换；替换需要新 Build。API-04 同事务写 Build、不可变 Snapshot 根及物化成员。API-05 和 API-06 使用专门的不可变业务事件，AuditEvent 只记录操作、失败或 outcome。
+
+- **物理绑定。** §3.2 表 34、35、60 的精确父 UK 形成闭环。Snapshot 的 (build_id,topic_key,build_source_snapshot_hash) FK 固定其 Build 及主题。ValidationEvent 的 (build_id,output_hash,build_source_snapshot_hash) FK 固定候选，其 (build_id,build_source_snapshot_hash) FK 必须命中真实 Snapshot 根。WikiBuild 的 (build_id,output_hash,build_source_snapshot_hash,current_validation_event_id) FK 绑定当前校验事件，非空事件指针必须有非空 output_hash。ReviewEvent 的 (build_id,output_hash,validation_event_id) FK 绑定同一不可变校验事件，WikiBuild 的四字段当前审核 FK 再约束审核与当前选中的校验一致。
+- **API-05 校验。** 使用 §5 已冻结的事务闭包。Record→Attempt→Policy/Principal Guard→全部来源文档及权限/关系依赖→WikiBuild (80,0)→TopicMappingManifest (85,0)→Snapshot/Entry/Mapping/Dependency/Ref 依各自 (90,rank) 顺序。其他适用实体同 §5。辅助事件由 Build 锁保护，无新增 rank。按稳定键 current-read 一份实际根及其成员，在插入 ValidationEvent 或挂当前指针前核对 Build/root 的 build_id、topic_key、snapshot hash、候选产物 bytes 对应的 output_hash，以及精确根 JCS bytes 重新计算的 SHA-256 和 §2.3 双向差集。校验覆盖全部来源。枚举发现额外或更早锁时，回滚重开闭包。任何身份错绑、根缺失或重复、无法复算、来源校验失败时 fail closed，回滚该次候选事件/指针的权威写入，不产生可用结果；沿用冻结接口已适用的候选/权限/快照失败口径，不另定义对外错误码。FK 强制身份及存在性，字节复算、授权和完整性由事务强制检查。合法且可核验的输入仍可按既有校验规则记录 invalid 结论。
+- **审核及发布。** validation_event_id 为 PK，UK(build_id,validation_seq) 阻止重复序号，Build 锁内分配；事件保存不可变的 result、result_hash、validator 与 UTC 时间。相同幂等键按原语义回放；允许重校验的候选阶段以新序号记录并原子清当前审核头。API-06 在原闭包核对选中的 valid 事件、候选 output/snapshot 三元组与当前选择，审核 PK 为 review_event_id，每个 validation_event_id 最多一条终态，固定 decision、reviewer、UTC 时间；reviewer≠creator，重复审核按原冲突/回放规则。API-07 在切 active 指针前按原闭包复跑 §2.3 权威核验、事件绑定、权限和索引 ready。来源、TopicMapping 版本过期分别按冻结 SOURCE_SNAPSHOT_STALE 和 TOPIC_MAPPING_SNAPSHOT_STALE 处理，E/N/B CAS 成功才设置 active_build/index、availability、N+1 并写 PublicationEvent。
+- **负断言。** Build ID 与 output hash 正确但事件 snapshot hash 错误时，Build 三元组 FK 拒绝。用合法事件作为其他 Snapshot 身份的 current_validation_event_id 时，四字段指针 FK 拒绝。缺根时根 FK 拒绝；即使所有 FK 匹配，根 bytes 无法复算或与 Entry/Ref 不一致仍由 API-05/07 权威校验拒绝，无可用校验或发布推进。
+
+search_index_generation 的 index_type 为服务视图类型，artifact_ref 可指该视图的不可变索引清单。一个 active 指针代表该已批准视图；并行多个 active 视图仍须批准版本化能力，不能产生第二权威指针。Raw Evidence 可单源；Wiki 派生引用 ID 解出 build_id+generation+contribution+anchor，FK 或同事务验证全部同属；查询在响应前逐源重验权限、到期、撤回与 hash。
 
 ### 4.3 QueryRun 与历史专项（A/B/D）
 
@@ -661,8 +742,8 @@ query_input_reference 定义 shared_development_dataset 要求 release/question/
 | API-02 | 同 doc 创建新 DV、版本标签、关系证据与受影响闭包 |
 | API-03 | revision、服务器双撤回时点、SourceManifest、Topic E/N 双指针清空 |
 | API-04 | 双输入 Snapshot/Entry/Ref，同事务并拒绝空集合 |
-| API-05 | Build 校验事件，固定候选/快照 hash，完整来源验证 |
-| API-06 | Build 审核事件，同候选内容和审核身份 |
+| API-05 | Build 校验事件，固定候选 output/Snapshot 根双重 FK，完整来源和精确字节验证（§4.2） |
+| API-06 | Build 审核事件，绑定当前校验及其候选/Snapshot 身份（§4.2） |
 | API-07 | TopicGeneration CAS、index ready、WikiContribution 和 PublicationEvent |
 | API-08 | Candidate、固定配置、受控 as_of、鉴权及代次，C/D 合并上限 5 |
 | API-09 | Raw Anchor 或带 Build/generation 的派生引用，全来源复核 |
@@ -754,14 +835,14 @@ Record 四态 processing/succeeded/retryable_failure/terminal_failure，Attempt 
 
 ## 6. 创建顺序、即时外键与 14 条候选 DDL
 
-先建目录定义的全部必要父表/子表及 PK/UK，再添加 FK；可按批只创建启用能力的完整依赖闭包。建表顺序从身份、Release、LogicalDocument、TopicGeneration、Record 等稳定根开始。接着建文档版本/关系、ACL/策略版本、审核、Inventory/Attestation、Scope/事件、Mapping/历史、Build/校验/审核/Index、Snapshot/Entry/Ref、Attempt/Audit 及其余子表。循环 FK 列随表建，引用约束延后加。按 §3.2 声明先加非循环引用，最后依下列组加循环引用（示例后的 ALTER 给出涉及示例子表的确切外键列）。所有 ALTER 在任何业务写入前生效，不关闭 FOREIGN_KEY_CHECKS。既有数据先查 NULL 形状、孤儿、重复与键长；有冲突停止迁移。DDL 候选未运行。
+先建目录定义的全部必要父表/子表及 PK/UK，再添加 FK；可按批只创建启用能力的完整依赖闭包。建表顺序从身份、Release、LogicalDocument、TopicGeneration、Record 等稳定根开始。接着建文档版本/关系、ACL/策略版本、审核、Inventory/Attestation、Scope/事件、Mapping/历史、Build/校验/审核/Index、Snapshot/Entry/Ref、Attempt/Audit 及其余子表。循环 FK 列随表建，引用约束延后加。Build 子链的 Snapshot→Build、ValidationEvent→Build/Snapshot、ReviewEvent→ValidationEvent 等子到父约束先安装，最后安装 WikiBuild 的可空当前事件/索引指针 FK。先建全体表和父 UK，所列安装顺序不要求任何提前写入或暂时禁用外键。按 §3.2 声明先加非循环引用，最后依下列组加循环引用（示例后的 ALTER 给出涉及示例子表的确切外键列）。所有 ALTER 在任何业务写入前生效，不关闭 FOREIGN_KEY_CHECKS。既有数据先查 NULL 形状、孤儿、重复与键长；有冲突停止迁移。DDL 候选未运行。
 
 | 指针组 | 父/子初始化与条件 |
 |---|---|
 | DV→Inventory / DocumentReview | DV 以 NULL/0 插入，同事务插子再 CAS 头。复合键同时校验 DV/ID/版本，review 必须同版服务端身份。 |
 | Inventory→Attestation | 以 NULL/0 建 Inventory，写 Attestation 再 CAS。同 Inventory/ID/版本可核验。 |
 | Relation→Scope/Review | 初次 NULL/0，先子再用 CAS 指当前。失效时两指针清空、Scope 计数保留，历史沿 (relation_id,scope_version) 回查。 |
-| Build→Validation/Review/Index | 初始 NULL，先确定候选 hash；子事件和 index 已就绪后再挂 FK。切审核必须属于当前 validation。 |
+| Build→Snapshot→Validation/Review/Index | API-04 先插 Build（当前事件/索引指针为 NULL），同事务插 Snapshot 根和物化数据。确定候选 output_hash 后，API-05 必须先验证已存在的 Snapshot 根再插 ValidationEvent，之后才可更新当前校验指针。ReviewEvent/Index 同样先子后挂头，审核必须属于当前 validation。 |
 | TopicGeneration→Build/Index | 先空双指针、unavailable。Index target 必须绑定同 Topic/Build/E/N+1；发布同事务成功才换双指针。失效同一行清空两者。 |
 | Record→Attempt→Outcome | Record 初值临时空并有租约、Attempt 先写 processing 再设置 current。Audit 终态提交前先插，再更新 Attempt/Record，所有行同事务。 |
 
@@ -852,12 +933,10 @@ CREATE TABLE `document_relation` (
   CONSTRAINT ck_4_1 CHECK (source_document_version_id <> target_document_version_id),
   CONSTRAINT ck_4_2 CHECK (relation_type IN ('full_supersedes','partial_amends','related')),
   CONSTRAINT ck_4_3 CHECK (relation_type='related' OR (effective_at IS NOT NULL AND relation_evidence_id IS NOT NULL)),
-  CONSTRAINT ck_4_4 CHECK (current_scope_version_id IS NULL OR current_scope_version>0),
-  CONSTRAINT ck_4_5 CHECK (current_scope_review_event_id IS NULL OR current_scope_version_id IS NOT NULL),
-  CONSTRAINT ck_4_6 CHECK (scope_validation_status IN ('unresolved','validated','rejected')),
-  CONSTRAINT ck_4_7 CHECK (scope_complete=0 OR (scope_validation_status='validated' AND current_scope_version_id IS NOT NULL AND current_scope_review_event_id IS NOT NULL AND scope_manifest_hash IS NOT NULL)),
-  CONSTRAINT ck_4_8 CHECK (scope_complete IN (0,1)),
-  CONSTRAINT ck_4_9 CHECK (current_scope_version <= 9007199254740991)
+  CONSTRAINT ck_4_4 CHECK ((current_scope_version=0 AND current_scope_version_id IS NULL AND scope_manifest_hash IS NULL) OR (current_scope_version>0 AND scope_manifest_hash IS NOT NULL)),
+  CONSTRAINT ck_4_5 CHECK ((scope_validation_status='unresolved' AND current_scope_review_event_id IS NULL AND scope_reviewed_by IS NULL AND scope_reviewed_at IS NULL) OR (scope_validation_status IN ('validated','rejected') AND current_scope_version_id IS NOT NULL AND current_scope_review_event_id IS NOT NULL AND scope_reviewed_by IS NOT NULL AND scope_reviewed_at IS NOT NULL)),
+  CONSTRAINT ck_4_6 CHECK ((scope_validation_status='validated' AND scope_complete=1) OR (scope_validation_status IN ('unresolved','rejected') AND scope_complete=0)),
+  CONSTRAINT ck_4_7 CHECK (current_scope_version <= 9007199254740991)
 ) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
 
 CREATE TABLE `claim_inventory` (
@@ -967,7 +1046,7 @@ CREATE TABLE `wiki_build` (
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`build_id`),
   UNIQUE KEY uk_1 (`build_id`, `topic_key`),
-  UNIQUE KEY uk_2 (`build_id`, `output_hash`),
+  UNIQUE KEY uk_2 (`build_id`, `output_hash`, `build_source_snapshot_hash`),
   UNIQUE KEY uk_3 (`build_id`, `topic_key`, `build_source_snapshot_hash`),
   KEY ix_1 (`topic_key`, `workflow_status`, `created_at`),
   CONSTRAINT ck_34_1 CHECK (workflow_status IN ('building','validated','pending_review','ready','active','failed','rejected','stale')),
@@ -980,7 +1059,8 @@ CREATE TABLE `wiki_build` (
   CONSTRAINT ck_34_8 CHECK (expected_publication_generation <= 9007199254740991),
   CONSTRAINT ck_34_9 CHECK (policy_version <= 9007199254740991),
   CONSTRAINT ck_34_10 CHECK (policy_version>0),
-  CONSTRAINT ck_34_11 CHECK (principal_mapping_version <= 9007199254740991)
+  CONSTRAINT ck_34_11 CHECK (principal_mapping_version <= 9007199254740991),
+  CONSTRAINT ck_34_12 CHECK (principal_mapping_version>0)
 ) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
 
 CREATE TABLE `build_source_snapshot` (
@@ -994,6 +1074,7 @@ CREATE TABLE `build_source_snapshot` (
   `created_at` DATETIME(6) NOT NULL,
   PRIMARY KEY (`build_id`),
   UNIQUE KEY uk_1 (`build_id`, `topic_key`),
+  UNIQUE KEY uk_2 (`build_id`, `build_source_snapshot_hash`),
   KEY ix_1 (`topic_key`, `build_id`),
   CONSTRAINT ck_35_1 CHECK (schema_version='build-source-snapshot-jcs-v3'),
   CONSTRAINT ck_35_2 CHECK (CHAR_LENGTH(topic_key) BETWEEN 1 AND 64),
@@ -1124,6 +1205,8 @@ CREATE TABLE `idempotency_attempt` (
 
 ### 6.2 示例表的即时 FK ALTER
 
+以下 37 条覆盖 14 张 CREATE 示例的全部出向 FK。§3.2 共 129 条 FK，ValidationEvent 指向 Snapshot 的新 FK 属于目录表 60，在全量建表时实施，未计入本示例。
+
 在全部父、子表及完整 UK 建成之后，按 §6 顺序加。非示例子表使用 §3.2 同样的命名、索引与条件。对同一 FK 不使用延迟校验。
 
 ```sql
@@ -1150,7 +1233,7 @@ ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_1 FOREIGN KEY (`wiki_page_id`, `to
 ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_2 FOREIGN KEY (`topic_key`) REFERENCES `topic_generation` (`topic_key`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_3 FOREIGN KEY (`created_by`) REFERENCES `experiment_principal` (`principal_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_4 FOREIGN KEY (`model_ref`) REFERENCES `model_artifact` (`model_ref`) ON DELETE RESTRICT ON UPDATE RESTRICT;
-ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_5 FOREIGN KEY (`build_id`, `output_hash`, `current_validation_event_id`) REFERENCES `wiki_build_validation_event` (`build_id`, `output_hash`, `validation_event_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_5 FOREIGN KEY (`build_id`, `output_hash`, `build_source_snapshot_hash`, `current_validation_event_id`) REFERENCES `wiki_build_validation_event` (`build_id`, `output_hash`, `build_source_snapshot_hash`, `validation_event_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_6 FOREIGN KEY (`build_id`, `output_hash`, `current_validation_event_id`, `current_review_event_id`) REFERENCES `wiki_build_review_event` (`build_id`, `output_hash`, `validation_event_id`, `review_event_id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `wiki_build` ADD CONSTRAINT fk_34_7 FOREIGN KEY (`candidate_index_generation_id`, `topic_key`, `build_id`, `candidate_index_hash`) REFERENCES `search_index_generation` (`index_generation_id`, `topic_key`, `build_id`, `index_content_hash`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 ALTER TABLE `build_source_snapshot` ADD CONSTRAINT fk_35_1 FOREIGN KEY (`build_id`, `topic_key`, `build_source_snapshot_hash`) REFERENCES `wiki_build` (`build_id`, `topic_key`, `build_source_snapshot_hash`) ON DELETE RESTRICT ON UPDATE RESTRICT;
@@ -1228,4 +1311,19 @@ DB 能直接保证唯一性、字段域、部分空值组合、同父复合键�
 
 F-01 依 §5 完整冻结表。F-02 见 §2.3。F-03 见 §4.2 专门业务事件与复合 FK。F-04 见 §8 O05/O07。F-05/O01 和 F-06 按 §8 明确待裁定。
 
-未实际执行数据库、SQL/迁移、Java/HTTP、MySQL 并发、完整 JCS 库、模型、W/RACE 或性能测试。候选交付只供独立审查，验收以负责人后续决定为准。
+### 9.1 R1 独立审查问题修订记录
+
+[Codex Plus/物理规格修订] [P01-04·WP-02 R1] [7b50810f73e6a2dcad2ca1248bd32da038d5b635]
+
+| 审查项 | 本轮修订 | 静态复核位置 |
+|---|---|---|
+| R1（P1） | 补齐 Scope 六行状态矩阵与三组行内约束，事件决定、审核投影、根摘要和历史指针由事务校验。 | §2.2、§3.2 表 4、§6.1 |
+| R2（P1） | 绑定 Build、真实 Snapshot 根、校验事件及当前指针，事务复算根 JCS 并验证完整成员。 | §2.3、§3.2 表 34/35/60/61、§4.2、§6 |
+| R3（P2） | 两侧 Claim FK 包含真实 DocumentVersion，保留 disposition、成组 NULL 与唯一性。 | §3.2 表 27/30 |
+| R4（P2） | 补齐业务版本及已发布代次正值 CHECK，逐列说明可为 0 的初值、捕获值和期望值。 | §3.3、§6.1 |
+
+O01、F-06、O09 继续标为 NEEDS_OWNER_DECISION。O05/O07 继续分别由 WP-05/WP-07 评估，见 §8。[ChatGPT（03）独立审查原文](https://github.com/zoujunh/OA-Knowledge-Lab/pull/2#pullrequestreview-6211321079)
+
+本轮文档静态自检：用解析程序逐表比对原目录和实际 CREATE/ALTER，56 张候选表、7 张辅助表、14 个 CREATE、37 个示例 ALTER、129 个 FK（其中复合 59）一致。所有父键为同序完整 PK/UK，列类型与排序规则兼容，未发现全部非空 FK 组成的插入循环。按候选页配置计算索引上限为 2184 字节。对照冻结文件通过 28/28 锁排名和 21/21 API 落位核对。模拟矩阵与 CHECK 的 1536 个局部组合全部一致（9 个取值组合命中合法行，1527 个被拒绝），另有 38 个身份、状态和数值边界断言通过；版本表覆盖 57 个数值字段。这些结果来自文本解析与内存断言。
+
+未实际执行 SQL、数据库连接/迁移、Java/HTTP、并发、完整 JCS 库、模型、W/RACE 或性能测试。ChatGPT（03）独立复审及负责人验收均待完成。
