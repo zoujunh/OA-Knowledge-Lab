@@ -1,6 +1,6 @@
 # P01-04 WP-05｜模型、Embedding 与 JCS 运行规格 V0.2
 
-> **文档状态：候选规格初稿（DRAFT / NOT APPROVED）**  
+> **文档状态：V0.2 候选规格（DRAFT / NOT APPROVED）**  
 > **工作包：** WP-05｜模型、Embedding 与 JCS 运行规格  
 > **所属阶段：** P01-04｜MVP 实施规格编制  
 > **修订日期：** 2026-12-07  
@@ -1029,6 +1029,8 @@ WP-05 验收仅代表规格文档被接受，不等于模型选型批准、依�
 2. Java JCS 上游实现：https://github.com/erdtman/java-json-canonicalization
 3. Java JCS Maven Central：https://central.sonatype.com/artifact/io.github.erdtman/java-json-canonicalization
 4. JCS 参考实现与测试数据：https://github.com/cyberphone/json-canonicalization
+5. Node.js canonicalize 5.1.0 固定源码：https://github.com/erdtman/canonicalize/tree/31fb117afde3ef305b2e1d99bde539bf6300bc62
+6. Python rfc8785 0.1.4 固定源码：https://github.com/trailofbits/rfc8785.py/tree/65be666d0a1cb10045df20854eecd96c58a37a07
 
 
 ## 14. V0.2 修订追踪矩阵
