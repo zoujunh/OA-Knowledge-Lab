@@ -179,7 +179,7 @@ API-04/API-07/TopicMapping 更新必须在相关 WikiBuild 锁后、TopicMapping
 1. API-04 创建候选 Build 时，服务端必须在完整 Guard/LogicalDocument 锁保护下读取目标 topic 的 TopicMappingManifest v1 与该映射集合内所有来源的 SourceMappingManifest v3。
 2. BuildSourceSnapshot v3 必须同时捕获 topic_mapping_snapshot（topic_key、topic_mapping_version、topic_mapping_hash）和每个来源的 source_mapping_version/hash；sources 必须与 TopicMappingManifest 当前有效映射成员完全对应。
 3. API-04 创建 BuildSourceSnapshot/BuildSourceRef 不改变 source_mapping_version/hash 或 topic_mapping_version/hash。
-4. 任一授权的 SourceTopicMapping 成员新增、删除或绑定变化，必须在同一权威事务递增该 topic 的 topic_mapping_version、重算 topic_mapping_hash，并通过 BuildSourceRef 按 topic_key 完整枚举、标记该 topic 的候选 Build stale、清空 active_build_id、使 TopicGeneration unavailable。集合不完整时 fail closed。
+4. 任一授权的 SourceTopicMapping 成员新增、删除或绑定变化，必须在同一权威事务递增该 topic 的 topic_mapping_version、重算 topic_mapping_hash；受影响 Build 以不可变 BuildSourceSnapshot 按 topic_key 完整枚举，BuildSourceRef 仅作加速索引并与 Snapshot 双向核对。全部相关 WikiBuild 锁定后，才可取得 TopicMappingManifest 根锁；若锁后发现 Build 集合扩大/缩小或存在未锁 WikiBuild，整体回滚并从第一层重试。集合不完整时 fail closed。
 5. API-07 发布前除校验所有 source_mapping_version/hash 外，必须校验 TopicMappingManifest 的 topic_mapping_version/hash。映射快照不一致返回 409 TOPIC_MAPPING_SNAPSHOT_STALE。
 6. API-07 发布成功只写 WikiContribution、TopicGeneration、active_build_id、PublicationEvent，不改变两类输入 manifest 的版本/hash。
 7. Build lifecycle 状态和发布输出不得被重新加入 SourceMappingManifest 或 TopicMappingManifest 的 JCS 输入。
