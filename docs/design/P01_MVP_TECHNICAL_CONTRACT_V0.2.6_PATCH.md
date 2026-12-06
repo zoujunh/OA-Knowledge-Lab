@@ -238,3 +238,14 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 - 被 superseded 的历史 Scope 与历史 ScopeReviewEvent 保留在不可变审计历史中，不作为当前来源输入投影成员；历史版本不得被 API-21 再次审核。
 - API-20 推进 current_scope_version_id 时，必须用新当前版本原子替换该 relation 的 amendment_scope_refs 投影；API-21 写入当前版本唯一终态 ReviewEvent 时，原子更新该投影。
 - 当前 Scope 指针为空或当前 Scope 未经 approved 审核时，关系不得被视为 validated；相关主题 fail closed。
+
+
+### 1.8 来源变更时 Build 反向依赖失效的原子范围
+
+当八数组来源输入发生变化时，事务必须：
+1. 对全部受影响 LogicalDocument 取得既有 Guard 和根锁。
+2. 通过 BuildSourceRef 反向索引发现所有引用这些 LogicalDocument 的候选/已发布 Build；锁后重新枚举并与预先发现集合比较。
+3. 按锁序锁定对应 WikiBuild、BuildSourceRef 和 TopicGeneration；集合扩大则整体回滚并从第一层重取锁。
+4. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
+5. 退休对应 BuildSourceRef 索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
+6. 任一 BuildSourceRef 缺失、重复或与不可变 BuildSourceSnapshot 不一致时 fail closed；不得只失效已发现的部分主题。
