@@ -151,6 +151,31 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 建议以 `logical_document` 保存当前 `source_mapping_version/hash`，以 `source_mapping_manifest_snapshot` 保存每个版本的不可变 JCS bytes 和 hash。后者是历史/复现快照，不替代八类权威关系表。
 
+### 3.2.1 SourceMappingManifest v3 固定字段投影
+
+以下字段集合直接继承 V0.2.4 主契约 §3.2；V0.2.7 只调整数组归属，不允许物理实现自行扩展或省略字段。可空字段必须在 JCS 中显式输出 null；数组即使为空也必须出现。
+
+| 数组 | 固定成员字段 |
+|---|---|
+| document_versions | document_version_id、logical_document_id、lifecycle_state、published_at、effective_from、valid_until_exclusive、withdrawal_event_at、raw_bytes_sha256、canonical_text_sha256、normalization_version |
+| relations | relation_id、source_document_version_id、target_document_version_id、relation_type、effective_at、validation_status、scope_manifest_hash |
+| access_scope_bindings | binding_id、logical_document_id、access_scope_id、policy_domain_key、binding_version、status |
+| document_reviews | review_id、document_version_id、reviewed_content_hash、decision、reviewer_principal_id、reviewed_at |
+| claim_inventory_attestations | attestation_id、inventory_id、inventory_version、inventory_manifest_hash、reviewer_principal_id、attested_at、result、review_note_hash |
+| amendment_scope_refs | relation_id、source_claim_inventory_hash、target_claim_inventory_hash、source_inventory_attestation_id、target_inventory_attestation_id、scope_manifest_hash、scope_review_event_id、scope_validation_status |
+| policy_bindings | binding_id、logical_document_id、access_scope_id、policy_domain_key、policy_version、policy_hash、acl_hash、status |
+| principal_mapping_snapshots | principal_mapping_domain_key、mapping_version、mapping_hash |
+
+字段/枚举/排序的补充约束：
+
+- ID、Key、Hash、Status、Decision、Type、Schema Version、Normalization Version 均为非空 JSON string；SHA-256 为 64 位小写十六进制。
+- source_mapping_version、binding_version、policy_version、mapping_version、inventory_version 均为大于等于 1 的 JCS 安全整数。
+- 时间戳输出为固定 UTC 六位微秒格式；日期型值不得转换为 UTC 午夜。
+- relations.effective_at 对 full_supersedes/partial_amends 必须非 null；related 可为 null。
+- relations.scope_manifest_hash 仅在 related/full_supersedes 可为 null；partial_amends 的 validated 状态必须非 null 且与 amendment_scope_refs 对应成员一致。
+- SourceMappingManifest v3 数组排序键分别为 document_version_id、relation_id、binding_id、review_id、attestation_id、relation_id、binding_id、principal_mapping_domain_key；全部按 UTF-8 无符号字节序升序。
+- build_source_refs、wiki_contributions、source_topic_mappings 均不得进入此 manifest；任何旧版本将其放入来源 manifest 的定义均被 V0.2.7 覆盖。
+
 ### 3.3 TopicMappingManifest v1
 
 - 根记录以 `topic_key` 唯一定位。
