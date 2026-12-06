@@ -70,7 +70,7 @@
 | 原生向量维度 | 1024；官方支持 MRL 32～1024 | 1024 | 512 |
 | 官方最大序列长度 | 32K | 8192 | 512（模型配置 max_position_embeddings=512） |
 | 语言/能力 | 100+ 语言；instruction-aware | 100+ 语言；dense/sparse/ColBERT 多功能 | 中文模型 |
-| Pooling 参考 | Last-token pooling | FlagEmbedding dense 路径候选 CLS；实际推理后端须核验 | CLS pooling |
+| Pooling 参考 | Last-token pooling | FlagEmbedding dense 路径候选 CLS；实际推理后端须核验 | CLS（BGE-v1.5 同系列参考路径；small 后端仍须核验） |
 | 归一化参考 | 官方示例 L2 normalize | FlagEmbedding 参考配置使用 normalize_embeddings | 官方示例 L2 normalize |
 | Query 指令 | 有；官方示例为任务指令 + Query 前缀 | 官方说明检索无需额外 query instruction | 可对短 query 使用中文检索指令 |
 | Document 指令 | 官方示例不添加 | 不添加 | 不添加 |
@@ -118,7 +118,7 @@ Query:{query}
 已核对的公开资料：
 - BAAI 模型卡许可证元数据为 MIT。
 - 模型配置 `max_position_embeddings=512`，hidden size 为 512；C-MTEB 模型表列出的 embedding dimension 为 512。
-- 官方 Transformers 示例使用 CLS pooling 和 L2 normalization。
+- BGE-v1.5 官方使用示例（同系列页面中的代码示例使用 large-zh-v1.5）采用 CLS pooling 和 L2 normalization；本规格将其列为 small 的候选路径，仍须核对 small 的实际模型配置和所选推理后端，不能将同系列示例当成 small 已运行验证。
 - 对短 query 检索长 passage，官方提供中文 query instruction：`为这个句子生成表示以用于检索相关文章：`；document/passages 不添加该指令。官方也说明 v1.5 在无 instruction 时仍可用，是否加指令应按具体任务验证。
 - 本轮没有在 Ollama 官方模型目录中找到可核实的该模型 tag；这不等于证明模型不能通过 Ollama 或其他后端运行，只表示当前不能将其写成已验证的 Ollama 运行路线。
 
