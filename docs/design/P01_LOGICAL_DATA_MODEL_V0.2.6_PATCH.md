@@ -145,3 +145,8 @@ ScopeReviewEvent 增加 scope_version_id，且对每个 scope_version_id 最多�
 - 本补丁仅为逻辑模型，不定义物理表数量、SQL 类型、索引实现或 DDL。
 - 不改变 L-007、L-008、正式 OA D-009、D-016、D-017、D-018、V2.0 设计基线、任务书或九张核心表。
 - 本补丁不代表 API 已实现、测试已执行或技术契约冻结。
+
+
+### 1.1.1 WikiBuild 候选产物
+
+WikiBuild 持有候选生成内容的 artifact_ref、validation/review 结果和 workflow status。候选产物在 API-07 成功前不作为 WikiContribution 或 SourceTopicMapping 对外服务。API-07 成功后才把候选产物转换为当前 generation 的发布输出记录；TopicGeneration.active_build_id 是唯一服务指针。
