@@ -121,14 +121,14 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 
 ### 1.8 来源变更时 Build 反向依赖失效的原子范围
 
-当八数组来源输入发生变化时，事务必须：
-1. 对全部受影响 LogicalDocument 取得既有 Guard 和根锁。
-2. 通过 BuildSourceRef 反向索引发现所有引用这些 LogicalDocument 的候选/已发布 Build；锁后重新枚举并与预先发现集合比较。
-3. 按锁序锁定对应 WikiBuild、BuildSourceRef 和 TopicGeneration；集合扩大则整体回滚并从第一层重取锁。
-4. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
-5. 退休对应 BuildSourceRef 索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
-6. 任一 BuildSourceRef 缺失、重复或与不可变 BuildSourceSnapshot 不一致时 fail closed；不得只失效已发现的部分主题。
-
+当 SourceMappingManifest 八数组投影变化时，事务必须：
+1. 对全部受影响 LogicalDocument 取得既有 Guard 和根锁，并锁定相关 DocumentVersion/Relation/权限/Inventory/Scope 实体。
+2. 通过不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举所有候选/已发布 Build；BuildSourceRef 仅为派生加速索引，必须与 Snapshot 集合双向核对，不得仅依赖 Ref。
+3. 同时发现所有受影响 topic_key，并按全序锁定相关 WikiBuild；随后锁定对应 TopicMappingManifest 根记录（layer 85），再锁定 Snapshot/Ref 与 TopicGeneration。
+4. 锁后 current-read 重新枚举 Snapshot/Ref、TopicMappingManifest 和受影响主题集合；若 Build 集合、topic 集合或任何前置锁闭包扩大/缩小，整体回滚并从全序第一层重取锁，禁止后补低序锁。
+5. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
+6. 退休对应 BuildSourceRef 派生索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
+7. 任一 Snapshot/Ref 缺失、重复、额外、错绑或 TopicMappingManifest 关系无法证明完整时 fail closed；不得只失效已发现的部分主题。
 
 ### 1.9 候选内容与已发布贡献的边界
 
