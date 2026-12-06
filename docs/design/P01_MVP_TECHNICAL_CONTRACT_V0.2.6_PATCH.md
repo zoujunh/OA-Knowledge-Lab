@@ -1,0 +1,232 @@
+# P01-02｜MVP 技术契约 V0.2.6 修订补丁
+
+- 修订基线：P01-02 V0.2.5 Candidate，固定 HEAD：3dc4037cf495dbc4b2158f8dcfeb621d0a8b8e40。
+- 分支：docs/p01-02-contract-v08。
+- 状态：V0.2.6 Candidate；待第八轮 03 独立复审；未冻结、未实施。
+- 适用范围：独立 OA Knowledge Lab；不改变正式 OA。
+- 上游：V0.2、V0.2.1～V0.2.5，必须按版本顺序累积阅读。
+- 本补丁集中处理 R07-P1-01、R07-P2-01～06 及 R07-P2-07 测试覆盖；不重写总体架构。
+
+## 0. 版本优先级
+
+本补丁只在明确列出的范围内覆盖 V0.2.5：
+
+1. 本补丁 §1 完整替代 V0.2.5 §3.1～§3.3 中 SourceMappingManifest 的 11 数组定义、build_source_refs 状态变化递增规则，以及 BuildSourceSnapshot 与 source_mapping_hash 的比较规则。
+2. 本补丁 §2 完整替代 V0.2.5 §2.3、§2.4 中 Attempt 终态与租约接管的歧义。
+3. 本补丁 §3 完整替代 V0.2.5 §2.5 的 entity_type_rank 表。
+4. 本补丁 §4 完整补充并约束 V0.2.5 §4 的 API-18～API-21 生命周期。
+5. API 路径与权限以配套 V0.2.6 最小 API 契约为准。
+6. 未被本补丁明确覆盖的 V0.2～V0.2.5 规则继续有效；发生冲突时，以本补丁对应条款为准。
+
+## 1. R07-P1-01 / R07-P2-03｜分离来源输入身份与 Wiki 构建/发布生命周期
+
+### 1.1 根本边界
+
+SourceMappingManifest 是构建输入的权威身份清单，不是 WikiBuild 工作流状态表，也不是已发布 Wiki 输出清单。必须分离：
+
+- **来源输入投影**：决定某一来源是否仍是当前可用输入，以及其版本、关系、权限和审核依据。
+- **Build 生命周期**：building、validated、pending_review、ready、active、failed、rejected、stale 等状态。
+- **Wiki 发布输出**：已发布 generation 对应的 WikiContribution 与 SourceTopicMapping。
+
+后两类不得反向改变其所依赖的来源输入 hash。禁止把 Build 自身状态或 Build 产出的发布记录纳入 Build 自己验证的 source_mapping_hash。
+
+### 1.2 SourceMappingManifest JCS v3 固定结构
+
+source-mapping-manifest-jcs-v3 根对象必须且仅包含：
+
+- schema_version，固定为 source-mapping-manifest-jcs-v3；
+- logical_document_id；
+- source_mapping_version；
+- document_versions；
+- relations；
+- access_scope_bindings；
+- document_reviews；
+- claim_inventory_attestations；
+- amendment_scope_refs；
+- policy_bindings；
+- principal_mapping_snapshots。
+
+八个数组必须始终出现，即使为空也必须为 []。各数组沿用 V0.2.4 §3.2 已批准的字段类型、枚举、JCS、UTF-8 无 BOM、数组稳定排序和 SHA-256 规则；本补丁只改变数组归属，不擅自改写其余字段定义。
+
+以下三个旧数组从 SourceMappingManifest 中移出，不再参与 source_mapping_version/hash：
+
+- build_source_refs；
+- wiki_contributions；
+- source_topic_mappings。
+
+它们分别属于构建依赖反向索引或 Wiki 发布输出，不是来源输入身份。任何旧文件中将其列入 SourceMappingManifest 的内容，均由本条覆盖。
+
+### 1.3 BuildSourceSnapshot 与 BuildSourceRef
+
+1. BuildSourceSnapshot 是 API-04 创建候选 Build 时生成的不可变输入快照。它只捕获每个来源 LogicalDocument 的 source_mapping_version/hash，以及来源项自身固定内容字段和 snapshot_entry_hash。
+2. 创建 BuildSourceSnapshot 不修改来源输入，不递增 source_mapping_version/hash。
+3. BuildSourceSnapshot 创建后，其 source_mapping_snapshots、sources 和 hash 均不可原地修改；修订必须创建新的 Build。
+4. build_source_refs 改为 BuildSourceSnapshot 的派生反向索引，用于从 LogicalDocument 枚举所有引用该来源的候选/已发布 Build。它必须与 BuildSourceSnapshot 在同一权威事务创建、核对和移除；索引不一致时 fail closed，不得按部分集合执行失效。
+5. build_source_refs 的工作流状态只属于 WikiBuild/索引元数据，不进入 SourceMappingManifest JCS 投影，不触发 source_mapping_version/hash 递增。
+6. 对同一 Build 的 BuildSourceSnapshot 与 build_source_refs 必须一一对应；反向索引的每条记录都必须能在不可变 snapshot.sources 中找到完全相同的 source_entry_key、logical_document_id、document_version_id 和 topic_key。
+
+### 1.4 WikiContribution 与 SourceTopicMapping
+
+1. WikiContribution 和 SourceTopicMapping 是 API-07 成功发布后的输出记录，不是来源输入。
+2. 两者只在 API-07 发布事务中创建/替换，并与 TopicGeneration CAS、active_build_id、PublicationEvent 同一权威事务提交。
+3. 其 candidate/active/stale/removed 等工作流或服务状态不进入 SourceMappingManifest JCS v3，不改变 source_mapping_version/hash。
+4. TopicGeneration.active_build_id 是查询可服务性的权威指针；不能仅凭 WikiContribution 或 SourceTopicMapping 的 status 判定主题可服务。
+5. 来源变更/撤回必须依据 BuildSourceSnapshot 的完整反向依赖集合，锁定并失效所有受影响 TopicGeneration；同时清空相关 active_build_id。输出记录的失效/清理与 TopicGeneration 更新同一事务完成。
+6. Build 创建、校验、审核、ready、失败或发布，不得把自己的工作流状态写回来源输入 manifest。
+
+### 1.5 source_mapping_version/hash 的唯一递增条件
+
+对每个 LogicalDocument，source_mapping_version/hash 仅由 §1.2 八个来源输入数组的规范化 JCS 投影决定：
+
+- 八个数组的规范化字节或成员集合发生实际变化：同一权威事务递增一次并重算 hash；
+- 同一事务修改多个来源输入字段：仍只递增一次；
+- 幂等 no-op：不递增；
+- Build 状态变化、BuildSourceSnapshot 创建、BuildSourceRef 索引状态变化、WikiContribution/SourceTopicMapping 发布或状态变化：不递增；
+- 同一 source_mapping_version 不得对应不同 source_mapping_hash；
+- 来源输入变更、版本/hash 更新、完整受影响主题集合失效必须同一事务全成全败。
+
+### 1.6 API-04 构建与 API-07 发布门禁
+
+**API-04 创建候选 Build：**
+
+1. 先按既有 Guard 全序锁定来源涉及的 PolicyGuard / PrincipalMappingGuard、LogicalDocument 和必要业务实体。
+2. 锁后 current-read 重新计算完整来源依赖集合和八数组 manifest。
+3. 记录每个 LogicalDocument 的当前 source_mapping_version/hash。
+4. 在同一事务创建不可变 BuildSourceSnapshot 和对应 build_source_refs 派生索引；不修改来源 manifest。
+5. 提交前复核 snapshot.sources 与反向索引完全一致；失败整体回滚。
+
+**API-07 发布 Build：**
+
+1. 按既有锁序取得所有来源 Guard、LogicalDocument、WikiBuild 和目标 TopicGeneration 锁。
+2. 锁后重新读取完整 BuildSourceSnapshot 与当前八数组 manifest。
+3. 对每个来源 LogicalDocument，当前 source_mapping_version/hash 必须与 BuildSourceSnapshot 捕获值完全一致；任何一项不一致，返回 409 SOURCE_SNAPSHOT_STALE，不创建 PublicationEvent，不更新 active_build_id。
+4. TopicGeneration 必须通过既有 expected generation / CAS 门禁；不匹配返回 409 VERSION_CONFLICT。
+5. 全部通过后，在同一权威事务创建/替换 WikiContribution、SourceTopicMapping，更新 active_build_id 和 TopicGeneration，写唯一 PublicationEvent，并将 WikiBuild 标记 active。
+6. API-07 发布输出不改变 source_mapping_version/hash；不得用发布后重新计算 source_mapping_hash 的方式掩盖快照失配。
+
+### 1.7 构建与来源变更的确定性交错
+
+- **发布先提交**：API-07 在来源 hash 匹配时发布；随后来源变更取得相同来源 Guard，递增来源版本/hash，并在同一事务清空受影响主题 active_build_id。最终旧 generation 不可继续服务。
+- **来源变更先提交**：来源变更递增版本/hash 并失效主题；API-07 随后发现 BuildSourceSnapshot 版本/hash 过期，返回 SOURCE_SNAPSHOT_STALE，不得发布。
+- **Build 普通状态先后变化**：building→validated→pending_review→ready 不改变来源 manifest；ready→active 仅在 API-07 发布事务更新输出与 TopicGeneration，不改变来源 manifest。
+- **Build 失败/拒绝**：只更新 WikiBuild 状态并按规则移除其派生反向索引；不改变来源输入 hash，也不得影响其他 Build 的快照。
+- 禁止使用增加重试次数、忽略 hash 差异或在发布后回写快照的方式规避上述门禁。
+
+## 2. R07-P2-02｜Attempt 终态与租约恢复规则
+
+### 2.1 Attempt 状态机
+
+每个 IdempotencyAttempt 只能按以下规则转换：
+
+- processing → succeeded；
+- processing → retryable_failure；
+- processing → terminal_failure；
+- processing → abandoned。
+
+四种结果均为 Attempt 的不可变终态；终态 Attempt 不得被更新为另一终态。每个已完成 Attempt 恰有一条唯一 outcome AuditEvent，事件与 Attempt 终态在同一权威控制/业务事务提交。
+
+### 2.2 重试资格
+
+1. retryable_failure：仅在相同 request_hash、操作重试策略允许且 attempt_count 未超过配置上限时，才能领取新 Attempt。
+2. terminal_failure：绝不自动重试；相同幂等键的后续请求返回已持久化终态结果，不创建新 Attempt。需要表达新的业务意图时，客户端必须使用新的 Idempotency-Key。
+3. abandoned：只允许由租约恢复事务在成功取得 IdempotencyRecord 行锁、确认旧业务事务已经结束且记录仍指向旧 processing Attempt 后产生。若记录已 succeeded，禁止 abandoned。
+4. P01-02 写 API 必须保证业务副作用仅在同一数据库业务事务提交时生效；外部副作用必须通过同事务写入的 transactional outbox 在提交后执行。不得在事务提交前产生不可回滚外部副作用。
+5. 在上述事务原子性前提下，记录仍为 processing 表明旧业务事务未提交；租约恢复可将旧 Attempt 标记 abandoned，并仅在操作被标记 replay_safe=true、相同 request_hash 且重试预算允许时创建新 Attempt。
+6. 若操作不满足 replay_safe 或预算耗尽，不创建新 Attempt；记录终止为 terminal_failure，原因码分别为 RECOVERY_NOT_REPLAY_SAFE 或 RETRY_BUDGET_EXHAUSTED。P01-02 当前 API-01～API-21 的写操作均必须满足 replay_safe=true；不满足者不得纳入本 MVP 写 API。
+7. 失败控制事务先完成并持久化 terminal_failure 时，后续租约恢复只能返回终态，不得创建新 Attempt。失败控制事务晚到且旧 Attempt 已 abandoned/终态时必须 no-op。
+8. 具体最大尝试次数、退避和租约时长由 P01-04 另行确定；本节已冻结的逻辑规则不得被 P01-04 改变。
+
+### 2.3 IdempotencyRecord 与 Attempt 的一致性
+
+- Record.status=succeeded 时 current Attempt 必须为 succeeded，并有唯一 result_ref。
+- Record.status=retryable_failure 时 current Attempt 必须为 retryable_failure；只有策略和预算允许才可领取下一 Attempt。
+- Record.status=terminal_failure 时不得再领取 Attempt。
+- Record.status=processing 时必须且只能有一个 current Attempt 处于 processing。
+- 租约恢复把旧 Attempt 标记 abandoned 并创建新 Attempt 时，两项状态变更、current_attempt_id 和 attempt_count 必须同一控制事务提交。
+- 每个 Attempt 的 outcome AuditEvent 唯一键为 (idempotency_record_id, attempt_id)；幂等重放不重复产生审计事件或 PublicationEvent。
+
+## 3. R07-P2-01｜全局锁序严格全序
+
+所有写事务在既有 lock_layer_rank 顺序下，使用三元排序键：
+
+(lock_layer_rank, entity_type_rank, stable_id_utf8_bytes)
+
+要求：
+
+1. entity_type_rank 在同一 lock_layer_rank 内必须唯一；不得让不同实体类型共用 rank。
+2. stable_id_utf8_bytes 按 UTF-8 无符号字节序升序；复合 ID 使用无歧义长度前缀编码。
+3. 同一实体类型的 stable ID 必须唯一；同一事务同一逻辑行只锁一次。
+4. 先完成集合发现，再按完整三元键排序并一次性取得锁；禁止持有后序锁后补取前序锁。
+
+| lock_layer_rank | entity_type_rank | 实体 |
+|---:|---:|---|
+| 0 | 0 | IdempotencyRecord |
+| 5 | 0 | IdempotencyAttempt |
+| 10 | 0 | PolicyGuard |
+| 20 | 0 | PrincipalMappingGuard |
+| 30 | 0 | LogicalDocument |
+| 40 | 0 | DocumentVersion |
+| 50 | 0 | DocumentRelation |
+| 60 | 10 | AccessScopeBinding |
+| 60 | 20 | ACLVersion |
+| 60 | 30 | PolicyVersion |
+| 60 | 40 | PolicyDefinition |
+| 70 | 10 | DocumentReview |
+| 70 | 20 | ClaimInventory |
+| 70 | 30 | ClaimInventoryAttestation |
+| 70 | 40 | AmendmentScope |
+| 70 | 50 | ScopeReviewEvent |
+| 80 | 0 | WikiBuild |
+| 90 | 10 | WikiContribution |
+| 90 | 20 | BuildSourceSnapshot |
+| 90 | 30 | BuildSourceSnapshotEntry |
+| 90 | 40 | SourceTopicMapping |
+| 90 | 50 | PrincipalMappingDependency |
+| 90 | 60 | BuildSourceRef |
+| 100 | 0 | TopicGeneration |
+| 110 | 0 | SearchIndexGeneration |
+| 120 | 10 | PublicationEvent |
+| 120 | 20 | AuditEvent |
+
+本表中每个 lock_layer_rank 内的 entity_type_rank 均唯一。任何后续新增实体必须分配该层未使用的 rank，并同步更新模型、API、验收矩阵；不得复用现有 rank。
+
+## 4. R07-P2-03/04｜Attestation 与 AmendmentScope 版本权威性
+
+### 4.1 ClaimInventoryAttestation
+
+1. ClaimInventory 增加 attestation_version（初始 0）与 current_attestation_id（初始 null）。
+2. 每个 Attestation 创建后不可变；一个 inventory 版本可以保留多个历史 Attestation，但只有 current_attestation_id 指向的记录是当前权威 Attestation。
+3. API-19 请求必须提交 expected_attestation_version；服务端锁定 ClaimInventory 后执行 CAS。匹配时创建新 Attestation、attestation_version 加一并更新 current_attestation_id；不匹配返回 409 ATTESTATION_VERSION_CONFLICT。
+4. API-20 必须显式提交 source_inventory_attestation_id 与 target_inventory_attestation_id；二者必须分别等于对应 Inventory 当前 current_attestation_id，且 result=complete、inventory version/hash 完全匹配。
+5. result=incomplete/rejected 的当前 Attestation 不可用于 API-20；在未被任何 AmendmentScope 版本引用前，可以通过 API-19 的下一次 CAS 创建替代 Attestation。
+6. 某 Attestation 一旦被任何不可变 AmendmentScope 版本引用即被 pin；不得被新 Attestation 替换为当前指针。需要修订审核依据时，必须创建新的 ClaimInventory 版本，再重新 Attest。
+7. 不允许 API-20 由服务端“任意挑选最新 complete”或根据时间戳推断 Attestation；必须使用客户端明确提交且服务端验证为当前的两个 ID。
+
+### 4.2 AmendmentScope 版本
+
+1. DocumentRelation 增加 current_scope_version（初始 0）与 current_scope_version_id（初始 null）。
+2. 每个 AmendmentScope 版本不可变，包含 scope_id、scope_version、scope_version_id、两侧 Inventory ID/version/hash、两侧 Attestation ID、scope_manifest_hash、初始 scope_complete=false、scope_validation_status=unresolved。
+3. API-20 必须提交 expected_scope_version（无既有版本时为 0）和两侧 Attestation ID。服务端锁定 DocumentRelation 并 CAS；匹配时创建 scope_version=expected+1 的新不可变版本并更新 current_scope_version/current_scope_version_id。
+4. CAS 失败返回 409 SCOPE_VERSION_CONFLICT。并发提交只有一个版本能成功成为 current；不得 last-write-wins。
+5. 新版本可替代当前版本，包括此前已审核版本；旧版本及其 ScopeReviewEvent 永久保留为不可变历史。current_scope_version_id 更新后，旧版本不再可被 API-21 审核或作为当前有效 scope。新版本未通过 API-21 前，关系 scope 状态为 unresolved，相关主题必须 fail closed/失效。
+6. API-20 更新当前 Scope 指针、amendment_scope_refs、所有相关 LogicalDocument 的 source_mapping_version/hash 与受影响 TopicGeneration 失效必须同一事务全成全败。
+
+### 4.3 API-21 审核的 CAS 与终态
+
+1. API-21 必须提交 scope_version_id 与 expected_scope_version。
+2. 服务端锁定 DocumentRelation 和目标 Scope 版本，确认 scope_version_id 等于 current_scope_version_id、版本号匹配且尚无 ScopeReviewEvent。
+3. approved/rejected 均为该 Scope 版本唯一终态；ScopeReviewEvent 对 scope_version_id 建立唯一约束。
+4. 两个不同幂等键并发审核同一 Scope 时，先取得权威锁并成功 CAS 的请求成为唯一终态；后到请求返回 409 SCOPE_ALREADY_REVIEWED，不得覆盖既有决定或创建第二条审核事件。
+5. 对已被新版本替代的旧 Scope 审核，返回 409 SCOPE_VERSION_STALE。
+6. approved 仅在完整性条件全部通过时派生 scope_validation_status=validated、scope_complete=true；rejected 派生 rejected/false。客户端不得提供或覆盖派生状态。
+7. ScopeReviewEvent、current review pointer、Scope 状态派生、SourceMappingManifest 更新和受影响主题失效同一权威事务全成全败。
+
+## 5. 不变约束与阶段边界
+
+- L-007 D-01～D-18、L-008 原义不变；不修改正式决策或负责人审批原件。
+- L-008 的 Raw Document Version reviewer/publisher 关系不变；本补丁不扩大或削弱已批准规则。
+- 正式 OA D-009 五态、3 天阈值、D-016 V2.0、D-017、D-018、九张核心表和正式任务书均不变。
+- P01-01 DEV-Q05/Gold 冲突仍留给 P01-03；本轮不读取、修改或冻结 Gold、Manifest、数据集。
+- 本补丁不定义物理 DDL、SQL、数据库隔离级别、锁超时、具体租约时长或最大重试次数。
+- W01–W12、RACE-01～12 均为测试设计；本补丁不声称测试已执行。
+- 本补丁不代表技术契约冻结，不授权 P01-03、P01-04 或 P02。
