@@ -119,6 +119,67 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 - **Build 失败/拒绝**：只更新 WikiBuild 状态并按规则移除其派生反向索引；不改变来源输入 hash，也不得影响其他 Build 的快照。
 - 禁止使用增加重试次数、忽略 hash 差异或在发布后回写快照的方式规避上述门禁。
 
+### 1.8 来源变更时 Build 反向依赖失效的原子范围
+
+当八数组来源输入发生变化时，事务必须：
+1. 对全部受影响 LogicalDocument 取得既有 Guard 和根锁。
+2. 通过 BuildSourceRef 反向索引发现所有引用这些 LogicalDocument 的候选/已发布 Build；锁后重新枚举并与预先发现集合比较。
+3. 按锁序锁定对应 WikiBuild、BuildSourceRef 和 TopicGeneration；集合扩大则整体回滚并从第一层重取锁。
+4. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
+5. 退休对应 BuildSourceRef 索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
+6. 任一 BuildSourceRef 缺失、重复或与不可变 BuildSourceSnapshot 不一致时 fail closed；不得只失效已发现的部分主题。
+
+
+### 1.9 候选内容与已发布贡献的边界
+
+候选阶段生成的 Wiki 内容、校验结果和人工审核材料属于 WikiBuild 的候选产物/引用，不提前写入 WikiContribution。只有 API-07 发布事务成功时，才创建或替换当前 generation 对应的 WikiContribution；SourceTopicMapping 由独立 TopicMappingManifest v1 管理。该边界确保候选内容不会被查询层误认为已发布内容，也避免候选 Build 的生成/审核状态改变来源输入 hash。
+
+
+### 1.10 规范性补充：TopicMappingManifest 与双输入快照
+
+本节对 §1.2～§1.9 作进一步规范化；与此前关于 source_topic_mappings 归属的任何表述冲突时，以本节为准。
+
+**source_topic_mappings 不丢弃，也不属于 Wiki 发布输出。** 它从 SourceMappingManifest 移出，单独构成 TopicMappingManifest，作为 Build 的第二类权威输入。
+
+TopicMappingManifest JCS v1 根对象必须且仅包含：
+- schema_version，固定 topic-mapping-manifest-jcs-v1；
+- topic_key；
+- topic_mapping_version；
+- source_topic_mappings。
+
+source_topic_mappings 仅包含当前有效映射成员；每项必须且仅包含 mapping_id、logical_document_id、document_version_id、mapping_version。mapping_id 全局唯一且不可变；mapping_version 从 1 开始单调递增。对同一 topic_key，document_version_id 不得重复；一个 mapping_id 只能指向一个 DocumentVersion。数组按 mapping_id UTF-8 无符号字节序排序且不得重复。workflow status 不进入该 manifest；成员新增、删除、logical_document_id/document_version_id 绑定变化或 mapping_version 改变才改变其规范化投影。
+
+对每个 topic_key，topic_mapping_version 单调递增；实际投影变化在同一权威事务恰递增一次并重算 topic_mapping_hash；no-op 不递增。同一 topic_mapping_version 不得对应不同 topic_mapping_hash。TopicMappingManifest 是 topic 级权威根记录，必须取得其排他行锁后才能变更成员。映射成员变化时，以不可变 BuildSourceSnapshot 按 topic_key 完整枚举 Build，并与 BuildSourceRef 反向集合核对，再失效该 topic 的候选 Build 和当前 TopicGeneration；不得仅依赖可能缺失的 BuildSourceRef.
+
+**BuildSourceSnapshot 升级为 build-source-snapshot-jcs-v3**，根对象必须且仅包含：
+- schema_version；
+- build_id；
+- topic_key；
+- topic_mapping_snapshot：topic_key、topic_mapping_version、topic_mapping_hash；
+- source_mapping_snapshots：每个来源 LogicalDocument 的 logical_document_id、source_mapping_version、source_mapping_hash；
+- sources：不可变来源项及 snapshot_entry_hash。
+
+API-04 创建候选 Build 时，必须在同一保护范围内读取 TopicMappingManifest 和所有来源 SourceMappingManifest；sources 必须与该 topic 当前 source_topic_mappings 成员集合完全对应，不能只抽取子集。随后创建 BuildSourceSnapshot 和 BuildSourceRef 派生索引，不修改两类输入 manifest。
+
+API-07 发布前必须同时验证：
+1. 每个来源 LogicalDocument 的 source_mapping_version/hash 与 BuildSourceSnapshot 一致；
+2. 当前 TopicMappingManifest 的 topic_mapping_version/hash 与 topic_mapping_snapshot 一致；
+3. TopicGeneration expected generation/CAS 匹配。
+
+任一不一致均拒绝发布，分别返回 SOURCE_SNAPSHOT_STALE 或 TOPIC_MAPPING_SNAPSHOT_STALE，不创建 PublicationEvent、不更新 active_build_id。发布只更新 WikiContribution、TopicGeneration、active_build_id 和 PublicationEvent，不修改 SourceMappingManifest 或 TopicMappingManifest。
+
+BuildSourceRef 是加速反向索引，不是 Build 集合的唯一发现权威。来源输入变化时，先从不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举所有 Build，再与 BuildSourceRef 的对应集合双向核对；TopicMappingManifest 变化时，从不可变 BuildSourceSnapshot 按 topic_key 完整枚举所有 Build，再与 BuildSourceRef 的 topic_key 集合双向核对。缺失、重复、额外或错绑均 fail closed，不得只失效已发现的部分集合。
+
+最终边界：
+- SourceMappingManifest v3：八类来源输入；
+- TopicMappingManifest v1：当前来源—主题映射输入；
+- BuildSourceSnapshot v3：同时固定两类输入的版本/hash；
+- WikiBuild：候选工作流与候选产物；
+- WikiContribution：发布输出；
+- BuildSourceRef：派生反向索引。
+以上五类对象职责不得混淆。Build 生命周期和发布输出不得改变其自身依赖的两类输入 hash。
+
+
 ## 2. R07-P2-02｜Attempt 终态与租约恢复规则
 
 ### 2.1 Attempt 状态机
@@ -200,25 +261,19 @@ source-mapping-manifest-jcs-v3 根对象必须且仅包含：
 
 ## 4. R07-P2-03/04｜Attestation 与 AmendmentScope 版本权威性
 
-### 4.1 ClaimInventoryAttestation
-
-### 4.1.1 DocumentVersion 当前 ClaimInventory 选择
+### 4.1 DocumentVersion 当前 ClaimInventory 选择与 Attestation
 
 DocumentVersion 增加 inventory_sequence（候选 Inventory 版本分配序号，初始 0）、current_inventory_id（当前 complete Attestation 已确认的 Inventory ID，初始 null）和 current_inventory_version（当前已选版本，初始 0）。
 
-API-18 创建不可变候选 Inventory 时，必须提交 expected_inventory_sequence；锁定 DocumentVersion 后 CAS，成功才分配 inventory_version=expected+1 并推进 inventory_sequence。API-18 不推进 current_inventory_id/current_inventory_version，不改变 SourceMappingManifest；候选 Inventory 未完成 complete Attestation 前不能用于 API-20。
+API-18 使用 expected_inventory_sequence CAS 分配候选版本；候选创建不推进 current_inventory_id/current_inventory_version。API-19 仅允许对非 current 候选创建 Attestation；若该 Inventory 已是 current_inventory_id，返回 409 CURRENT_INVENTORY_IMMUTABLE，需修订时必须创建新 Inventory。result=incomplete/rejected 仅保留候选审核历史，不改变当前指针或当前来源 Manifest。
 
-API-19 只有在 result=complete 且 expected_current_inventory_version 与 DocumentVersion.current_inventory_version 匹配时，才能把该 Inventory 提升为 current。候选 inventory_version 必须大于 current_inventory_version；较旧候选迟到完成时返回 INVENTORY_VERSION_STALE。result=incomplete/rejected 只更新该 Inventory 自身的 Attestation 历史，不改变 DocumentVersion 当前指针，不进入当前来源 Manifest。
+API-19 result=complete 时必须同时满足 expected_current_inventory_version 匹配、candidate.inventory_version 等于 DocumentVersion.inventory_sequence 且大于 current_inventory_version；否则回滚并返回 CURRENT_INVENTORY_VERSION_CONFLICT 或 INVENTORY_VERSION_STALE。成功才提升 current_inventory_id/current_inventory_version。
+
+ClaimInventory 增加 attestation_version（初始 0）与 current_attestation_id（初始 null）。每个 Attestation 创建后不可变；current_attestation_id 唯一指向该 Inventory 当前 Attestation。SourceMappingManifest 的 claim_inventory_attestations 当前投影只包含 DocumentVersion.current_inventory_id 对应 Inventory 的 current_attestation_id；非 current 候选、历史 Attestation 和被替代 Inventory 的 Attestation 保留不可变审计历史，不进入当前来源输入投影。
+
+API-20 只能引用 DocumentVersion.current_inventory_id 对应的 Inventory，且 Attestation ID 必须等于该 Inventory.current_attestation_id、result=complete。不能从多个 Inventory 中按时间戳或“最新 complete”自行挑选。被任何 Scope 引用的 Attestation pinned，不得替换；需要修订审核依据时创建新的 ClaimInventory。
 
 提升 current Inventory 时，DocumentVersion 指针、current Inventory 的 current Attestation、所属 LogicalDocument 的 claim_inventory_attestations 投影、旧 current Inventory 所引用的全部当前 AmendmentScope 失效，以及受影响 TopicGeneration 失效必须同一权威事务全成全败。旧 Inventory/Attestation/Scope 均保留不可变历史；旧 Scope 不再是当前有效 Scope，DocumentRelation.current_scope_version_id 置 null、current_scope_version 计数保留，relations 与 amendment_scope_refs 同步投影为 unresolved.
-
-1. ClaimInventory 增加 attestation_version（初始 0）与 current_attestation_id（初始 null）。
-2. 每个 Attestation 创建后不可变；一个 inventory 版本可以保留多个历史 Attestation，但只有 current_attestation_id 指向的记录是当前权威 Attestation。
-3. API-19 请求必须提交 expected_attestation_version；服务端锁定 ClaimInventory 后执行 CAS。匹配时创建新 Attestation、attestation_version 加一并更新 current_attestation_id；不匹配返回 409 ATTESTATION_VERSION_CONFLICT。
-4. API-20 必须显式提交 source_inventory_attestation_id 与 target_inventory_attestation_id；二者必须分别等于对应 Inventory 当前 current_attestation_id，且 result=complete、inventory version/hash 完全匹配。
-5. result=incomplete/rejected 的当前 Attestation 不可用于 API-20；在未被任何 AmendmentScope 版本引用前，可以通过 API-19 的下一次 CAS 创建替代 Attestation。
-6. 某 Attestation 一旦被任何不可变 AmendmentScope 版本引用即被 pin；不得被新 Attestation 替换为当前指针。需要修订审核依据时，必须创建新的 ClaimInventory 版本，再重新 Attest。
-7. 不允许 API-20 由服务端“任意挑选最新 complete”或根据时间戳推断 Attestation；必须使用客户端明确提交且服务端验证为当前的两个 ID。
 
 ### 4.2 AmendmentScope 版本
 
@@ -239,6 +294,14 @@ API-19 只有在 result=complete 且 expected_current_inventory_version 与 Docu
 6. approved 仅在完整性条件全部通过时派生 scope_validation_status=validated、scope_complete=true；rejected 派生 rejected/false。客户端不得提供或覆盖派生状态。
 7. ScopeReviewEvent、current review pointer、Scope 状态派生、relations.validation_status/scope_manifest_hash、amendment_scope_refs.scope_validation_status/scope_manifest_hash/scope_review_event_id、SourceMappingManifest 更新和受影响主题失效同一权威事务全成全败.
 
+### 4.4 Current Scope 的 Manifest 投影边界
+
+- SourceMappingManifest v3 的 amendment_scope_refs 对每个 DocumentRelation 只投影其 current_scope_version_id 指向的当前 Scope 版本及其当前 ScopeReviewEvent 引用/validation status。
+- 被 superseded 的历史 Scope 与历史 ScopeReviewEvent 保留在不可变审计历史中，不作为当前来源输入投影成员；历史版本不得被 API-21 再次审核。
+- API-20 推进 current_scope_version_id 时，必须用新当前版本原子替换该 relation 的 amendment_scope_refs 投影；API-21 写入当前版本唯一终态 ReviewEvent 时，原子更新该投影。
+- 当前 Scope 指针为空或当前 Scope 未经 approved 审核时，关系不得被视为 validated；相关主题 fail closed。
+
+
 ## 5. 不变约束与阶段边界
 
 - L-007 D-01～D-18、L-008 原义不变；不修改正式决策或负责人审批原件。
@@ -250,73 +313,8 @@ API-19 只有在 result=complete 且 expected_current_inventory_version 与 Docu
 - 本补丁不代表技术契约冻结，不授权 P01-03、P01-04 或 P02。
 
 
-### 4.4 Current Scope 的 Manifest 投影边界
-
-- SourceMappingManifest v3 的 amendment_scope_refs 对每个 DocumentRelation 只投影其 current_scope_version_id 指向的当前 Scope 版本及其当前 ScopeReviewEvent 引用/validation status。
-- 被 superseded 的历史 Scope 与历史 ScopeReviewEvent 保留在不可变审计历史中，不作为当前来源输入投影成员；历史版本不得被 API-21 再次审核。
-- API-20 推进 current_scope_version_id 时，必须用新当前版本原子替换该 relation 的 amendment_scope_refs 投影；API-21 写入当前版本唯一终态 ReviewEvent 时，原子更新该投影。
-- 当前 Scope 指针为空或当前 Scope 未经 approved 审核时，关系不得被视为 validated；相关主题 fail closed。
 
 
-### 1.8 来源变更时 Build 反向依赖失效的原子范围
-
-当八数组来源输入发生变化时，事务必须：
-1. 对全部受影响 LogicalDocument 取得既有 Guard 和根锁。
-2. 通过 BuildSourceRef 反向索引发现所有引用这些 LogicalDocument 的候选/已发布 Build；锁后重新枚举并与预先发现集合比较。
-3. 按锁序锁定对应 WikiBuild、BuildSourceRef 和 TopicGeneration；集合扩大则整体回滚并从第一层重取锁。
-4. 将所有尚未发布或尚未终结的相关候选 Build 标记 stale；对已发布 Build 清除对应 active_build_id 并使 TopicGeneration unavailable。
-5. 退休对应 BuildSourceRef 索引项，并与来源版本/hash 更新、完整主题失效在同一权威事务提交。
-6. 任一 BuildSourceRef 缺失、重复或与不可变 BuildSourceSnapshot 不一致时 fail closed；不得只失效已发现的部分主题。
-
-
-### 1.9 候选内容与已发布贡献的边界
-
-候选阶段生成的 Wiki 内容、校验结果和人工审核材料属于 WikiBuild 的候选产物/引用，不提前写入 WikiContribution。只有 API-07 发布事务成功时，才创建或替换当前 generation 对应的 WikiContribution；SourceTopicMapping 由独立 TopicMappingManifest v1 管理。该边界确保候选内容不会被查询层误认为已发布内容，也避免候选 Build 的生成/审核状态改变来源输入 hash。
-
-
-### 1.10 规范性补充：TopicMappingManifest 与双输入快照
-
-本节对 §1.2～§1.9 作进一步规范化；与此前关于 source_topic_mappings 归属的任何表述冲突时，以本节为准。
-
-**source_topic_mappings 不丢弃，也不属于 Wiki 发布输出。** 它从 SourceMappingManifest 移出，单独构成 TopicMappingManifest，作为 Build 的第二类权威输入。
-
-TopicMappingManifest JCS v1 根对象必须且仅包含：
-- schema_version，固定 topic-mapping-manifest-jcs-v1；
-- topic_key；
-- topic_mapping_version；
-- source_topic_mappings。
-
-source_topic_mappings 仅包含当前有效映射成员；每项必须且仅包含 mapping_id、logical_document_id、document_version_id、mapping_version。mapping_id 全局唯一且不可变；mapping_version 从 1 开始单调递增。对同一 topic_key，document_version_id 不得重复；一个 mapping_id 只能指向一个 DocumentVersion。数组按 mapping_id UTF-8 无符号字节序排序且不得重复。workflow status 不进入该 manifest；成员新增、删除、logical_document_id/document_version_id 绑定变化或 mapping_version 改变才改变其规范化投影。
-
-对每个 topic_key，topic_mapping_version 单调递增；实际投影变化在同一权威事务恰递增一次并重算 topic_mapping_hash；no-op 不递增。同一 topic_mapping_version 不得对应不同 topic_mapping_hash。TopicMappingManifest 是 topic 级权威根记录，必须取得其排他行锁后才能变更成员。映射成员变化时，以不可变 BuildSourceSnapshot 按 topic_key 完整枚举 Build，并与 BuildSourceRef 反向集合核对，再失效该 topic 的候选 Build 和当前 TopicGeneration；不得仅依赖可能缺失的 BuildSourceRef.
-
-**BuildSourceSnapshot 升级为 build-source-snapshot-jcs-v3**，根对象必须且仅包含：
-- schema_version；
-- build_id；
-- topic_key；
-- topic_mapping_snapshot：topic_key、topic_mapping_version、topic_mapping_hash；
-- source_mapping_snapshots：每个来源 LogicalDocument 的 logical_document_id、source_mapping_version、source_mapping_hash；
-- sources：不可变来源项及 snapshot_entry_hash。
-
-API-04 创建候选 Build 时，必须在同一保护范围内读取 TopicMappingManifest 和所有来源 SourceMappingManifest；sources 必须与该 topic 当前 source_topic_mappings 成员集合完全对应，不能只抽取子集。随后创建 BuildSourceSnapshot 和 BuildSourceRef 派生索引，不修改两类输入 manifest。
-
-API-07 发布前必须同时验证：
-1. 每个来源 LogicalDocument 的 source_mapping_version/hash 与 BuildSourceSnapshot 一致；
-2. 当前 TopicMappingManifest 的 topic_mapping_version/hash 与 topic_mapping_snapshot 一致；
-3. TopicGeneration expected generation/CAS 匹配。
-
-任一不一致均拒绝发布，分别返回 SOURCE_SNAPSHOT_STALE 或 TOPIC_MAPPING_SNAPSHOT_STALE，不创建 PublicationEvent、不更新 active_build_id。发布只更新 WikiContribution、TopicGeneration、active_build_id 和 PublicationEvent，不修改 SourceMappingManifest 或 TopicMappingManifest。
-
-BuildSourceRef 是加速反向索引，不是 Build 集合的唯一发现权威。来源输入变化时，先从不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举所有 Build，再与 BuildSourceRef 的对应集合双向核对；TopicMappingManifest 变化时，从不可变 BuildSourceSnapshot 按 topic_key 完整枚举所有 Build，再与 BuildSourceRef 的 topic_key 集合双向核对。缺失、重复、额外或错绑均 fail closed，不得只失效已发现的部分集合。
-
-最终边界：
-- SourceMappingManifest v3：八类来源输入；
-- TopicMappingManifest v1：当前来源—主题映射输入；
-- BuildSourceSnapshot v3：同时固定两类输入的版本/hash；
-- WikiBuild：候选工作流与候选产物；
-- WikiContribution：发布输出；
-- BuildSourceRef：派生反向索引。
-以上五类对象职责不得混淆。Build 生命周期和发布输出不得改变其自身依赖的两类输入 hash。
 
 
 ## 6. R08-P2-01～06｜V0.2.7 跨文件闭环补充
