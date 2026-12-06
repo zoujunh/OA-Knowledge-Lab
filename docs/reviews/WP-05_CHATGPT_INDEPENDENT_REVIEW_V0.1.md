@@ -418,7 +418,7 @@ WP-05 已正确把模型选型留给负责人，没有伪称已运行。该状�
 - 上游 Java JCS 仓库 POM；
 - 上游 Commit 535ab0075405f6aafb96a4197f943838130666d3。
 
-源码仓库最近可见提交时间为 2020-10-13，POM 中包含较旧 Maven 插件版本，例如 maven-compiler-plugin 3.8.0、maven-source-plugin 2.2.1、maven-javadoc-plugin 2.9.1、JaCoCo 0.8.5。
+源码仓库最近可见提交时间为 2020-08-10，POM 中包含较旧 Maven 插件版本，例如 maven-compiler-plugin 3.8.0、maven-source-plugin 2.2.1、maven-javadoc-plugin 2.9.1、JaCoCo 0.8.5。
 
 该情况说明维护活跃度较低，不能单凭此认定库不符合 RFC 8785 或存在可利用漏洞。
 
