@@ -3,14 +3,14 @@
 - **工作包**：WP-02｜逻辑模型到物理数据模型 / DDL 规格
 - **版本状态**：Candidate / Working Draft；待 WP-02 独立审查、P01-04 整体审查及负责人验收
 - **编制日期**：2026-12-06
-- **适用仓库**：\`zoujunh/OA-Knowledge-Lab\`
-- **任务分支**：\`docs/p01-04-implementation-spec\`
+- **适用仓库**：`zoujunh/OA-Knowledge-Lab`
+- **任务分支**：`docs/p01-04-implementation-spec`
 - **授权依据**：L-011
-- **上游架构**：WP-01 \`P01_MVP_MODULE_ARCHITECTURE_V0.1.md\`（Blob SHA \`3a7c0ab30cb797656791f2ba89c340b1684fb934\`）
-- **逻辑模型冻结基线**：P01-02 V0.2.7，\`docs/p01-02-contract-v09\` @ \`0bc14643f50d946971715ecdc9349a59d7d65605\`
-- **核心逻辑模型 Blob SHA**：\`02c42fc7a763d7c47b33d381ce0c52ec7aca252f\`
-- **核心技术契约 Blob SHA**：\`adfdf96931238f8e0c4e924982dac55841eb90a4\`
-- **P01-03 输入基线**：\`fix/p01-03-v03-r2\` @ \`8120745c11c132034f3c2075398b558f92d0aac0\`
+- **上游架构**：WP-01 `P01_MVP_MODULE_ARCHITECTURE_V0.1.md`（Blob SHA `3a7c0ab30cb797656791f2ba89c340b1684fb934`）
+- **逻辑模型冻结基线**：P01-02 V0.2.7，`docs/p01-02-contract-v09` @ `0bc14643f50d946971715ecdc9349a59d7d65605`
+- **核心逻辑模型 Blob SHA**：`02c42fc7a763d7c47b33d381ce0c52ec7aca252f`
+- **核心技术契约 Blob SHA**：`adfdf96931238f8e0c4e924982dac55841eb90a4`
+- **P01-03 输入基线**：`fix/p01-03-v03-r2` @ `8120745c11c132034f3c2075398b558f92d0aac0`
 
 > 本文提出独立 Lab 数据库的候选物理映射、字段类型、约束、索引、存储方式与事务边界。它不修改冻结逻辑模型，不定义正式 OA 九张核心表，不是已批准 DDL，也不表示数据库已创建或连接。本文中的 SQL 仅供评审，严禁直接执行。
 
@@ -29,7 +29,7 @@
 
 ### 1.2 强制隔离边界
 
-- 仅用于独立 OA Knowledge Lab 数据库/schema；不连接、不读取、不修改正式 OA 的 \`oa_system\` 或其他正式数据库。
+- 仅用于独立 OA Knowledge Lab 数据库/schema；不连接、不读取、不修改正式 OA 的 `oa_system` 或其他正式数据库。
 - 不映射、不复用、不迁移正式 OA 九张核心表。
 - 不修改 P01-02 七份冻结文件、P01-03 V0.3 数据集、Gold、Manifest 或历史版本。
 - 本阶段不创建数据库、不创建账号、不连接数据库、不执行 DDL/DML、不安装依赖。
@@ -40,15 +40,15 @@
 
 | 输入 | 固定身份 | 对本设计的约束 |
 |---|---|---|
-| P01-02 冻结批准 | L-009；固定 HEAD \`0bc14643f50d946971715ecdc9349a59d7d65605\` | V0.2.7 是 V0.2～V0.2.6 的累积补丁；未覆盖旧条款继续有效 |
-| 逻辑数据模型 V0.2 | Blob \`2d039b92a2d875eaaa4aa83b2fd550492884aee2\` | 初始实体、关系、证据坐标、权限和实验记录 |
+| P01-02 冻结批准 | L-009；固定 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605` | V0.2.7 是 V0.2～V0.2.6 的累积补丁；未覆盖旧条款继续有效 |
+| 逻辑数据模型 V0.2 | Blob `2d039b92a2d875eaaa4aa83b2fd550492884aee2` | 初始实体、关系、证据坐标、权限和实验记录 |
 | 逻辑模型 V0.2.1～V0.2.6 | 冻结分支对应版本文件 | DocumentReview、TopicGeneration、Guard、Inventory、Scope、IdempotencyAttempt 等累积修订 |
-| 逻辑模型 V0.2.7 | Blob \`02c42fc7a763d7c47b33d381ce0c52ec7aca252f\` | SourceMappingManifest v3、TopicMappingManifest v1、双输入 Snapshot、Attempt 终态、当前 Inventory/Scope 规则 |
-| 技术契约 V0.2.7 | Blob \`adfdf96931238f8e0c4e924982dac55841eb90a4\` | 全局锁排序、API-04/API-07 并发、事务原子性、权限撤销与失效门禁 |
-| API 契约 V0.2.7 | Blob \`8481b36c53f5fc12aca29c0e8535796a7fdfad7d\` | API-01～API-21 的写入、CAS、幂等、权限和错误语义 |
+| 逻辑模型 V0.2.7 | Blob `02c42fc7a763d7c47b33d381ce0c52ec7aca252f` | SourceMappingManifest v3、TopicMappingManifest v1、双输入 Snapshot、Attempt 终态、当前 Inventory/Scope 规则 |
+| 技术契约 V0.2.7 | Blob `adfdf96931238f8e0c4e924982dac55841eb90a4` | 全局锁排序、API-04/API-07 并发、事务原子性、权限撤销与失效门禁 |
+| API 契约 V0.2.7 | Blob `8481b36c53f5fc12aca29c0e8535796a7fdfad7d` | API-01～API-21 的写入、CAS、幂等、权限和错误语义 |
 | 负责人决策 | L-007、L-008、L-009、L-011 | OR/AND 权限语义、职责分离、冻结基线与本阶段授权边界 |
-| R08 候选研究 | Blob \`cf2f23b1c29a47013349811af7bc9395530d122a\` | MySQL 独立实验库、Float32 BLOB、轻量 MVP；均不自动成为最终选型 |
-| WP-01 | Blob \`3a7c0ab30cb797656791f2ba89c340b1684fb934\` | 12 个模块边界、权威数据/派生索引分离 |
+| R08 候选研究 | Blob `cf2f23b1c29a47013349811af7bc9395530d122a` | MySQL 独立实验库、Float32 BLOB、轻量 MVP；均不自动成为最终选型 |
+| WP-01 | Blob `3a7c0ab30cb797656791f2ba89c340b1684fb934` | 12 个模块边界、权威数据/派生索引分离 |
 
 ### 1.4 版本冲突处理
 
@@ -61,10 +61,10 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 ### 2.1 数据库候选
 
 - **候选引擎**：MySQL 8.x + InnoDB。
-- **候选字符集**：\`utf8mb4\`。
-- **候选排序规则**：\`utf8mb4_0900_bin\`；若最终运行版本不支持，须在 WP-06 重新比较，不得静默改为大小写不敏感排序。
+- **候选字符集**：`utf8mb4`。
+- **候选排序规则**：`utf8mb4_0900_bin`；若最终运行版本不支持，须在 WP-06 重新比较，不得静默改为大小写不敏感排序。
 - **候选事务隔离**：InnoDB；具体隔离级别、锁等待超时、死锁重试与连接池参数尚未批准，留待 WP-06 / P02 前置核验。
-- **候选 schema 名**：\`oa_knowledge_lab\`（仅名称建议，未创建、未批准）。
+- **候选 schema 名**：`oa_knowledge_lab`（仅名称建议，未创建、未批准）。
 - P01-01 记录的 MySQL 8.1.0 是 2026-12-05 环境快照，不代表当前服务版本或兼容性已经复核。
 
 不在本阶段锁定精确 MySQL patch 版本、驱动版本、字符集 collation、连接池、隔离级别或生产部署方式。
@@ -73,18 +73,18 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 | 逻辑类型 | 候选 SQL 类型 | 规则 |
 |---|---|---|
-| 稳定 ID / Key | \`VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin\` | 非空；大小写敏感；不得依赖数据库自增 ID 表达业务身份 |
-| Hash | \`CHAR(64) CHARACTER SET ascii COLLATE ascii_bin\` | 64 位小写 SHA-256 hex；非空，除逻辑明确允许 null |
-| 版本号 / JCS 安全整数 | \`BIGINT UNSIGNED\` | 对进入 JCS 的数值增加 \`CHECK (value <= 9007199254740991)\`；按实体规则要求 >=0 或 >=1 |
-| UTC 时间瞬时值 | \`DATETIME(6)\` | 应用层统一 UTC；读写不得依赖服务器本地时区；JCS 输出固定六位微秒 \`...ffffffZ\` |
-| 纯日期 | \`DATE\` | 不转换为 UTC 午夜 |
-| 布尔值 | \`TINYINT(1)\` | 仅 0/1，并增加 CHECK |
-| 状态 / 枚举 | \`VARCHAR(32)\` 或 \`VARCHAR(64)\` | 采用 CHECK 或应用层固定枚举；不建议使用 MySQL ENUM 造成升级耦合 |
-| 短文本 | \`VARCHAR(n)\` | 标题、类型、错误码等；长度上限须与 API 契约一致 |
-| 长文本 | \`MEDIUMTEXT\` | 仅用于非 JCS 原文片段/候选内容；不得用于存储密钥或 Gold |
-| 精确 JCS 字节 | \`MEDIUMBLOB\` | 存储规范化后的 UTF-8 无 BOM 字节；hash 对该字节计算 |
-| 向量字节 | \`LONGBLOB\` 或按容量评估的 BLOB | Float32 binary payload；dimension、format、normalization 和 vector hash 必须单独记录 |
-| JSON 非哈希配置 | \`JSON\`（可选） | 不允许直接将 MySQL JSON 序列化字节当作 JCS/hash 输入 |
+| 稳定 ID / Key | `VARCHAR(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin` | 非空；大小写敏感；不得依赖数据库自增 ID 表达业务身份 |
+| Hash | `CHAR(64) CHARACTER SET ascii COLLATE ascii_bin` | 64 位小写 SHA-256 hex；非空，除逻辑明确允许 null |
+| 版本号 / JCS 安全整数 | `BIGINT UNSIGNED` | 对进入 JCS 的数值增加 `CHECK (value <= 9007199254740991)`；按实体规则要求 >=0 或 >=1 |
+| UTC 时间瞬时值 | `DATETIME(6)` | 应用层统一 UTC；读写不得依赖服务器本地时区；JCS 输出固定六位微秒 `...ffffffZ` |
+| 纯日期 | `DATE` | 不转换为 UTC 午夜 |
+| 布尔值 | `TINYINT(1)` | 仅 0/1，并增加 CHECK |
+| 状态 / 枚举 | `VARCHAR(32)` 或 `VARCHAR(64)` | 采用 CHECK 或应用层固定枚举；不建议使用 MySQL ENUM 造成升级耦合 |
+| 短文本 | `VARCHAR(n)` | 标题、类型、错误码等；长度上限须与 API 契约一致 |
+| 长文本 | `MEDIUMTEXT` | 仅用于非 JCS 原文片段/候选内容；不得用于存储密钥或 Gold |
+| 精确 JCS 字节 | `MEDIUMBLOB` | 存储规范化后的 UTF-8 无 BOM 字节；hash 对该字节计算 |
+| 向量字节 | `LONGBLOB` 或按容量评估的 BLOB | Float32 binary payload；dimension、format、normalization 和 vector hash 必须单独记录 |
+| JSON 非哈希配置 | `JSON`（可选） | 不允许直接将 MySQL JSON 序列化字节当作 JCS/hash 输入 |
 
 ### 2.3 标识符和排序
 
@@ -103,7 +103,7 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 
 - Raw DocumentVersion、DocumentReview、ClaimInventory、Attestation、AmendmentScope、ScopeReviewEvent、BuildSourceSnapshot、PublicationEvent、AuditEvent、IdempotencyAttempt 等不可变记录不得物理覆盖或删除。
 - 需要撤回、替代、退休时使用冻结状态/版本语义；不使用级联删除历史。
-- 外键默认 \`ON DELETE RESTRICT\`，不采用 \`ON DELETE CASCADE\` 清除业务历史。
+- 外键默认 `ON DELETE RESTRICT`，不采用 `ON DELETE CASCADE` 清除业务历史。
 - 稳定 ID 不允许更新；版本推进创建新版本或事件。
 - 派生索引可重建，但重建不能成为权限或生命周期的权威依据。
 
@@ -122,20 +122,20 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 - AmendmentScope Manifest；
 - ExperimentConfigVersion / ApprovedScenario 中若纳入 hash 的规范化配置。
 
-每个 JCS 根记录至少保存：schema/version、owner ID、版本号、hash、canonical bytes、created_at。BLOB 保存原始规范化字节；hash 列保存其 SHA-256。每次写入后需校验 \`SHA256(canonical_bytes) == stored_hash\`。
+每个 JCS 根记录至少保存：schema/version、owner ID、版本号、hash、canonical bytes、created_at。BLOB 保存原始规范化字节；hash 列保存其 SHA-256。每次写入后需校验 `SHA256(canonical_bytes) == stored_hash`。
 
 ### 3.2 SourceMappingManifest v3 的八数组投影
 
 物理模型必须支持且只允许以下八个来源输入数组进入 SourceMappingManifest v3：
 
-1. \`document_versions\` → DocumentVersion；
-2. \`relations\` → DocumentRelation 当前关系投影；
-3. \`access_scope_bindings\` → AccessScopeBinding；
-4. \`document_reviews\` → DocumentReview 纳入当前投影的审核事件；
-5. \`claim_inventory_attestations\` → 当前 Inventory 的 current Attestation；
-6. \`amendment_scope_refs\` → 当前 AmendmentScope / ScopeReviewEvent 投影；
-7. \`policy_bindings\` → PolicyBinding；
-8. \`principal_mapping_snapshots\` → PrincipalMappingDependency。
+1. `document_versions` → DocumentVersion；
+2. `relations` → DocumentRelation 当前关系投影；
+3. `access_scope_bindings` → AccessScopeBinding；
+4. `document_reviews` → DocumentReview 纳入当前投影的审核事件；
+5. `claim_inventory_attestations` → 当前 Inventory 的 current Attestation；
+6. `amendment_scope_refs` → 当前 AmendmentScope / ScopeReviewEvent 投影；
+7. `policy_bindings` → PolicyBinding；
+8. `principal_mapping_snapshots` → PrincipalMappingDependency。
 
 以下对象不得进入 SourceMappingManifest v3 或其 hash：
 
@@ -145,33 +145,33 @@ V0.2.7 明确覆盖的字段和规则优先；未覆盖内容按 V0.2～V0.2.6 �
 - WikiBuild workflow status；
 - BuildSourceSnapshot 的 snapshot_entry_hash / build_source_snapshot_hash。
 
-建议以 \`logical_document\` 保存当前 \`source_mapping_version/hash\`，以 \`source_mapping_manifest_snapshot\` 保存每个版本的不可变 JCS bytes 和 hash。后者是历史/复现快照，不替代八类权威关系表。
+建议以 `logical_document` 保存当前 `source_mapping_version/hash`，以 `source_mapping_manifest_snapshot` 保存每个版本的不可变 JCS bytes 和 hash。后者是历史/复现快照，不替代八类权威关系表。
 
 ### 3.3 TopicMappingManifest v1
 
-- 根记录以 \`topic_key\` 唯一定位。
-- JCS 根对象固定包含 \`schema_version\`、\`topic_key\`、\`topic_mapping_version\`、\`source_topic_mappings\`。
-- 成员仅包含 \`mapping_id\`、\`logical_document_id\`、\`document_version_id\`、\`mapping_version\`。
-- 当前成员表 \`source_topic_mapping\` 负责权威成员集合；Manifest snapshot 保存历史规范化字节。
-- \`status/member_state\` 等物理生命周期辅助字段不得进入 JCS 成员。
-- \`mapping_id\` 全局唯一且不可变；\`mapping_version\` 单调递增；同一 topic 内 document_version_id 不重复。
+- 根记录以 `topic_key` 唯一定位。
+- JCS 根对象固定包含 `schema_version`、`topic_key`、`topic_mapping_version`、`source_topic_mappings`。
+- 成员仅包含 `mapping_id`、`logical_document_id`、`document_version_id`、`mapping_version`。
+- 当前成员表 `source_topic_mapping` 负责权威成员集合；Manifest snapshot 保存历史规范化字节。
+- `status/member_state` 等物理生命周期辅助字段不得进入 JCS 成员。
+- `mapping_id` 全局唯一且不可变；`mapping_version` 单调递增；同一 topic 内 document_version_id 不重复。
 - 空 TopicMappingManifest 可以存在，但 API-04 不得据此创建 Build。
 
 ### 3.4 BuildSourceSnapshot v3
 
-- \`build_source_snapshot\` 为不可变根记录，捕获 topic_mapping_snapshot、source_mapping_snapshots、sources 和根 hash。
-- \`build_source_snapshot_entry\` 按 mapping_id 一一保存来源项；\`source_entry_key=mapping_id\)。
+- `build_source_snapshot` 为不可变根记录，捕获 topic_mapping_snapshot、source_mapping_snapshots、sources 和根 hash。
+- `build_source_snapshot_entry` 按 mapping_id 一一保存来源项；`source_entry_key=mapping_id\)。
 - 每个 entry 必须记录 mapping_id、mapping_version、logical_document_id、document_version_id、原始/规范化 hash、normalization_version、权限/有效期快照、relation_scope_refs 和 snapshot_entry_hash。
 - 同一 topic 的 document_version_id 不得重复。
-- \`build_source_ref\` 是派生反向索引；必须与 Snapshot.sources 按 mapping_id 双向核对；不能作为 Build 集合完整性的唯一权威。
+- `build_source_ref` 是派生反向索引；必须与 Snapshot.sources 按 mapping_id 双向核对；不能作为 Build 集合完整性的唯一权威。
 - Snapshot / Ref 任意缺失、重复、额外或错绑，均 fail closed。
 
 ### 3.5 原始字节与规范化文本
 
 L-007 要求原始字节与规范化文本分别保存、分别计算 SHA-256，Git Object ID 独立记录。候选设计：
 
-- DocumentVersion 元数据保存 \`raw_bytes_sha256\`、\`canonical_text_sha256\`、\`normalization_version\`、\`git_object_id\`。
-- 同时保存 \`raw_location\`、\`canonical_location\` 对应的 opaque storage key（候选字段名 \`raw_storage_key\` / \`canonical_storage_key\`）。
+- DocumentVersion 元数据保存 `raw_bytes_sha256`、`canonical_text_sha256`、`normalization_version`、`git_object_id`。
+- 同时保存 `raw_location`、`canonical_location` 对应的 opaque storage key（候选字段名 `raw_storage_key` / `canonical_storage_key`）。
 - 原始文件和规范化文本的实际存储介质（独立本地 content-addressed 文件目录、对象存储或 MySQL LOB）尚未批准；WP-06 需根据备份、权限、原子写入和可用磁盘评估后提出方案。
 - 不将本机绝对路径、外部 URL、访问令牌写入 manifest 或普通日志。
 - EvidenceAnchor 的 quote_text 属于受限正文数据，必须经过正文 capability 校验；不能因其位于元数据表就默认可读。
@@ -180,14 +180,14 @@ L-007 要求原始字节与规范化文本分别保存、分别计算 SHA-256，
 
 R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、dtype、字节序、归一化和 tokenizer 尚未批准，归 WP-05。候选字段：
 
-- \`dimension\`；
-- \`vector_format\`（例如 float32-le，候选值）；
-- \`normalization\`；
-- \`vector_bytes\`；
-- \`vector_sha256\`；
-- \`model_ref\`、\`chunk_id\`、\`content_hash\`。
+- `dimension`；
+- `vector_format`（例如 float32-le，候选值）；
+- `normalization`；
+- `vector_bytes`；
+- `vector_sha256`；
+- `model_ref`、`chunk_id`、`content_hash`。
 
-向量长度必须等于 \`dimension * 4\) bytes（仅在 float32 候选被批准后）；NaN、Infinity、全零或维度不符向量拒绝入库。不得在 WP-02 将 float32-le、模型维度或模型版本写成最终冻结选型。
+向量长度必须等于 `dimension * 4\) bytes（仅在 float32 候选被批准后）；NaN、Infinity、全零或维度不符向量拒绝入库。不得在 WP-02 将 float32-le、模型维度或模型版本写成最终冻结选型。
 
 ---
 
@@ -199,87 +199,87 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 1 | \`dataset_release\` | DatasetRelease | PK \`release_id\`；UK \`release_name\` | release_name、created_at、source_commit、manifest_hash、status |
-| 2 | \`logical_document\` | LogicalDocument | PK \`logical_document_id\`；UK \`stable_doc_key\` | category、owner_domain、source_mapping_version/hash、guard_identity、created_at |
-| 3 | \`document_version\` | DocumentVersion | PK \`document_version_id\`；UK (\`logical_document_id, version_label\`) | raw/canonical hash、normalization_version、storage keys、git_object_id、生命周期、有效期、withdrawal 事件、creator、inventory_sequence/current_inventory 指针 |
-| 4 | \`document_relation\` | DocumentRelation | PK \`relation_id\` | source/target document version、relation_type、effective_at、relation_evidence_id、scope 状态、current_scope_version/id |
-| 5 | \`document_review\` | DocumentReview | PK \`review_id\` | document_version_id、decision、reviewer、reviewed_content_hash、comment、reviewed_at、trace_id；不可变事件 |
-| 6 | \`section_version\` | SectionVersion | PK \`section_version_id\`；UK (\`document_version_id, logical_section_id\`) | heading_path、section_order、canonical hash、start_cp/end_cp |
-| 7 | \`evidence_anchor\` | EvidenceAnchor | PK \`evidence_id\` | release、document/section version、canonical hash、start_cp/end_cp、quote_hash、quote_text、normalization_version |
+| 1 | `dataset_release` | DatasetRelease | PK `release_id`；UK `release_name` | release_name、created_at、source_commit、manifest_hash、status |
+| 2 | `logical_document` | LogicalDocument | PK `logical_document_id`；UK `stable_doc_key` | category、owner_domain、source_mapping_version/hash、guard_identity、created_at |
+| 3 | `document_version` | DocumentVersion | PK `document_version_id`；UK (`logical_document_id, version_label`) | raw/canonical hash、normalization_version、storage keys、git_object_id、生命周期、有效期、withdrawal 事件、creator、inventory_sequence/current_inventory 指针 |
+| 4 | `document_relation` | DocumentRelation | PK `relation_id` | source/target document version、relation_type、effective_at、relation_evidence_id、scope 状态、current_scope_version/id |
+| 5 | `document_review` | DocumentReview | PK `review_id` | document_version_id、decision、reviewer、reviewed_content_hash、comment、reviewed_at、trace_id；不可变事件 |
+| 6 | `section_version` | SectionVersion | PK `section_version_id`；UK (`document_version_id, logical_section_id`) | heading_path、section_order、canonical hash、start_cp/end_cp |
+| 7 | `evidence_anchor` | EvidenceAnchor | PK `evidence_id` | release、document/section version、canonical hash、start_cp/end_cp、quote_hash、quote_text、normalization_version |
 
 ### 4.2 身份、权限与策略
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 8 | \`access_scope\` | AccessScope | PK \`access_scope_id\` | policy_domain_key、role_mode、department_mode、metadata_visibility、body_visibility、policy_version |
-| 9 | \`access_scope_member\` | AccessScope allow-set 子项 | PK (\`access_scope_id, dimension, member_key\`) | 将 role_allow_set / department_allow_set 规范化；空集合 DENY，显式 UNRESTRICTED 由 mode 表达 |
-| 10 | \`access_scope_binding\` | AccessScopeBinding | PK \`binding_id\` | logical_document_id、access_scope_id、policy_domain_key、binding_version、status、created_at/changed_at |
-| 11 | \`acl_version\` | ACLVersion | PK \`acl_version_id\)；UK (\`logical_document_id, acl_version\`) | logical_document_id、access_scope_id、acl_hash、policy_version/hash、created_at；不可变权限快照 |
-| 12 | \`policy_guard\` | PolicyGuard | PK \`policy_domain_key\` | 当前 policy_version/hash、updated_at；稳定锁行 |
-| 13 | \`policy_version\` | PolicyVersion | PK (\`policy_domain_key, policy_version\`) | policy_hash、created_at、created_by；版本历史 |
-| 14 | \`policy_definition\` | PolicyDefinition | PK (\`policy_domain_key, policy_version\`) | schema_version、definition_jcs_bytes、policy_hash；不可变规范化策略定义 |
-| 15 | \`policy_binding\` | PolicyBinding | PK \`binding_id\` | logical_document_id、access_scope_id、policy_domain_key、policy_version/hash、acl_hash、status |
-| 16 | \`principal_mapping_guard\` | PrincipalMappingGuard | PK \`principal_mapping_domain_key\` | mapping_version/hash、updated_at；稳定锁行 |
-| 17 | \`principal_mapping_domain\` | PrincipalMappingDomain | PK \`principal_mapping_domain_key\` | mapping_version/hash、updated_at；当前映射域状态 |
-| 18 | \`experiment_principal\` | ExperimentPrincipal | PK \`principal_id\`；UK \`principal_key\` | 服务端受控身份、enabled、created_at/updated_at |
-| 19 | \`principal_membership\` | Principal role/department membership | PK (\`principal_id, domain_key, dimension, member_key\`) | dimension=ROLE/DEPARTMENT；服务端维护，不接受客户端覆盖 |
-| 20 | \`principal_mapping_dependency\` | PrincipalMappingDependency | PK (\`principal_mapping_domain_key, logical_document_id\`) | mapping_version/hash、created_at/changed_at；权威反向枚举关系 |
+| 8 | `access_scope` | AccessScope | PK `access_scope_id` | policy_domain_key、role_mode、department_mode、metadata_visibility、body_visibility、policy_version |
+| 9 | `access_scope_member` | AccessScope allow-set 子项 | PK (`access_scope_id, dimension, member_key`) | 将 role_allow_set / department_allow_set 规范化；空集合 DENY，显式 UNRESTRICTED 由 mode 表达 |
+| 10 | `access_scope_binding` | AccessScopeBinding | PK `binding_id` | logical_document_id、access_scope_id、policy_domain_key、binding_version、status、created_at/changed_at |
+| 11 | `acl_version` | ACLVersion | PK `acl_version_id\)；UK (`logical_document_id, acl_version`) | logical_document_id、access_scope_id、acl_hash、policy_version/hash、created_at；不可变权限快照 |
+| 12 | `policy_guard` | PolicyGuard | PK `policy_domain_key` | 当前 policy_version/hash、updated_at；稳定锁行 |
+| 13 | `policy_version` | PolicyVersion | PK (`policy_domain_key, policy_version`) | policy_hash、created_at、created_by；版本历史 |
+| 14 | `policy_definition` | PolicyDefinition | PK (`policy_domain_key, policy_version`) | schema_version、definition_jcs_bytes、policy_hash；不可变规范化策略定义 |
+| 15 | `policy_binding` | PolicyBinding | PK `binding_id` | logical_document_id、access_scope_id、policy_domain_key、policy_version/hash、acl_hash、status |
+| 16 | `principal_mapping_guard` | PrincipalMappingGuard | PK `principal_mapping_domain_key` | mapping_version/hash、updated_at；稳定锁行 |
+| 17 | `principal_mapping_domain` | PrincipalMappingDomain | PK `principal_mapping_domain_key` | mapping_version/hash、updated_at；当前映射域状态 |
+| 18 | `experiment_principal` | ExperimentPrincipal | PK `principal_id`；UK `principal_key` | 服务端受控身份、enabled、created_at/updated_at |
+| 19 | `principal_membership` | Principal role/department membership | PK (`principal_id, domain_key, dimension, member_key`) | dimension=ROLE/DEPARTMENT；服务端维护，不接受客户端覆盖 |
+| 20 | `principal_mapping_dependency` | PrincipalMappingDependency | PK (`principal_mapping_domain_key, logical_document_id`) | mapping_version/hash、created_at/changed_at；权威反向枚举关系 |
 
 ### 4.3 Manifest、Claim Inventory 与 AmendmentScope
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 21 | \`source_mapping_manifest_snapshot\` | SourceMappingManifest v3 历史快照（技术支撑表） | PK (\`logical_document_id, source_mapping_version\`) | source_mapping_hash、manifest_jcs_bytes、created_at；精确保存八数组 JCS 字节 |
-| 22 | \`topic_mapping_manifest\` | TopicMappingManifest v1 根 | PK \`topic_key\` | topic_mapping_version/hash、updated_at；稳定锁根 |
-| 23 | \`source_topic_mapping\` | SourceTopicMapping | PK \`mapping_id\` | topic_key、logical_document_id、document_version_id、mapping_version、物理 member_state；JCS 仅输出规范四字段 |
-| 24 | \`topic_mapping_manifest_snapshot\` | TopicMappingManifest v1 历史快照（技术支撑表） | PK (\`topic_key, topic_mapping_version\`) | topic_mapping_hash、manifest_jcs_bytes、created_at |
-| 25 | \`claim_inventory\` | ClaimInventory | PK \`inventory_id\`；UK (\`document_version_id, inventory_version\`) | inventory_manifest_hash/bytes、canonical hash、normalization_version、section_count/claim_count、creator、attestation_version/current_attestation_id |
-| 26 | \`claim_inventory_section\` | ClaimInventory.section_inventory 子项 | PK (\`inventory_id, section_version_id\`) | canonical hash、start_cp/end_cp、claim_count |
-| 27 | \`claim_inventory_claim\` | ClaimInventory.claims 子项 | PK (\`inventory_id, section_version_id, claim_key\`) | start_cp/end_cp、claim_text_sha256、evidence_anchor_id |
-| 28 | \`claim_inventory_attestation\` | ClaimInventoryAttestation | PK \`attestation_id\`；UK (\`inventory_id, attestation_version\`) | inventory version/hash、reviewer、attested_at、result、review_note_hash；不可变 |
-| 29 | \`amendment_scope\` | AmendmentScope 不可变版本根 | PK \`scope_version_id\`；UK (\`relation_id, scope_version\`) | scope_id、source/target Inventory/Attestation IDs 与 hashes、counts、scope_manifest_hash/bytes、scope_complete、scope_validation_status |
-| 30 | \`amendment_scope_entry\` | AmendmentScope.entries | PK \`scope_entry_id\`；UK (\`scope_version_id, scope_entry_id\`) | disposition、source/target document/section/claim identity 与 hash、reason_code、validation_status |
-| 31 | \`amendment_scope_evidence_ref\` | AmendmentScope evidence_anchor_refs | PK (\`scope_entry_id, evidence_id\`) | scope entry 与 EvidenceAnchor 多对多引用 |
-| 32 | \`scope_review_event\` | ScopeReviewEvent | PK \`scope_review_event_id\`；UK \`scope_version_id\` | relation、scope version、reviewer、reviewed_at、两侧 inventory hash/attestation、scope hash、decision、review_note_hash |
+| 21 | `source_mapping_manifest_snapshot` | SourceMappingManifest v3 历史快照（技术支撑表） | PK (`logical_document_id, source_mapping_version`) | source_mapping_hash、manifest_jcs_bytes、created_at；精确保存八数组 JCS 字节 |
+| 22 | `topic_mapping_manifest` | TopicMappingManifest v1 根 | PK `topic_key` | topic_mapping_version/hash、updated_at；稳定锁根 |
+| 23 | `source_topic_mapping` | SourceTopicMapping | PK `mapping_id` | topic_key、logical_document_id、document_version_id、mapping_version、物理 member_state；JCS 仅输出规范四字段 |
+| 24 | `topic_mapping_manifest_snapshot` | TopicMappingManifest v1 历史快照（技术支撑表） | PK (`topic_key, topic_mapping_version`) | topic_mapping_hash、manifest_jcs_bytes、created_at |
+| 25 | `claim_inventory` | ClaimInventory | PK `inventory_id`；UK (`document_version_id, inventory_version`) | inventory_manifest_hash/bytes、canonical hash、normalization_version、section_count/claim_count、creator、attestation_version/current_attestation_id |
+| 26 | `claim_inventory_section` | ClaimInventory.section_inventory 子项 | PK (`inventory_id, section_version_id`) | canonical hash、start_cp/end_cp、claim_count |
+| 27 | `claim_inventory_claim` | ClaimInventory.claims 子项 | PK (`inventory_id, section_version_id, claim_key`) | start_cp/end_cp、claim_text_sha256、evidence_anchor_id |
+| 28 | `claim_inventory_attestation` | ClaimInventoryAttestation | PK `attestation_id`；UK (`inventory_id, attestation_version`) | inventory version/hash、reviewer、attested_at、result、review_note_hash；不可变 |
+| 29 | `amendment_scope` | AmendmentScope 不可变版本根 | PK `scope_version_id`；UK (`relation_id, scope_version`) | scope_id、source/target Inventory/Attestation IDs 与 hashes、counts、scope_manifest_hash/bytes、scope_complete、scope_validation_status |
+| 30 | `amendment_scope_entry` | AmendmentScope.entries | PK `scope_entry_id`；UK (`scope_version_id, scope_entry_id`) | disposition、source/target document/section/claim identity 与 hash、reason_code、validation_status |
+| 31 | `amendment_scope_evidence_ref` | AmendmentScope evidence_anchor_refs | PK (`scope_entry_id, evidence_id`) | scope entry 与 EvidenceAnchor 多对多引用 |
+| 32 | `scope_review_event` | ScopeReviewEvent | PK `scope_review_event_id`；UK `scope_version_id` | relation、scope version、reviewer、reviewed_at、两侧 inventory hash/attestation、scope hash、decision、review_note_hash |
 
 ### 4.4 Wiki 构建、快照、发布与索引代次
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 33 | \`wiki_page\` | WikiPage / topic metadata | PK \`wiki_page_id\`；UK \`topic_key\` | title、access_scope_id、lifecycle_status |
-| 34 | \`wiki_build\` | WikiBuild | PK \`build_id\` | topic_key、captured_source_epoch、expected_publication_generation、expected_active_build_id、schema/prompt/model refs、as_of、source snapshot hash、policy/ACL/principal mapping snapshots、artifact_ref、output_hash、candidate index ref、workflow status |
-| 35 | \`build_source_snapshot\` | BuildSourceSnapshot v3 根 | PK \`build_id\` | schema_version、topic_key、topic mapping version/hash、source_mapping_snapshots、build_source_snapshot_hash、manifest_jcs_bytes |
-| 36 | \`build_source_snapshot_entry\` | BuildSourceSnapshot.sources | PK \`snapshot_entry_id\`；UK (\`build_id, mapping_id\`)；UK (\`build_id, document_version_id\`) | mapping identity、source_entry_key、source document/version、raw/canonical hash、normalization、ACL/policy/validity snapshot、relation_scope_refs、snapshot_entry_hash |
-| 37 | \`build_source_ref\` | BuildSourceRef（派生反向索引） | PK (\`build_id, mapping_id\`) | mapping_version、source_entry_key、logical_document_id、document_version_id、topic_key、index_state；不作为权威完整性来源 |
-| 38 | \`wiki_contribution\` | WikiContribution | PK \`contribution_id\` | build、document version、logical document、topic、evidence、claim_key、contribution_type、status、relation_scope_refs |
-| 39 | \`topic_generation\` | TopicGeneration | PK \`topic_key\` | source_epoch、publication_generation、active_build_id、active_index_generation_id、availability_state、updated_at、invalid_reason |
-| 40 | \`search_index_generation\` | SearchIndexGeneration | PK \`index_generation_id\`；UK (\`topic_key, build_id, target_publication_generation, index_type\`) | expected/target generation、source_epoch、expected_active_build_id、index_content_hash、index_type、model/analyzer ref、status |
+| 33 | `wiki_page` | WikiPage / topic metadata | PK `wiki_page_id`；UK `topic_key` | title、access_scope_id、lifecycle_status |
+| 34 | `wiki_build` | WikiBuild | PK `build_id` | topic_key、captured_source_epoch、expected_publication_generation、expected_active_build_id、schema/prompt/model refs、as_of、source snapshot hash、policy/ACL/principal mapping snapshots、artifact_ref、output_hash、candidate index ref、workflow status |
+| 35 | `build_source_snapshot` | BuildSourceSnapshot v3 根 | PK `build_id` | schema_version、topic_key、topic mapping version/hash、source_mapping_snapshots、build_source_snapshot_hash、manifest_jcs_bytes |
+| 36 | `build_source_snapshot_entry` | BuildSourceSnapshot.sources | PK `snapshot_entry_id`；UK (`build_id, mapping_id`)；UK (`build_id, document_version_id`) | mapping identity、source_entry_key、source document/version、raw/canonical hash、normalization、ACL/policy/validity snapshot、relation_scope_refs、snapshot_entry_hash |
+| 37 | `build_source_ref` | BuildSourceRef（派生反向索引） | PK (`build_id, mapping_id`) | mapping_version、source_entry_key、logical_document_id、document_version_id、topic_key、index_state；不作为权威完整性来源 |
+| 38 | `wiki_contribution` | WikiContribution | PK `contribution_id` | build、document version、logical document、topic、evidence、claim_key、contribution_type、status、relation_scope_refs |
+| 39 | `topic_generation` | TopicGeneration | PK `topic_key` | source_epoch、publication_generation、active_build_id、active_index_generation_id、availability_state、updated_at、invalid_reason |
+| 40 | `search_index_generation` | SearchIndexGeneration | PK `index_generation_id`；UK (`topic_key, build_id, target_publication_generation, index_type`) | expected/target generation、source_epoch、expected_active_build_id、index_content_hash、index_type、model/analyzer ref、status |
 
 ### 4.5 分块、Embedding 与实验记录
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 41 | \`chunk_record\` | ChunkRecord | PK \`chunk_id\` | source_type、source_version_ref、document_version_id/wiki_build_id、section_version_id、start_cp/end_cp、canonical hash、chunker_version、token_count、chunk_text、content_hash |
-| 42 | \`model_artifact\` | ModelArtifact | PK \`model_ref\`；UK \`digest\`（按批准模型标识策略） | provider、model_name、digest、quantization、dimension、tokenizer、query/document prefix、pooling、normalization |
-| 43 | \`embedding_record\` | EmbeddingRecord | PK \`embedding_id\`；UK (\`chunk_id, model_ref\`) | dimension、vector_format、normalization、vector_bytes、content_hash、vector_sha256 |
-| 44 | \`experiment_config_version\` | ExperimentConfigVersion | PK \`config_version_id\`；UK (\`config_key, version\`) | config_hash、config_jcs_bytes、created_at；不可变 |
-| 45 | \`approved_scenario\` | ApprovedScenarioVersion | PK \`scenario_version_id\`；UK (\`scenario_id, version\`) | approved_by/at、as_of、purpose、allowed evaluator IDs JCS、config_hash；版本不可变 |
-| 46 | \`approved_scenario_revocation_event\` | ApprovedScenario revocation event（技术事件） | PK \`revocation_event_id\`；UK \`scenario_version_id\` | revoked_by/at、reason_code；撤销不可覆盖历史版本 |
-| 47 | \`query_input_reference\` | QueryInputReference | PK \`query_input_ref_id\` | input_domain、dataset/question refs 或 external_opaque_ref、payload_sha256、exact-utf8-v1、access_policy_ref、created_at |
-| 48 | \`experiment_run\` | ExperimentRun | PK \`run_id\` | experiment_group、dataset_release_id、code_commit、config_hash/version、model_ref、prompt_hash、as_of、principal/mapping version、started_at、status |
-| 49 | \`query_run\` | QueryRun | PK \`query_run_id\` | run/input refs、query_mode、as_of/as_of_source、approved scenario、config version、principal/mapping version、generation snapshots、final revalidation、result/failure、query_hash、started/completed、latency |
-| 50 | \`retrieval_candidate\` | RetrievalCandidate | PK \`candidate_id\`；UK (\`query_run_id, rank\`) | source_type、chunk_id、score、generation、selected |
-| 51 | \`evidence_use\` | EvidenceUse | PK \`evidence_use_id\`；UK (\`query_run_id, evidence_id\`) | query_run、evidence、included_in_prompt、citation_emitted、validation_status |
+| 41 | `chunk_record` | ChunkRecord | PK `chunk_id` | source_type、source_version_ref、document_version_id/wiki_build_id、section_version_id、start_cp/end_cp、canonical hash、chunker_version、token_count、chunk_text、content_hash |
+| 42 | `model_artifact` | ModelArtifact | PK `model_ref`；UK `digest`（按批准模型标识策略） | provider、model_name、digest、quantization、dimension、tokenizer、query/document prefix、pooling、normalization |
+| 43 | `embedding_record` | EmbeddingRecord | PK `embedding_id`；UK (`chunk_id, model_ref`) | dimension、vector_format、normalization、vector_bytes、content_hash、vector_sha256 |
+| 44 | `experiment_config_version` | ExperimentConfigVersion | PK `config_version_id`；UK (`config_key, version`) | config_hash、config_jcs_bytes、created_at；不可变 |
+| 45 | `approved_scenario` | ApprovedScenarioVersion | PK `scenario_version_id`；UK (`scenario_id, version`) | approved_by/at、as_of、purpose、allowed evaluator IDs JCS、config_hash；版本不可变 |
+| 46 | `approved_scenario_revocation_event` | ApprovedScenario revocation event（技术事件） | PK `revocation_event_id`；UK `scenario_version_id` | revoked_by/at、reason_code；撤销不可覆盖历史版本 |
+| 47 | `query_input_reference` | QueryInputReference | PK `query_input_ref_id` | input_domain、dataset/question refs 或 external_opaque_ref、payload_sha256、exact-utf8-v1、access_policy_ref、created_at |
+| 48 | `experiment_run` | ExperimentRun | PK `run_id` | experiment_group、dataset_release_id、code_commit、config_hash/version、model_ref、prompt_hash、as_of、principal/mapping version、started_at、status |
+| 49 | `query_run` | QueryRun | PK `query_run_id` | run/input refs、query_mode、as_of/as_of_source、approved scenario、config version、principal/mapping version、generation snapshots、final revalidation、result/failure、query_hash、started/completed、latency |
+| 50 | `retrieval_candidate` | RetrievalCandidate | PK `candidate_id`；UK (`query_run_id, rank`) | source_type、chunk_id、score、generation、selected |
+| 51 | `evidence_use` | EvidenceUse | PK `evidence_use_id`；UK (`query_run_id, evidence_id`) | query_run、evidence、included_in_prompt、citation_emitted、validation_status |
 
 ### 4.6 幂等、发布、审计与事务外发
 
 | # | 物理表 | 对应逻辑实体 | 主键 / 唯一键 | 关键字段与职责 |
 |---:|---|---|---|---|
-| 52 | \`idempotency_record\` | IdempotencyRecord | PK \`idempotency_record_id\`；UK (\`principal_id, operation, idempotency_key\`) | request_hash、status、current_attempt_id、attempt_count、lease_expires_at、result_ref、failure_code、created_at/updated_at |
-| 53 | \`idempotency_attempt\` | IdempotencyAttempt | PK \`attempt_id\`；UK (\`idempotency_record_id, attempt_id\`) | attempt_status、started_at/finished_at、outcome_code、outcome_audit_event_id、replay_safe |
-| 54 | \`publication_event\` | PublicationEvent | PK \`publication_event_id\`；UK (\`topic_key, publication_generation\`) | old/new generation、build/index ID、source_epoch、actor、request_id、event time、result hash |
-| 55 | \`audit_event\` | AuditEvent | PK \`event_id\`；UK (\`idempotency_record_id, attempt_id\`)（Attempt outcome 事件） | actor、action、target、request_id、before/after hash、result、occurred_at、trace_id；禁止正文/Gold |
-| 56 | \`transactional_outbox\` | Transactional Outbox（技术支撑表） | PK \`outbox_event_id\`；UK \`event_key\` | event_type、aggregate_ref、payload bytes/hash、created_at、delivery_status、attempt_count、next_attempt_at、delivered_at |
+| 52 | `idempotency_record` | IdempotencyRecord | PK `idempotency_record_id`；UK (`principal_id, operation, idempotency_key`) | request_hash、status、current_attempt_id、attempt_count、lease_expires_at、result_ref、failure_code、created_at/updated_at |
+| 53 | `idempotency_attempt` | IdempotencyAttempt | PK `attempt_id`；UK (`idempotency_record_id, attempt_id`) | attempt_status、started_at/finished_at、outcome_code、outcome_audit_event_id、replay_safe |
+| 54 | `publication_event` | PublicationEvent | PK `publication_event_id`；UK (`topic_key, publication_generation`) | old/new generation、build/index ID、source_epoch、actor、request_id、event time、result hash |
+| 55 | `audit_event` | AuditEvent | PK `event_id`；UK (`idempotency_record_id, attempt_id`)（Attempt outcome 事件） | actor、action、target、request_id、before/after hash、result、occurred_at、trace_id；禁止正文/Gold |
+| 56 | `transactional_outbox` | Transactional Outbox（技术支撑表） | PK `outbox_event_id`；UK `event_key` | event_type、aggregate_ref、payload bytes/hash、created_at、delivery_status、attempt_count、next_attempt_at、delivered_at |
 
 **候选规模：56 张物理表。** 这是为了表达当前逻辑实体、不可变子项、反向索引和审计而得到的归一化候选数量，不是负责人批准的最终表数量。任何合并/拆分需在 P01-04 整体审查前说明语义保持方式。
 
@@ -293,22 +293,22 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 **DocumentVersion**
 
-- PK：\`document_version_id\`。
-- FK：\`logical_document_id → logical_document.logical_document_id\`。
-- 唯一键候选：(\`logical_document_id, version_label\`)。
-- 必需字段：\`raw_bytes_sha256\`、\`canonical_text_sha256\`、\`normalization_version\`、\`creator_principal_id\`、\`lifecycle_status\`。
-- 生命周期时间：\`published_at\`、\`effective_from\`、\`valid_until_exclusive\`、\`withdrawal_event_at\`、\`withdrawal_effective_at\`；可空规则沿用冻结契约。
-- 候选 Inventory 指针：\`inventory_sequence\` 初始 0；\`current_inventory_id\` 初始 null；\`current_inventory_version\` 初始 0。
-- \`raw_storage_key\` / \`canonical_storage_key\` 仅为物理存储定位，不替代原始/规范化 SHA-256。
-- \`git_object_id\` 单独保存，绝不与 SHA-256 混用。
+- PK：`document_version_id`。
+- FK：`logical_document_id → logical_document.logical_document_id`。
+- 唯一键候选：(`logical_document_id, version_label`)。
+- 必需字段：`raw_bytes_sha256`、`canonical_text_sha256`、`normalization_version`、`creator_principal_id`、`lifecycle_status`。
+- 生命周期时间：`published_at`、`effective_from`、`valid_until_exclusive`、`withdrawal_event_at`、`withdrawal_effective_at`；可空规则沿用冻结契约。
+- 候选 Inventory 指针：`inventory_sequence` 初始 0；`current_inventory_id` 初始 null；`current_inventory_version` 初始 0。
+- `raw_storage_key` / `canonical_storage_key` 仅为物理存储定位，不替代原始/规范化 SHA-256。
+- `git_object_id` 单独保存，绝不与 SHA-256 混用。
 
 **DocumentRelation**
 
-- PK：\`relation_id\`；source/target FK 分别指向 DocumentVersion。
-- relation_type 只允许冻结契约定义的 \`full_supersedes / partial_amends / related\`。
-- \`effective_at\` 对 full_supersedes/partial_amends 必须非空，对 related 可空。
-- \`scope_complete\` 为服务端派生字段；客户端不得写入。
-- \`current_scope_version\` 初始 0；\`current_scope_version_id\` 初始 null。
+- PK：`relation_id`；source/target FK 分别指向 DocumentVersion。
+- relation_type 只允许冻结契约定义的 `full_supersedes / partial_amends / related`。
+- `effective_at` 对 full_supersedes/partial_amends 必须非空，对 related 可空。
+- `scope_complete` 为服务端派生字段；客户端不得写入。
+- `current_scope_version` 初始 0；`current_scope_version_id` 初始 null。
 - 当前 Scope 状态必须与 relations / amendment_scope_refs 两侧 manifest 投影一致；首次无 Scope 时 relations.validation_status=unresolved、scope_manifest_hash=null，amendment_scope_refs 不存在该 relation 成员。
 - 禁止通过级联删除、last-write-wins 或时间戳“自动挑选”改变关系与 Scope 当前指针。
 
@@ -327,20 +327,20 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 - ScopeReviewEvent.reviewer_principal_id 必须不同于目标 DocumentVersion.creator_principal_id；reviewer 可等于 publisher，遵守 L-008。
 
-- \`amendment_scope\` 每个 scope_version_id 对应一个不可变根对象。
-- \`amendment_scope_entry\` 保存逐 Claim disposition；source/target 不适用字段必须显式 null。
-- \`amendment_scope_evidence_ref\` 保存 evidence_anchor_refs，防止引用丢失或重复。
-- \`scope_review_event\` 对每个 scope_version_id 建立唯一约束；approved/rejected 均为终态。
+- `amendment_scope` 每个 scope_version_id 对应一个不可变根对象。
+- `amendment_scope_entry` 保存逐 Claim disposition；source/target 不适用字段必须显式 null。
+- `amendment_scope_evidence_ref` 保存 evidence_anchor_refs，防止引用丢失或重复。
+- `scope_review_event` 对每个 scope_version_id 建立唯一约束；approved/rejected 均为终态。
 - API-20 推进 DocumentRelation.current_scope_version/current_scope_version_id 与两侧 manifest 投影必须同事务。
 - API-21 的终态事件、当前指针、relations 与 amendment_scope_refs 投影、SourceMappingManifest 更新和主题失效必须同事务。
 - current Inventory 被替代时，相关当前 Scope 指针置 null、计数保留，relations 与 amendment_scope_refs 均置 unresolved；旧 Scope/ReviewEvent 保留不可变历史。
 
 ### 5.4 TopicMappingManifest / SourceTopicMapping
 
-- \`topic_mapping_manifest\` 以 topic_key 为稳定根记录，锁层 85。
-- \`source_topic_mapping\` 保存当前成员；mapping_id 全局唯一、创建后不可变；mapping_version 单调递增。
+- `topic_mapping_manifest` 以 topic_key 为稳定根记录，锁层 85。
+- `source_topic_mapping` 保存当前成员；mapping_id 全局唯一、创建后不可变；mapping_version 单调递增。
 - 同一 topic_key 下 document_version_id 唯一；同一 mapping_id 仅绑定一个 logical_document_id/document_version_id。
-- \`member_state\` 是物理生命周期辅助字段，不进入 TopicMappingManifest JCS；Manifest 当前数组仅包含有效成员。
+- `member_state` 是物理生命周期辅助字段，不进入 TopicMappingManifest JCS；Manifest 当前数组仅包含有效成员。
 - 主题映射更新必须在同一权威事务推进 topic_mapping_version/hash、保存 manifest snapshot、失效完整受影响 Build 和 TopicGeneration。
 - 空 Manifest 可以存在；API-04 遇到空成员集合返回 TOPIC_HAS_NO_SOURCES，不创建 Build/Snapshot/Ref/PublicationEvent。
 
@@ -353,12 +353,12 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 - 来源变更必须从不可变 BuildSourceSnapshot 按 logical_document_id 完整枚举 Build；主题映射变更必须按 topic_key 完整枚举 Build；再与 Ref 双向核对。
 - API-07 发布时同时校验来源 manifest、TopicMappingManifest、Snapshot 完整性、权限/生命周期和 TopicGeneration CAS。
 - 发布成功同一事务创建/替换 WikiContribution、更新 TopicGeneration.active_build_id / generation 并写唯一 PublicationEvent；不改变两类输入 Manifest hash。
-- \`WikiBuild.active_index_generation_id\` 不作为当前权威指针；当前指针只保存在 TopicGeneration。
+- `WikiBuild.active_index_generation_id` 不作为当前权威指针；当前指针只保存在 TopicGeneration。
 
 ### 5.6 TopicGeneration / SearchIndexGeneration
 
-- TopicGeneration 是主题可服务性的权威根；\`source_epoch\` 与 \`publication_generation\` 不可互相替代。
-- \`active_build_id\`、\`active_index_generation_id\` 可空；availability_state 至少表达 available / unavailable / rebuilding。
+- TopicGeneration 是主题可服务性的权威根；`source_epoch` 与 `publication_generation` 不可互相替代。
+- `active_build_id`、`active_index_generation_id` 可空；availability_state 至少表达 available / unavailable / rebuilding。
 - SearchIndexGeneration 为派生索引代次；ready 不等于 active；只有与 TopicGeneration 当前指针、source_epoch、publication_generation 完全一致时可参与查询。
 - CAS 失败候选置 stale/orphan，不得回退旧索引或使用较小 generation。
 
@@ -449,32 +449,32 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 | 表 | 索引候选 | 用途 |
 |---|---|---|
-| logical_document | \`(source_mapping_version, logical_document_id)\` | 来源版本定位；按主键读取为主 |
-| document_version | \`(logical_document_id, lifecycle_status)\`、\`(effective_from, valid_until_exclusive)\`、\`(canonical_text_sha256)\` | 版本与时效筛选、hash 校验 |
-| document_relation | \`(source_document_version_id, relation_type)\`、\`(target_document_version_id, relation_type)\` | 关系和 Scope 依赖枚举 |
-| document_review | \`(document_version_id, reviewed_at)\` | 查找版本审核历史及最新审核 |
-| section_version | \`(document_version_id, section_order)\` | 按文档顺序读取章节 |
-| evidence_anchor | \`(document_version_id, section_version_id, start_cp, end_cp)\` | 证据坐标定位 |
-| access_scope_binding | \`(logical_document_id, status)\`、\`(policy_domain_key, logical_document_id)\` | 来源 ACL 绑定与 Guard 依赖 |
-| policy_binding | \`(logical_document_id, policy_domain_key, status)\` | 当前策略绑定 |
-| principal_mapping_dependency | \`(principal_mapping_domain_key, logical_document_id)\` | 身份域反向枚举 |
-| source_mapping_manifest_snapshot | \`(logical_document_id, source_mapping_version)\` UNIQUE | 历史来源 manifest 复现 |
-| source_topic_mapping | \`(topic_key, document_version_id)\` UNIQUE（当前成员） | topic 成员集合 |
-| claim_inventory | \`(document_version_id, inventory_version)\` UNIQUE | Inventory CAS/当前选择 |
-| claim_inventory_claim | \`(inventory_id, section_version_id, claim_key)\` UNIQUE | claim 定位 |
-| amendment_scope | \`(relation_id, scope_version)\` UNIQUE | Scope 历史与当前版本 |
-| wiki_build | \`(topic_key, workflow_status, created_at)\`、\`(topic_key, build_id)\` | Build 列表、发布准备 |
-| build_source_snapshot_entry | \`(logical_document_id, build_id)\`、\`(topic_key, build_id)\` | 来源/主题变更完整 Build 枚举 |
-| build_source_ref | \`(logical_document_id, topic_key, build_id)\` | 派生反向查找；必须与 Snapshot 对照 |
-| topic_generation | \`(availability_state, topic_key)\` | 当前主题服务状态 |
-| search_index_generation | \`(topic_key, status, target_publication_generation)\` | 索引候选与代次 |
-| chunk_record | \`(document_version_id, section_version_id, start_cp)\`、\`(wiki_build_id, chunker_version)\` | chunk 来源定位 |
-| embedding_record | \`(model_ref, chunk_id)\` UNIQUE | 精确向量检索的批量加载 |
-| experiment_run | \`(dataset_release_id, experiment_group, started_at)\` | 实验查询 |
-| query_run | \`(run_id, started_at)\`、\`(query_input_ref_id)\` | 单题运行追踪 |
-| retrieval_candidate | \`(query_run_id, rank)\` UNIQUE、\`(chunk_id)\` | 候选排序与追溯 |
-| audit_event | \`(target_type, target_id, occurred_at)\`、\`(actor_principal_id, occurred_at)\` | 审计查询 |
-| transactional_outbox | \`(delivery_status, next_attempt_at)\`、\`(event_key)\` UNIQUE | 待投递事件扫描 |
+| logical_document | `(source_mapping_version, logical_document_id)` | 来源版本定位；按主键读取为主 |
+| document_version | `(logical_document_id, lifecycle_status)`、`(effective_from, valid_until_exclusive)`、`(canonical_text_sha256)` | 版本与时效筛选、hash 校验 |
+| document_relation | `(source_document_version_id, relation_type)`、`(target_document_version_id, relation_type)` | 关系和 Scope 依赖枚举 |
+| document_review | `(document_version_id, reviewed_at)` | 查找版本审核历史及最新审核 |
+| section_version | `(document_version_id, section_order)` | 按文档顺序读取章节 |
+| evidence_anchor | `(document_version_id, section_version_id, start_cp, end_cp)` | 证据坐标定位 |
+| access_scope_binding | `(logical_document_id, status)`、`(policy_domain_key, logical_document_id)` | 来源 ACL 绑定与 Guard 依赖 |
+| policy_binding | `(logical_document_id, policy_domain_key, status)` | 当前策略绑定 |
+| principal_mapping_dependency | `(principal_mapping_domain_key, logical_document_id)` | 身份域反向枚举 |
+| source_mapping_manifest_snapshot | `(logical_document_id, source_mapping_version)` UNIQUE | 历史来源 manifest 复现 |
+| source_topic_mapping | `(topic_key, document_version_id)` UNIQUE（当前成员） | topic 成员集合 |
+| claim_inventory | `(document_version_id, inventory_version)` UNIQUE | Inventory CAS/当前选择 |
+| claim_inventory_claim | `(inventory_id, section_version_id, claim_key)` UNIQUE | claim 定位 |
+| amendment_scope | `(relation_id, scope_version)` UNIQUE | Scope 历史与当前版本 |
+| wiki_build | `(topic_key, workflow_status, created_at)`、`(topic_key, build_id)` | Build 列表、发布准备 |
+| build_source_snapshot_entry | `(logical_document_id, build_id)`、`(topic_key, build_id)` | 来源/主题变更完整 Build 枚举 |
+| build_source_ref | `(logical_document_id, topic_key, build_id)` | 派生反向查找；必须与 Snapshot 对照 |
+| topic_generation | `(availability_state, topic_key)` | 当前主题服务状态 |
+| search_index_generation | `(topic_key, status, target_publication_generation)` | 索引候选与代次 |
+| chunk_record | `(document_version_id, section_version_id, start_cp)`、`(wiki_build_id, chunker_version)` | chunk 来源定位 |
+| embedding_record | `(model_ref, chunk_id)` UNIQUE | 精确向量检索的批量加载 |
+| experiment_run | `(dataset_release_id, experiment_group, started_at)` | 实验查询 |
+| query_run | `(run_id, started_at)`、`(query_input_ref_id)` | 单题运行追踪 |
+| retrieval_candidate | `(query_run_id, rank)` UNIQUE、`(chunk_id)` | 候选排序与追溯 |
+| audit_event | `(target_type, target_id, occurred_at)`、`(actor_principal_id, occurred_at)` | 审计查询 |
+| transactional_outbox | `(delivery_status, next_attempt_at)`、`(event_key)` UNIQUE | 待投递事件扫描 |
 
 索引不得为了追求“覆盖所有查询”而无依据堆叠。最终索引应基于 API-01～API-21 查询计划、数据规模与真实 EXPLAIN 结果在 P02 实施前再次确认。
 
@@ -486,7 +486,7 @@ R08 候选为 Float32 BLOB + Java exact cosine；具体模型、向量维度、d
 
 所有写事务统一遵循冻结三元键：
 
-\`(lock_layer_rank, entity_type_rank, stable_id_utf8_bytes)\`
+`(lock_layer_rank, entity_type_rank, stable_id_utf8_bytes)`
 
 | lock_layer_rank | entity_type_rank | 物理表/实体 |
 |---:|---:|---|
@@ -887,11 +887,11 @@ CREATE TABLE idempotency_attempt (
 
 当前累积逻辑资料存在一个需明确的字段语义差异：
 
-- V0.2.1 逻辑模型对 DocumentVersion.lifecycle_status 列出 \`draft / pending_review / approved / rejected / published / withdrawn\`。
-- V0.2.4 技术契约的 SourceMappingManifest \`lifecycle_state\` 枚举列出 \`draft / pending_review / published / withdrawn\`。
+- V0.2.1 逻辑模型对 DocumentVersion.lifecycle_status 列出 `draft / pending_review / approved / rejected / published / withdrawn`。
+- V0.2.4 技术契约的 SourceMappingManifest `lifecycle_state` 枚举列出 `draft / pending_review / published / withdrawn`。
 - V0.2.7 逻辑模型明确保留 DocumentVersion 生命周期投影，但未在本补丁中重新列出上述枚举映射规则。
 
-因此本物理设计暂将 DocumentVersion.lifecycle_status 设为 \`VARCHAR(32)\`，不添加会排除合法值的 CHECK，也不擅自把 approved/rejected 转换为 pending_review。须在 WP-03 API 实施矩阵或单独澄清记录中明确后，再补齐枚举约束和 manifest 投影规则；不得静默解决。
+因此本物理设计暂将 DocumentVersion.lifecycle_status 设为 `VARCHAR(32)`，不添加会排除合法值的 CHECK，也不擅自把 approved/rejected 转换为 pending_review。须在 WP-03 API 实施矩阵或单独澄清记录中明确后，再补齐枚举约束和 manifest 投影规则；不得静默解决。
 
 ### 9.2 需要后续确认但不阻塞本工作包形成候选稿的事项
 
