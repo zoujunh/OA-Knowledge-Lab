@@ -321,9 +321,11 @@
 | metadata | 同 API-01 的有效时间/accessScopeId 规则；title 从受控解析取得 | document_version 时间、title、access_scope_id |
 | supersedesVersionId | ?；存在时必须指向同一 LogicalDocument 的既有旧版本，且与关系证据一致 | 对 full_supersedes / partial_amends，旧版本写入 document_relation.source_document_version_id，新建版本写入 target_document_version_id |
 | relationEvidence | 与修订关系同时必需，候选对象含 relationType、effectiveAt、evidenceId；适用类型须有时间和证据 | document_relation.relation_type、effective_at、relation_evidence_id，经 evidence_anchor 验证归属及端点 |
-| Principal、时钟、解析与权限配置 | 服务端绑定双摘要、normalization、版本 ID、创建者、章节与初始 revision/status | document_version、section_version；仅在已批准的 Release 上下文登记成员 |
+| Principal、时钟、解析与权限配置 | 服务端绑定双摘要、normalization、版本 ID、创建者、章节与初始 revision/status | document_version、section_version；如需新增 release_version_member，必须通过 D-RELEASE-01 的已批准追加/封存规则 |
 
 **关系方向（IR-04 修复）。** API-02 的 supersedesVersionId 表示“被新版本替代/修订的旧版本”。创建新 DV 时，DocumentRelation 的 source_document_version_id 固定为该旧 DV，target_document_version_id 固定为本次新 DV。partial_amends 的该方向与冻结技术契约 V0.2.2 的 source=被修订旧版本、target=修订新版本完全一致；full_supersedes 沿用 supersedesVersionId 的旧版本语义，不得反向写入。不得根据关系图遍历结果、版本号大小或创建时间反推端点。
+
+**Release member 门禁。** 若 API-02 事务需要将新 DV 加入 release_version_member，该追加与 API-01 共用 D-RELEASE-01；负责人未批准 Release 可追加状态及封存规则前，不写 Release member。若当前 API-02 业务路径要求 Release membership 才算成功，则整个 API-02 成功路径保持关闭；不得擅自创建“未入 Release 但视为已完成”的替代语义。
 
 新版本不可覆盖旧版本。full_supersedes 需显式且可验证，partial_amends 禁止自动解释为完整替代。已有关联与新增端点均纳入 Guard/关系闭包，验证同版证据和无环。只创建新稳定版本及关系，不引入未冻结的 API-02 CAS 请求字段，靠父 Guard、锁后读及版本 UK 拒绝竞争。禁止覆写服务端发布时间、撤回时间、Principal、内容哈希和权限。权威输入投影变化与完整失效原子提交。
 
@@ -735,7 +737,7 @@ exact-utf8-v1：严格解码 JSON 后对实际 query Unicode 字符串直接编�
 
 | 事项 | 当前允许的设计路径 | 禁止启用及负责人决策 |
 |---|---|---|
-| D-RELEASE-01 · NEEDS_OWNER_DECISION | 可定义 Release 的装配、封存、manifest_hash 计算和 Run 引用规则；在决策前仅保留现有表结构，不推断状态值 | WP-02 dataset_release.status 无冻结枚举/迁移，Release 又被定义为不可变导入快照，release_version_member 为不可变成员。负责人需决定：A) 是否存在可追加的装配阶段及唯一封存点，明确状态值、迁移、hash 更新、并发锁和 API-01/API-11 准入；或 B) Release 自创建起不可变，明确完整成员清单如何预先形成以及 API-01 是否仍允许追加。批准前 API-01 新增成员/导入成功路径与 API-11 新建 Run 路径关闭，不得猜测 open/sealed 等状态 |
+| D-RELEASE-01 · NEEDS_OWNER_DECISION | 可定义 Release 的装配、封存、manifest_hash 计算和 Run 引用规则；在决策前仅保留现有表结构，不推断状态值 | WP-02 dataset_release.status 无冻结枚举/迁移，Release 又被定义为不可变导入快照，release_version_member 为不可变成员。负责人需决定：A) 是否存在可追加的装配阶段及唯一封存点，明确状态值、迁移、hash 更新、并发锁和 API-01/API-02/API-11 准入；或 B) Release 自创建起不可变，明确完整成员清单如何预先形成以及 API-01/API-02 是否仍允许追加。批准前 API-01/API-02 新增成员/导入成功路径与 API-11 新建 Run 路径关闭，不得猜测 open/sealed 等状态 |
 | O01 · NEEDS_OWNER_DECISION | API-01/02 pending_review 与合法既有投影可设计；API-15/16 的审核与事件结构保留 | 冻结 SourceMappingManifest v3 只容纳四态，物理 Raw 保存 approved/rejected。影响 document_version/document_review 和相关八数组、来源 hash、后续 Build。禁止提交无法合法投影的审核/发布或省略真实状态。由负责人在版本化六态方案、明确四态兼容映射方案之间裁定 |
 | F-06 · NEEDS_OWNER_DECISION | API-18、API-19 的非晋升分支及无需不确定失效字节的晋升可设计；API-20 新 Scope/21 当前合法审核投影可设计 | API-19 易触发失效，影响 Relation 当前头、最近 Scope hash、不可变 ReviewEvent 与 Manifest refs。物理失效时当前头/人/时清空，历史根/事件保留。若产生未批准的历史审核引用序列化，整笔禁用。负责人决定 Manifest 事件 ID 写 null 或保留历史 ID |
 | O09 · NEEDS_OWNER_DECISION | API-04 只消费已授权、已经存在的有效映射历史；API-07 复核同一历史 | 禁止启用未批准的 mapping_id 重绑/退休后重加。候选新 ID 与版本化重绑须独立裁定 |
