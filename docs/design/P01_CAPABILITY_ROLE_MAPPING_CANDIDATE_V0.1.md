@@ -321,7 +321,7 @@ CapabilityGrant 仅是派生授权结果，不是独立可变授权表。唯一�
 | WP04-D01 | 是否批准 HR 内容维护 / manager 审核的操作职责分组 | 建议采用第 6.2 的最小职责分离矩阵；审核/发布候选按 manager 或 hr 且必须通过资源级正文读取门禁 | API-01～07、15～16、18～21 的角色映射 | NEEDS_OWNER_DECISION |
 | WP04-D02 | admin 是否可读取 API-14 的安全元数据白名单 | 普通问答范围排除 admin；管理界面元数据读取另行决定 | API-14、管理平面 | NEEDS_OWNER_DECISION |
 | WP04-D03 | hr AccessScope 是否仅按 role=hr 判断 | 当前候选采用 role=hr、department UNRESTRICTED | DEP-002 等 HR-only 文档 | NEEDS_OWNER_DECISION |
-| WP04-D04 | manager/hr 审核操作 capability 是否跨部门适用 | 当前候选 role=manager、department UNRESTRICTED | 审核/发布与审批职责 | NEEDS_OWNER_DECISION |
+| WP04-D04 | manager/hr 审核操作 capability 是否跨部门适用 | 当前候选 role=[manager, hr]、department UNRESTRICTED | 审核/发布与审批职责 | NEEDS_OWNER_DECISION |
 | WP04-D05 | 研究操作员和 evaluator 的身份定义 | 不加入四类基准角色；通过受控 Principal 单独指定 | API-11～13、API-17 | NEEDS_OWNER_DECISION |
 | WP04-D06 | API-10 QA 生成能力是否继续关闭 | 继续关闭，等待生成层单独批准 | API-10 | CARRY_FORWARD / NEEDS_OWNER_DECISION |
 | WP04-D07 | metadata 字段白名单 | 只允许非正文安全元数据；逐字段核对 API-14 | API-14、拒答与资源枚举风险 | NEEDS_OWNER_DECISION |
