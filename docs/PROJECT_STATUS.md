@@ -5,7 +5,8 @@
 - **当前阶段**：**P01-04｜MVP 实施规格编制（负责人已批准启动，进行中）**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
-- **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。\n- **PR #4 集成记录**：WP-05 V0.2 R3 已由负责人验收并合入本任务分支，merge commit `dc6627599af8ccc4ca981c78d2f384a1fe247400`；PR head `c590467f0f7d22d2a1bdb1d2d229b60c9954b0c9`；未合并 main。
+- **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
+- **PR #4 集成记录**：WP-05 V0.2 R3 已由负责人验收并合入本任务分支，merge commit `dc6627599af8ccc4ca981c78d2f384a1fe247400`；PR head `c590467f0f7d22d2a1bdb1d2d229b60c9954b0c9`；未合并 main。
 - **授权依据**：决策 `L-011`；任务书 `docs/tasks/P01-04_IMPLEMENTATION_SPEC.md`。
 
 ## P00 阶段里程碑状态
