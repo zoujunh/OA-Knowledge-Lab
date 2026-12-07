@@ -224,3 +224,19 @@
 - **后续阶段**：在既有 L-011 对 WP-01～WP-09 规格编制的授权范围内，继续 P01-04 尚未完成的工作包。下一工作包转入 WP-07《P02 实施任务分解草案》编制；WP-01 整体架构初稿仍待纳入 P01-04 整体独立审查，WP-08、WP-09 仍待编制。P01-05 尚未启动。
 - **明确边界**：本决策不等于 P01-04 整体验收，不启动 P01-05，不授权 P02 业务代码开发、软件安装、模型下载/运行、数据库连接/DDL/DML、外部/付费 API 请求、真实环境测试、正式 OA 工程或数据库修改，也不授权合并 `main`。
 - **当前状态**：WP-06 V0.4 已由负责人正式验收并关闭；P01-04 继续进行，下一工作包为 WP-07；P02 仍未授权。
+
+### L-017｜负责人正式验收 WP-07 V0.3-R2 并关闭本工作包文档交付
+
+- **批准人**：负责人
+- **批准日期**：2026-12-07
+- **原始负责人决定**：`你来修复这最后的问题，修完然后把此版本作为正式版本，提交GitHub`。
+- **适用范围**：仅限 OA Knowledge Lab 仓库 P01-04 / WP-07《P02 实施任务分解与依赖顺序》最后一项 QueryRun 生命周期冲突的修订及 V0.3-R2 文档验收。
+- **接受对象**：`docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md`，Blob `1e74043f08d6e2164d903ab07e422031c5988083`；正式规格提交 Commit `c54b29e7aed4cc17d9f84ed23ec331980b6482fa`，分支 `docs/p01-04-implementation-spec`。
+- **配套记录**：`docs/reviews/WP-07_V0.3-R2_REVISION_REPORT.md`；`docs/reviews/WP-07_CHATGPT_POST_REVISION_REVIEW_V0.3-R2.md`。V0.3、V0.3-R1、Codex 自检及既有审查历史均保留，不覆盖。
+- **修订内容**：API-08/API-17 每个 IdempotencyAttempt 使用 `query_run_id=attempt_id` 建立现有字段的一对一稳定身份映射；预检成功后、检索/索引/模型 IO 前在短权威事务持久化 QueryRun；最终事务更新同一 QueryRun，并与 Candidate/EvidenceUse、唯一 Outcome、Attempt/Record 成功终态及 result_ref 原子提交。失败、retryable_failure、新 Attempt、崩溃恢复和未知提交均补齐闭环。未修改 WP-02、WP-03、P01-02 冻结契约，不增加表/字段/FK/API 请求字段。
+- **复核说明**：ChatGPT 完成跨 WP-02/WP-03 静态一致性核验，结论 PASS—Static Consistency。修订与核验由同一 ChatGPT 主体完成，不冒充第三方独立复审。
+- **验收范围**：负责人明确接受 WP-07 V0.3-R2 作为正式规格版本，并关闭 WP-07 文档编制工作包。
+- **验证边界与保留风险**：数据库连接、DDL/DML、并发预约、QueryRun 预创建/最终事务、崩溃与丢响应恢复、HTTP、构建、模型、Gold、W01–W12、RACE-01～17、RACE-15-D、SEAL-FT 均未执行（Not Run）。本次验收不代表代码实现、数据库测试、系统测试或运行验收通过。应用层 `query_run_id=attempt_id` 映射须在未来实现与真实测试中验证；父身份不一致必须 fail closed。
+- **明确边界**：本次只接受 WP-07 V0.3-R2 文档，不代表 P01-04 整体验收，不启动 P01-05，不授权 P02 业务代码开发、软件安装/服务操作、环境变量修改、数据库连接/建库/账号/DDL/DML、模型下载/运行、外部/付费 API、Gold 访问、真实环境测试、正式 OA 工程/数据库变更或合并 `main`。P02 仍须负责人另行明确授权。
+- **当前状态**：WP-07 V0.3-R2 正式验收通过并关闭；P01-04 继续进行，WP-08～WP-09 尚待编制，WP-01 仍待整体审查；P01-05 未开始，P02 未授权。
+
