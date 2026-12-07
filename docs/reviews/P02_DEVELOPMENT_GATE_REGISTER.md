@@ -1,0 +1,68 @@
+# P02｜开发启动门禁与未决事项登记
+
+- **依据**：WP-07 P02 实施任务分解 V0.3-R2，Blob `d54794c97ce5a046177bc6f4935b43ba41e987b1`
+- **适用仓库**：OA Knowledge Lab 独立私有仓库
+- **状态**：P02 NOT AUTHORIZED
+- **日期**：2026-12-08
+
+> 本登记只汇总 WP-02～WP-09 原有门禁，不新建、不替换、不批准任何业务规则或技术方案。原工作包编号和权威登记仍有效。
+
+## 1. P02-G0 总门禁
+
+| 门禁 | 要求 | 当前状态 | 关闭条件 |
+|---|---|---|---|
+| G0-01 | WP-01～WP-09 规格齐备，P01-04 整体审查及负责人验收完成 | **PENDING OWNER ACCEPTANCE** | WP-01 V0.2 与 P01-04 整体成果获负责人正式验收 |
+| G0-02 | P01-05 整体审查完成并取得负责人决定 | **REVIEW COMPLETE / OWNER DECISION PENDING** | 负责人明确接受/裁定 P01-05 结论 |
+| G0-03 | 负责人另行明确批准 P02 业务代码开发范围、任务、责任成员 | **NOT AUTHORIZED** | 独立、明确的 P02 开发授权记录 |
+| G0-04 | 每次启动核对仓库、分支、HEAD、冻结 Blob、工作树和任务范围 | 每次启动执行 | 任务启动前完成核验并留证 |
+| G0-05 | 软件/工具链安装、服务注册/启动、路径、端口、ACL、环境变量分别授权 | **NOT AUTHORIZED** | 对具体软件/服务/操作单独授权 |
+| G0-06 | MySQL 8.4 Lab 实例、服务、schema、账号、迁移、DDL/DML 和备份分别授权 | **NOT AUTHORIZED** | 实例/身份/操作范围明确授权并通过防误连门禁 |
+| G0-07 | 模型名称、精确版本/digest、下载、推理后端、资源预算分别批准 | **PENDING** | WP-05 选型与实际执行证据方案获批 |
+| G0-08 | 外部 API 供应商、数据传输、费用上限、密钥与调用范围批准 | **NOT AUTHORIZED** | 供应商、字段、预算、凭据和调用范围逐项批准 |
+| G0-09 | 影响启用路径的角色/capability 待决项已裁定，否则对应分支关闭 | **PENDING** | WP-04 相关 D 项获得具名、版本化裁定 |
+| G0-10 | Release 生命周期、成员封存及历史 InputReference 规则可验证 | **PENDING** | D-RELEASE-01、O01/F-06 等相关契约门禁闭合 |
+| G0-11 | API-10 生成层保持关闭，除非未来单独批准 | **CLOSED / DISABLED** | 仅可通过单独版本化方案与负责人授权改变 |
+| G0-12 | Gold 独立隔离方案、访问责任和密钥管理获批；未批准不得接触 Gold | **PENDING / NO ACCESS** | P2-12-A～F、WP09-D01～D05 等取得明确裁定 |
+
+G0-01～G0-04 是 P02 总体进入门槛；G0-05～G0-12 按具体任务适用。门禁不得因本轮 P01-05 文档审查通过而自动解除。
+
+## 2. 跨工作包业务/技术待决事项
+
+| 事项 | 来源登记 | 影响 | 未决期间的强制安全状态 |
+|---|---|---|---|
+| Release 装配、成员追加与封存 | WP-03 D-RELEASE-01；WP-02 对应物理门禁 | API-01/02/11、Run 引用 | 导入/新增成员及相关 Run 路径保持关闭；不得自行定义 open/sealed 状态 |
+| Raw lifecycle 六态与 Manifest 四态投影 | WP-02 O01；WP-03 O01 | API-15/16、来源 Manifest、Wiki 发布 | 保留真实 approved/rejected；不压成 pending_review；冲突投影不写入 |
+| Scope 历史 ReviewEvent 引用失效语义 | WP-02 F-06；WP-03 F-06 | API-19～21、Manifest 历史重建 | 不擅自 NULL 或保留 ID；不确定的序列化/失效分支 fail closed |
+| TopicMapping 重绑/退休后重加 | WP-02 O09；WP-03 O09 | API-04/07、Snapshot | 只允许已授权且可证明的历史映射 |
+| Wiki Review 与 Raw DocumentReview 兼容性 | WP-03 C-WIKI-REVIEW | API-05～07 | 有冻结语义分歧的发布分支关闭 |
+| 多主题 generation CAS | WP-03 D-API03-01 | API-03、失效闭包 | 不以单个任意主题代替完整受影响集合 |
+| API-04 历史 asOf/expectedGeneration/sourceVersionIds | WP-03 D-API04-01/02 | API-04 | 不接受客户端任意时点；候选请求字段语义未裁定前关闭相关路径 |
+| QueryRun 唯一解析、executionRef 与跨进程幂等 | WP-03 C-QUERY-RUN；WP-07 §6 | API-08/12/17 | 零/多 Run 或 InputReference fail closed；API-12 不得创建 QueryRun |
+| Capability 角色/部门方案 | WP-04 D01A/B、D02、D03、D04、D05、D07A/B、D08 | 全部受保护 API | 不发放未批准 Capability；admin 混合映射按 WP-04 fail closed |
+| 模型与实际 Token 证明 | WP-05 O01～O12；L-014 残余风险 | Dense/Embedding/JCS | 证据不足标 not_reproducible；计数与 Token 序列摘要为 null；不冒充生产回执 |
+| JCS 库、StrictJsonPrevalidator 与三语言集成 | WP-05 §7～§9 | Manifest、身份、Hash | 候选库未通过生产 Golden Vector 前不冻结、不启用要求确定性身份的写路径 |
+| MySQL 8.4 环境 | WP-06 §8/§14/§15 | 所有持久化与事务测试 | 仅方案方向已批准；安装、服务、连接、建库、账号、DDL/DML 未授权 |
+| 文件账本/封存/ACL/恢复 | WP-06 §11、SEAL-FT-01～12 | 运行证据、发布封存 | 未完成目标环境故障注入前不启用账本；ACL/备份/恢复不操作 |
+| W/RACE 与权限真实测试 | WP-08 | 全部实现 | 测试设计不等于通过；按真实环境和授权逐项执行 |
+| Gold/Vault、正式评分与裁决 | WP-09 P2-12-A～F、WP09-D01～05、CR-09-01～04 | 正式测试/评分/导出 | 不读取 Gold、不访问 Vault、不建评分 API/DDL、不进行正式评分或解盲 |
+
+## 3. 开发任务可分性
+
+- **可先进入详细授权评审的准备工作**：仅文档级任务拆分复核、依赖梳理、测试夹具设计和不触碰真实数据的代码实现方案讨论。
+- **不能直接开始的任务**：任何写入数据库、迁移、环境安装、服务运行、模型推理、真实数据装载、正式题/Gold 访问、外部 API 请求、权限配置和业务代码开发。
+- **Dense 分支**：只有模型身份、Tokenizer、实际输入/Token 证明、资源预算和对应模型方案获得适用批准后才可启用；BM25 分支不得因 Dense 未就绪而伪称 Dense 验收。
+- **Wiki Publish 分支**：Release、Raw/Manifest 生命周期、Scope 历史引用、TopicMapping 与 ReviewEvent 门禁未闭合前不得启用。
+- **正式评测分支**：P2-12/G0-12 未批准前完全关闭。
+
+## 4. 未来 P02 启动核验清单
+
+- [ ] 负责人正式验收 P01-04 整体规格及 WP-01 V0.2
+- [ ] 负责人正式裁定 P01-05 整体审查结论
+- [ ] 负责人另行签发 P02-G0-03，明确范围、任务、成员和责任
+- [ ] 按具体首批任务确认 G0-05～G0-12 适用项
+- [ ] 固定仓库、分支、HEAD、冻结 Blob 和工作区状态
+- [ ] 逐项列明允许的读写文件、禁止文件和数据类别
+- [ ] 为每项数据库/环境/模型/外部 API 操作取得独立授权
+- [ ] 形成可执行测试证据计划，所有未执行项保留 Not Run
+
+**当前总状态：P02 NOT AUTHORIZED。**
