@@ -52,7 +52,7 @@
 | [P01-01](https://github.com/zoujunh/OA-Knowledge-Lab/blob/49131a88e4494b1aa25cdf98d91163b1aa735a45/docs/tasks/P01-01_ENV_CHECK.md) | Antigravity | 任务已准备，负责人触发后执行只读环境核验 |
 | [P01-02](https://github.com/zoujunh/OA-Knowledge-Lab/blob/0bc14643f50d946971715ecdc9349a59d7d65605/docs/tasks/P01-02_MVP_CONTRACT.md) | ChatGPT（技术契约审查与监督） | V0.2.7 已由负责人批准冻结；固定 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605`；W/RACE 测试未执行 |
 | P01-03 | Muse、Codex、ChatGPT | **V0.3-R2 已由负责人验收通过并关闭（2026-12-06）**；接受提交 `8120745c11c132034f3c2075398b558f92d0aac0` |
-| P01-04 | ChatGPT、Codex、Antigravity、负责人 | **已批准启动 WP-01～WP-09 规格编制；WP-02 V0.2 R1 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已由负责人验收并关闭；WP-06 V0.1 已审查并要求修订，V0.4 已由负责人正式验收并关闭（2026-12-07）；按负责人决定不再要求 Codex 对 V0.4 追加复核**；WP-01 待 P01-04 整体审查；WP-07 V0.3-R2 已由负责人于 2026-12-07 正式验收并关闭，V0.3/V0.3-R1 历史原件及审查报告保留；WP-08～WP-09 待编制；具体角色/权限候选仍待逐项裁定；分支 `docs/p01-04-implementation-spec`；不授权 P02 |
+| P01-04 | ChatGPT、Codex、Antigravity、负责人 | **已批准启动 WP-01～WP-09 规格编制；WP-02 V0.2 R1 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已由负责人验收并关闭；WP-06 V0.1 已审查并要求修订，V0.4 已由负责人正式验收并关闭（2026-12-07）；按负责人决定不再要求 Codex 对 V0.4 追加复核**；WP-01 待 P01-04 整体审查；WP-07 V0.3-R2 已由负责人于 2026-12-07 正式验收并关闭，V0.3/V0.3-R1 历史原件及审查报告保留；WP-08 V0.1 已形成 Candidate，待 ChatGPT（03）独立审查及负责人验收；WP-09 待编制；具体角色/权限候选仍待逐项裁定；分支 `docs/p01-04-implementation-spec`；不授权 P02 |
 | P01-05 | ChatGPT、Codex、Antigravity、负责人 | 未开始；须待 P01-04 规格完成、独立审查和负责人验收 |
 
 
@@ -63,7 +63,7 @@
 | P01-01 环境只读核验 | 负责人验收通过（2026-12-05） | Antigravity 报告与四份原始证据已独立审查；不代表模型推理、数据库连接或构建已验证 |
 | P01-02 MVP 技术契约 | **V0.2.7 已由负责人批准冻结（2026-12-06）** | 固定 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605`；第九轮 03 审查 B｜PASS WITH CONDITIONS；W01–W12、RACE-01～17 未执行；RACE-15-D 为非阻断待补充测试项。冻结决议见 `docs/acceptance/P01_02_V0.2.7_FREEZE_APPROVAL.md` |
 | P01-03 V0.3-R2 数据集修订 | **负责人验收通过并关闭（2026-12-06）** | 接受分支 `fix/p01-03-v03-r2` @ `8120745c11c132034f3c2075398b558f92d0aac0`；两个边界问题作为负责人接受的残余风险保留，不视为已修复 |
-| P01-04 实施规格 | **规格编制进行中；WP-02 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已验收并关闭；WP-06 V0.4 已由负责人正式验收并关闭；WP-07 V0.3-R2 已由负责人正式验收并关闭（2026-12-07）；WP-08～WP-09 待编制** | WP-05 规格文件 `docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`；P1-02 后端实际 Token 输入证据边界作为负责人接受的残余风险保留；Java/Node/Python 生产适配器、真实 JCS/StrictJsonPrevalidator 集成、模型推理、数据库及性能测试均 Not Run；不授权模型安装/下载/运行、外部/付费 API、数据库操作或代码开发；分支 `docs/p01-04-implementation-spec` |
+| P01-04 实施规格 | **规格编制进行中；WP-02 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已验收并关闭；WP-06 V0.4 已由负责人正式验收并关闭；WP-07 V0.3-R2 已由负责人正式验收并关闭（2026-12-07）；WP-08 V0.1 Candidate 已提交，待独立审查及负责人验收；WP-09 待编制** | WP-05 规格文件 `docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`；P1-02 后端实际 Token 输入证据边界作为负责人接受的残余风险保留；Java/Node/Python 生产适配器、真实 JCS/StrictJsonPrevalidator 集成、模型推理、数据库及性能测试均 Not Run；不授权模型安装/下载/运行、外部/付费 API、数据库操作或代码开发；分支 `docs/p01-04-implementation-spec` |
 | P01-05 整体审查与开发审批 | 未开始 | 须待 WP-01～WP-09 规格工作完成、P01-04 整体独立审查及负责人验收；P02 仍须另行明确授权 |
 
 P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a45`。P01-02 V0.2.7 技术契约已冻结；W01–W12、RACE-01～RACE-17 尚未执行，RACE-15-D 为非阻断补充项。P01-03 V0.3-R2 已由负责人验收通过。P01-04 仅授权规格编制；模型安装、付费调用、DDL/DML、代码开发、P02、正式 OA 变更均未授权。
