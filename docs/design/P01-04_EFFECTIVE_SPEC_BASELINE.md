@@ -4,6 +4,7 @@
 - **审查分支基线**：`docs/p01-04-implementation-spec` @ `09ad6d1016ee9aeac2d1350d1d5f13e92c1d2c98`
 - **本轮归档分支**：`docs/p01-05-overall-readiness-20261208`
 - **日期**：2026-12-08
+- **负责人最终验收**：L-021（P01-04/P01-05 正式通过）；P02 授权见 L-022
 
 > 本索引区分“负责人接受的规格交付”与“规格内部仍未批准的候选技术/业务选项”。工作包验收不代表其中所有候选参数、角色、模型、DDL 或运行行为均已批准。文件头中的历史 Candidate 状态若与负责人决策记录冲突，以对应 L 编号的明确接受范围为准；不覆盖原文件。
 
@@ -19,7 +20,7 @@
 
 | WP | 当前有效文件 | Blob SHA | 验收/采用依据 | 有效状态及限制 |
 |---|---|---|---|---|
-| WP-01 | [P01_MVP_MODULE_ARCHITECTURE_V0.2.md](P01_MVP_MODULE_ARCHITECTURE_V0.2.md) | `6d632fafc6efe7220e1d7c4df1d66f2f6b9b31df` | 本轮 P01-05 定向修订；待负责人验收 | 候选架构；V0.1 原件保留，不能视为冻结 |
+| WP-01 | [P01_MVP_MODULE_ARCHITECTURE_V0.2.md](P01_MVP_MODULE_ARCHITECTURE_V0.2.md) | `dd36bc0015d6469cc0a7834bfbc6d9caf1d9650b` | L-021；负责人于 2026-12-08 正式验收 P01-04/P01-05 整体交付 | V0.2 已作为 P02 实施架构输入接受；V0.1 原件保留；候选技术选型与 G0 专项门禁仍按各 WP 决策执行 |
 | WP-02 | [P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md](P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md) | `bfa8df926049c0146d8f0604d67476902b39224f` | L-012 | 规格交付已接受；O01/O05/O07/F-06 等待决；DDL 未执行 |
 | WP-03 | [P01_API_IMPLEMENTATION_MATRIX_V0.3.md](../contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md) | `f42f5145b060c39a04414992c9c740335014b8e8` | L-012（采用） | 实施矩阵已采用；D-RELEASE-01、O01/F-06/O09、C-WIKI-REVIEW、D-API03/04、C-QUERY-RUN 等路径按原规格关闭 |
 | WP-04 | [P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md](P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md) | `bbafcf5e64c6c45d4ece727654c5b4642edc8db5` | L-013 | 候选矩阵交付已接受；实际角色/capability 授予仍待逐项裁定 |
@@ -59,5 +60,5 @@
 1. P01-02 七份冻结文件的固定身份仍以冻结分支 HEAD 为准。
 2. P01-03 V0.3-R2 的 Manifest、Gold、开发集与残余风险均保持原样。
 3. WP-02～WP-09 的已验收原件不因本索引创建而改变 Blob。
-4. WP-01 V0.1 仍作为历史原件；V0.2 是新候选文件。
+4. WP-01 V0.1 仍作为历史原件；V0.2 已由负责人按 L-021 正式验收，作为 P02 实施架构输入；该接受不等于 WP-02～WP-09 中所有候选技术、权限、环境或运行路径自动获批。
 5. 本索引不批准任何数据库、模型、服务、外部 API、正式评分、Gold/Vault 或 P02 业务开发操作。
