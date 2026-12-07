@@ -240,6 +240,12 @@
 | API-16 | W03/W04/W08/W09/W10 | RACE-01/07/08/09/10 | Publish/Policy/Manifest | publisher != creator；Release/审核/来源闭包门禁 |
 | API-17 | W03/W04/W12 | W03 asOf、W05-AUTH-API01-21 | ApprovedScenarioVersion、QueryRun、Vault refs | 仅批准 evaluator 和非 Gold 开发域；Vault/Gold 未批准不访问 |
 
+
+| API-18 | W04/W05/W08/W09 | W05-API18、W05-CURRENT-INVENTORY、W05-AUTH-API01-21；RACE-15/16 | ClaimInventory、Attestation、DocumentVersion | 当前 Inventory candidate 创建；不推进 current pointer |
+| API-19 | W04/W05/W08/W09 | W05-API19、W05-CURRENT-INVENTORY、W05-SCOPE-PROJECTION、W05-AUTH-API01-21；RACE-15/16/17 | Attestation、Inventory pointer、Scope、Manifest | complete + 双 CAS 才能提升；pinned 历史不可替换 |
+| API-20 | W04/W05/W08/W09 | W05-API20、W05-SCOPE-PROJECTION、W05-AUTH-API01-21；RACE-17 | AmendmentScope、relations、amendment_scope_refs | Scope version CAS、双侧 Attestation、双投影原子一致 |
+| API-21 | W04/W05/W08/W09 | W05-API21、W05-SCOPE-PROJECTION、W05-AUTH-API01-21；RACE-17 | ScopeReviewEvent、AmendmentScope、Manifest | 当前 Scope 唯一终态审核，reviewer 约束及双投影 |
+
 ### 5.1 跨 API 必测组合
 
 1. API-03 撤回与 API-07 发布：撤回先提交，旧候选发布失败；发布先提交，后续撤回完整失效新发布主题。
