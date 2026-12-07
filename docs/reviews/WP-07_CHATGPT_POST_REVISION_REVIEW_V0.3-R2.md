@@ -51,6 +51,8 @@ V0.3-R2 已解决 V0.3-R1 中“检索前写入 QueryRun”与“最终事务首
 
 ## 4. 保留事项与风险
 
+- QueryRun 不属于 WP-03 §2.6 已列出的独立全局锁层；V0.3-R2 明确由 Record→Attempt 锁保护 QueryRun 创建/更新，且不得先锁 QueryRun。实现必须证明无反向锁顺序。
+
 - `query_run_id=attempt_id` 是应用层稳定身份映射；WP-02 没有跨表 FK。实现时必须对父身份、operation、Attempt 所属 Record 和 QueryRun 进行完整一致性校验；不一致 fail closed。
 - QueryRun 的 completed_at IS NULL 是执行未终结形状；当前 Attempt 的 processing 状态是其权威归属。API-13 若展示未完成行，只能按现有白名单安全投影，不能自行新增对外状态。
 - 具体租约、预算、退避、request_hash 编码仍按 WP-03 §5 待批准参数，不在本次修订中固定数值。
