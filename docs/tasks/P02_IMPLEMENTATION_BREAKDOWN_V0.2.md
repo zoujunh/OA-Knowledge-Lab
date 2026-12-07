@@ -311,7 +311,7 @@ API-17 必须单独实现和验收：ApprovedScenarioVersion、唯一有效撤�
 
 A-11 在同一任务内分为：
 - A-11.1 Raw 证据坐标/hash/原文读取与响应前复核，可作为 Raw Retrieval 切片的前置；
-- A-11.2 Wiki 证据必须绑定不可变 Snapshot 根、Entry、Ref、Contribution/Build 和全部来源限制，只有 B-03 的 Snapshot/Entry/Ref 双向一致性完成后才可启用。
+- A-11.2 Wiki 证据必须绑定不可变 Snapshot 根、Entry、Ref、已发布 Contribution/Build 和全部来源限制，只有 B-03 的 Snapshot/Entry/Ref 双向一致性及 B-07 已发布指针均完成后才可启用。
 
 API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据都必须可定位到原文不可变版本；失效、撤回、权限变化、hash/坐标不符或闭包不完整时不得返回正文。
 
@@ -344,7 +344,7 @@ API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据�
 
 | ID | 任务及唯一责任 | 交付/范围 | 关键依赖与关闭条件 |
 |---|---|---|---|
-| B-00 | P02a 输出与 Wiki 入口核验；ChatGPT 组织、Codex 提证据 | 前置审查、缺陷和允许启用 API 清单 | A-00～A-12 适用项已独立审查；A-05.2 写入门禁通过 |
+| B-00 | P02a 输出与 Wiki 入口核验；ChatGPT 组织、Codex 提证据 | 前置审查、缺陷和允许启用 API 清单 | A-00～A-10 适用项、A-11.1、A-12.1 已独立审查；确认 A-05.2/B-01 权威写入门禁满足后才允许进入 Wiki 写路径；不等待 A-11.2（其依赖已发布 Wiki） |
 | B-01 | Source/Topic Mapping 权威投影；Codex | Manifest 根/hash/version、成员历史、旧/新闭包枚举、同事务 TopicGeneration/Availability 同步失效 | A-02、A-03.1、A-04、A-05.1；B-01 必须在 A-03.2、A-05.2 写 API、B-02 和 B-07 前完成；O09 未决分支关闭 |
 | B-02 | Claim/Attestation/Scope/Review；Codex | Inventory/Attestation、Scope 双投影、历史事件、同事务所有关联 Topic 同步失效 | A-02、A-03.2、A-04、B-01；O01/F-06/角色待决分支关闭 |
 | B-03 | API-04 Build/Snapshot；Codex | WikiBuild、Snapshot 根、Entry 规范化物化、Ref 派生索引；双向差集校验 | A-02～A-04、A-11.1、B-01/B-02；完整闭包 |
@@ -408,7 +408,7 @@ flowchart TD
   B02 --> B03["B-03 Build/Snapshot/Entry/Ref"]
   B01 --> B03
   A11r --> B03
-  B03 --> A11w["A-11.2 Wiki Evidence"]
+  B07 --> A11w["A-11.2 Wiki Evidence"]
   B03 --> B04["B-04 Wiki Artifact/Index"]
   B04 --> B05["B-05 Validate"]
   B05 --> B06["B-06 Review"]
