@@ -2,7 +2,7 @@
 
 - **更新时间**：2026-12-08
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（私有）
-- **当前阶段**：**P01-05｜整体审查与开发审批准备（已完成 GitHub 基线核验、WP-01 V0.2 定向修订及整体审查文档；P01-04/P01-05 负责人最终验收待确认；P02 未授权）**
+- **当前阶段**：**P01-05｜整体审查与开发审批准备（第一轮验收发现的 R1～R3 已完成定向修复，等待第二轮独立复核及负责人最终验收；P01-04 整体验收仍待确认；P02 未授权）**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -92,7 +92,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - WP-05 验收不授权安装/下载/运行模型、调用 Ollama、外部/付费 API、数据库连接/DDL/DML、P02 代码开发或真实测试。P1-02 后端实际 Token 输入证据边界已由负责人作为残余风险接受；生产适配器、真实回执和集成测试仍 Not Run。
 - WP-05 正式规格文件：`docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`；Blob `73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa`；负责人验收记录见 `docs/DECISIONS.md` L-014。
 - 负责人验收记录见 `docs/DECISIONS.md` L-013；独立复审报告见 `docs/reviews/WP-04_CHATGPT_INDEPENDENT_REVIEW_V0.2-R1.md`。
-- P01-04 完成后须独立审查并由负责人验收，再进入 P01-05；P02 仍须单独批准。
+- 当前已进入 P01-05 整体审查与开发审批准备阶段；P01-04/P01-05 整体成果仍须负责人正式验收。WP-01 V0.2 仍为候选修订，第二轮独立复核完成前不标记为验收通过；P02 仍须单独取得 G0-03 明确授权。
 
 
 ### WP-09 验收记录
@@ -117,3 +117,13 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **Not Run**：真实数据库/DDL/DML、HTTP、W/RACE 并发、Java/Node/Python 生产集成、模型推理、真实 Token 回执、ACL/NTFS 封存、Gold/Vault 隔离、性能和正式评测。
 - **P02**：未授权。不得依据本轮报告启动开发、安装、数据库或模型操作。
 - **交付文件**：`docs/reviews/P01-05_OVERALL_READINESS_REVIEW.md`、`docs/design/P01-04_EFFECTIVE_SPEC_BASELINE.md`、`docs/reviews/P02_DEVELOPMENT_GATE_REGISTER.md`、`docs/deliveries/P01-05_FINAL_DELIVERY.md`。
+
+
+## P01-05 第一轮验收整改（2026-12-08）
+
+- **整改对象**：PR #5 第一轮验收意见 R1～R3。
+- **R1 已修复**：WP-01 V0.2 文件首行标题统一为 V0.2；V0.1 历史原件未修改。
+- **R2 已修复**：WP-01 §11 风险表统一为四列表头，所有数据行均按四列组织。
+- **R3 已修复**：本文件当前阶段摘要和 P01-04/P01-05 阶段说明已更新，删除“P01-04 完成后再进入 P01-05”的过时流程描述；未将 P01-04 标记为已验收。
+- **保护边界**：仅更新文档；未修改 P01-02 冻结契约、P01-03 数据集/Gold/Manifest、WP-02～WP-09 已验收规格原件、正式 OA 工程或数据库。
+- **状态**：修复已提交；等待 ChatGPT 第二轮独立复核及负责人最终验收。P02 仍 NOT AUTHORIZED。
