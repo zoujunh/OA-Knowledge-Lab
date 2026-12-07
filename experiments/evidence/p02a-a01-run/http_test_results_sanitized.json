@@ -1,0 +1,102 @@
+﻿{
+    "run1":  {
+                 "pid":  2144,
+                 "listeners":  [
+                                   "127.0.0.1:18080"
+                               ],
+                 "stopped":  true,
+                 "portReleased": true, "listenCountAfterStop": 0
+             },
+    "run2":  {
+                 "pid":  20996,
+                 "differentPid":  true,
+                 "listeners":  [
+                                   "127.0.0.1:18080"
+                               ],
+                 "stopped":  true,
+                 "portReleased": true, "listenCountAfterStop": 0
+             },
+    "httpTests":  {
+                      "HTTP-01_to_05":  {
+                                            "method":  "GET",
+                                            "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                            "statusCode":  200,
+                                            "reasonPhrase":  "",
+                                            "xTraceIdHeader":  "2a5f4128-e096-41eb-a5ac-aacda257c09b",
+                                            "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"2a5f4128-e096-41eb-a5ac-aacda257c09b\",\"success\":true}"
+                                        },
+                      "HTTP-06_forged_trace":  {
+                                                   "method":  "GET",
+                                                   "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                                   "statusCode":  200,
+                                                   "reasonPhrase":  "",
+                                                   "xTraceIdHeader":  "d8ecb7f0-ab52-4c64-a34c-56bd7ff07060",
+                                                   "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"d8ecb7f0-ab52-4c64-a34c-56bd7ff07060\",\"success\":true}"
+                                               },
+                      "HTTP-07a_unknown_lab_route":  {
+                                                         "method":  "GET",
+                                                         "url":  "http://127.0.0.1:18080/api/lab/v1/non-existent-route",
+                                                         "statusCode":  404,
+                                                         "reasonPhrase":  "",
+                                                         "xTraceIdHeader":  "0b6d9a6a-2111-46bb-87a0-aac54a408a92",
+                                                         "body":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"0b6d9a6a-2111-46bb-87a0-aac54a408a92\",\"success\":false}"
+                                                     },
+                      "HTTP-07b_legacy_v1_route":  {
+                                                       "method":  "GET",
+                                                       "url":  "http://127.0.0.1:18080/api/v1/health",
+                                                       "statusCode":  404,
+                                                       "reasonPhrase":  "",
+                                                       "xTraceIdHeader":  "caa1e31e-f3d3-4169-b482-4bb23d839ccf",
+                                                       "body":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"caa1e31e-f3d3-4169-b482-4bb23d839ccf\",\"success\":false}"
+                                                   },
+                      "HTTP-08_direct_error":  {
+                                                   "method":  "GET",
+                                                   "url":  "http://127.0.0.1:18080/error",
+                                                   "statusCode":  404,
+                                                   "reasonPhrase":  "",
+                                                   "xTraceIdHeader":  "696c370f-afe0-4c4b-ac96-3ea9bd293937",
+                                                   "body":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"696c370f-afe0-4c4b-ac96-3ea9bd293937\",\"success\":false}"
+                                               },
+                      "HTTP-09a_seq_1":  {
+                                             "method":  "GET",
+                                             "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                             "statusCode":  200,
+                                             "reasonPhrase":  "",
+                                             "xTraceIdHeader":  "8d018e94-058f-44bb-bdb1-e28bebb3002f",
+                                             "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"8d018e94-058f-44bb-bdb1-e28bebb3002f\",\"success\":true}"
+                                         },
+                      "HTTP-09b_seq_2":  {
+                                             "method":  "GET",
+                                             "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                             "statusCode":  200,
+                                             "reasonPhrase":  "",
+                                             "xTraceIdHeader":  "34ea6027-14f0-4ae6-b255-e1ae378ea309",
+                                             "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"34ea6027-14f0-4ae6-b255-e1ae378ea309\",\"success\":true}"
+                                         },
+                      "HTTP-09c_seq_3":  {
+                                             "method":  "GET",
+                                             "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                             "statusCode":  200,
+                                             "reasonPhrase":  "",
+                                             "xTraceIdHeader":  "d52abeac-89c3-40f6-9d04-176eed63b83a",
+                                             "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"d52abeac-89c3-40f6-9d04-176eed63b83a\",\"success\":true}"
+                                         },
+                      "HTTP-10_method_not_allowed":  {
+                                                         "method":  "POST",
+                                                         "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                                         "statusCode":  400,
+                                                         "reasonPhrase":  "",
+                                                         "xTraceIdHeader":  "d43b6ea8-424e-4ae3-bc50-66d74b784c83",
+                                                         "body":  "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Invalid request\",\"details\":{}},\"traceId\":\"d43b6ea8-424e-4ae3-bc50-66d74b784c83\",\"success\":false}"
+                                                     },
+                      "RUN2_health":  {
+                                          "method":  "GET",
+                                          "url":  "http://127.0.0.1:18080/api/lab/v1/health",
+                                          "statusCode":  200,
+                                          "reasonPhrase":  "",
+                                          "xTraceIdHeader":  "a8aec7e9-90a5-49c3-9996-452ed23cde00",
+                                          "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"a8aec7e9-90a5-49c3-9996-452ed23cde00\",\"success\":true}"
+                                      }
+                  }
+}
+
