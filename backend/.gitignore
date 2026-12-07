@@ -1,0 +1,6 @@
+/target/
+/.mvn/local-settings.xml
+/.env
+/.env.local
+/application-local.properties
+/application-lab.local.properties
