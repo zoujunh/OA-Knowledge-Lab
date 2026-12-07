@@ -249,7 +249,7 @@
 - **原始负责人决定**：`你直接把剩下的这几个问题修复了，然后正式启用修改完的版本，推送完GitHub正式结束此阶段`。
 - **适用范围**：仅限 OA Knowledge Lab 仓库 P01-04 / WP-08《测试策略与验收矩阵》V0.2 的定向修订、独立复审、正式文档验收及工作包关闭。
 - **接受对象**：`docs/acceptance/P01_IMPLEMENTATION_TEST_MATRIX_V0.2.md`，Blob `9b32ef5c3ab412569bd2ff558aa3a74099b9f0fd`；验收时分支 `docs/p01-04-implementation-spec` HEAD `4873584d61eb20ecdba7c2580dfc9ce1bb89c667`。
-- **配套交付**：结构校验脚本 `scripts/validate_wp08_matrix.mjs`，Blob `86f680b8ac63a2442040e3f9e63b8d94e8dea2e8`；ChatGPT（03）独立复审 `docs/reviews/WP-08_CHATGPT_INDEPENDENT_REVIEW_V0.2.md`，Blob `e6afe76e20701968c9d786be2fcbe1fe2ec0e887`；修订报告 Blob `84f023ab3406df2120f9d4bb5a1b60f35fdd25a4`；交付报告 Blob `711bc09b32a7935e08d48ef16a1699637ad9b751`；项目状态 Blob `dfa566c0dfee08c78e85a007423a0d516d8b3848`。
+- **配套交付**：结构校验脚本 `scripts/validate_wp08_matrix.mjs`，Blob `e45a4434226ba60d7da8c13d3c05511f1cd35437`；ChatGPT（03）独立复审 `docs/reviews/WP-08_CHATGPT_INDEPENDENT_REVIEW_V0.2.md`，Blob `e6afe76e20701968c9d786be2fcbe1fe2ec0e887`；修订报告 Blob `84f023ab3406df2120f9d4bb5a1b60f35fdd25a4`；交付报告 Blob `711bc09b32a7935e08d48ef16a1699637ad9b751`；项目状态 Blob `dfa566c0dfee08c78e85a007423a0d516d8b3848`。
 - **修订与复审结论**：
   1. RACE-11-A/B 与 RACE-11-C 拆分为独立 fixture，明确旧业务事务已回滚释放 Record 锁与仍持有 Record 锁两种互斥初始状态；未修改 P01-02 冻结文件及 Blob。
   2. 增加结构校验脚本、固定路径/Blob 和本地复现命令；ChatGPT 对固定 GitHub 矩阵文本执行等价内存结构断言，结果 PASS。脚本 CLI 尚未在本轮会话本地执行，不能将其描述为本地 Node.js 实测。
