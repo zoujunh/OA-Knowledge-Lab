@@ -6,7 +6,7 @@
 - **审查对象矩阵**：`docs/acceptance/P01_IMPLEMENTATION_TEST_MATRIX_V0.2.md`
 - **矩阵 Blob**：`9b32ef5c3ab412569bd2ff558aa3a74099b9f0fd`
 - **结构校验脚本**：`scripts/validate_wp08_matrix.mjs`
-- **脚本 Blob**：`86f680b8ac63a2442040e3f9e63b8d94e8dea2e8`
+- **脚本 Blob**：`e45a4434226ba60d7da8c13d3c05511f1cd35437`
 - **审查基线**：`docs/p01-04-implementation-spec` @ `5b4b0ed85bd4161949536f1255ac0e55e407400d`
 - **冻结契约**：P01-02 V0.2.7 @ `0bc14643f50d946971715ecdc9349a59d7d65605`
 - **结论**：**PASS WITH CONDITIONS — WP-08 V0.2 文档工作包可由负责人正式验收并关闭；真实运行测试及上游待决事项继续保持关闭/Not Run。**
