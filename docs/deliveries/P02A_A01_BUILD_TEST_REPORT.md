@@ -45,17 +45,22 @@
   - `maven-surefire-plugin:3.1.2:test`：20 项用例（10 个测试方法）全部通过
   - `maven-jar-plugin:3.3.0:jar` & `spring-boot-maven-plugin:3.2.5:repackage`：打包成功
 - **构建产物清单（`backend/target/`，未提交 Git）**：
-  - `backend/target/lab-backend-0.1.0.jar`（`19,779,117` bytes，Spring Boot 可执行 fat JAR）
-  - `backend/target/lab-backend-0.1.0.jar.original`（`17,651` bytes）
-- **完整构建原始日志（本地会话暂存）**：`C:\Users\sakura\.gemini\antigravity\brain\2036526e-d239-4a8a-92b3-c371ca38f032\scratch\a01_mvn_clean_verify.log`
+  - `backend/target/lab-backend-0.1.0.jar`（`19,779,117` bytes，SHA-256：`6AE2226A26D0FE77BBFCE843BBD067B0D79387749DC8A734AA07D196E5F24A63`）
+  - `backend/target/lab-backend-0.1.0.jar.original`（`17,651` bytes，SHA-256：`289C6D29A172036722412159F922B5D5CB2328E34851B9326AC3B595C7408D34`）
+- **独立清洁目录重复构建与 SHA-256 比对**：
+  - 在独立清洁目录 `%TEMP%\oa-a01-clean-rebuild\backend`（基于 A-01 基线 `2f189268` 创建的 detached worktree）使用相同工具链再次执行 `mvn clean verify`（起止 `2026-12-08T02:24:31.108+08:00`～`02:24:39.461+08:00`，退出码 `0`，测试 `20/20 PASS`）。
+  - 两次构建产出的 `lab-backend-0.1.0.jar` 与 `lab-backend-0.1.0.jar.original` SHA-256 **100% 一致**（详见 [REPRODUCIBLE_BUILD_SHA256.md](../../experiments/evidence/p02a-a01/REPRODUCIBLE_BUILD_SHA256.md)）。
+- **完整构建原始日志与归档**：
+  - 第 1 次构建完整日志：[build1_mvn_clean_verify.log](../../experiments/evidence/p02a-a01/build1_mvn_clean_verify.log)
+  - 第 2 次清洁目录构建完整日志：[build2_clean_dir_mvn_clean_verify.log](../../experiments/evidence/p02a-a01/build2_clean_dir_mvn_clean_verify.log)
 
 ---
 
 ## C. 测试记录
 
-- **Surefire 报告目录**：`backend/target/surefire-reports/`
-  - `TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml`
-  - `TEST-com.oaknowledgelab.backend.web.LabWebTest.xml`
+- **Surefire 报告目录**：`backend/target/surefire-reports/`（已归档至 `experiments/evidence/p02a-a01/`）
+  - [TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml](../../experiments/evidence/p02a-a01/TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml)
+  - [TEST-com.oaknowledgelab.backend.web.LabWebTest.xml](../../experiments/evidence/p02a-a01/TEST-com.oaknowledgelab.backend.web.LabWebTest.xml)
 - **总计统计**：**10 个测试方法 / 20 次实际 JUnit 执行**（含 `@ParameterizedTest` 展开）：
   - **执行总数**：`20`
   - **成功数**：`20`
@@ -83,7 +88,13 @@
 ## D. 文件变化与历史文件保护核验
 
 - **修改文件**：无（`backend/` 源码、`pom.xml`、P01-02 冻结文件、P01-03 数据集、WP-02～WP-09 均零修改）。
-- **新增文件**：`docs/deliveries/P02A_A01_BUILD_TEST_REPORT.md`（本报告）。
+- **新增文件**：
+  - `docs/deliveries/P02A_A01_BUILD_TEST_REPORT.md`（本报告）
+  - `experiments/evidence/p02a-a01/build1_mvn_clean_verify.log`
+  - `experiments/evidence/p02a-a01/build2_clean_dir_mvn_clean_verify.log`
+  - `experiments/evidence/p02a-a01/TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml`
+  - `experiments/evidence/p02a-a01/TEST-com.oaknowledgelab.backend.web.LabWebTest.xml`
+  - `experiments/evidence/p02a-a01/REPRODUCIBLE_BUILD_SHA256.md`
 - **构建产物排除情况**：`backend/.gitignore` 已配置 `/target/`，经 `git status --short` 核验，`backend/target/` 与 `C:\Users\sakura\.m2\repository` 均未进入 Git 暂存区或工作区变更列表。
 - **三个历史受保护未跟踪文件 SHA-256 前后对比**：
 
