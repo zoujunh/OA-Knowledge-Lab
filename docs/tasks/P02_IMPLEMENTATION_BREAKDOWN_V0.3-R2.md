@@ -322,7 +322,7 @@ API-08/17 的 QueryRun 在检索前持久化，且 query_run_id=创建该执行�
 
 后续 WP-08/WP-02 实际测试应至少验证以下断言；编号沿用既有 W12、RACE-15 系列，不创建新的冻结测试编号：
 
-- 同一 Attempt 的 `query_run_id=attempt_id)，最多一条 QueryRun；任意父身份错绑或 ID 不相等均 fail closed。
+- 同一 Attempt 的 `query_run_id=attempt_id`，最多一条 QueryRun；任意父身份错绑或 ID 不相等均 fail closed。
 - Run/InputReference/场景/权限预检失败时，不存在 QueryRun；预检通过时，QueryRun 必须在首个检索/索引/模型 IO 前已提交。
 - QueryRun 预创建提交未知时，恢复必须等待旧事务结束并取得 Record→Attempt 锁；存在未完成行则复用，不存在才可插入，禁止第二个 ID。
 - 最终成功提交时，只更新既有 QueryRun；QueryRun.completed_at、候选/EvidenceUse、唯一 Outcome、Attempt.succeeded、Record.succeeded/result_ref 原子全成全败。
