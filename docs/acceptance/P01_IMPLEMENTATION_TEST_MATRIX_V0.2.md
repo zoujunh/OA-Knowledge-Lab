@@ -485,6 +485,9 @@ Barriers：`W_PRINCIPAL_GUARD_SHARED_ACQUIRED`、`U_BEFORE_PRINCIPAL_GUARD_EXCLU
 
 **C 组初始状态：** IdempotencyRecord 指向 Attempt-A，status=processing；旧业务事务 A 仍在执行并持有 Record 行锁；租约已到期，恢复事务 R 尝试接管。该 fixture 不得预先回滚或释放 A 的 Record 锁。
 
+A/B 组锁前置条件：旧业务事务 A 已回滚并释放 Record 行锁。  
+C 组锁前置条件：业务事务仍在执行并持有 Record 行锁。
+
 **RACE-11-A｜R 先取得 Record 锁**
 1. R 按 Record→Attempt 锁序取得锁，确认 A 仍 processing、租约到期、旧业务事务已真实结束、replay_safe=true 且预算可用；负例见 RACE-15。
 2. R 将 A 标记 abandoned，写入 A 唯一 outcome AuditEvent；创建 Attempt-B(processing)，更新 current_attempt_id=B 并提交。
