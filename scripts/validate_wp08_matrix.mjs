@@ -59,7 +59,7 @@ if (start < 0 || end < 0) {
 }
 
 if (failures.length) {
-  process.stderr.write(`WP-08 structural validation: FAIL\\n- ${failures.join('\\n- ')}\\n`);
+  process.stderr.write(`WP-08 structural validation: FAIL\n- ${failures.join('\n- ')}\n`);
   process.exitCode = 1;
 } else {
   process.stdout.write([
@@ -71,5 +71,5 @@ if (failures.length) {
     `RACE headings: ${raceHeadings.length}/${raceHeadings.length} present`,
     'RACE-11: A/B and C independent initial states verified',
     'W09-API16 and RACE-15-D: present',
-  ].join('\\n') + '\\n');
+  ].join('\n') + '\n');
 }
