@@ -2,7 +2,7 @@
 
 - **更新时间**：2026-12-07
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（私有）
-- **当前阶段**：**P01-04｜MVP 实施规格编制（WP-06 已由负责人正式验收关闭；下一工作包 WP-07）**
+- **当前阶段**：**P01-04｜MVP 实施规格编制（WP-06 已验收关闭；WP-07 V0.1 候选编制完成，待审查）**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
