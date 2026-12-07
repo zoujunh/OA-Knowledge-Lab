@@ -19,7 +19,7 @@
 
 | WP | 当前有效文件 | Blob SHA | 验收/采用依据 | 有效状态及限制 |
 |---|---|---|---|---|
-| WP-01 | [P01_MVP_MODULE_ARCHITECTURE_V0.2.md](P01_MVP_MODULE_ARCHITECTURE_V0.2.md) | 本轮提交生成 | 本轮 P01-05 定向修订；待负责人验收 | 候选架构；V0.1 原件保留，不能视为冻结 |
+| WP-01 | [P01_MVP_MODULE_ARCHITECTURE_V0.2.md](P01_MVP_MODULE_ARCHITECTURE_V0.2.md) | `6d632fafc6efe7220e1d7c4df1d66f2f6b9b31df` | 本轮 P01-05 定向修订；待负责人验收 | 候选架构；V0.1 原件保留，不能视为冻结 |
 | WP-02 | [P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md](P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md) | `bfa8df926049c0146d8f0604d67476902b39224f` | L-012 | 规格交付已接受；O01/O05/O07/F-06 等待决；DDL 未执行 |
 | WP-03 | [P01_API_IMPLEMENTATION_MATRIX_V0.3.md](../contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md) | `f42f5145b060c39a04414992c9c740335014b8e8` | L-012（采用） | 实施矩阵已采用；D-RELEASE-01、O01/F-06/O09、C-WIKI-REVIEW、D-API03/04、C-QUERY-RUN 等路径按原规格关闭 |
 | WP-04 | [P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md](P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md) | `bbafcf5e64c6c45d4ece727654c5b4642edc8db5` | L-013 | 候选矩阵交付已接受；实际角色/capability 授予仍待逐项裁定 |
