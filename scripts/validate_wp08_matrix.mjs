@@ -46,7 +46,7 @@ if (start < 0 || end < 0) {
     '三组相互独立的 fixture',
     'A/B 组',
     'C 组',
-    '旧业务事务仍持有 Record 行锁'
+    '旧业务事务 A 仍在执行并持有 Record 行锁'
   ]) {
     if (!block.includes(phrase)) failures.push(`RACE-11 missing scenario guard: ${phrase}`);
   }
