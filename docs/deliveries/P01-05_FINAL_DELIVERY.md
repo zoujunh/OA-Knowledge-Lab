@@ -4,7 +4,7 @@
 - **仓库**：`zoujunh/OA-Knowledge-Lab`
 - **源基线**：`docs/p01-04-implementation-spec` @ `09ad6d1016ee9aeac2d1350d1d5f13e92c1d2c98`
 - **交付分支**：`docs/p01-05-overall-readiness-20261208`
-- **交付状态**：第一轮验收整改已提交；等待第二轮独立复核及负责人最终验收
+- **交付状态**：第一轮验收整改已提交；第二轮 GitHub 回读复核通过；等待负责人最终验收
 - **审查结论**：PASS WITH CONDITIONS
 - **P02 状态**：NOT AUTHORIZED
 
@@ -68,3 +68,16 @@
 | R3 | PROJECT_STATUS 保留旧阶段顺序描述 | 已更新当前阶段及验收说明；未将 P01-04 标记为已验收 | 检索旧语句并核对当前状态字段 |
 
 本次仅为文档定向修复与 GitHub 文档提交。未执行数据库、DDL/DML、HTTP、构建、模型推理、Token 实证、ACL/封存、Gold/Vault 或正式评测；以上均保持 Not Run。未合并 PR #5，未修改 main，P02 仍 NOT AUTHORIZED。
+
+
+## 9. 第二轮复核结论（2026-12-08）
+
+第二轮直接从 GitHub 分支回读修订后的四份文件，结果如下：
+
+- R1 **CLOSED**：WP-01 V0.2 首行标题与文件版本一致；V0.1 历史文件未覆盖。
+- R2 **CLOSED**：WP-01 §11 表头及全部数据行均为四列；静态检查未发现列数不一致。
+- R3 **CLOSED**：PROJECT_STATUS 中过时阶段语句已不存在；当前阶段为 P01-05，P01-04 整体验收仍待负责人确认，P02 明确未授权。
+- 修订 Blob 已从 GitHub 回读，分别为 WP-01 `dd36bc0015d6469cc0a7834bfbc6d9caf1d9650b`、PROJECT_STATUS `8ac338173d82708fa900820d5f194d1fc9b648ef`、本交付报告的前一轮 Blob `a927591d8bbca79313f001a07318ac3138064574`、整体审查报告 `35a5f88a4b7e0c222d785ee8c7a9b6332f2431bf`。
+- **第二轮结论**：R1～R3 修订项全部关闭；P01-05 整体审查结论仍为 PASS WITH CONDITIONS，须由负责人完成 P01-04/P01-05 最终验收决定。
+
+本轮只执行 GitHub 文档回读和静态检查，不构成数据库、构建、HTTP、并发、模型、权限、封存或正式评测的运行测试。P02-G0-03 仍 NOT AUTHORIZED。
