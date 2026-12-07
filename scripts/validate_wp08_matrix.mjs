@@ -43,7 +43,7 @@ if (start < 0 || end < 0) {
     if (!block.includes(id)) failures.push(`missing ${id}`);
   }
   for (const phrase of [
-    '三组独立 fixture',
+    '三组相互独立的 fixture',
     'A/B 组',
     'C 组',
     '旧业务事务仍持有 Record 行锁'
