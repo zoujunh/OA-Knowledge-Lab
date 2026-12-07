@@ -4,15 +4,15 @@
 - **版本**：V0.2
 - **状态**：Candidate / Working Draft；待 Codex 技术可行性审查、ChatGPT 修订后独立复核及负责人验收
 - **编制日期**：2026-12-07
-- **仓库**：\`zoujunh/OA-Knowledge-Lab\`（独立私有实验仓库）
-- **分支**：\`docs/p01-04-implementation-spec\`
+- **仓库**：`zoujunh/OA-Knowledge-Lab`（独立私有实验仓库）
+- **分支**：`docs/p01-04-implementation-spec`
 - **本次编制授权**：负责人在 2026-12-07 明确批准 ChatGPT 牵头编制 WP-07 V0.2；上位文档授权仍为 L-011
 - **修订输入**：
-  - WP-07 V0.1：Commit \`c2fce8a22ef23dd592c4821940e9a6b5586c1ff8\`，Blob \`c0420b815ecdd2dfbf9f321bc899ffe8a313a3ed\`
-  - Codex 技术审查：Commit \`a42f673cbefa7bf4dfca0fa4f65c361d207f6548\`，Blob \`9d68dc46dd49004a236e9975a92e4a1cc579aa29\`
-  - ChatGPT 独立复核：Commit \`0d71dfd4068ff04888941545f8aeff273349094a\`，Blob \`0dd3e0b3ae75e034a603b13836a4b144050f2c4f\`
+  - WP-07 V0.1：Commit `c2fce8a22ef23dd592c4821940e9a6b5586c1ff8`，Blob `c0420b815ecdd2dfbf9f321bc899ffe8a313a3ed`
+  - Codex 技术审查：Commit `a42f673cbefa7bf4dfca0fa4f65c361d207f6548`，Blob `9d68dc46dd49004a236e9975a92e4a1cc579aa29`
+  - ChatGPT 独立复核：Commit `0d71dfd4068ff04888941545f8aeff273349094a`，Blob `0dd3e0b3ae75e034a603b13836a4b144050f2c4f`
 - **冻结/接受输入**：P01-02 V0.2.7、P01-03 V0.3-R2、WP-02 V0.2 R1、WP-03 V0.3、WP-04 V0.2-R1、WP-05 V0.2 R3、WP-06 V0.4；WP-01 V0.1 仍为待 P01-04 整体审查的初稿
-- **重要声明**：本文件仅重构未来 P02 候选实施任务、依赖和门禁。它不授权 P02 开发、安装/启动软件或服务、数据库连接/建库/账号/DDL/DML、模型下载/推理、外部/付费 API、Gold 访问、正式 OA 变更或合并 \`main\`。
+- **重要声明**：本文件仅重构未来 P02 候选实施任务、依赖和门禁。它不授权 P02 开发、安装/启动软件或服务、数据库连接/建库/账号/DDL/DML、模型下载/推理、外部/付费 API、Gold 访问、正式 OA 变更或合并 `main`。
 
 > V0.2 保留 V0.1 的 29 个任务编号（A-00～A-13、B-00～B-09、C-00～C-04），不通过新增任务编号掩盖依赖问题。任务内部的子交付编号（如 A-02.1）只是同一任务的验收分项，不构成第 30 个任务。V0.1 原件和两份审查报告均保留，不覆盖历史。
 
@@ -55,15 +55,15 @@ V0.1 的 29 个任务、18 项待决登记和 API-01～API-21 名义落点保留
 
 | 输入 | 固定对象/状态 | WP-07 V0.2 使用边界 |
 |---|---|---|
-| P01-02 | V0.2.7 冻结 HEAD \`0bc14643f50d946971715ecdc9349a59d7d65605\` | 权威数据、生命周期、API、权限、锁序、幂等、CAS、失效和安全不变量 |
-| P01-03 | V0.3-R2 Commit \`8120745c11c132034f3c2075398b558f92d0aac0\` | 当前开发集输入；不包含 Gold 使用授权 |
-| WP-01 | \`P01_MVP_MODULE_ARCHITECTURE_V0.1.md\` Blob \`3a7c0ab30cb797656791f2ba89c340b1684fb934\` | 模块边界和数据流；仍待 P01-04 整体审查 |
-| WP-02 | \`P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md\` Blob \`bfa8df926049c0146d8f0604d67476902b39224f\` | 63 张候选表、FK/UK、事务、锁序、CAS、迁移和开放事项 |
-| WP-03 | \`P01_API_IMPLEMENTATION_MATRIX_V0.3.md\` Blob \`f42f5145b060c39a04414992c9c740335014b8e8\` | API-01～API-21 请求/响应、持久化、错误、锁序和禁用门禁 |
-| WP-04 | \`P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md\` Blob \`bbafcf5e64c6c45d4ece727654c5b4642edc8db5\` | Capability 不变量及待决角色映射；不授权实际角色 |
-| WP-05 | \`P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md\` Blob \`73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa\` | 模型身份、Token 证据、向量/JCS、Golden Vector 和运行门禁 |
-| WP-06 | \`P01_WINDOWS_ENVIRONMENT_PREPARATION_RUNBOOK_V0.4.md\` Blob \`3a050117f79326ad4d261147c3bd8176ca152125\` | Windows、MySQL 8.4 独立实例、服务、ACL、Ollama、封存和恢复门禁 |
-| R08 | \`OA_AI_R08_MVP_ARCHITECTURE_PROPOSAL.md\` Blob \`cf2f23b1c29a47013349811af7bc9395530d122a\` | 仅研究候选，不覆盖冻结/接受输入 |
+| P01-02 | V0.2.7 冻结 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605` | 权威数据、生命周期、API、权限、锁序、幂等、CAS、失效和安全不变量 |
+| P01-03 | V0.3-R2 Commit `8120745c11c132034f3c2075398b558f92d0aac0` | 当前开发集输入；不包含 Gold 使用授权 |
+| WP-01 | `P01_MVP_MODULE_ARCHITECTURE_V0.1.md` Blob `3a7c0ab30cb797656791f2ba89c340b1684fb934` | 模块边界和数据流；仍待 P01-04 整体审查 |
+| WP-02 | `P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md` Blob `bfa8df926049c0146d8f0604d67476902b39224f` | 63 张候选表、FK/UK、事务、锁序、CAS、迁移和开放事项 |
+| WP-03 | `P01_API_IMPLEMENTATION_MATRIX_V0.3.md` Blob `f42f5145b060c39a04414992c9c740335014b8e8` | API-01～API-21 请求/响应、持久化、错误、锁序和禁用门禁 |
+| WP-04 | `P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md` Blob `bbafcf5e64c6c45d4ece727654c5b4642edc8db5` | Capability 不变量及待决角色映射；不授权实际角色 |
+| WP-05 | `P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md` Blob `73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa` | 模型身份、Token 证据、向量/JCS、Golden Vector 和运行门禁 |
+| WP-06 | `P01_WINDOWS_ENVIRONMENT_PREPARATION_RUNBOOK_V0.4.md` Blob `3a050117f79326ad4d261147c3bd8176ca152125` | Windows、MySQL 8.4 独立实例、服务、ACL、Ollama、封存和恢复门禁 |
+| R08 | `OA_AI_R08_MVP_ARCHITECTURE_PROPOSAL.md` Blob `cf2f23b1c29a47013349811af7bc9395530d122a` | 仅研究候选，不覆盖冻结/接受输入 |
 
 优先级：正式 OA 任务书及正式约束 > 负责人已批准的 Lab 决策（L-001～L-016）> P01-02 冻结契约 > 已接受 WP-02～WP-06 > WP-01 初稿 > R08 候选研究 > 历史讨论。发生冲突必须记录并停止受影响分支，不得静默选边。
 
@@ -106,7 +106,7 @@ G0-01～G0-04 是 P02 总体进入门槛；G0-05～G0-12 按具体任务逐项�
 | 权威写入口/变化 | 唯一事务所有者 | 同事务必须提交 | 依赖任务/启用门槛 |
 |---|---|---|---|
 | Policy/ACL/PrincipalMapping 变更或撤销 | A-03.2 | Guard、旧/新域、完整正反依赖、相关 SourceManifest/TopicGeneration/Availability、审计与 Outbox | A-02、A-03.1、B-01；WP-04 对应映射批准；未完整枚举则拒绝 |
-| Raw DocumentVersion/Review/Publish/Withdraw/Relation 写入 | A-05 | Raw 事件、版本/审核指针、Release membership（适用时）、SourceMappingManifest、全部受影响 TopicGeneration/双指针/Availability、审计与 Outbox | A-02～A-04、B-01 权威闭包、O01/D-RELEASE 适用决策；未完成前写 API 保持关闭 |
+| Raw DocumentVersion/Review/Publish/Withdraw/Relation 写入 | A-05.2 | Raw 事件、版本/审核指针、Release membership（适用时）、SourceMappingManifest、全部受影响 TopicGeneration/双指针/Availability、审计与 Outbox | A-02、A-03.2、A-04、B-01 权威闭包、O01/D-RELEASE 适用决策；未完成前写 API 保持关闭 |
 | SourceTopicMapping / TopicMappingManifest 变化 | B-01 | 不可变成员历史、MappingManifest 根/hash/version、完整旧/新主题闭包、TopicGeneration/Availability、审计与 Outbox | A-02～A-04、A-05.1 Raw 根/版本只读对象；O09 未批准时对应重绑/退休后重加关闭 |
 | ClaimInventory / Attestation / AmendmentScope / ScopeReview 写入 | B-02 | 两侧 Claim/Scope 权威根、历史事件、双侧投影、全部关联 TopicGeneration/Availability、审计与 Outbox | A-02～A-04、B-01；O01/F-06 未裁定时相关状态投影关闭 |
 | Wiki Build / Validate / Review | B-03～B-06 | 只创建不可变候选、校验/审核事件；不得提前改变 active publication pointer | 需来源闭包完整；审核权限待决时 B-06 关闭 |
@@ -164,72 +164,72 @@ WP-02 的物理候选口径是 **56 张原领域表 + 7 张辅助表 = 63 张**�
 
 **原 56 张领域表：**
 
-1. \`dataset_release\`
-2. \`logical_document\`
-3. \`document_version\`
-4. \`document_relation\`
-5. \`document_review\`
-6. \`section_version\`
-7. \`evidence_anchor\`
-8. \`access_scope\`
-9. \`access_scope_member\`
-10. \`access_scope_binding\`
-11. \`acl_version\`
-12. \`policy_guard\`
-13. \`policy_version\`
-14. \`policy_definition\`
-15. \`policy_binding\`
-16. \`principal_mapping_guard\`
-17. \`principal_mapping_domain\`
-18. \`experiment_principal\`
-19. \`principal_membership\`
-20. \`principal_mapping_dependency\`
-21. \`source_mapping_manifest_snapshot\`
-22. \`topic_mapping_manifest\`
-23. \`source_topic_mapping\`
-24. \`topic_mapping_manifest_snapshot\`
-25. \`claim_inventory\`
-26. \`claim_inventory_section\`
-27. \`claim_inventory_claim\`
-28. \`claim_inventory_attestation\`
-29. \`amendment_scope\`
-30. \`amendment_scope_entry\`
-31. \`amendment_scope_evidence_ref\`
-32. \`scope_review_event\`
-33. \`wiki_page\`
-34. \`wiki_build\`
-35. \`build_source_snapshot\`
-36. \`build_source_snapshot_entry\`
-37. \`build_source_ref\`
-38. \`wiki_contribution\`
-39. \`topic_generation\`
-40. \`search_index_generation\`
-41. \`chunk_record\`
-42. \`model_artifact\`
-43. \`embedding_record\`
-44. \`experiment_config_version\`
-45. \`approved_scenario\`
-46. \`approved_scenario_revocation_event\`
-47. \`query_input_reference\`
-48. \`experiment_run\`
-49. \`query_run\`
-50. \`retrieval_candidate\`
-51. \`evidence_use\`
-52. \`idempotency_record\`
-53. \`idempotency_attempt\`
-54. \`publication_event\`
-55. \`audit_event\`
-56. \`transactional_outbox\`
+1. `dataset_release`
+2. `logical_document`
+3. `document_version`
+4. `document_relation`
+5. `document_review`
+6. `section_version`
+7. `evidence_anchor`
+8. `access_scope`
+9. `access_scope_member`
+10. `access_scope_binding`
+11. `acl_version`
+12. `policy_guard`
+13. `policy_version`
+14. `policy_definition`
+15. `policy_binding`
+16. `principal_mapping_guard`
+17. `principal_mapping_domain`
+18. `experiment_principal`
+19. `principal_membership`
+20. `principal_mapping_dependency`
+21. `source_mapping_manifest_snapshot`
+22. `topic_mapping_manifest`
+23. `source_topic_mapping`
+24. `topic_mapping_manifest_snapshot`
+25. `claim_inventory`
+26. `claim_inventory_section`
+27. `claim_inventory_claim`
+28. `claim_inventory_attestation`
+29. `amendment_scope`
+30. `amendment_scope_entry`
+31. `amendment_scope_evidence_ref`
+32. `scope_review_event`
+33. `wiki_page`
+34. `wiki_build`
+35. `build_source_snapshot`
+36. `build_source_snapshot_entry`
+37. `build_source_ref`
+38. `wiki_contribution`
+39. `topic_generation`
+40. `search_index_generation`
+41. `chunk_record`
+42. `model_artifact`
+43. `embedding_record`
+44. `experiment_config_version`
+45. `approved_scenario`
+46. `approved_scenario_revocation_event`
+47. `query_input_reference`
+48. `experiment_run`
+49. `query_run`
+50. `retrieval_candidate`
+51. `evidence_use`
+52. `idempotency_record`
+53. `idempotency_attempt`
+54. `publication_event`
+55. `audit_event`
+56. `transactional_outbox`
 
 **7 张辅助表：**
 
-57. \`release_version_member\`
-58. \`source_topic_mapping_version\`
-59. \`build_snapshot_source_version\`
-60. \`wiki_build_validation_event\`
-61. \`wiki_build_review_event\`
-62. \`wiki_evidence_reference\`
-63. \`raw_lifecycle_event\`
+57. `release_version_member`
+58. `source_topic_mapping_version`
+59. `build_snapshot_source_version`
+60. `wiki_build_validation_event`
+61. `wiki_build_review_event`
+62. `wiki_evidence_reference`
+63. `raw_lifecycle_event`
 
 不得将辅助表排除在迁移、备份、FK、审计和验收口径之外。完整列/键/FK 定义以 WP-02 Blob 为唯一来源，本表仅用于确认迁移清单闭包。
 
@@ -241,7 +241,7 @@ WP-02 的物理候选口径是 **56 张原领域表 + 7 张辅助表 = 63 张**�
 
 1. 创建全部获批批次需要的表与 PK/UK；循环指针允许按 WP-02 规定先空值初始化。
 2. 创建所有非循环 FK，并确保父键已存在且列顺序、类型、字符集/排序规则一致。
-3. 在任何业务写入前安装 WP-02 要求的延后循环 FK/ALTER；禁止关闭 \`FOREIGN_KEY_CHECKS\`。
+3. 在任何业务写入前安装 WP-02 要求的延后循环 FK/ALTER；禁止关闭 `FOREIGN_KEY_CHECKS`。
 4. 执行迁移后静态 catalog 对账：63 张表清单、列/PK/UK/FK/CHECK、父 UK、索引键长、引擎/页配置和 SQL mode。
 5. 对每批输出 FK 闭包报告、孤儿/重复/NULL 形状扫描和迁移 SHA；任何差异停止，不得现场临时删 FK 或改唯一性。
 6. 区分 WP-06 引导身份、迁移身份、运行应用身份、只读核验身份；每条实际连接在查询/DDL 前核验 host/port/server UUID/schema/service identity。实例身份不符 fail closed。
@@ -373,7 +373,7 @@ API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据�
 
 ### 8.1 依赖图
 
-\`\`\`mermaid
+```mermaid
 flowchart TD
   G0["P02-G0 + 专项授权"] --> A01["A-01 工程骨架"]
   A01 --> A02["A-02.1 63 表迁移闭包"]
@@ -427,7 +427,7 @@ flowchart TD
   C01 --> C03["C-03 Retrieval/UI"]
   C02 --> C04["C-04 集成"]
   C03 --> C04
-\`\`\`
+```
 
 说明：
 - 图中 A-02.1/A-02.2、A-05.1/A-05.2、A-12.1～.3、A-11.1/.2 是原任务内验收分项，不新增任务编号。
@@ -469,7 +469,7 @@ flowchart TD
 |---|---|---|---|
 | API-01 | A-05.2 | A-02 共享控制面、A-03/A-05/B-01 同步闭包、Release D-RELEASE-01、O01 状态投影、权限映射均通过 | 导入成功路径关闭；不得创建 Release 外成员 |
 | API-02 | A-05.2 | 同 API-01；旧正文读取权限、版本/关系/hash/CAS 和 Release 追加语义通过 | 修订成功路径关闭；不创建半成品版本 |
-| API-03 | A-05.2 + A-03 | 多主题 expectedGeneration 完整集合、撤回与所有关联主题同事务推进/清空指针，权限闭包可证明 | 撤回写入关闭；不得仅写 Raw 状态不失效 |
+| API-03 | A-05.2（撤销事务调用 A-03.2 Guard/Policy 保护能力） | 多主题 expectedGeneration 完整集合、撤回与所有关联主题同事务推进/清空指针，权限闭包可证明 | 撤回写入关闭；不得仅写 Raw 状态不失效 |
 | API-04 | B-03 | B-01/B-02 权威输入、O09、全来源授权闭包、锁后 current-read、Snapshot/Entry/Ref 双向一致 | Build 创建关闭；空来源/不完整闭包按 WP-03 语义拒绝 |
 | API-05 | B-05 | B-03 根/Entry/Ref 已核验、候选 artifact/hash/index ready、共享幂等审计 | Validate 关闭；失败不写当前头 |
 | API-06 | B-06 | API-05 当前有效 ValidationEvent、批准的 reviewer capability、reviewer != creator | Review 关闭；不得接受客户端 reviewer/time/hash |
@@ -578,15 +578,15 @@ WP-08 是 W01–W12、RACE-01～17 和 RACE-15-D 的唯一测试矩阵来源。�
 
 | 路径 | 唯一主要责任 | 约束 |
 |---|---|---|
-| \`backend/**\` | Codex | Java API、领域服务、事务、数据库、模型客户端、后端测试 |
-| \`frontend/**\` | Antigravity | Vue 页面、组件、路由、API client、前端测试 |
-| \`datasets/**\` | 负责人批准的数据任务 | V0.3-R2 只读；Gold/Manifest 不写入共享路径 |
-| \`docs/implementation/**\` | ChatGPT（02）牵头 | 实施记录、契约追踪、变更建议 |
-| \`docs/reviews/**\` | 对应独立审查方 | Codex 技术自检/审查与 ChatGPT 独立复核分开 |
-| \`docs/deliveries/**\` | 实际交付责任人 | 记录 SHA、测试原始证据、未验证事项 |
+| `backend/**` | Codex | Java API、领域服务、事务、数据库、模型客户端、后端测试 |
+| `frontend/**` | Antigravity | Vue 页面、组件、路由、API client、前端测试 |
+| `datasets/**` | 负责人批准的数据任务 | V0.3-R2 只读；Gold/Manifest 不写入共享路径 |
+| `docs/implementation/**` | ChatGPT（02）牵头 | 实施记录、契约追踪、变更建议 |
+| `docs/reviews/**` | 对应独立审查方 | Codex 技术自检/审查与 ChatGPT 独立复核分开 |
+| `docs/deliveries/**` | 实际交付责任人 | 记录 SHA、测试原始证据、未验证事项 |
 
 - 本阶段只编制文档；P02 分支须在未来取得 P02 明确授权后再创建。
-- 任务分支仅限 \`docs/p01-04-implementation-spec\`；不合并 \`main\`。
+- 任务分支仅限 `docs/p01-04-implementation-spec`；不合并 `main`。
 - 每项交付记录任务 ID、基线 SHA、文件清单、测试证据和状态。
 - 不 force push、不删除分支、不破坏性 reset、不未经批准 merge。
 - Codex 在本阶段只做技术可行性审查，不写业务代码；ChatGPT 独立审查固定 SHA；Antigravity 不执行安装或系统修改。
@@ -664,7 +664,7 @@ WP-08 是 W01–W12、RACE-01～17 和 RACE-15-D 的唯一测试矩阵来源。�
 
 ### 16.3 授权边界
 
-本次负责人批准仅授权 ChatGPT 在 P01-04 专属分支编制 WP-07 V0.2 文档。它不授权 P02 业务代码、软件安装、环境变量修改、服务注册/启动、数据库连接/建库/账号/DDL/DML、模型下载/运行、外部/付费 API、Gold 访问、真实环境测试、正式 OA 工程/数据库变更或合并 \`main\`。P01-04 整体仍须完成 WP-01～WP-09、整体独立审查和负责人验收；P02 仍须单独明确授权。
+本次负责人批准仅授权 ChatGPT 在 P01-04 专属分支编制 WP-07 V0.2 文档。它不授权 P02 业务代码、软件安装、环境变量修改、服务注册/启动、数据库连接/建库/账号/DDL/DML、模型下载/运行、外部/付费 API、Gold 访问、真实环境测试、正式 OA 工程/数据库变更或合并 `main`。P01-04 整体仍须完成 WP-01～WP-09、整体独立审查和负责人验收；P02 仍须单独明确授权。
 
 **V0.2 当前结论：Candidate / Awaiting Codex Technical Review。** 任何审查发现的新依赖冲突必须先修订本文件并保留历史，不得以本版已提交为由跳过审查。
 
@@ -672,16 +672,16 @@ WP-08 是 W01–W12、RACE-01～17 和 RACE-15-D 的唯一测试矩阵来源。�
 
 ## 17. 依据与参考
 
-1. \`docs/AGENTS.md\`（仓库根目录 AGENTS.md）及 \`docs/AI_GITHUB_COLLABORATION_PROTOCOL.md\` V1.0。
-2. \`docs/DECISIONS.md\`：L-009～L-016，尤其 L-011、L-012、L-013、L-014、L-016。
-3. \`docs/tasks/P01-04_IMPLEMENTATION_SPEC.md\`：WP-07 任务范围、交付物、职责和 P01-04 退出条件。
-4. \`docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_DRAFT.md\` V0.1：历史任务分解及 29 个任务编号。
-5. \`docs/reviews/WP-07_CODEX_TECHNICAL_REVIEW_V0.1.md\`：5 项 P1、4 项 P2 技术审查。
-6. \`docs/reviews/WP-07_CHATGPT_INDEPENDENT_REVIEW_V0.1.md\`：ChatGPT 独立规格复核。
-7. \`docs/design/P01_MVP_MODULE_ARCHITECTURE_V0.1.md\`：模块职责和数据流。
-8. \`docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md\`：63 张候选表、FK/UK、事务、锁序、迁移及 O01/O09/F-06。
-9. \`docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md\`：API-01～API-21 实施矩阵及待决语义。
-10. \`docs/design/P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md\`：Capability 规则和待决角色映射。
-11. \`docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md\`：模型身份、Token 证据、JCS/Golden Vector。
-12. \`docs/design/P01_WINDOWS_ENVIRONMENT_PREPARATION_RUNBOOK_V0.4.md\`：MySQL/Windows/模型/封存与 SEAL-FT 门禁。
-13. \`docs/research/OA_AI_R08_MVP_ARCHITECTURE_PROPOSAL.md\`：仅候选研究方向。
+1. `AGENTS.md`（仓库根目录）及 `docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0。
+2. `docs/DECISIONS.md`：L-009～L-016，尤其 L-011、L-012、L-013、L-014、L-016。
+3. `docs/tasks/P01-04_IMPLEMENTATION_SPEC.md`：WP-07 任务范围、交付物、职责和 P01-04 退出条件。
+4. `docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_DRAFT.md` V0.1：历史任务分解及 29 个任务编号。
+5. `docs/reviews/WP-07_CODEX_TECHNICAL_REVIEW_V0.1.md`：5 项 P1、4 项 P2 技术审查。
+6. `docs/reviews/WP-07_CHATGPT_INDEPENDENT_REVIEW_V0.1.md`：ChatGPT 独立规格复核。
+7. `docs/design/P01_MVP_MODULE_ARCHITECTURE_V0.1.md`：模块职责和数据流。
+8. `docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md`：63 张候选表、FK/UK、事务、锁序、迁移及 O01/O09/F-06。
+9. `docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md`：API-01～API-21 实施矩阵及待决语义。
+10. `docs/design/P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md`：Capability 规则和待决角色映射。
+11. `docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`：模型身份、Token 证据、JCS/Golden Vector。
+12. `docs/design/P01_WINDOWS_ENVIRONMENT_PREPARATION_RUNBOOK_V0.4.md`：MySQL/Windows/模型/封存与 SEAL-FT 门禁。
+13. `docs/research/OA_AI_R08_MVP_ARCHITECTURE_PROPOSAL.md`：仅候选研究方向。
