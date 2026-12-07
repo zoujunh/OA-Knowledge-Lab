@@ -1,0 +1,267 @@
+{
+    "serverPid":  29768,
+    "baseUrl":  "http://127.0.0.1:18080",
+    "http06DistinctTraceCount":  3,
+    "results":  [
+                    {
+                        "id":  "HTTP-01",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  200,
+                        "actualStatus":  200,
+                        "xTraceIdHeader":  "4d8c6154-2591-44a9-a361-32a3e9fa13ab",
+                        "body":  {
+                                     "data":  {
+                                                  "status":  "UP",
+                                                  "scope":  "bootstrap"
+                                              },
+                                     "traceId":  "4d8c6154-2591-44a9-a361-32a3e9fa13ab",
+                                     "success":  true
+                                 },
+                        "rawBody":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"4d8c6154-2591-44a9-a361-32a3e9fa13ab\",\"success\":true}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-02",
+                        "method":  "POST",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  405,
+                        "actualStatus":  405,
+                        "xTraceIdHeader":  "47337958-578c-4f02-8a43-53c6815d8f2f",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "VALIDATION_ERROR",
+                                                   "message":  "Method not allowed",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "47337958-578c-4f02-8a43-53c6815d8f2f",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Method not allowed\",\"details\":{}},\"traceId\":\"47337958-578c-4f02-8a43-53c6815d8f2f\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-03a",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/non-existent-route",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  404,
+                        "actualStatus":  404,
+                        "xTraceIdHeader":  "3abe9002-38f1-4e95-868a-b505f7ecf524",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "NOT_FOUND_OR_NOT_VISIBLE",
+                                                   "message":  "Resource not found",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "3abe9002-38f1-4e95-868a-b505f7ecf524",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"3abe9002-38f1-4e95-868a-b505f7ecf524\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-03b",
+                        "method":  "GET",
+                        "path":  "/api/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  404,
+                        "actualStatus":  404,
+                        "xTraceIdHeader":  "4de8f593-ed9a-4e11-9592-9fd72de2c0a0",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "NOT_FOUND_OR_NOT_VISIBLE",
+                                                   "message":  "Resource not found",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "4de8f593-ed9a-4e11-9592-9fd72de2c0a0",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"4de8f593-ed9a-4e11-9592-9fd72de2c0a0\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-04",
+                        "method":  "GET",
+                        "path":  "/error",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  404,
+                        "actualStatus":  404,
+                        "xTraceIdHeader":  "2ee021af-935f-4da3-9299-5d3da5f0e6e2",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "NOT_FOUND_OR_NOT_VISIBLE",
+                                                   "message":  "Resource not found",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "2ee021af-935f-4da3-9299-5d3da5f0e6e2",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"2ee021af-935f-4da3-9299-5d3da5f0e6e2\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-05",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+                                               "X-Trace-Id":  "client-forged-trace-id-001"
+                                           },
+                        "expectedStatus":  200,
+                        "actualStatus":  200,
+                        "xTraceIdHeader":  "21bcc253-1aff-4a9e-97c0-fc3874daca8a",
+                        "body":  {
+                                     "data":  {
+                                                  "status":  "UP",
+                                                  "scope":  "bootstrap"
+                                              },
+                                     "traceId":  "21bcc253-1aff-4a9e-97c0-fc3874daca8a",
+                                     "success":  true
+                                 },
+                        "rawBody":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"21bcc253-1aff-4a9e-97c0-fc3874daca8a\",\"success\":true}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-06-1",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  200,
+                        "actualStatus":  200,
+                        "xTraceIdHeader":  "acfeffd8-405e-4805-aa34-ded2f84c77f4",
+                        "body":  {
+                                     "data":  {
+                                                  "status":  "UP",
+                                                  "scope":  "bootstrap"
+                                              },
+                                     "traceId":  "acfeffd8-405e-4805-aa34-ded2f84c77f4",
+                                     "success":  true
+                                 },
+                        "rawBody":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"acfeffd8-405e-4805-aa34-ded2f84c77f4\",\"success\":true}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-06-2",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  200,
+                        "actualStatus":  200,
+                        "xTraceIdHeader":  "1eac62e3-f5ec-4b8a-bdb6-2208096fa6c6",
+                        "body":  {
+                                     "data":  {
+                                                  "status":  "UP",
+                                                  "scope":  "bootstrap"
+                                              },
+                                     "traceId":  "1eac62e3-f5ec-4b8a-bdb6-2208096fa6c6",
+                                     "success":  true
+                                 },
+                        "rawBody":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"1eac62e3-f5ec-4b8a-bdb6-2208096fa6c6\",\"success\":true}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-06-3",
+                        "method":  "GET",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  200,
+                        "actualStatus":  200,
+                        "xTraceIdHeader":  "26fc5722-5df8-42ab-bc6d-37cda9911367",
+                        "body":  {
+                                     "data":  {
+                                                  "status":  "UP",
+                                                  "scope":  "bootstrap"
+                                              },
+                                     "traceId":  "26fc5722-5df8-42ab-bc6d-37cda9911367",
+                                     "success":  true
+                                 },
+                        "rawBody":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"26fc5722-5df8-42ab-bc6d-37cda9911367\",\"success\":true}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-07a",
+                        "method":  "PUT",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  405,
+                        "actualStatus":  405,
+                        "xTraceIdHeader":  "35d5d3fa-c61f-4799-bf5a-bbe0edf752c3",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "VALIDATION_ERROR",
+                                                   "message":  "Method not allowed",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "35d5d3fa-c61f-4799-bf5a-bbe0edf752c3",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Method not allowed\",\"details\":{}},\"traceId\":\"35d5d3fa-c61f-4799-bf5a-bbe0edf752c3\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    },
+                    {
+                        "id":  "HTTP-07b",
+                        "method":  "DELETE",
+                        "path":  "/api/lab/v1/health",
+                        "requestHeaders":  {
+
+                                           },
+                        "expectedStatus":  405,
+                        "actualStatus":  405,
+                        "xTraceIdHeader":  "025d3ecf-b700-40a6-8b5d-d6084edef37a",
+                        "body":  {
+                                     "error":  {
+                                                   "code":  "VALIDATION_ERROR",
+                                                   "message":  "Method not allowed",
+                                                   "details":  {
+
+                                                               }
+                                               },
+                                     "traceId":  "025d3ecf-b700-40a6-8b5d-d6084edef37a",
+                                     "success":  false
+                                 },
+                        "rawBody":  "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Method not allowed\",\"details\":{}},\"traceId\":\"025d3ecf-b700-40a6-8b5d-d6084edef37a\",\"success\":false}",
+                        "sensitiveLeak":  false,
+                        "pass":  true
+                    }
+                ]
+}

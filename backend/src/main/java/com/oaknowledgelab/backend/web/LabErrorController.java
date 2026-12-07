@@ -31,8 +31,16 @@ class LabErrorController implements ErrorController {
         }
         if (request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE) instanceof Integer status) {
             return switch (status) {
-                case 400, 405, 406, 413, 415 -> new Failure(HttpStatus.BAD_REQUEST,
+                case 400 -> new Failure(HttpStatus.BAD_REQUEST,
                         new ApiResponse.ApiError("VALIDATION_ERROR", "Invalid request"));
+                case 405 -> new Failure(HttpStatus.METHOD_NOT_ALLOWED,
+                        new ApiResponse.ApiError("VALIDATION_ERROR", "Method not allowed"));
+                case 406 -> new Failure(HttpStatus.NOT_ACCEPTABLE,
+                        new ApiResponse.ApiError("VALIDATION_ERROR", "Not acceptable"));
+                case 413 -> new Failure(HttpStatus.PAYLOAD_TOO_LARGE,
+                        new ApiResponse.ApiError("VALIDATION_ERROR", "Payload too large"));
+                case 415 -> new Failure(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        new ApiResponse.ApiError("VALIDATION_ERROR", "Unsupported media type"));
                 case 404 -> notFound();
                 default -> internalError();
             };

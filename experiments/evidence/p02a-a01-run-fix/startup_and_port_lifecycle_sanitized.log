@@ -1,0 +1,48 @@
+=== PRE-START PORT 18080 LISTEN CHECK ===
+ListenCount=0
+
+=== SERVER START ===
+PID=29768
+Command=<JDK17_HOME>\bin\java.exe -jar <REPO_ROOT>\backend\target\lab-backend-0.1.0.jar
+Env: SPRING_PROFILES_ACTIVE=lab, OA_LAB_RUNTIME_IDENTITY=isolated-lab, OA_LAB_HTTP_PORT=18080
+
+=== ACTIVE LISTENER CHECK ===
+127.0.0.1:18080 State=Listen OwningProcess=29768
+
+=== SPRING BOOT STDOUT ===
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-12-08T02:47:50.509+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 29768 (<REPO_ROOT>\backend\target\lab-backend-0.1.0.jar started by <USER> in <REPO_ROOT>)
+2026-12-08T02:47:50.513+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-08T02:47:51.917+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18080 (http)
+2026-12-08T02:47:51.937+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-08T02:47:51.937+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-08T02:47:52.001+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-08T02:47:52.003+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1413 ms
+2026-12-08T02:47:52.410+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18080 (http) with context path ''
+2026-12-08T02:47:52.427+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 2.49 seconds (process running for 2.989)
+2026-12-08T02:47:53.343+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-08T02:47:53.343+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-08T02:47:53.343+08:00  INFO [traceId:] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-08T02:47:53.517+08:00  WARN [traceId:47337958-578c-4f02-8a43-53c6815d8f2f] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-08T02:47:53.539+08:00  WARN [traceId:3abe9002-38f1-4e95-868a-b505f7ecf524] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-3] o.s.web.servlet.PageNotFound             : No mapping for GET /api/lab/v1/non-existent-route
+2026-12-08T02:47:53.540+08:00  WARN [traceId:3abe9002-38f1-4e95-868a-b505f7ecf524] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-3] o.s.web.servlet.PageNotFound             : No endpoint GET /api/lab/v1/non-existent-route.
+2026-12-08T02:47:53.544+08:00  WARN [traceId:4de8f593-ed9a-4e11-9592-9fd72de2c0a0] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-4] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/health
+2026-12-08T02:47:53.545+08:00  WARN [traceId:4de8f593-ed9a-4e11-9592-9fd72de2c0a0] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-4] o.s.web.servlet.PageNotFound             : No endpoint GET /api/v1/health.
+2026-12-08T02:47:53.575+08:00  WARN [traceId:35d5d3fa-c61f-4799-bf5a-bbe0edf752c3] 29768 --- [oa-knowledge-lab-backend] [1-18080-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-08T02:47:53.579+08:00  WARN [traceId:025d3ecf-b700-40a6-8b5d-d6084edef37a] 29768 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+
+=== SPRING BOOT STDERR ===
+
+
+=== POST-STOP CHECK ===
+StopCommand=Stop-Process -Id 29768
+ProcessExists=False
+PostStopListenCount=0

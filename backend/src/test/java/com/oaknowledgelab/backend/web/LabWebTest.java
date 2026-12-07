@@ -60,12 +60,14 @@ class LabWebTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"400,400,VALIDATION_ERROR", "405,400,VALIDATION_ERROR",
-            "404,404,NOT_FOUND_OR_NOT_VISIBLE", "500,500,INTERNAL_ERROR"})
+    @CsvSource({"400,400,VALIDATION_ERROR", "404,404,NOT_FOUND_OR_NOT_VISIBLE",
+            "405,405,VALIDATION_ERROR", "406,406,VALIDATION_ERROR",
+            "413,413,VALIDATION_ERROR", "415,415,VALIDATION_ERROR",
+            "500,500,INTERNAL_ERROR"})
     void mapsServletErrorDispatchToSafeEnvelope(int containerStatus, int expectedStatus, String code) throws Exception {
         var result = mvc.perform(get("/error")
                         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, containerStatus)
-                        .requestAttr(RequestDispatcher.ERROR_MESSAGE, "synthetic-sensitive-message")
+                        .requestAttr(RequestDispatcher.ERROR_MESSAGE, "synthetic-sensitive-message C:\\Users\\synthetic\\secret.txt")
                         .requestAttr(RequestDispatcher.ERROR_EXCEPTION, new RuntimeException("synthetic-sensitive-cause"))
                         .with(request -> {
                             TraceIdFilter.forRequest(request);
@@ -76,14 +78,19 @@ class LabWebTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.error.code").value(code))
+                .andExpect(jsonPath("$.error.message").isString())
+                .andExpect(jsonPath("$.error.message").isNotEmpty())
                 .andExpect(jsonPath("$.error.details").isEmpty())
                 .andExpect(jsonPath("$.data").doesNotHaveJsonPath())
                 .andReturn();
+        String traceId = TraceIdFilter.forRequest(result.getRequest());
+        assertThat(UUID.fromString(traceId).toString()).isEqualTo(traceId);
         assertThat(result.getResponse().getHeaders(TraceIdFilter.HEADER))
-                .containsExactly(TraceIdFilter.forRequest(result.getRequest()));
+                .containsExactly(traceId);
         assertThat(result.getResponse().getContentAsString())
-                .contains(TraceIdFilter.forRequest(result.getRequest()))
-                .doesNotContain("synthetic-sensitive-message", "synthetic-sensitive-cause");
+                .contains("\"traceId\":\"" + traceId + "\"")
+                .doesNotContain("synthetic-sensitive-message", "synthetic-sensitive-cause",
+                        "RuntimeException", "C:\\Users", "secret.txt");
     }
 
     @Test

@@ -92,4 +92,24 @@
   - 本机系统全局 `JAVA_HOME` 仍保持历史无效值 `D:\CPU-Z\`（本轮严格遵守边界未改系统环境变量）；后续运行仍需在受控进程内显式指定 JDK 17。
   - 当前 `18080` 端口仅完成单实例 HTTP 探针与启停验证，不代表数据库、并发锁或业务认证已就绪。
 
-> 本轮验证已完成并立即停止，等待 ChatGPT 独立审查及负责人最终决定。
+---
+
+## 7. HTTP 405 定向修复回归验证（2026-12-08）
+
+针对 ChatGPT 独立审查指出的 `LabErrorController` 将 HTTP `405/406/413/415` 误映射为 HTTP `400` 问题，已完成最小范围修复（[LabErrorController.java](../../backend/src/main/java/com/oaknowledgelab/backend/web/LabErrorController.java) 与 [LabWebTest.java](../../backend/src/test/java/com/oaknowledgelab/backend/web/LabWebTest.java)）及全量回归验证，详细修复说明与冻结契约核对见 [P02A_A01_HTTP_405_FIX_REPORT.md](../reviews/P02A_A01_HTTP_405_FIX_REPORT.md)。
+
+- **错误码契约对齐说明**：经只读核对 P01-02 V0.2.7（`0bc14643f50d946971715ecdc9349a59d7d65605`）与 WP-03 V0.3（`docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md` §2.7），冻结契约未定义 `METHOD_NOT_ALLOWED`、`NOT_ACCEPTABLE`、`PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`，仅定义 `VALIDATION_ERROR`、`NOT_FOUND_OR_NOT_VISIBLE`、`INTERNAL_ERROR`。因此本次保持 `error.code = "VALIDATION_ERROR"` 与统一 `ApiResponse.Failure` 响应结构不变，仅将 HTTP 响应状态码修正为 `405` / `406` / `413` / `415`。
+- **Maven 自动化测试回归**：在 `backend/` 执行 `mvn clean verify`（`JAVA_HOME=<JDK17_HOME>`、Maven `3.9.9`），退出码 `0`、`BUILD SUCCESS`，合计 `23/23` PASS（`LabConfigurationGuardTest` 13 次 + `LabWebTest` 10 次，覆盖 `400/404/405/406/413/415/500` 参数化测试）。证据见 [mvn_clean_verify_sanitized.log](../../experiments/evidence/p02a-a01-run-fix/mvn_clean_verify_sanitized.log)。
+- **真实 Tomcat 启动与端口生命周期**：PID `29768` 仅监听 `127.0.0.1:18080`（`OwningProcess=29768`，无通配监听）；测试完成后经 `Stop-Process -Id 29768` 精确停止，复核 `ProcessExists=False` 且 `PostStopListenCount=0`。证据见 [startup_and_port_lifecycle_sanitized.log](../../experiments/evidence/p02a-a01-run-fix/startup_and_port_lifecycle_sanitized.log)。
+- **真实 Tomcat HTTP 回归（`HTTP-01～HTTP-07`，全部 PASS）**：
+  - `HTTP-01`：`GET /api/lab/v1/health` -> `200`（`success=true`、`scope=bootstrap`、`traceId=4d8c6154-2591-44a9-a361-32a3e9fa13ab`）。
+  - `HTTP-02`：`POST /api/lab/v1/health` -> **`405`**（不再返回 `400`），`error.code="VALIDATION_ERROR"`、`error.message="Method not allowed"`、`error.details={}`、`traceId=47337958-578c-4f02-8a43-53c6815d8f2f`，无异常类名/堆栈/本机路径泄露。
+  - `HTTP-03`：`GET /api/lab/v1/non-existent-route` 与 `GET /api/v1/health` -> `404`（`NOT_FOUND_OR_NOT_VISIBLE`）。
+  - `HTTP-04`：`GET /error` -> `404`（`NOT_FOUND_OR_NOT_VISIBLE`）。
+  - `HTTP-05`：`GET /api/lab/v1/health`（携带 `X-Trace-Id: client-forged-trace-id-001`）-> `200`，服务端拒绝伪造值并生成新 UUID `21bcc253-1aff-4a9e-97c0-fc3874daca8a`。
+  - `HTTP-06`：连续 3 次 `GET /api/lab/v1/health` -> `200` × 3，3 个 `traceId` 互不相同。
+  - `HTTP-07`：`PUT /api/lab/v1/health` 与 `DELETE /api/lab/v1/health` -> 均返回 `405`（`VALIDATION_ERROR`、`Method not allowed`），安全信封与 `traceId` 一致。
+  - 完整脱敏 JSON 见 [http_regression_results_sanitized.json](../../experiments/evidence/p02a-a01-run-fix/http_regression_results_sanitized.json)。
+- **负向启动回归（`NEG-01～NEG-07`，7/7 PASS）**：全部 `ExitCode=1`、`TomcatStarted=False`，证据见 [negative_startup_results_sanitized.log](../../experiments/evidence/p02a-a01-run-fix/negative_startup_results_sanitized.log)。
+
+`P02a / A-01-RUN — FIX COMPLETED — WAITING FOR CHATGPT INDEPENDENT REVIEW`

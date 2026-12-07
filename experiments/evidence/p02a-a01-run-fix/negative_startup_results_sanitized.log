@@ -1,0 +1,8 @@
+=== NEGATIVE STARTUP REGRESSION (NEG-01..NEG-07) ===
+NEG-01 | Missing lab profile | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: the only active profile must be lab
+NEG-02 | Missing lab.runtime.identity | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: lab.runtime.identity
+NEG-03 | Unsupported lab.runtime.identity | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: lab.runtime.identity
+NEG-04 | Non-loopback server.address=0.0.0.0 | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: server.address
+NEG-05 | Missing server.port | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: server.port must be an explicit TCP port from 1 to 65535
+NEG-06 | Invalid server.port=0 | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: server.port must be an explicit TCP port from 1 to 65535
+NEG-07 | Forbidden datasource URL | ExitCode=1 | TomcatStarted=False | Pass=True | Reason=java.lang.IllegalStateException: Lab configuration rejected: data source settings are outside the A-01 scope
