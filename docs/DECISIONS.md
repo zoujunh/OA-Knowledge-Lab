@@ -231,7 +231,7 @@
 - **批准日期**：2026-12-07
 - **原始负责人决定**：`你来修复这最后的问题，修完然后把此版本作为正式版本，提交GitHub`。
 - **适用范围**：仅限 OA Knowledge Lab 仓库 P01-04 / WP-07《P02 实施任务分解与依赖顺序》最后一项 QueryRun 生命周期冲突的修订及 V0.3-R2 文档验收。
-- **接受对象**：`docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md`，Blob `1e74043f08d6e2164d903ab07e422031c5988083`；正式规格提交 Commit `c54b29e7aed4cc17d9f84ed23ec331980b6482fa`，分支 `docs/p01-04-implementation-spec`。
+- **接受对象**：`docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md`，Blob `d54794c97ce5a046177bc6f4935b43ba41e987b1`；正式规格提交 Commit `8d87db002cb7675b9124fe8be5081984c984de9a`，分支 `docs/p01-04-implementation-spec`。
 - **配套记录**：`docs/reviews/WP-07_V0.3-R2_REVISION_REPORT.md`；`docs/reviews/WP-07_CHATGPT_POST_REVISION_REVIEW_V0.3-R2.md`。V0.3、V0.3-R1、Codex 自检及既有审查历史均保留，不覆盖。
 - **修订内容**：API-08/API-17 每个 IdempotencyAttempt 使用 `query_run_id=attempt_id` 建立现有字段的一对一稳定身份映射；预检成功后、检索/索引/模型 IO 前在短权威事务持久化 QueryRun；最终事务更新同一 QueryRun，并与 Candidate/EvidenceUse、唯一 Outcome、Attempt/Record 成功终态及 result_ref 原子提交。失败、retryable_failure、新 Attempt、崩溃恢复和未知提交均补齐闭环。未修改 WP-02、WP-03、P01-02 冻结契约，不增加表/字段/FK/API 请求字段。
 - **复核说明**：ChatGPT 完成跨 WP-02/WP-03 静态一致性核验，结论 PASS—Static Consistency。修订与核验由同一 ChatGPT 主体完成，不冒充第三方独立复审。
