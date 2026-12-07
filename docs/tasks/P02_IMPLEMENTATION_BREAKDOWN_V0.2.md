@@ -105,7 +105,7 @@ G0-01～G0-04 是 P02 总体进入门槛；G0-05～G0-12 按具体任务逐项�
 
 | 权威写入口/变化 | 唯一事务所有者 | 同事务必须提交 | 依赖任务/启用门槛 |
 |---|---|---|---|
-| Policy/ACL/PrincipalMapping 变更或撤销 | A-03 | Guard、旧/新域、完整正反依赖、相关 SourceManifest/TopicGeneration/Availability、审计与 Outbox | A-02、A-03 全部子项；WP-04 对应映射批准；未完整枚举则拒绝 |
+| Policy/ACL/PrincipalMapping 变更或撤销 | A-03.2 | Guard、旧/新域、完整正反依赖、相关 SourceManifest/TopicGeneration/Availability、审计与 Outbox | A-02、A-03.1、B-01；WP-04 对应映射批准；未完整枚举则拒绝 |
 | Raw DocumentVersion/Review/Publish/Withdraw/Relation 写入 | A-05 | Raw 事件、版本/审核指针、Release membership（适用时）、SourceMappingManifest、全部受影响 TopicGeneration/双指针/Availability、审计与 Outbox | A-02～A-04、B-01 权威闭包、O01/D-RELEASE 适用决策；未完成前写 API 保持关闭 |
 | SourceTopicMapping / TopicMappingManifest 变化 | B-01 | 不可变成员历史、MappingManifest 根/hash/version、完整旧/新主题闭包、TopicGeneration/Availability、审计与 Outbox | A-02～A-04、A-05.1 Raw 根/版本只读对象；O09 未批准时对应重绑/退休后重加关闭 |
 | ClaimInventory / Attestation / AmendmentScope / ScopeReview 写入 | B-02 | 两侧 Claim/Scope 权威根、历史事件、双侧投影、全部关联 TopicGeneration/Availability、审计与 Outbox | A-02～A-04、B-01；O01/F-06 未裁定时相关状态投影关闭 |
@@ -117,11 +117,17 @@ G0-01～G0-04 是 P02 总体进入门槛；G0-05～G0-12 按具体任务逐项�
 
 ### 4.3 Raw 与 Wiki 分阶段启用边界
 
+A-03 与 A-05 均采用先基础、后写路径的内部验收分项，避免依赖闭环：
+
+- **A-03.1 Principal/Guard/Capability 基础**：完成 Principal 解析、Guard 锁序、授权计算和只读策略读取；不开放 Policy/ACL/PrincipalMapping 变更 API。
+- **B-01** 依赖 A-03.1，交付 Topic/Source Mapping 完整权威闭包。
+- **A-03.2 Policy/ACL/PrincipalMapping 写路径**：依赖 B-01，在完整主题闭包可枚举后，才开放获批策略/映射变更；撤销与所有相关 TopicGeneration/Availability 同事务提交。
+
 A-05 拆为同一任务内的三个验收分项：
 
 - **A-05.1 Raw 根/内容存储与只读准备**：完成 Raw schema、内容双字节/hash、不可变版本和只读读取/验证能力；不启用任何会改变可服务来源的写 API。
 - **B-01 Topic/Source Mapping 权威闭包**：建立来源/主题映射权威根、历史成员、完整旧/新主题枚举和同步失效能力。
-- **A-05.2 Raw 权威写 API**：只有 B-01 完整闭包已验证、A-03 撤销闭包可用、共享事务控制面就绪、Release/O01 等适用待决已关闭后，才允许启用 API-01/02/03/15/16 的获批分支。Raw 写与相关 TopicGeneration 失效必须同事务完成。
+- **A-05.2 Raw 权威写 API**：只有 B-01 完整闭包已验证、A-03.2 撤销闭包可用、共享事务控制面就绪、Release/O01 等适用待决已关闭后，才允许启用 API-01/02/03/15/16 的获批分支。Raw 写与相关 TopicGeneration 失效必须同事务完成。
 
 Raw BM25 可以先对负责人批准的只读、固定开发集 fixture 做可重建检索切片；该切片不开放 Raw 生命周期写入口、不伪造 Release 成员、不宣称 API-01/02 可用。任何 fixture 装载方式仍须单独环境/数据库授权。
 
@@ -322,7 +328,7 @@ API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据�
 | A-00 | 实施准入/基线核验；负责人批准，ChatGPT 核对 | 授权清单、仓库/分支/Blob、回滚/停止记录 | P02-G0；不满足即停止 |
 | A-01 | Lab 后端骨架；Codex | Spring Boot 工程、配置隔离、统一响应、健康探针、构建证据 | A-00；工具链/启动授权 |
 | A-02 | 迁移与共享持久化底座；Codex | A-02.1 63 表迁移/FK 闭包；A-02.2 幂等/Attempt/Audit/Outbox/event_key/去重；连接身份与真实事务证据 | A-00/A-01；G0-06；A-02 未通过前禁止所有业务写入口 |
-| A-03 | Principal/Capability/Policy/PrincipalMapping；Codex | Principal 解析、Guard、策略/映射读写、撤销完整正反依赖及同事务全主题同步失效 | A-02；WP-04 角色待决；映射不完整则相关路径关闭 |
+| A-03 | Principal/Capability/Policy/PrincipalMapping；Codex | A-03.1 Principal/Guard/Capability 只读基础；A-03.2 Policy/ACL/PrincipalMapping 写路径、完整正反依赖及同事务全主题同步失效 | A-02；A-03.2 依赖 B-01；WP-04 角色待决；映射不完整则相关路径关闭 |
 | A-04 | JCS/Hash/内容身份；Codex | StrictJsonPrevalidator、JCS、SHA-256、字节级 Golden Vector 集成 | A-01；持久化依赖 A-02；库/版本待批时写路径关闭 |
 | A-05 | Raw 存储与生命周期；Codex | A-05.1 Raw 根/内容双字节/Hash/只读准备；A-05.2 Raw 写 API、Release/Review/Relation 与完整来源/主题同步失效 | A-02/A-03/A-04；A-05.2 还依赖 B-01 完整闭包及 O01/D-RELEASE 等待决；未满足时只允许只读路径 |
 | A-06 | Chunk 规范化/分块；Codex | Chunker Profile、章节/坐标映射、确定性摘要；与 ModelArtifact 解耦 | A-04/A-05.1；参数须批准；R08 384/0 仅候选 |
@@ -339,8 +345,8 @@ API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据�
 | ID | 任务及唯一责任 | 交付/范围 | 关键依赖与关闭条件 |
 |---|---|---|---|
 | B-00 | P02a 输出与 Wiki 入口核验；ChatGPT 组织、Codex 提证据 | 前置审查、缺陷和允许启用 API 清单 | A-00～A-12 适用项已独立审查；A-05.2 写入门禁通过 |
-| B-01 | Source/Topic Mapping 权威投影；Codex | Manifest 根/hash/version、成员历史、旧/新闭包枚举、同事务 TopicGeneration/Availability 同步失效 | A-02～A-05.1；B-01 必须在 A-05.2 写 API、B-02 和 B-07 前完成；O09 未决分支关闭 |
-| B-02 | Claim/Attestation/Scope/Review；Codex | Inventory/Attestation、Scope 双投影、历史事件、同事务所有关联 Topic 同步失效 | A-02～A-04/B-01；O01/F-06/角色待决分支关闭 |
+| B-01 | Source/Topic Mapping 权威投影；Codex | Manifest 根/hash/version、成员历史、旧/新闭包枚举、同事务 TopicGeneration/Availability 同步失效 | A-02、A-03.1、A-04、A-05.1；B-01 必须在 A-03.2、A-05.2 写 API、B-02 和 B-07 前完成；O09 未决分支关闭 |
+| B-02 | Claim/Attestation/Scope/Review；Codex | Inventory/Attestation、Scope 双投影、历史事件、同事务所有关联 Topic 同步失效 | A-02、A-03.2、A-04、B-01；O01/F-06/角色待决分支关闭 |
 | B-03 | API-04 Build/Snapshot；Codex | WikiBuild、Snapshot 根、Entry 规范化物化、Ref 派生索引；双向差集校验 | A-02～A-04、A-11.1、B-01/B-02；完整闭包 |
 | B-04 | Wiki 内容/候选索引；Codex | 候选 artifact、hash、SearchIndexGeneration；非生成路径优先 | B-03/A-06～A-09；模型/索引参数批准；未 ready 不进入 Validate |
 | B-05 | API-05 Validate；Codex | 不可变 ValidationEvent、校验摘要/当前指针 | B-03/B-04；幂等与 FK 约束 |
@@ -381,7 +387,9 @@ flowchart TD
   A03 --> B01
   A04 --> B01
   A02 --> A02b["A-02.2 幂等 / Attempt / Audit / Outbox"]
-  A02b --> A05b["A-05.2 Raw 写 API + 同步失效"]
+  B01 --> A032["A-03.2 Policy/Principal 写路径 + 同步失效"]
+  A02b --> A032
+  A032 --> A05b["A-05.2 Raw 写 API + 同步失效"]
   A03 --> A05b
   B01 --> A05b
   A05a --> A06["A-06 Chunker"]
