@@ -5,7 +5,7 @@
 - **当前阶段**：**P01-04｜MVP 实施规格编制（负责人已批准启动，进行中）**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
-- **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`；未合并 main。
+- **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。\n- **PR #4 集成记录**：WP-05 V0.2 R3 已由负责人验收并合入本任务分支，merge commit `dc6627599af8ccc4ca981c78d2f384a1fe247400`；PR head `c590467f0f7d22d2a1bdb1d2d229b60c9954b0c9`；未合并 main。
 - **授权依据**：决策 `L-011`；任务书 `docs/tasks/P01-04_IMPLEMENTATION_SPEC.md`。
 
 ## P00 阶段里程碑状态
@@ -51,7 +51,7 @@
 | [P01-01](tasks/P01-01_ENV_CHECK.md) | Antigravity | 任务已准备，负责人触发后执行只读环境核验 |
 | [P01-02](tasks/P01-02_MVP_CONTRACT.md) | ChatGPT（技术契约审查与监督） | V0.2.7 已由负责人批准冻结；固定 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605`；W/RACE 测试未执行 |
 | P01-03 | Muse、Codex、ChatGPT | **V0.3-R2 已由负责人验收通过并关闭（2026-12-06）**；接受提交 `8120745c11c132034f3c2075398b558f92d0aac0` |
-| P01-04 | ChatGPT、Codex、Antigravity、负责人 | **已批准启动 WP-01～WP-09 规格编制；WP-02 已验收；WP-03 V0.3 已由负责人确认采用并结束；WP-04 V0.2-R1 候选规格已通过 ChatGPT 第二轮独立复审（PASS WITH CONDITIONS），并由负责人验收通过、关闭（2026-12-07）；WP-05 已启动，V0.1 候选规格初稿已提交（2026-12-07），待独立审查与负责人裁定**；具体角色/权限候选仍待逐项裁定；分支 `docs/p01-04-implementation-spec`；不授权 P02 |
+| P01-04 | ChatGPT、Codex、Antigravity、负责人 | **已批准启动 WP-01～WP-09 规格编制；WP-02 V0.2 R1 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已由负责人验收并关闭（2026-12-07），PR #4 已合入 P01-04 分支**；WP-01 待 P01-04 整体审查；WP-06～WP-09 待编制；具体角色/权限候选仍待逐项裁定；分支 `docs/p01-04-implementation-spec`；不授权 P02 |
 | P01-05 | ChatGPT、Codex、Antigravity、负责人 | 未开始；须待 P01-04 规格完成、独立审查和负责人验收 |
 
 
@@ -62,7 +62,7 @@
 | P01-01 环境只读核验 | 负责人验收通过（2026-12-05） | Antigravity 报告与四份原始证据已独立审查；不代表模型推理、数据库连接或构建已验证 |
 | P01-02 MVP 技术契约 | **V0.2.7 已由负责人批准冻结（2026-12-06）** | 固定 HEAD `0bc14643f50d946971715ecdc9349a59d7d65605`；第九轮 03 审查 B｜PASS WITH CONDITIONS；W01–W12、RACE-01～17 未执行；RACE-15-D 为非阻断待补充测试项。冻结决议见 `docs/acceptance/P01_02_V0.2.7_FREEZE_APPROVAL.md` |
 | P01-03 V0.3-R2 数据集修订 | **负责人验收通过并关闭（2026-12-06）** | 接受分支 `fix/p01-03-v03-r2` @ `8120745c11c132034f3c2075398b558f92d0aac0`；两个边界问题作为负责人接受的残余风险保留，不视为已修复 |
-| P01-04 实施规格 | **规格编制进行中；WP-02 已验收；WP-03 V0.3 已采用并结束；WP-04 V0.2-R1 已验收并关闭；WP-05 已启动，V0.1 候选规格初稿待独立审查** | WP-05 尚未选定模型/JCS 库，所有候选待负责人批准；不授权模型安装/下载/运行、外部/付费 API、数据库操作或代码开发；分支 `docs/p01-04-implementation-spec` |
+| P01-04 实施规格 | **规格编制进行中；WP-02 已验收；WP-03 V0.3 已采用；WP-04 V0.2-R1 已验收并关闭；WP-05 V0.2 R3 已由负责人验收并关闭（2026-12-07）** | WP-05 规格文件 `docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`；P1-02 后端实际 Token 输入证据边界作为负责人接受的残余风险保留；Java/Node/Python 生产适配器、真实 JCS/StrictJsonPrevalidator 集成、模型推理、数据库及性能测试均 Not Run；不授权模型安装/下载/运行、外部/付费 API、数据库操作或代码开发；分支 `docs/p01-04-implementation-spec` |
 | P01-05 整体审查与开发审批 | 未开始 | 需负责人单独授权 P02 |
 
 P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a45`。P01-02 V0.2.7 技术契约已冻结；W01–W12、RACE-01～RACE-17 尚未执行，RACE-15-D 为非阻断补充项。P01-03 V0.3-R2 已由负责人验收通过。P01-04 仅授权规格编制；模型安装、付费调用、DDL/DML、代码开发、P02、正式 OA 变更均未授权。
@@ -75,7 +75,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 | WP-02 | 物理数据模型与 DDL 规格 | **V0.2 R1 已由负责人验收通过，并经 PR #2 合入 P01-04 分支** | [P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md](design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md)；merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506` |
 | WP-03 | API-01～API-21 实施矩阵 | **V0.3 已由负责人确认采用并结束（2026-12-07）** | [P01_API_IMPLEMENTATION_MATRIX_V0.3.md](contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md)；固定采用 Commit `3ff1a4fdbfdc9068a4e97ed63ea7ecb22ce2072a` |
 | WP-04 | Capability 与角色映射候选 | **V0.2-R1 候选规格已通过 ChatGPT 第二轮独立复审（PASS WITH CONDITIONS），负责人验收通过并关闭（2026-12-07）** | [V0.2-R1 候选规格](design/P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md)、[定向修订报告](reviews/WP-04_V0.2-R1_REVISION_DELIVERY_REPORT.md)、[ChatGPT 第二轮独立复审](reviews/WP-04_CHATGPT_INDEPENDENT_REVIEW_V0.2-R1.md)；接受候选规格提交 `2331db428feeeac110e561bad0d5edc97f7deec8`；具体角色/权限方案仍待逐项裁定，62 项测试均 Not Run |
-| WP-05 | 模型、Embedding 与 JCS 运行规格 | **已启动（2026-12-07）；V0.1 候选规格初稿已提交，待 ChatGPT（03）独立审查与负责人裁定** | [P01_MODEL_RUNTIME_JCS_SPEC_V0.1.md](design/P01_MODEL_RUNTIME_JCS_SPEC_V0.1.md)；模型、Ollama/JCS 库、向量格式与运行参数均未批准；未安装、未下载、未推理、未执行测试 |
+| WP-05 | 模型、Embedding 与 JCS 运行规格 | **V0.2 R3 已由负责人验收通过并关闭（2026-12-07）** | [P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md](design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md)；Blob `73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa`；来源 Commit `c590467f0f7d22d2a1bdb1d2d229b60c9954b0c9`；PR #4 merge commit `dc6627599af8ccc4ca981c78d2f384a1fe247400`；P1-02 实际后端 Token 证据边界为负责人接受的残余风险；生产适配器及真实集成/模型/数据库/性能测试均 Not Run |
 | WP-06 | Windows 环境准备与安装运行手册（仅规格） | 待编制 | — |
 | WP-07 | P02 实施任务分解草案 | 待编制 | — |
 | WP-08 | W/RACE 测试策略与验收矩阵 | 待编制 | — |
@@ -87,8 +87,8 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - 未授权：P02 业务代码开发、软件安装、系统环境变量修改、模型下载/运行、数据库连接/DDL/DML、外部/付费 API 请求、修改正式 OA 工程或数据库、修改 P01-02 冻结文件、修改 P01-03 V0.3/Gold/Manifest、合并 `main`。
 - WP-04 V0.2-R1 验收仅代表候选规格文档工作包交付被接受；D01A、D01B、D02、D03、D04、D05、D07A、D07B、D08 的具体候选方案仍待负责人逐项裁定，不得据此发放 capability。
 - WP-04 的 P04-A01～P04-A62 均为测试规格，状态全部 Not Run；本次验收不代表数据库、HTTP、并发或真实权限测试通过。
-- WP-05 当前仅有 V0.1 候选规格初稿；D-13 仅指定 Qwen3-Embedding-0.6B 为优先轻量可行性评估候选，不代表最终选型；BGE-M3 与 BGE-small-zh-v1.5 仍为对照/备选。
-- WP-05 未授权安装/下载/运行模型、调用 Ollama、外部/付费 API、数据库连接/DDL/DML、P02 代码开发或真实测试；所有模型/JCS 选择仍待独立审查和负责人批准。
-- WP-05 规格文件：`docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.1.md`；当前状态 DRAFT / NOT APPROVED，测试 Not Run。
+- WP-05 V0.2 R3 已由负责人接受为正式规格工作包交付；其中模型/JCS 运行配置仍按规格中明确的候选、待决与批准边界管理，不因文档验收而自动批准所有模型或运行参数。
+- WP-05 验收不授权安装/下载/运行模型、调用 Ollama、外部/付费 API、数据库连接/DDL/DML、P02 代码开发或真实测试。P1-02 后端实际 Token 输入证据边界已由负责人作为残余风险接受；生产适配器、真实回执和集成测试仍 Not Run。
+- WP-05 正式规格文件：`docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md`；Blob `73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa`；负责人验收记录见 `docs/DECISIONS.md` L-014。
 - 负责人验收记录见 `docs/DECISIONS.md` L-013；独立复审报告见 `docs/reviews/WP-04_CHATGPT_INDEPENDENT_REVIEW_V0.2-R1.md`。
 - P01-04 完成后须独立审查并由负责人验收，再进入 P01-05；P02 仍须单独批准。
