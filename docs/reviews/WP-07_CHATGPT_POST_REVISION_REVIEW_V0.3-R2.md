@@ -3,6 +3,8 @@
 [ChatGPT / 修订者同主体静态核验] [P01-04 / WP-07] [V0.3-R2]
 
 - **被核验对象**：`docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md`
+- **正式规格 Commit**：`8d87db002cb7675b9124fe8be5081984c984de9a`
+- **正式规格 Blob**：`d54794c97ce5a046177bc6f4935b43ba41e987b1`
 - **修订基线**：V0.3-R1，Commit `02294ee5a4a2ef5f08aff68c9ae01919a2aeff4b`
 - **核验输入**：
   - WP-03 V0.3：`docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md`，Blob `f42f5145b060c39a04414992c9c740335014b8e8`
