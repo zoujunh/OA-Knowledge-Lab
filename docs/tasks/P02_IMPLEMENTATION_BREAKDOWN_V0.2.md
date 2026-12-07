@@ -330,7 +330,7 @@ API-09 不得仅因 Raw 证据通过就宣称 Wiki 证据通过。每条证据�
 | A-02 | 迁移与共享持久化底座；Codex | A-02.1 63 表迁移/FK 闭包；A-02.2 幂等/Attempt/Audit/Outbox/event_key/去重；连接身份与真实事务证据 | A-00/A-01；G0-06；A-02 未通过前禁止所有业务写入口 |
 | A-03 | Principal/Capability/Policy/PrincipalMapping；Codex | A-03.1 Principal/Guard/Capability 只读基础；A-03.2 Policy/ACL/PrincipalMapping 写路径、完整正反依赖及同事务全主题同步失效 | A-02；A-03.2 依赖 B-01；WP-04 角色待决；映射不完整则相关路径关闭 |
 | A-04 | JCS/Hash/内容身份；Codex | StrictJsonPrevalidator、JCS、SHA-256、字节级 Golden Vector 集成 | A-01；持久化依赖 A-02；库/版本待批时写路径关闭 |
-| A-05 | Raw 存储与生命周期；Codex | A-05.1 Raw 根/内容双字节/Hash/只读准备；A-05.2 Raw 写 API、Release/Review/Relation 与完整来源/主题同步失效 | A-02/A-03/A-04；A-05.2 还依赖 B-01 完整闭包及 O01/D-RELEASE 等待决；未满足时只允许只读路径 |
+| A-05 | Raw 存储与生命周期；Codex | A-05.1 Raw 根/内容双字节/Hash/只读准备；A-05.2 Raw 写 API、Release/Review/Relation 与完整来源/主题同步失效 | A-02/A-03.2/A-04；A-05.2 还依赖 B-01 完整闭包及 O01/D-RELEASE 等待决；未满足时只允许只读路径 |
 | A-06 | Chunk 规范化/分块；Codex | Chunker Profile、章节/坐标映射、确定性摘要；与 ModelArtifact 解耦 | A-04/A-05.1；参数须批准；R08 384/0 仅候选 |
 | A-07 | Embedding Runtime；Codex | 模型适配、真实执行身份、Token 证据、模型失败语义 | A-06；WP-05 与 WP-06 模型/SEAL-FT 门禁、G0-07；未通过不得持久化可复现向量 |
 | A-08 | Dense 检索；Codex | Float32 向量、模型空间隔离、exact cosine 与重建 | A-02/A-07；模型参数批准；不引入未批 ANN |
@@ -390,7 +390,6 @@ flowchart TD
   B01 --> A032["A-03.2 Policy/Principal 写路径 + 同步失效"]
   A02b --> A032
   A032 --> A05b["A-05.2 Raw 写 API + 同步失效"]
-  A03 --> A05b
   B01 --> A05b
   A05a --> A06["A-06 Chunker"]
   A06 --> A09["A-09 BM25"]
@@ -404,6 +403,7 @@ flowchart TD
   A05b --> A10
   A10 --> A11r["A-11.1 Raw Evidence"]
   A05b --> B02["B-02 Claim/Scope + 同步失效"]
+  A032 --> B02
   B01 --> B02
   B02 --> B03["B-03 Build/Snapshot/Entry/Ref"]
   B01 --> B03
