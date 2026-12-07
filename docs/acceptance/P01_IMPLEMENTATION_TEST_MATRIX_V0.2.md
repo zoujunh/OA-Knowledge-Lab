@@ -2,7 +2,7 @@
 
 - **任务编号**：P01-04 / WP-08
 - **版本**：V0.2
-- **状态**：Candidate；Codex 已完成文档自检，待 ChatGPT（03）独立审查及负责人验收
+- **状态**：正式版本（负责人验收通过，2026-12-07）；仅代表 WP-08 规格工作包验收，不代表任何运行测试已执行或通过
 - **编制日期**：2026-12-07
 - **仓库**：`zoujunh/OA-Knowledge-Lab`（独立私有实验仓库）
 - **分支**：`docs/p01-04-implementation-spec`
@@ -479,9 +479,11 @@ Barriers：`W_PRINCIPAL_GUARD_SHARED_ACQUIRED`、`U_BEFORE_PRINCIPAL_GUARD_EXCLU
 
 #### RACE-11｜旧 Attempt 失败审计与租约接管竞争（P2-10）
 
-**执行约定。** 本用例的并发参与者依出现顺序对应 T1/T2（多方另开连接），O 见证该步骤要求的真实等待，V 在独立连接按权威主键回读提交与回滚。分别运行 R 先、F 先、旧事务先三组；以受控栅栏标记锁请求前和拿锁后；C 必须有 Record 实际等待。未给出专名的步骤以当前子场景和步骤编号设置到达、释放两个栅栏；这些是测试桩标签。未规定 HTTP/业务码的路径按 §5 的上游条款判定；不发 HTTP 的控制事务记录返回类别。断言集合全部满足才可 Pass。执行状态 **Not Run**。
+**执行约定。** 本用例由三组相互独立的 fixture 组成，分别运行 RACE-11-A、RACE-11-B、RACE-11-C；禁止将三个交错套用同一初始状态。并发参与者按各子场景定义，O 见证真实锁等待，V 在独立连接按权威主键回读提交与回滚。A/B 组使用“旧业务事务已结束并释放 Record 锁”的初始状态；C 组使用“旧业务事务仍在执行并持有 Record 行锁”的初始状态。所有锁等待必须由真实数据库/Guard observer 确认，不得用 sleep 推断。未规定 HTTP/业务码的路径按 §5 上游条款判定；不发 HTTP 的控制事务记录返回类别。断言集合全部满足才可 Pass。执行状态 **Not Run**。
 
-初始：IdempotencyRecord 指向 Attempt-A，status=processing；业务事务 A 已回滚并释放 Record 行锁；失败控制事务 F 尚未完成；租约已到期。恢复事务 R 尝试接管。
+**A/B 组初始状态：** IdempotencyRecord 指向 Attempt-A，status=processing；旧业务事务 A 已回滚、已真实结束且已释放 Record 行锁；失败控制事务 F 尚未完成；租约已到期。恢复事务 R 尝试接管。
+
+**C 组初始状态：** IdempotencyRecord 指向 Attempt-A，status=processing；旧业务事务 A 仍在执行并持有 Record 行锁；租约已到期，恢复事务 R 尝试接管。该 fixture 不得预先回滚或释放 A 的 Record 锁。
 
 **RACE-11-A｜R 先取得 Record 锁**
 1. R 按 Record→Attempt 锁序取得锁，确认 A 仍 processing、租约到期、旧业务事务已真实结束、replay_safe=true 且预算可用；负例见 RACE-15。
@@ -1219,8 +1221,8 @@ H2/mock 只能用于早期快速反馈，不能作为 MySQL DDL、FK、锁、隔
 - [x] 明确单元、集成、API/HTTP、权限、JCS、真实 MySQL、并发、事务、故障注入、模型、性能和安全测试层级。
 - [x] 明确开发集/正式测试集/Gold 的隔离边界与未授权限制。
 - [x] 定义 PASS/FAIL/BLOCKED/NOT RUN/N/A 及原始证据要求。
-- [ ] ChatGPT（03）独立审查本文件固定 SHA。
-- [ ] 负责人验收 WP-08 正式版本。
+- [x] ChatGPT（03）独立审查并完成定向修订复核；固定审查对象及结论见 `docs/reviews/WP-08_CHATGPT_INDEPENDENT_REVIEW_V0.2.md`。
+- [x] 负责人于 2026-12-07 明确验收 WP-08 V0.2 正式版本。
 - [x] 本次文档修订边界内无 P02、数据库、模型、Gold 或正式 OA 操作。
 
-**当前状态：WP-08 V0.2 CANDIDATE — CODEX SELF-REVIEW COMPLETED — WAITING FOR INDEPENDENT REVIEW AND OWNER ACCEPTANCE。** 本文件完成只表示测试策略和验收矩阵编制，不表示 W01–W12、RACE-01～17 或 RACE-15-D 已执行或通过。P02、真实数据库、模型、Gold 和正式 OA 均未获本文件授权。
+**当前状态：WP-08 V0.2 FORMALLY ACCEPTED — OWNER ACCEPTANCE RECORDED 2026-12-07。** 本文件完成只表示测试策略和验收矩阵编制，不表示 W01–W12、RACE-01～17 或 RACE-15-D 已执行或通过。P02、真实数据库、模型、Gold 和正式 OA 均未获本文件授权。
