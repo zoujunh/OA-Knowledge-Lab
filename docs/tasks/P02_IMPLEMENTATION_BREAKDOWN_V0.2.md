@@ -113,7 +113,7 @@ G0-01～G0-04 是 P02 总体进入门槛；G0-05～G0-12 按具体任务逐项�
 | Wiki Publish | B-07 | 来源屏障下复核全部输入、来源/权限/Scope/审核/索引与 E/N/B CAS；同事务写 Contribution、TopicGeneration 双指针、PublicationEvent、Audit/Outbox | A-02～A-05、B-01/B-02、B-03～B-06、全部发布待决关闭 |
 | 派生索引清理/重建 | B-08/B-09 | 只更新派生任务/索引状态；不得替代或补做权威事务 | 必须消费已提交权威代次；失败保持 unavailable |
 
-**重要：B-08 不再拥有同步权威失效的首要责任。** 同步失效由产生权威变化的事务所有者 A-03/A-05/B-01/B-02 完成；B-07 负责发布时的权威 CAS/双指针切换。B-08 仅负责提交后的异步派生清理、重试和一致性巡检；B-09 负责受控重建/恢复。若某写路径尚未具备完整同步失效能力，该写路径不得启用，不能依赖未来 B-08 补救。
+**重要：B-08 不再拥有同步权威失效的首要责任。** 同步失效由产生权威变化的事务所有者 A-03.2/A-05.2/B-01/B-02 完成；B-07 负责发布时的权威 CAS/双指针切换。B-08 仅负责提交后的异步派生清理、重试和一致性巡检；B-09 负责受控重建/恢复。若某写路径尚未具备完整同步失效能力，该写路径不得启用，不能依赖未来 B-08 补救。
 
 ### 4.3 Raw 与 Wiki 分阶段启用边界
 
@@ -136,7 +136,7 @@ Raw BM25 可以先对负责人批准的只读、固定开发集 fixture 做可�
 B-07 不得早于以下所有能力：
 
 1. A-02 的完整迁移、共享写控制面和真实事务验证；
-2. A-03 Policy/ACL/PrincipalMapping 撤销与全主题同步失效；
+2. A-03.2 Policy/ACL/PrincipalMapping 撤销与全主题同步失效；
 3. A-05 Raw 生命周期写入与来源失效闭包；
 4. B-01 TopicMapping/SourceMapping 权威变更与全主题同步失效；
 5. B-02 Claim/Scope 双侧写入与全主题同步失效；
@@ -378,7 +378,7 @@ flowchart TD
   G0["P02-G0 + 专项授权"] --> A01["A-01 工程骨架"]
   A01 --> A02["A-02.1 63 表迁移闭包"]
   A01 --> A04["A-04 JCS / Hash"]
-  A02 --> A03["A-03 Policy / Principal / 撤销屏障"]
+  A02 --> A03["A-03.1 Principal / Guard / Capability 基础"]
   A02 --> A05a["A-05.1 Raw 根与只读内容"]
   A04 --> A05a
   A03 --> A05a
@@ -413,7 +413,7 @@ flowchart TD
   B04 --> B05["B-05 Validate"]
   B05 --> B06["B-06 Review"]
   B06 --> B07["B-07 Publish + CAS"]
-  A03 --> B07
+  A032 --> B07
   A05b --> B07
   B01 --> B07
   B02 --> B07
@@ -432,7 +432,7 @@ flowchart TD
 说明：
 - 图中 A-02.1/A-02.2、A-05.1/A-05.2、A-12.1～.3、A-11.1/.2 是原任务内验收分项，不新增任务编号。
 - A-05.1 只读准备先于 B-01；B-01 先建立 Source/Topic 完整闭包；A-05.2 才能开放会影响来源的 Raw 写 API，消除 Raw 写路径与 Mapping 闭包之间的循环。
-- A-03、A-05.2、B-01、B-02 分别拥有自己的同步权威失效事务；B-08 不再作为这些写入口的前置或替代。
+- A-03.2、A-05.2、B-01、B-02 分别拥有自己的同步权威失效事务；B-08 不再作为这些写入口的前置或替代。
 - API-08 QueryRun 由 A-10 唯一创建；A-12.1 只读解析先行，API-12/API-17 子项各自受限。
 - Raw-only UI 与 Wiki UI 使用 C-00 的两个独立契约准入；Raw UI 不要求等待 Wiki Publish。
 
@@ -441,8 +441,8 @@ flowchart TD
 | 里程碑 | 完成条件 | 之后允许考虑 | 明确禁止 |
 |---|---|---|---|
 | M0｜准入 | P02-G0 及本批次专项授权 | A-01 | 未批准环境操作 |
-| M1｜工程/迁移/共享控制面 | A-01、A-02.1、A-02.2、A-03、A-04 适用项通过独立审查和真实验证 | A-05.1、B-01 准备 | 任何业务写 API |
-| M2｜Raw 权威输入与检索准备 | A-05.1 只读根/内容、B-01 完整 Source/Topic 闭包、A-05.2 同步失效和写路径门禁满足；A-06/A-09 Raw BM25 只读切片完成；A-11.1 Raw 证据完成 | 经单独批准后开放受影响 Raw 写 API；再考虑 A-07/A-08/A-10 | 未解决 O01/Release/角色门禁时不得宣称 API-01/02/15/16 可用 |
+| M1｜工程/迁移/共享控制面 | A-01、A-02.1、A-02.2、A-03.1、A-04 适用项通过独立审查和真实验证 | A-05.1、B-01 准备 | 任何业务写 API |
+| M2｜Raw 权威输入与检索准备 | A-05.1 只读根/内容、B-01 完整 Source/Topic 闭包、A-03.2 与 A-05.2 同步失效/写路径门禁满足；A-06/A-09 Raw BM25 只读切片完成 | 经单独批准后开放受影响 Raw 写 API；再考虑 A-07/A-08/A-10 | 未解决 O01/Release/角色门禁时不得宣称 API-01/02/15/16 可用 |
 | M3｜Raw Retrieval 可复现 | A-07/A-08（若获批）/A-10/A-12.1/A-11.1 适用路径通过真实测试；QueryRun 唯一 | B-02/B-03 | API-12/17 不能因 M3 自动启用 |
 | M4｜Wiki 权威输入与候选可验证 | B-02 同步失效、B-03 Snapshot/Entry/Ref、B-04 Artifact/Index、B-05 Validate 完成 | B-06 | 不得发布 |
 | M5｜Wiki 审核发布闭环 | B-06/B-07 全部待决关闭；发布 CAS/权威屏障/全来源复核通过 | B-08/B-09、Wiki UI | 不得以异步清理代替同步失效 |
@@ -473,7 +473,7 @@ flowchart TD
 | API-04 | B-03 | B-01/B-02 权威输入、O09、全来源授权闭包、锁后 current-read、Snapshot/Entry/Ref 双向一致 | Build 创建关闭；空来源/不完整闭包按 WP-03 语义拒绝 |
 | API-05 | B-05 | B-03 根/Entry/Ref 已核验、候选 artifact/hash/index ready、共享幂等审计 | Validate 关闭；失败不写当前头 |
 | API-06 | B-06 | API-05 当前有效 ValidationEvent、批准的 reviewer capability、reviewer != creator | Review 关闭；不得接受客户端 reviewer/time/hash |
-| API-07 | B-07 | A-03/A-05/B-01/B-02 同步失效先行；B-03～06 完成；Release、E/N/B CAS、摘要语义和全来源复核全部获批 | Publish 成功路径关闭；不得使用 B-08 后补权威失效 |
+| API-07 | B-07 | A-03.2/A-05.2/B-01/B-02 同步失效先行；B-03～06 完成；Release、E/N/B CAS、摘要语义和全来源复核全部获批 | Publish 成功路径关闭；不得使用 B-08 后补权威失效 |
 | API-08 | A-10 + A-12.1 | Run/InputReference 唯一解析、API-11 Release 封存、实验配置/模型作用域、权限/来源/Generation 查询前和响应前复核；A-10 恰建一个 QueryRun | QueryRun/检索路径关闭；不得由 API-12 代建 |
 | API-09 | A-11.1/.2 | Raw 坐标/hash；Wiki Snapshot root/Entry/Ref/Contribution/Build 和全来源权限闭包；响应前复核 | 未完成来源类型的证据路径分别关闭，不以 Raw 通过推定 Wiki 通过 |
 | API-10 | A-13 | 生成能力始终关闭；只有未来单独批准生成方案和禁用/启用响应契约后才可变更 | 不调用 provider、不创建生成 Run；不擅自承诺 423/RESOURCE_NOT_READY |
