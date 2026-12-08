@@ -52,7 +52,10 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
     }
 
     private <T> T inTransaction(SqlWork<T> work) throws SQLException {
-        try (Connection connection = connections.open()) {
+        Connection connection = connections.open();
+        boolean committed = false;
+        Throwable primaryFailure = null;
+        try {
             if (!connection.getAutoCommit()) {
                 throw new SQLException("Control-plane transaction requires an idle connection");
             }
@@ -72,10 +75,28 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
             }
             try {
                 connection.commit();
+                committed = true;
             } catch (SQLException failure) {
                 throw new TransactionOutcomeUnknown(failure);
             }
             return result;
+        } catch (SQLException | RuntimeException | Error failure) {
+            primaryFailure = failure;
+            throw failure;
+        } finally {
+            try {
+                connection.close();
+            } catch (SQLException closeFailure) {
+                if (primaryFailure != null) {
+                    primaryFailure.addSuppressed(closeFailure);
+                } else if (committed) {
+                    // A close failure after an acknowledged commit must not look like a safe-to-retry
+                    // business failure. The caller must perform authoritative readback before retrying.
+                    throw new TransactionOutcomeUnknown(closeFailure);
+                } else {
+                    throw closeFailure;
+                }
+            }
         }
     }
 
