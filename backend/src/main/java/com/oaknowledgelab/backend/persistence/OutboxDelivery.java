@@ -96,7 +96,7 @@ public final class OutboxDelivery {
             OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(lease.payload());
             return OutboxEvent.matchesProjection(persisted, lease.key(), lease.type(),
                     lease.aggregateRef(), lease.generation())
-                    && OutboxEvent.payloadHash(persisted).equals(lease.payloadHash());
+                    && OutboxEvent.payloadHash(lease.payload()).equals(lease.payloadHash());
         } catch (IllegalArgumentException failure) {
             return false;
         }
