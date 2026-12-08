@@ -14,7 +14,24 @@ public final class OutboxDelivery {
     public record Lease(String id, String key, String type, String aggregateRef, Long generation,
                         byte[] payload, String payloadHash, long attempts, long fence, Instant expiresAt) {
         public Lease {
-            payload = payload.clone();
+            requireText(id, "Outbox row identity");
+            requireText(key, "Outbox event key");
+            requireText(type, "Outbox event type");
+            requireText(aggregateRef, "Outbox aggregate reference");
+            payload = Objects.requireNonNull(payload, "Outbox payload").clone();
+            if (payload.length == 0 || payload.length > 16_777_215) {
+                throw new IllegalArgumentException("Outbox payload is empty or exceeds MEDIUMBLOB capacity");
+            }
+            if (payloadHash == null || !payloadHash.matches("[0-9a-f]{64}")) {
+                throw new IllegalArgumentException("Invalid Outbox payload hash");
+            }
+            if (generation != null && (generation < 0 || generation > 9_007_199_254_740_991L)) {
+                throw new IllegalArgumentException("Invalid Outbox aggregate generation");
+            }
+            if (attempts < 1 || fence < 1) {
+                throw new IllegalArgumentException("Invalid Outbox lease attempt or fence");
+            }
+            Objects.requireNonNull(expiresAt, "Outbox lease expiry");
         }
 
         @Override
@@ -50,6 +67,8 @@ public final class OutboxDelivery {
 
     public record Policy(Duration lease, Duration backoff, long maximumAttempts) {
         public Policy {
+            Objects.requireNonNull(lease, "Outbox lease duration");
+            Objects.requireNonNull(backoff, "Outbox retry backoff");
             if (lease.isNegative() || lease.isZero() || backoff.isNegative()
                     || maximumAttempts < 1 || maximumAttempts > 9_007_199_254_740_991L) {
                 throw new IllegalArgumentException("Invalid approved delivery policy");
@@ -70,6 +89,7 @@ public final class OutboxDelivery {
     }
 
     public boolean deliver(String id) throws SQLException {
+        requireText(id, "Outbox row identity");
         Instant now = clock.instant();
         Lease lease = store.claim(id, now, now.plus(policy.lease()), policy.maximumAttempts());
         if (lease == null || !clock.instant().isBefore(lease.expiresAt())) {
@@ -89,6 +109,12 @@ public final class OutboxDelivery {
                     ? store.finish(lease, completed, DeliveryState.DEAD_LETTER, null, "DELIVERY_BUDGET")
                     : store.finish(lease, completed, DeliveryState.PENDING, completed.plus(policy.backoff()), "RETRY");
         };
+    }
+
+    private static void requireText(String value, String label) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Missing " + label);
+        }
     }
 
     private static boolean verify(Lease lease) {
