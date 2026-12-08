@@ -14,10 +14,10 @@ public final class OutboxDelivery {
     public record Lease(String id, String key, String type, String aggregateRef, Long generation,
                         byte[] payload, String payloadHash, long attempts, long fence, Instant expiresAt) {
         public Lease {
-            requireText(id, "Outbox row identity");
-            requireText(key, "Outbox event key");
-            requireText(type, "Outbox event type");
-            requireText(aggregateRef, "Outbox aggregate reference");
+            requireColumnText(id, 128, "Outbox row identity");
+            requireColumnText(key, 128, "Outbox event key");
+            requireAsciiColumnText(type, 64, "Outbox event type");
+            requireColumnText(aggregateRef, 128, "Outbox aggregate reference");
             payload = Objects.requireNonNull(payload, "Outbox payload").clone();
             if (payload.length == 0 || payload.length > 16_777_215) {
                 throw new IllegalArgumentException("Outbox payload is empty or exceeds MEDIUMBLOB capacity");
@@ -28,7 +28,8 @@ public final class OutboxDelivery {
             if (generation != null && (generation < 0 || generation > 9_007_199_254_740_991L)) {
                 throw new IllegalArgumentException("Invalid Outbox aggregate generation");
             }
-            if (attempts < 1 || fence < 1) {
+            if (attempts < 1 || attempts > 9_007_199_254_740_991L
+                    || fence < 1 || fence > 9_007_199_254_740_991L) {
                 throw new IllegalArgumentException("Invalid Outbox lease attempt or fence");
             }
             Objects.requireNonNull(expiresAt, "Outbox lease expiry");
@@ -89,9 +90,10 @@ public final class OutboxDelivery {
     }
 
     public boolean deliver(String id) throws SQLException {
-        requireText(id, "Outbox row identity");
+        requireColumnText(id, 128, "Outbox row identity");
         Instant now = clock.instant();
-        Lease lease = store.claim(id, now, now.plus(policy.lease()), policy.maximumAttempts());
+        Lease lease = store.claim(id, now, plus(now, policy.lease(), "Outbox lease"),
+                policy.maximumAttempts());
         if (lease == null || !clock.instant().isBefore(lease.expiresAt())) {
             return false;
         }
@@ -107,8 +109,31 @@ public final class OutboxDelivery {
             case STALE -> store.finish(lease, completed, DeliveryState.DELIVERED, null, "STALE_GENERATION");
             case RETRY -> lease.attempts() >= policy.maximumAttempts()
                     ? store.finish(lease, completed, DeliveryState.DEAD_LETTER, null, "DELIVERY_BUDGET")
-                    : store.finish(lease, completed, DeliveryState.PENDING, completed.plus(policy.backoff()), "RETRY");
+                    : store.finish(lease, completed, DeliveryState.PENDING,
+                            plus(completed, policy.backoff(), "Outbox retry backoff"), "RETRY");
         };
+    }
+
+    private static Instant plus(Instant base, Duration duration, String label) {
+        try {
+            return base.plus(duration);
+        } catch (java.time.DateTimeException | ArithmeticException failure) {
+            throw new IllegalArgumentException(label + " exceeds the supported instant range", failure);
+        }
+    }
+
+    private static void requireColumnText(String value, int maximumCharacters, String label) {
+        requireText(value, label);
+        if (value.codePointCount(0, value.length()) > maximumCharacters) {
+            throw new IllegalArgumentException(label + " exceeds its physical VARCHAR character limit");
+        }
+    }
+
+    private static void requireAsciiColumnText(String value, int maximumCharacters, String label) {
+        requireColumnText(value, maximumCharacters, label);
+        if (!value.chars().allMatch(character -> character >= 0x20 && character <= 0x7e)) {
+            throw new IllegalArgumentException(label + " must contain printable ASCII characters");
+        }
     }
 
     private static void requireText(String value, String label) {
