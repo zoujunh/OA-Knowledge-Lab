@@ -26,7 +26,11 @@ public final class OutboxDelivery {
 
         /** Immutable identity persisted inside the versioned payload envelope. */
         public String immutableEventRef() {
-            return OutboxEvent.decodePayload(payload).identity().immutableEventRef();
+            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(payload);
+            if (!OutboxEvent.matchesProjection(persisted, key, type, aggregateRef, generation)) {
+                throw new IllegalStateException("Outbox payload identity does not match its persisted projection");
+            }
+            return persisted.identity().immutableEventRef();
         }
     }
 
