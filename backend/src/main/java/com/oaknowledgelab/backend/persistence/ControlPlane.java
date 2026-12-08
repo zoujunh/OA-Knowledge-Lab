@@ -36,6 +36,7 @@ public final class ControlPlane {
     /** The caller supplies approved parameters; the module does not select production values. */
     public record Policy(Duration lease, long maximumAttempts, boolean retryAllowed, boolean replaySafe) {
         public Policy {
+            Objects.requireNonNull(lease, "Control-plane lease duration");
             if (lease.isZero() || lease.isNegative() || maximumAttempts < 1
                     || maximumAttempts > 9_007_199_254_740_991L
                     || (!retryAllowed && replaySafe && maximumAttempts != 1)) {
@@ -126,7 +127,7 @@ public final class ControlPlane {
                 throw new SQLException("Conflicting insert did not identify the requested scope");
             }
             row = new RecordRow(request.scope(), ids.next(), request.hash(), State.PROCESSING,
-                    null, 0, now.plus(policy.lease()), null, null);
+                    null, 0, plus(now, policy.lease()), null, null);
             tx.insertRecord(row, now);
             return next(tx, request, row, policy, now);
         }
@@ -265,6 +266,14 @@ public final class ControlPlane {
         });
     }
 
+    private static Instant plus(Instant base, Duration duration) {
+        try {
+            return base.plus(duration);
+        } catch (java.time.DateTimeException | ArithmeticException failure) {
+            throw new IllegalArgumentException("Control-plane lease exceeds the supported instant range", failure);
+        }
+    }
+
     private static boolean eligibleToRetry(RecordRow row, Policy policy) {
         return policy.retryAllowed() && row.count() < policy.maximumAttempts();
     }
@@ -286,7 +295,7 @@ public final class ControlPlane {
         var attempt = new AttemptRow(ids.next(), row.id(), State.PROCESSING, policy.replaySafe());
         tx.insertAttempt(attempt, now);
         tx.replaceRecord(new RecordRow(row.scope(), row.id(), row.hash(), State.PROCESSING, attempt.id(),
-                Math.addExact(row.count(), 1), now.plus(policy.lease()), null, null), now);
+                Math.addExact(row.count(), 1), plus(now, policy.lease()), null, null), now);
         return new Reply(Result.EXECUTE, new Claim(request, row.id(), attempt.id()), null);
     }
 
