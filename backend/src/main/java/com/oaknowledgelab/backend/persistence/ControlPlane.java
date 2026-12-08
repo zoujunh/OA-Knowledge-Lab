@@ -145,6 +145,43 @@ public final class ControlPlane {
 
     public Reply recover(Request request, RecoveryEvidence evidence, AuditContext audit) throws SQLException {
         Policy policy = approval.policyFor(request);
+        Objects.requireNonNull(evidence);
+
+        // First acquire and release Record -> Attempt. This waits for any prior business transaction
+        // holding Record to finish, but deliberately releases the lock before asking the evidence source.
+        // A JDBC-backed evidence source must never open a second connection while this transaction holds Record.
+        Reply observedOwner = store.transaction(tx -> {
+            RecordRow row = tx.lockRecord(request.scope());
+            if (row == null) {
+                return reply(Result.NO_OP, null);
+            }
+            if (!row.hash().equals(request.hash())) {
+                return reply(Result.CONFLICT, "IDEMPOTENCY_CONFLICT");
+            }
+            AttemptRow attempt = current(tx, row);
+            if (row.state() == State.SUCCEEDED || row.state() == State.TERMINAL_FAILURE) {
+                return replay(tx, request, row);
+            }
+            if (row.state() == State.RETRYABLE_FAILURE) {
+                return blockedRetry(tx, request, row);
+            }
+            if (row.state() != State.PROCESSING) {
+                return reply(Result.NO_OP, null);
+            }
+            if (clock.instant().isBefore(row.lease())) {
+                return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
+            }
+            return new Reply(Result.EXECUTE, new Claim(request, row.id(), attempt.id()), null);
+        });
+        if (observedOwner.result() != Result.EXECUTE) {
+            return observedOwner;
+        }
+
+        Claim prior = observedOwner.claim();
+        PriorTransaction priorState = evidence.observe(prior);
+
+        // Reacquire and revalidate ownership after the evidence read. The old Attempt may have been
+        // completed or superseded while the lock was released; stale evidence must never transfer ownership.
         return store.transaction(tx -> {
             RecordRow row = tx.lockRecord(request.scope());
             if (row == null) {
@@ -160,26 +197,28 @@ public final class ControlPlane {
             if (row.state() == State.RETRYABLE_FAILURE) {
                 return blockedRetry(tx, request, row);
             }
-            Claim prior = new Claim(request, row.id(), attempt.id());
+            if (row.state() != State.PROCESSING || !prior.attemptId().equals(attempt.id())) {
+                return reply(Result.NO_OP, null);
+            }
             Instant now = clock.instant();
-            if (now.isBefore(row.lease()) || evidence.observe(prior) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            if (now.isBefore(row.lease()) || priorState != PriorTransaction.ENDED_WITHOUT_COMMIT) {
                 return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
             }
             if (!attempt.replaySafe()) {
-                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE,
+                        "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
                 return reply(Result.TERMINAL, "RECOVERY_NOT_REPLAY_SAFE");
             }
             if (row.count() >= policy.maximumAttempts()) {
-                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RETRY_BUDGET_EXHAUSTED", audit, now), null);
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE,
+                        "RETRY_BUDGET_EXHAUSTED", audit, now), null);
                 return reply(Result.TERMINAL, "RETRY_BUDGET_EXHAUSTED");
             }
             if (!policy.retryAllowed()) {
-                // WP-03 §2.5 does not define a terminal outcome code for retryAllowed=false when
-                // replaySafe=true and attempt_count < maximumAttempts. Fail closed: do not create a new
-                // Attempt, do not fabricate RETRY_BUDGET_EXHAUSTED, and do not mutate Record/Attempt.
                 return reply(Result.RETRY_BLOCKED, null);
             }
-            finishAttempt(tx, attempt, outcome(prior, State.ABANDONED, approval.abandonedOutcomeCode(request), audit, now));
+            finishAttempt(tx, attempt, outcome(prior, State.ABANDONED,
+                    approval.abandonedOutcomeCode(request), audit, now));
             return next(tx, request, row, policy, now);
         });
     }
@@ -213,10 +252,12 @@ public final class ControlPlane {
         if (failedState != State.TERMINAL_FAILURE && failedState != State.RETRYABLE_FAILURE) {
             throw new IllegalArgumentException("Expected a failure state");
         }
+        Objects.requireNonNull(evidence);
+        PriorTransaction priorState = evidence.observe(claim);
         return store.transaction(tx -> {
             RecordRow row = tx.lockRecord(claim.request().scope());
             AttemptRow attempt = ownedAttempt(tx, row, claim);
-            if (attempt == null || evidence.observe(claim) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            if (attempt == null || priorState != PriorTransaction.ENDED_WITHOUT_COMMIT) {
                 return reply(Result.NO_OP, null);
             }
             finish(tx, row, attempt, outcome(claim, failedState, code, audit, clock.instant()), null);
