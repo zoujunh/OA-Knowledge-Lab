@@ -23,6 +23,11 @@ public final class OutboxDelivery {
         public byte[] payload() {
             return payload.clone();
         }
+
+        /** Immutable identity persisted inside the versioned payload envelope. */
+        public String immutableEventRef() {
+            return OutboxEvent.decodePayload(payload).identity().immutableEventRef();
+        }
     }
 
     public interface Store {
@@ -86,8 +91,16 @@ public final class OutboxDelivery {
 
     private static boolean verify(Lease lease) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(lease.payload());
-            return java.util.HexFormat.of().formatHex(digest).equals(lease.payloadHash());
+            byte[] payload = lease.payload();
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(payload);
+            if (!java.util.HexFormat.of().formatHex(digest).equals(lease.payloadHash())) {
+                return false;
+            }
+            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(payload);
+            return OutboxEvent.matchesProjection(persisted, lease.key(), lease.type(),
+                    lease.aggregateRef(), lease.generation());
+        } catch (IllegalArgumentException failure) {
+            return false;
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("SHA-256 unavailable", impossible);
         }
