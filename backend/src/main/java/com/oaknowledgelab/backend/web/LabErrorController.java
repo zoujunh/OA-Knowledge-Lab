@@ -33,15 +33,8 @@ class LabErrorController implements ErrorController {
             return switch (status) {
                 case 400 -> new Failure(HttpStatus.BAD_REQUEST,
                         new ApiResponse.ApiError("VALIDATION_ERROR", "Invalid request"));
-                case 405 -> new Failure(HttpStatus.METHOD_NOT_ALLOWED,
-                        new ApiResponse.ApiError("VALIDATION_ERROR", "Method not allowed"));
-                case 406 -> new Failure(HttpStatus.NOT_ACCEPTABLE,
-                        new ApiResponse.ApiError("VALIDATION_ERROR", "Not acceptable"));
-                case 413 -> new Failure(HttpStatus.PAYLOAD_TOO_LARGE,
-                        new ApiResponse.ApiError("VALIDATION_ERROR", "Payload too large"));
-                case 415 -> new Failure(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                        new ApiResponse.ApiError("VALIDATION_ERROR", "Unsupported media type"));
                 case 404 -> notFound();
+                // A dispatcher status alone does not establish a contract error code.
                 default -> internalError();
             };
         }

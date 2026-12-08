@@ -61,9 +61,12 @@ class LabWebTest {
 
     @ParameterizedTest
     @CsvSource({"400,400,VALIDATION_ERROR", "404,404,NOT_FOUND_OR_NOT_VISIBLE",
-            "405,405,VALIDATION_ERROR", "406,406,VALIDATION_ERROR",
-            "413,413,VALIDATION_ERROR", "415,415,VALIDATION_ERROR",
-            "500,500,INTERNAL_ERROR"})
+            "405,500,INTERNAL_ERROR", "406,500,INTERNAL_ERROR",
+            "413,500,INTERNAL_ERROR", "415,500,INTERNAL_ERROR",
+            "401,500,INTERNAL_ERROR", "403,500,INTERNAL_ERROR", "409,500,INTERNAL_ERROR",
+            "422,500,INTERNAL_ERROR", "423,500,INTERNAL_ERROR", "429,500,INTERNAL_ERROR",
+            "500,500,INTERNAL_ERROR", "502,500,INTERNAL_ERROR", "503,500,INTERNAL_ERROR",
+            "418,500,INTERNAL_ERROR", "599,500,INTERNAL_ERROR", "200,500,INTERNAL_ERROR"})
     void mapsServletErrorDispatchToSafeEnvelope(int containerStatus, int expectedStatus, String code) throws Exception {
         var result = mvc.perform(get("/error")
                         .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, containerStatus)
@@ -91,6 +94,23 @@ class LabWebTest {
                 .contains("\"traceId\":\"" + traceId + "\"")
                 .doesNotContain("synthetic-sensitive-message", "synthetic-sensitive-cause",
                         "RuntimeException", "C:\\Users", "secret.txt");
+    }
+
+    @Test
+    void malformedOrMissingContainerStatusUsesInternalErrorWithTheSameEnvelope() throws Exception {
+        for (Object containerStatus : new Object[]{null, "400"}) {
+            mvc.perform(get("/error").with(request -> {
+                        request.setDispatcherType(DispatcherType.ERROR);
+                        if (containerStatus != null) {
+                            request.setAttribute(RequestDispatcher.ERROR_STATUS_CODE, containerStatus);
+                        }
+                        return request;
+                    }))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.code").value("INTERNAL_ERROR"))
+                    .andExpect(jsonPath("$.traceId").isNotEmpty());
+        }
     }
 
     @Test
