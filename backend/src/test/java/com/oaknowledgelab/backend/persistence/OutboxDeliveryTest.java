@@ -49,6 +49,30 @@ class OutboxDeliveryTest {
     }
 
     @Test
+    void persistedEnvelopeCarriesImmutableIdentityAndRejectsProjectionMismatch() throws Exception {
+        var event = event("row-a", "immutable-ref-a");
+        var persisted = OutboxEvent.decodePayload(event.payload());
+        assertEquals(event.key(), persisted.eventKey());
+        assertEquals(event.identity(), persisted.identity());
+        assertArrayEquals(new byte[]{1, 2, 3}, persisted.metadataBytes());
+
+        var now = NOW;
+        var mismatched = new Lease(event.id(), "different-key", event.identity().type(),
+                event.identity().aggregateRef(), event.identity().generation(), event.payload(),
+                event.payloadHash(), 1, 1, NOW.plusSeconds(5));
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), now, now.plusSeconds(5), 3)).thenReturn(mismatched);
+        when(storage.finish(mismatched, now, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY"))
+                .thenReturn(true);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(pump.deliver(event.id()));
+        verify(receiver, never()).receiveOnce(any());
+        verify(storage).finish(mismatched, now, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+    }
+
+    @Test
     void expiredLeaseRecoveryRedeliversTheSameProjectionAndKeepsOtherEventsSeparate() throws Exception {
         var a = event("row-a", "ref-a");
         var b = event("row-b", "ref-b");
