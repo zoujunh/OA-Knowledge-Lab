@@ -4,7 +4,7 @@
 - 仓库：`zoujunh/OA-Knowledge-Lab`
 - PR #7 原始整改基线：`5c8caa41ece5a2f9486222825d5d866a5387cf39`
 - 独立整改分支：`fix/p02a-chatgpt-review-r1`
-- 本轮最新源码/测试提交：`057fc2dbd6aba4bc585d2086eef2d4d24615462a`
+- 本轮最新源码/测试提交：`56a341959879cf181bd7c5d5964aa341f5fb1748`
 - 状态：`SOURCE CHANGES PUSHED / STATIC REVIEW IN PROGRESS / BUILD AND RUNTIME VALIDATION NOT RUN`
 
 > 本报告只记录本轮实际回读的源码、测试和提交。所有尚未执行的构建、运行及真实环境验证均明确标为 Not Run。
@@ -23,7 +23,7 @@
 - Base64 元数据要求标准 padded canonical encoding。
 - 限制 envelope 不得超过 MEDIUMBLOB 的 16,777,215 字节上限。
 - `outbox_event_id`、`event_key`、`aggregate_ref`、`event_type` 按 DB-05 物理列长度/字符集做边界校验。
-- Lease 对 payload/hash/generation/attempt/fence/expiry 做结构校验；Policy 对 null、lease、backoff 和 attempt budget 做校验。
+- Lease 对 payload/hash/generation/attempt/fence/expiry、VARCHAR 长度和严格 UTF-8 做结构校验；Policy 对 null、lease、backoff 和 attempt budget 做校验；ControlPlane/Outbox lease 的 Instant 加法溢出显式拒绝。
 - 对 Instant 加法溢出作显式拒绝，不让无效时间范围进入 Store。
 
 新增测试源码覆盖物理列长度、ASCII 类型、超范围 generation、无效 UTF-8、非规范 Base64、无效 Lease/Policy 和 payload 字节变化拒绝。
@@ -52,7 +52,7 @@
 - `recover()` 分成三步：第一短事务锁定并读取 Record→Attempt 后释放；事务外读取证据；第二短事务重新锁定并校验 hash、状态、lease 和 current_attempt 后才移交。
 - `recordFailure()` 同样在独立失败控制事务前读取证据，再在控制事务内重验 owner。
 - `JdbcControlStore` 实现 `ControlPlane.RecoveryEvidence`：在单独 `VerifiedConnections` 连接上对 Record 与 Attempt 执行 `SELECT ... FOR UPDATE`；仅当前 Record/Attempt 同 scope/hash/ID 且仍为 processing 时返回 `ENDED_WITHOUT_COMMIT`，已提交、缺失、错绑或不一致均返回 `UNCONFIRMED`。
-- 新增控制面锁边界测试与 JDBC 权威读回状态测试源码。
+- 新增控制面锁边界测试、Lease/Policy 边界测试、溢出租约拒绝测试与 JDBC 权威读回状态测试源码。
 
 真实 `VerifiedConnections` provider、WP-06 物理连接身份验证和 RACE-15-D 仍未实测。
 
