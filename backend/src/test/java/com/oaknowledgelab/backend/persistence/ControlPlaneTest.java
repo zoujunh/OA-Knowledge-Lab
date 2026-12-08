@@ -136,6 +136,22 @@ class ControlPlaneTest {
     }
 
     @Test
+    void overflowingLeaseIsRejectedBeforeAnyRecordOrAttemptIsPersisted() {
+        ControlPlane invalidLease = new ControlPlane(database, new Approval() {
+            @Override public Policy policyFor(Request request) {
+                return new Policy(Duration.ofSeconds(Long.MAX_VALUE), 2, true, true);
+            }
+            @Override public String abandonedOutcomeCode(Request request) { return "FIXTURE_ABANDONED"; }
+            @Override public void authorizeReplay(Transaction tx, Request request, State state, String ref) {}
+        }, clock, () -> "overflow-id");
+
+        assertThrows(IllegalArgumentException.class, () -> invalidLease.reserve(REQUEST));
+        assertNull(database.record);
+        assertTrue(database.attempts.isEmpty());
+        assertTrue(database.outcomes.isEmpty());
+    }
+
+    @Test
     void recoveryEvidenceRunsOutsideTheRecordLockTransactionAndOwnershipIsRevalidated() throws Exception {
         AtomicBoolean insideTransaction = new AtomicBoolean();
         Store tracking = new Store() {
