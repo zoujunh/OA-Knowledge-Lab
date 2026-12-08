@@ -7,7 +7,7 @@
 
 ## 1. 复核结果
 
-<badge>LIMITED STATIC CHECK PASS</badge>
+**LIMITED STATIC CHECK PASS**
 
 独立回读九份 SQL 后，使用针对实际 SQL 文本的结构计数和危险语句扫描得到：
 
