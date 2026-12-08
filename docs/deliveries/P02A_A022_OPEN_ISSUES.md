@@ -37,6 +37,6 @@
 - **R-02：** 对 405/406/413/415 保留原 HTTP 状态，并使用明确的传输层错误码；不复用 400 `VALIDATION_ERROR`。WP-03 冻结原件未改。
 - **R-04 发送端身份：** 在表 56 既有 JSON `payload_bytes` 中采用 `oa-outbox-event/v1` 版本化 envelope，持久化并读回 immutableEventRef；不增加表/列、不改变 63 表统计。
 - **R-04 接收端去重：** 仍未完成。现有 63 张表没有可安全承担接收方“event_key + 业务效果同事务提交”的位置，也没有真实接收端实现。不得把发送端 envelope、内存 HashSet 或接口契约写成接收端持久化去重。所有外部副作用继续关闭。
-- **JDBC 事务关闭异常：** 已补充 commit 成功后 close 失败的 `TransactionOutcomeUnknown` 分类，防止调用方把已提交事务误认为可安全重试；已增加回归测试源码。
+- **JDBC 事务关闭异常：** 已补充 commit 成功后 close 失败的 `TransactionCommittedCloseFailure` 分类，防止调用方把已提交事务误认为可安全重试；已增加回归测试源码。
 
 本轮仅进行 GitHub 分支源码/测试/文档修改。Maven/JUnit、真实 MySQL、真实并发、容器传输头、接收端持久化副作用仍未执行；G0-05/G0-06 的精确环境和数据库操作授权继续按 WP-07 专项门禁执行。
