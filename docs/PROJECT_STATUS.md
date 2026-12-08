@@ -163,3 +163,44 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **执行成员**：Codex Plus 主责实现；ChatGPT 独立审查；负责人最终验收。
 - **实施分支**：`p02/implementation-20261208`。
 - **当前进度**：等待负责人提供脱敏只读环境盘点结果；源码实施须先核对本地工作区基线与 WP-07 A-01 文件范围。
+
+
+
+### P02a / A-01/A-02 集中整改与独立复审状态（2026-12-08）
+
+- **负责人授权**：集中整改方案已由负责人通过本对话明确授权，决策记录见 `docs/DECISIONS.md` L-024。该授权允许在独立整改分支实施源码、测试和文档补强；不取消 G0-05/G0-06 专项门禁。
+- **PR #7（Codex 集中整改）**：Draft/Open；head `fix/p02a-consolidated-r02-r04` @ `5c8caa41ece5a2f9486222825d5d866a5387cf39`；尚未合并。
+- **PR #8（ChatGPT 独立复审补强）**：Draft/Open；源代码最后一笔补强提交 `e0b76d44f51f5109fbee25e33db82093dcf822fd`；当前状态文档同步提交 `d962cbfe1a478d4e5f8ac711e0a931211c1deecc`；base 为 PR #7 head 分支，保留 PR #7 原始分支和提交历史。
+- **本轮补强**：
+  1. JDBC commit 成功后 Connection.close 失败使用 `TransactionCommittedCloseFailure`（committed=true），rollback 后 close 异常保留为 suppressed。
+  2. replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1。
+  3. 表 56 既有 `payload_bytes` 列采用 UTF-8 JSON 编码的 `oa-outbox-event/v1` envelope 持久化 immutableEventRef，并严格校验重复字段、尾随数据及与结构化列投影的一致性。
+  4. HTTP 405/406/413/415 保留原始状态，使用传输层错误码；WP-03 冻结原件未修改。
+- **当前实现状态**：源码和测试文件已修改并提交；测试源码已增加/调整，包括 Outbox 原始字节摘要篡改拒绝与 JDBC 二进制参数绑定。最新源代码/测试补强提交：`3da79652d88d23cc497a296d40efc90c9e7fe501`。Maven/JUnit、Spring Boot、CI、真实 HTTP 容器链路均未执行，不能标记为已构建或已测试。
+- **仍未关闭的阻塞**：
+  - P1-02 接收端持久化去重仍无安全既有落点或真实接收端实现；所有外部副作用保持关闭。
+  - A-02.1 的 63 表/129 FK 仍只有静态证据；真实 MySQL 建表、约束字典核对、连接身份和恢复未执行。
+  - A-02.2 的真实事务、锁竞争、死锁、未知提交和跨进程恢复仍 Not Run。
+  - G0-05 环境/构建操作、G0-06 MySQL 连接/迁移/DDL/DML/备份仍按 WP-07 专项授权执行；本轮未操作本机环境或任何数据库。
+- **阶段判定**：P02a/A-02 当前为 `STATIC IMPLEMENTATION + SOURCE REVIEW SUPPLEMENTED / RUNTIME VALIDATION PENDING`。不得标记为最终验收通过；A-03 不启动，直到依赖任务与适用专项门禁完成并由负责人验收。
+
+
+
+### P02a / A-02 ChatGPT 独立复审 R2（2026-12-08）
+
+- 本轮源码/测试补强基线：PR #7 HEAD `5c8caa41ece5a2f9486222825d5d866a5387cf39`；独立分支 `fix/p02a-chatgpt-review-r1`。
+- 最新独立复审报告：`docs/reviews/P02A_CHATGPT_INDEPENDENT_REVIEW_R2.md`。
+- 本轮补强：确认表 56 `payload_bytes` 为 MEDIUMBLOB；Outbox envelope 按原始字节 setBytes/getBytes 存储和 SHA-256 校验；严格 UTF-8、重复 JSON key、尾随 token、canonical Base64、MEDIUMBLOB 与物理 VARCHAR/ASCII 边界校验；Lease/Policy 参数、严格 UTF-8、时间溢出以及 JDBC Outbox claim/finish 参数边界校验。
+- JDBC 业务连接改为受限代理，阻止业务仓储 commit/rollback/close/abort、会话 set* 与 unwrap；Statement/ResultSet accessor 不再泄露物理连接。新增对应测试源码。
+- 恢复证据读取改为先释放 Record 锁事务，再通过独立 `VerifiedConnections` 执行 Record→Attempt `SELECT FOR UPDATE` 权威读回，第二段控制事务重新锁定并核验 current_attempt 所有权；`recordFailure` 证据读取同样移至控制事务外。已增加 JDBC 读回和证据锁边界测试源码。
+- 最新本轮代码/测试提交：`448c4abb55f2c86d57429d46b7b32e9ac19e7516`；审查报告最新提交：`406c6e9a175673ea43461642d37351dbcf079c7b`。
+- **验证状态**：未执行 Maven/JUnit、Spring Boot、MySQL、DDL/DML、真实并发/恢复；当前无关联 Actions run 或 combined status。不得把新增测试源码写成测试通过。
+- **未关闭阻塞**：P1-02 接收端持久化去重无安全既有存储位置/真实接收端；权威读回 JDBC 适配器已实现，但 `VerifiedConnections` 尚无经 WP-06 证明的实际物理连接提供者，真实身份/重连/双连接测试仍未执行；G0-05/G0-06 仍按专项门禁执行。外部副作用保持关闭。
+- 阶段判定：`SOURCE REMEDIATION ADVANCED / NOT BUILD-VERIFIED / NOT RUNTIME-VERIFIED / NOT ACCEPTED`。PR #7/#8 不合并，A-03 不启动。
+
+### P02a / A-02 Codex 最终源码整改（2026-12-08）
+
+- PR #8 接手基线 `e4db99763a0db571f03fbbcded9abaf39948fd4b`，本轮固定源码/测试提交 `18d5bc500fa1b448874c50157939d80749b87034`；原 PR #7 及其分支保留。详情见 [最终整改交付](deliveries/P02A_A02_CODEX_FINAL_REMEDIATION_REPORT.md)。
+- A-02.1 九份迁移静态对账通过，63 表（含 7 辅助）、129 FK（59 复合）；真实 DDL、字典和部分迁移恢复均 Not Run。
+- A-02.2 补强 UTF-8 事件身份/摘要、坏记录死信、租约精度、JDBC 回调隔离、每条连接指纹校验和 Record/Attempt 恢复复核；未接线物理连接，P1-02 和真实事务验收仍阻塞。
+- Maven、JUnit、真实 MySQL、并发、RACE-15-D 和外部副作用均 Not Run。G0-05/G0-06 保持关闭。等待 ChatGPT 独立复审及负责人验收。A-03.1、A-03.2 均未启动。

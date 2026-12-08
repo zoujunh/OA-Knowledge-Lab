@@ -34,7 +34,16 @@ class LabErrorController implements ErrorController {
                 case 400 -> new Failure(HttpStatus.BAD_REQUEST,
                         new ApiResponse.ApiError("VALIDATION_ERROR", "Invalid request"));
                 case 404 -> notFound();
-                // A dispatcher status alone does not establish a contract error code.
+                // Preserve transport-level status. These codes are transport mappings, not business
+                // validation or domain outcomes; they do not authorize any API operation.
+                case 405 -> new Failure(HttpStatus.METHOD_NOT_ALLOWED,
+                        new ApiResponse.ApiError("METHOD_NOT_ALLOWED", "HTTP method is not supported"));
+                case 406 -> new Failure(HttpStatus.NOT_ACCEPTABLE,
+                        new ApiResponse.ApiError("NOT_ACCEPTABLE", "Requested response representation is not available"));
+                case 413 -> new Failure(HttpStatus.PAYLOAD_TOO_LARGE,
+                        new ApiResponse.ApiError("PAYLOAD_TOO_LARGE", "Request payload exceeds the allowed limit"));
+                case 415 -> new Failure(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        new ApiResponse.ApiError("UNSUPPORTED_MEDIA_TYPE", "Request media type is not supported"));
                 default -> internalError();
             };
         }
