@@ -54,6 +54,7 @@ class OutboxDeliveryTest {
         var persisted = OutboxEvent.decodePayload(event.payload());
         assertEquals(event.key(), persisted.eventKey());
         assertEquals(event.identity(), persisted.identity());
+        assertEquals(event.identity().immutableEventRef(), lease(event, 1).immutableEventRef());
         assertArrayEquals(new byte[]{1, 2, 3}, persisted.metadataBytes());
         assertThrows(IllegalArgumentException.class,
                 () -> OutboxEvent.decodePayload((new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
