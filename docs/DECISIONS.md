@@ -342,3 +342,25 @@
 - **G0-05 细化**：本授权仅批准 A-01 的源码与配置模板编制/分支提交，以及只读环境盘点。Maven Wrapper 首次运行可能下载 distribution，Maven 构建会下载依赖、执行插件并写入 target/cache；这些操作以及任何安装、服务启动、环境变量/路径/端口/ACL 变更均须负责人另行明确批准。
 - **首个步骤**：负责人/本机执行人提供脱敏的只读 Windows、JDK、Maven Wrapper、Git 工作区状态；核验完成后再实施源码并形成固定 SHA。构建执行须在另行授权后进行。
 - **状态**：A-01 已获准启动（源码/模板与只读盘点范围）；构建、依赖下载、安装、服务启动及环境变更仍未授权。
+
+
+
+### L-024｜负责人授权 P02a 集中整改与 ChatGPT 独立代码补强
+
+- **批准人**：负责人
+- **批准日期**：2026-12-08
+- **原始负责人决定**：`我全部授权，不要再问我，集中整改现在全部由你来完成`。
+- **适用仓库与范围**：仅 `zoujunh/OA-Knowledge-Lab` 独立私有实验仓库，针对 P02a / A-01、A-02 当前集中整改（PR #7）及其独立复审补强；不适用于正式 OA 仓库、正式 OA 工程、正式 OA 数据库或九张核心表。
+- **负责人批准的实现选择**：
+  1. **P1-03 重试策略采用方案 B**：replaySafe=true 且 retryAllowed=false 时，maximumAttempts 必须为 1；replaySafe=false 仍按冻结的 `RECOVERY_NOT_REPLAY_SAFE` 语义处理。不得新增 WP-03 未定义的终态码。
+  2. **R-02 保留原始传输状态**：Servlet ERROR dispatch 的 405/406/413/415 不降级为 500；使用传输层错误码 `METHOD_NOT_ALLOWED`、`NOT_ACCEPTABLE`、`PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`。不复用 400 `VALIDATION_ERROR`，不修改冻结 WP-03 原件。
+  3. **R-04 发送端事件身份**：允许在表 56 既有 JSON `payload_bytes` 中采用版本化 `oa-outbox-event/v1` envelope 持久化 event_key、event type、aggregateRef、generation、immutableEventRef 和受控元数据；不得增加表/列，不得改变 WP-02 63 张表统计口径。
+  4. **JDBC 提交后关闭异常**：commit 已确认但 Connection.close 失败时，按 `TransactionOutcomeUnknown` 处理，要求权威读回，不得作为普通可重试业务失败。
+- **ChatGPT 执行授权**：允许 ChatGPT 在独立非受保护整改分支直接实施上述源码、测试和文档修改，形成 Git Commit 与独立 PR，保留 PR #7 原分支及历史，不执行 force push、历史重写或合并 main。
+- **仍然有效的停止条件**：
+  1. P1-02 接收端持久化去重尚无安全既有存储位置或真实接收端实现；不把发送端 envelope/内存测试替身当作接收端原子去重。所有真实外部副作用继续关闭。
+  2. G0-05 的安装、依赖下载/构建、服务启动、路径/端口/ACL/环境变量变更，仍按具体操作和环境执行原专项门禁；本决策不授权操作负责人本机环境。
+  3. G0-06 的 MySQL 8.4 Lab 实例、服务、schema、账号、迁移、DDL/DML、备份和恢复，仍须按 WP-07 明确目标与范围单独授权；本决策不授权连接或修改任何数据库。
+  4. G0-07～G0-12、外部/付费 API、Gold/Vault、角色/capability、Release 与 API-10 禁用门禁继续有效。
+- **验证边界**：本决策批准实现方案和源码整改，不代表 Maven/JUnit、CI、真实 MySQL、并发、恢复、HTTP 容器、接收端副作用测试通过；不代表 ChatGPT 独立审查或负责人最终验收通过。
+- **当前状态**：集中整改实现选择已获负责人授权；代码进入独立整改分支，待完整回归证据、独立审查与负责人验收。A-03 不因本决策自动启动。
