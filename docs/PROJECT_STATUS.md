@@ -163,3 +163,24 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **执行成员**：Codex Plus 主责实现；ChatGPT 独立审查；负责人最终验收。
 - **实施分支**：`p02/implementation-20261208`。
 - **当前进度**：等待负责人提供脱敏只读环境盘点结果；源码实施须先核对本地工作区基线与 WP-07 A-01 文件范围。
+
+
+
+### P02a / A-01/A-02 集中整改与独立复审状态（2026-12-08）
+
+- **负责人授权**：集中整改方案已由负责人通过本对话明确授权，决策记录见 `docs/DECISIONS.md` L-024。该授权允许在独立整改分支实施源码、测试和文档补强；不取消 G0-05/G0-06 专项门禁。
+- **PR #7（Codex 集中整改）**：Draft/Open；head `fix/p02a-consolidated-r02-r04` @ `5c8caa41ece5a2f9486222825d5d866a5387cf39`；尚未合并。
+- **PR #8（ChatGPT 独立复审补强）**：Draft/Open；head `fix/p02a-chatgpt-review-r1` @ `27b8f0ca5a907245747179b930ade485d2bad408`；base 为 PR #7 head 分支，保留 PR #7 原始分支和提交历史。
+- **本轮补强**：
+  1. JDBC commit 成功后 Connection.close 失败使用 `TransactionCommittedCloseFailure`（committed=true），rollback 后 close 异常保留为 suppressed。
+  2. replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1。
+  3. 表 56 既有 JSON `payload_bytes` 采用 `oa-outbox-event/v1` envelope 持久化 immutableEventRef，并严格校验重复字段、尾随数据及与结构化列投影的一致性。
+  4. HTTP 405/406/413/415 保留原始状态，使用传输层错误码；WP-03 冻结原件未修改。
+- **当前实现状态**：源码和测试文件已修改并提交；测试源码已增加/调整。Maven/JUnit、Spring Boot、CI、真实 HTTP 容器链路均未执行，不能标记为已构建或已测试。
+- **仍未关闭的阻塞**：
+  - P1-02 接收端持久化去重仍无安全既有落点或真实接收端实现；所有外部副作用保持关闭。
+  - A-02.1 的 63 表/129 FK 仍只有静态证据；真实 MySQL 建表、约束字典核对、连接身份和恢复未执行。
+  - A-02.2 的真实事务、锁竞争、死锁、未知提交和跨进程恢复仍 Not Run。
+  - G0-05 环境/构建操作、G0-06 MySQL 连接/迁移/DDL/DML/备份仍按 WP-07 专项授权执行；本轮未操作本机环境或任何数据库。
+- **阶段判定**：P02a/A-02 当前为 `STATIC IMPLEMENTATION + SOURCE REVIEW SUPPLEMENTED / RUNTIME VALIDATION PENDING`。不得标记为最终验收通过；A-03 不启动，直到依赖任务与适用专项门禁完成并由负责人验收。
+
