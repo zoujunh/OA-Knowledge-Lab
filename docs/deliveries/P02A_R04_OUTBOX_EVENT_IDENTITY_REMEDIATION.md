@@ -25,3 +25,15 @@
 - `OutboxDeliveryTest.java` 用脚本化回执覆盖同一事件重投、RETRY、Lease 到期与重领、其他事件隔离和回执异常。没有持久接收端替身。 `JdbcControlStoreTest.java` 使用 JDBC mocks 覆盖入队绑定、过期领取读列、投影与 fence 绑定及 0 行回执。两处夹具只能验证 Java 控制流和参数；真实往返、独立 immutableEventRef、锁竞争、回执丢失及接收方效果均待验证。
 - A 测试源码已编写。B 静态差异及空白检查通过。C Maven 构建及测试执行 Not Run。D MySQL、DDL/DML、真实并发与外部副作用 Not Run。G0-05 与 G0-06 均未授权。
 - 本项修订 Commit 与最终交付参见 [集中整改报告](P02A_CODEX_CONSOLIDATED_REMEDIATION_REPORT.md)。 [WP-03 §2.5](../contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md) · [WP-02 表 56](../design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md) · [表 56 的实际 DDL](../../backend/db/migrations/DB-05__outcome_and_outbox.sql#L51-L78)
+
+## ChatGPT 独立整改 R1（2026-12-08）
+
+负责人已授权集中整改。为避免增加表、修改 WP-02 物理模型或猜测旧行身份，本轮采用版本化的发送端 payload envelope：
+
+- `payload_bytes` 继续使用表 56 既有 JSON 列，不新增物理列或表。
+- 新 envelope schema 为 `oa-outbox-event/v1`，固定字段包含 `event_key`、event type、aggregate ref、generation、`immutableEventRef` 和 Base64 编码的 Admission 元数据字节。
+- `payload_hash` 对完整 envelope 原始字节计算；同一 envelope 在重领/重投时保持不变。
+- `Lease.immutableEventRef()` 从持久化 envelope 读回身份；发送前严格解析并校验 schema、重复 JSON 字段、尾随数据、事件键及表 56 已持久化的 type/ref/generation 投影。身份不匹配按完整性失败拒绝发送。
+- 现有 `finish` CAS 继续绑定 event key、type、aggregate ref、generation、payload hash、lease fence 和状态。
+
+**本轮边界：** 该修复关闭发送端“immutableEventRef 未持久化/无法读回”的缺口，不证明接收端已具备原子持久化去重。P1-02 的接收端去重仍没有获批的既有存储位置或实际接收端实现；所有外部副作用继续关闭，直到接收端在其业务效果事务中持久化 event_key 与身份/摘要并完成真实验证。当前未执行 Maven/JUnit、MySQL 或外部副作用测试。
