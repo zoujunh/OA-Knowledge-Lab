@@ -100,6 +100,26 @@ class OutboxDeliveryTest {
     }
 
     @Test
+    void alteredPersistedPayloadBytesAreRejectedBeforeReceiverInvocation() throws Exception {
+        var event = event("row-a", "immutable-ref-a");
+        byte[] altered = new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
+                .replace("AQID", "AQIE").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var identity = event.identity();
+        var tampered = new Lease(event.id(), event.key(), identity.type(), identity.aggregateRef(),
+                identity.generation(), altered, event.payloadHash(), 1, 1, NOW.plusSeconds(5));
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(tampered);
+        when(storage.finish(tampered, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY"))
+                .thenReturn(true);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(pump.deliver(event.id()));
+        verify(receiver, never()).receiveOnce(any());
+        verify(storage).finish(tampered, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+    }
+
+    @Test
     void expiredLeaseRecoveryRedeliversTheSameProjectionAndKeepsOtherEventsSeparate() throws Exception {
         var a = event("row-a", "ref-a");
         var b = event("row-b", "ref-b");
