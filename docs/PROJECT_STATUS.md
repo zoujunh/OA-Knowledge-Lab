@@ -176,7 +176,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
   2. replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1。
   3. 表 56 既有 `payload_bytes` 列采用 UTF-8 JSON 编码的 `oa-outbox-event/v1` envelope 持久化 immutableEventRef，并严格校验重复字段、尾随数据及与结构化列投影的一致性。
   4. HTTP 405/406/413/415 保留原始状态，使用传输层错误码；WP-03 冻结原件未修改。
-- **当前实现状态**：源码和测试文件已修改并提交；测试源码已增加/调整。Maven/JUnit、Spring Boot、CI、真实 HTTP 容器链路均未执行，不能标记为已构建或已测试。
+- **当前实现状态**：源码和测试文件已修改并提交；测试源码已增加/调整，包括 Outbox 原始字节摘要篡改拒绝与 JDBC 二进制参数绑定。最新源代码/测试补强提交：`3da79652d88d23cc497a296d40efc90c9e7fe501`。Maven/JUnit、Spring Boot、CI、真实 HTTP 容器链路均未执行，不能标记为已构建或已测试。
 - **仍未关闭的阻塞**：
   - P1-02 接收端持久化去重仍无安全既有落点或真实接收端实现；所有外部副作用保持关闭。
   - A-02.1 的 63 表/129 FK 仍只有静态证据；真实 MySQL 建表、约束字典核对、连接身份和恢复未执行。
