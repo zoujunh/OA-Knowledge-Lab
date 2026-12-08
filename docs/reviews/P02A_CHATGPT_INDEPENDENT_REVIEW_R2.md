@@ -75,7 +75,9 @@
 
 ### 权威读回与真实连接身份
 
-`TransactionOutcomeUnknown` 仍表示 commit/rollback 响应不确定。当前 adapter 不包含已接线的、经 WP-06 同物理连接身份验证的权威读回实现；`RecoveryEvidence` 是调用方提供的接口，不是实际证据来源。真实连接身份、重连和双物理连接验证仍待 G0-06 与 WP-06 专项环境验证。
+已补充 `JdbcControlStore.observe(Claim)` 作为 `ControlPlane.RecoveryEvidence` 的 JDBC 权威读回实现：在独立 `VerifiedConnections` 物理连接上按 Record→Attempt 执行 `SELECT ... FOR UPDATE`，仅当同一 scope/hash/record/current_attempt 仍为 processing 且 Attempt 同样 processing 时才返回 `ENDED_WITHOUT_COMMIT`；已提交终态、错绑、缺失或状态不一致均返回 `UNCONFIRMED`。同时将 `recover()` 的证据读取移到第一段 Record 锁事务释放之后，再开启第二段控制事务重新锁定并复核 Attempt 所有权；`recordFailure()` 也在独立控制事务之前读取证据，避免证据读取使用第二物理连接时与持有 Record 锁的调用事务形成锁等待环。新增 JDBC 读回状态测试及“证据读取发生在锁事务之外”的控制面测试源码。
+
+仍未完成的是运行时证明：`VerifiedConnections` 仍是注入接口，尚无经 WP-06 证明的实际连接提供者；真实连接身份、重连和双物理连接、未知提交、RACE-15-D 仍待 G0-06 专项环境验证。
 
 ### 真实验证门禁
 
