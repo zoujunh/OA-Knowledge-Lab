@@ -32,7 +32,7 @@
 
 - `payload_bytes` 继续使用表 56 既有 JSON 列，不新增物理列或表。
 - 新 envelope schema 为 `oa-outbox-event/v1`，固定字段包含 `event_key`、event type、aggregate ref、generation、`immutableEventRef` 和 Base64 编码的 Admission 元数据字节。
-- `payload_hash` 对完整 envelope 原始字节计算；同一 envelope 在重领/重投时保持不变。
+- `payload_hash` 对 envelope 解码后的版本化身份元组与原始 Admission 元数据字节计算确定性 SHA-256（长度前缀二进制编码），不依赖 JSON 键顺序/空白；同一语义 envelope 经 MySQL JSON 规范化读回后摘要保持不变。`
 - `Lease.immutableEventRef()` 从持久化 envelope 读回身份；发送前严格解析并校验 schema、重复 JSON 字段、尾随数据、事件键及表 56 已持久化的 type/ref/generation 投影。身份不匹配按完整性失败拒绝发送。
 - 现有 `finish` CAS 继续绑定 event key、type、aggregate ref、generation、payload hash、lease fence 和状态。
 
