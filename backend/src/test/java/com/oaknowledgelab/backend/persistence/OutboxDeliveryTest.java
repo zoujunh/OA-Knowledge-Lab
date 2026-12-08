@@ -55,6 +55,12 @@ class OutboxDeliveryTest {
         assertEquals(event.key(), persisted.eventKey());
         assertEquals(event.identity(), persisted.identity());
         assertArrayEquals(new byte[]{1, 2, 3}, persisted.metadataBytes());
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.decodePayload((new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
+                        + " {}").getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.decodePayload("{\\"schema\\":\\"oa-outbox-event/v1\\",\\"schema\\":\\"duplicate\\"}"
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
         var now = NOW;
         var mismatched = new Lease(event.id(), "different-key", event.identity().type(),
