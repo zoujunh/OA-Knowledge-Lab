@@ -38,10 +38,11 @@ class JdbcControlStoreTest {
         SQLException closeAfterCommit = new SQLException("connection close failed after commit");
         doThrow(closeAfterCommit).when(committed).close();
 
-        JdbcControlStore.TransactionOutcomeUnknown unknown = assertThrows(
-                JdbcControlStore.TransactionOutcomeUnknown.class,
+        JdbcControlStore.TransactionCommittedCloseFailure committedFailure = assertThrows(
+                JdbcControlStore.TransactionCommittedCloseFailure.class,
                 () -> new JdbcControlStore(() -> committed).transaction(tx -> "committed"));
-        assertSame(closeAfterCommit, unknown.getCause());
+        assertSame(closeAfterCommit, committedFailure.getCause());
+        assertTrue(committedFailure.committed());
         verify(committed).commit();
         verify(committed, never()).rollback();
 
