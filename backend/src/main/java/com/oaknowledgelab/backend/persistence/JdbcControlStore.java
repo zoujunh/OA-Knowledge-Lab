@@ -1,9 +1,14 @@
 package com.oaknowledgelab.backend.persistence;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
+import java.sql.Statement;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -110,10 +115,17 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
         }
     }
 
-    private record Session(Connection businessConnection) implements Transaction {
+    private static final class Session implements Transaction {
+        private final Connection connection;
+        private final Connection businessView;
+
+        private Session(Connection connection) {
+            this.connection = Objects.requireNonNull(connection);
+            this.businessView = guardedConnection(connection);
+        }
         @Override
         public RecordRow lockRecord(Scope scope) throws SQLException {
-            return query(businessConnection, """
+            return query(connection, """
                     SELECT idempotency_record_id,request_hash,status,current_attempt_id,attempt_count,
                            lease_expires_at,result_ref,failure_code
                     FROM idempotency_record
@@ -125,7 +137,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
 
         @Override
         public AttemptRow lockAttempt(String recordId, String attemptId) throws SQLException {
-            return query(businessConnection, """
+            return query(connection, """
                     SELECT attempt_id,idempotency_record_id,attempt_status,replay_safe
                     FROM idempotency_attempt WHERE idempotency_record_id=? AND attempt_id=? FOR UPDATE
                     """, rs -> new AttemptRow(rs.getString(1), rs.getString(2), state(rs.getString(3)),
@@ -135,7 +147,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
         @Override
         public void insertRecord(RecordRow row, Instant now) throws SQLException {
             try {
-                one(businessConnection, """
+                one(connection, """
                         INSERT INTO idempotency_record
                         (idempotency_record_id,principal_id,operation,idempotency_key,request_hash,status,
                          current_attempt_id,attempt_count,lease_expires_at,result_ref,failure_code,created_at,updated_at)
@@ -152,7 +164,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
 
         @Override
         public void insertAttempt(AttemptRow row, Instant now) throws SQLException {
-            one(businessConnection, """
+            one(connection, """
                     INSERT INTO idempotency_attempt
                     (attempt_id,idempotency_record_id,attempt_status,started_at,replay_safe) VALUES (?,?,?,?,?)
                     """, row.id(), row.recordId(), value(row.state()), now, row.replaySafe());
@@ -160,7 +172,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
 
         @Override
         public void replaceRecord(RecordRow row, Instant now) throws SQLException {
-            one(businessConnection, """
+            one(connection, """
                     UPDATE idempotency_record SET status=?,current_attempt_id=?,attempt_count=?,lease_expires_at=?,
                      result_ref=?,failure_code=?,updated_at=? WHERE idempotency_record_id=? AND request_hash=?
                     """, value(row.state()), row.attemptId(), row.count(), row.lease(), row.resultRef(),
@@ -170,7 +182,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
         @Override
         public void insertOutcome(Outcome outcome) throws SQLException {
             var a = outcome.audit();
-            one(businessConnection, """
+            one(connection, """
                     INSERT INTO audit_event
                     (event_id,event_kind,actor_principal_id,action,target_type,target_id,request_id,before_hash,
                      after_hash,result,reason_code,occurred_at,trace_id,idempotency_record_id,attempt_id)
@@ -182,16 +194,21 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
 
         @Override
         public void finishAttempt(AttemptRow prior, Outcome outcome) throws SQLException {
-            one(businessConnection, """
+            one(connection, """
                     UPDATE idempotency_attempt SET attempt_status=?,finished_at=?,outcome_code=?,
                      outcome_audit_event_id=? WHERE idempotency_record_id=? AND attempt_id=? AND attempt_status='processing'
                     """, value(outcome.state()), outcome.occurredAt(), outcome.code(), outcome.id(), prior.recordId(), prior.id());
         }
 
         @Override
+        public Connection businessConnection() {
+            return businessView;
+        }
+
+        @Override
         public void enqueue(OutboxEvent event, Instant now) throws SQLException {
             var identity = event.identity();
-            one(businessConnection, """
+            one(connection, """
                     INSERT INTO transactional_outbox
                     (outbox_event_id,event_key,event_type,aggregate_ref,aggregate_generation,payload_bytes,payload_hash,
                      created_at,next_attempt_at) VALUES (?,?,?,?,?,?,?,?,?)
@@ -254,6 +271,115 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
                 """, value(next), retryAt == null ? now : retryAt, next == DeliveryState.DELIVERED ? now : null,
                 reason, lease.id(), lease.fence(), now, lease.key(), lease.type(), lease.aggregateRef(),
                 lease.generation(), lease.payloadHash()) == 1);
+    }
+
+    /**
+     * Business repositories share the transaction's physical connection but must not own its lifecycle.
+     * The guarded JDBC view also prevents Statement/ResultSet accessors and unwrap() from leaking the
+     * underlying physical connection back to application code.
+     */
+    private static Connection guardedConnection(Connection delegate) {
+        return (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                    String name = method.getName();
+                    if (method.getDeclaringClass() == Object.class) {
+                        return switch (name) {
+                            case "toString" -> "GuardedBusinessConnection";
+                            case "hashCode" -> System.identityHashCode(proxy);
+                            case "equals" -> proxy == args[0];
+                            default -> method.invoke(delegate, args);
+                        };
+                    }
+                    if (name.equals("unwrap")) {
+                        throw new SQLFeatureNotSupportedException("Unwrapping the physical transaction connection is forbidden");
+                    }
+                    if (name.equals("isWrapperFor")) {
+                        return false;
+                    }
+                    if (name.equals("getMetaData")) {
+                        throw new SQLFeatureNotSupportedException("Connection metadata is unavailable through the business view");
+                    }
+                    if (name.equals("commit") || name.equals("rollback") || name.equals("close")
+                            || name.equals("abort") || name.equals("releaseSavepoint")
+                            || name.equals("beginRequest") || name.equals("endRequest")
+                            || name.startsWith("set")) {
+                        throw new SQLFeatureNotSupportedException(
+                                "Business repositories cannot change transaction or physical connection state");
+                    }
+                    try {
+                        Object result = method.invoke(delegate, args);
+                        if (result instanceof Statement statement) {
+                            return guardedStatement(statement, (Connection) proxy);
+                        }
+                        return result;
+                    } catch (InvocationTargetException failure) {
+                        throw failure.getCause();
+                    }
+                });
+    }
+
+    private static Statement guardedStatement(Statement delegate, Connection businessView) {
+        Class<?> jdbcType = delegate instanceof CallableStatement ? CallableStatement.class
+                : delegate instanceof PreparedStatement ? PreparedStatement.class : Statement.class;
+        return (Statement) Proxy.newProxyInstance(jdbcType.getClassLoader(), new Class<?>[]{jdbcType},
+                (proxy, method, args) -> {
+                    String name = method.getName();
+                    if (method.getDeclaringClass() == Object.class) {
+                        return switch (name) {
+                            case "toString" -> "GuardedBusinessStatement";
+                            case "hashCode" -> System.identityHashCode(proxy);
+                            case "equals" -> proxy == args[0];
+                            default -> method.invoke(delegate, args);
+                        };
+                    }
+                    if (name.equals("getConnection")) {
+                        return businessView;
+                    }
+                    if (name.equals("unwrap")) {
+                        throw new SQLFeatureNotSupportedException("Unwrapping a business statement is forbidden");
+                    }
+                    if (name.equals("isWrapperFor")) {
+                        return false;
+                    }
+                    try {
+                        Object result = method.invoke(delegate, args);
+                        if (result instanceof java.sql.ResultSet rows) {
+                            return guardedResultSet(rows, (Statement) proxy);
+                        }
+                        return result;
+                    } catch (InvocationTargetException failure) {
+                        throw failure.getCause();
+                    }
+                });
+    }
+
+    private static java.sql.ResultSet guardedResultSet(java.sql.ResultSet delegate, Statement businessStatement) {
+        return (java.sql.ResultSet) Proxy.newProxyInstance(java.sql.ResultSet.class.getClassLoader(),
+                new Class<?>[]{java.sql.ResultSet.class}, (proxy, method, args) -> {
+                    String name = method.getName();
+                    if (method.getDeclaringClass() == Object.class) {
+                        return switch (name) {
+                            case "toString" -> "GuardedBusinessResultSet";
+                            case "hashCode" -> System.identityHashCode(proxy);
+                            case "equals" -> proxy == args[0];
+                            default -> method.invoke(delegate, args);
+                        };
+                    }
+                    if (name.equals("getStatement")) {
+                        return businessStatement;
+                    }
+                    if (name.equals("unwrap")) {
+                        throw new SQLFeatureNotSupportedException("Unwrapping a business result set is forbidden");
+                    }
+                    if (name.equals("isWrapperFor")) {
+                        return false;
+                    }
+                    try {
+                        return method.invoke(delegate, args);
+                    } catch (InvocationTargetException failure) {
+                        throw failure.getCause();
+                    }
+                });
     }
 
     private static State state(String value) {
