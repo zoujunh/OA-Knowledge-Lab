@@ -74,7 +74,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     @Override
     public PriorTransaction observe(Claim prior) throws SQLException {
         Objects.requireNonNull(prior);
-        return inTransaction(connection -> {
+        return inReadTransaction(connection -> {
             Scope scope = prior.request().scope();
             RecordRow row = query(connection, """
                     SELECT idempotency_record_id,request_hash,status,current_attempt_id,attempt_count,
@@ -105,6 +105,14 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     }
 
     private <T> T inTransaction(SqlWork<T> work) throws SQLException {
+        return executeTransaction(work, true);
+    }
+
+    private <T> T inReadTransaction(SqlWork<T> work) throws SQLException {
+        return executeTransaction(work, false);
+    }
+
+    private <T> T executeTransaction(SqlWork<T> work, boolean classifyCloseAfterCommit) throws SQLException {
         Connection connection = connections.open();
         boolean committed = false;
         Throwable primaryFailure = null;
@@ -142,8 +150,8 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
             } catch (SQLException closeFailure) {
                 if (primaryFailure != null) {
                     primaryFailure.addSuppressed(closeFailure);
-                } else if (committed) {
-                    // A close failure after an acknowledged commit must not look like a safe-to-retry
+                } else if (committed && classifyCloseAfterCommit) {
+                    // A close failure after an acknowledged business commit must not look like a safe-to-retry
                     // business failure. The caller must perform authoritative readback before retrying.
                     throw new TransactionCommittedCloseFailure(closeFailure);
                 } else {
