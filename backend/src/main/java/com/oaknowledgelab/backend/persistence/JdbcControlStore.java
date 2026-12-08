@@ -219,8 +219,10 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
                 UPDATE transactional_outbox SET delivery_status=?,lease_expires_at=NULL,next_attempt_at=?,
                  delivered_at=?,last_error_code=?
                 WHERE outbox_event_id=? AND delivery_status='leased' AND lease_fence=? AND lease_expires_at>?
+                 AND event_key=? AND event_type=? AND aggregate_ref=? AND aggregate_generation <=> ? AND payload_hash=?
                 """, value(next), retryAt == null ? now : retryAt, next == DeliveryState.DELIVERED ? now : null,
-                reason, lease.id(), lease.fence(), now) == 1);
+                reason, lease.id(), lease.fence(), now, lease.key(), lease.type(), lease.aggregateRef(),
+                lease.generation(), lease.payloadHash()) == 1);
     }
 
     private static State state(String value) {

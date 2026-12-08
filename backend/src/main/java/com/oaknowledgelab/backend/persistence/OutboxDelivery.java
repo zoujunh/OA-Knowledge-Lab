@@ -28,7 +28,7 @@ public final class OutboxDelivery {
     public interface Store {
         /** Committed lease transaction. Returns null when not ready or another lease is valid. */
         Lease claim(String id, Instant now, Instant expiresAt, long maxAttempts) throws SQLException;
-        /** CAS by id, LEASED, fence and non-expired lease. A stale acknowledgement changes nothing. */
+        /** CAS by row, active fence and persisted event projection. A stale or mismatched receipt changes nothing. */
         boolean finish(Lease lease, Instant now, DeliveryState next, Instant retryAt, String reason) throws SQLException;
     }
 

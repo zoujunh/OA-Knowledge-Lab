@@ -7,58 +7,107 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.oaknowledgelab.backend.persistence.OutboxDelivery.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class OutboxDeliveryTest {
+    private static final Instant NOW = Instant.parse("2026-12-08T00:00:00Z");
+    private static final Policy POLICY = new Policy(Duration.ofSeconds(5), Duration.ofSeconds(1), 3);
+
     @Test
-    void repeatedSendUsesSameKeyAndReceiverAppliesOnce() throws Exception {
-        var storage = new FakeStore();
-        // In-memory HashSet test double verifies sender retry & event_key reuse only; not persistent deduplication.
-        Set<String> receiverKeys = new HashSet<>();
-        var clock = Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
-        var pump = new OutboxDelivery(storage, event ->
-                receiverKeys.add(event.key()) ? Acknowledgement.APPLIED : Acknowledgement.DUPLICATE,
-                new Policy(Duration.ofSeconds(5), Duration.ofSeconds(1), 3), clock);
-        assertFalse(pump.deliver("event"));
-        assertTrue(pump.deliver("event"));
-        assertEquals(Set.of("stable"), receiverKeys);
-        assertEquals(DeliveryState.DELIVERED, storage.state);
-        assertEquals(2, storage.attempts);
+    void retryKeepsThePersistedProjectionAndUsesTheNewFence() throws Exception {
+        var event = event("row-a", "ref-a");
+        var first = lease(event, 1);
+        var second = lease(event, 2);
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(first, second);
+        when(storage.finish(first, NOW, DeliveryState.PENDING, NOW.plusSeconds(1), "RETRY")).thenReturn(true);
+        when(storage.finish(second, NOW, DeliveryState.DELIVERED, null, null)).thenReturn(true);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        when(receiver.receiveOnce(first)).thenReturn(Acknowledgement.RETRY);
+        when(receiver.receiveOnce(second)).thenReturn(Acknowledgement.DUPLICATE);
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(pump.deliver(event.id()));
+        assertTrue(pump.deliver(event.id()));
+
+        // The receiver acknowledgement is a script. This checks the sender, not receiver deduplication.
+        var calls = inOrder(receiver, storage);
+        calls.verify(receiver).receiveOnce(first);
+        calls.verify(storage).finish(first, NOW, DeliveryState.PENDING, NOW.plusSeconds(1), "RETRY");
+        calls.verify(receiver).receiveOnce(second);
+        calls.verify(storage).finish(second, NOW, DeliveryState.DELIVERED, null, null);
+        assertEquals(first.key(), second.key());
+        assertEquals(first.payloadHash(), second.payloadHash());
+        assertArrayEquals(first.payload(), second.payload());
+        assertNotEquals(first.fence(), second.fence());
     }
 
     @Test
-    void uncertainReceiverFailureDoesNotMarkDelivered() {
-        var storage = new FakeStore();
-        var pump = new OutboxDelivery(storage, event -> { throw new SQLException("fixture disconnect"); },
-                new Policy(Duration.ofSeconds(5), Duration.ZERO, 2), Clock.systemUTC());
-        assertThrows(SQLException.class, () -> pump.deliver("event"));
-        assertNull(storage.state);
+    void expiredLeaseRecoveryRedeliversTheSameProjectionAndKeepsOtherEventsSeparate() throws Exception {
+        var a = event("row-a", "ref-a");
+        var b = event("row-b", "ref-b");
+        var expired = lease(a, 1, NOW);
+        var recovered = lease(a, 2);
+        var other = lease(b, 1);
+        Store storage = mock(Store.class);
+        when(storage.claim(a.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(expired, recovered);
+        when(storage.claim(b.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(other);
+        when(storage.finish(recovered, NOW, DeliveryState.DELIVERED, null, null)).thenReturn(true);
+        when(storage.finish(other, NOW, DeliveryState.DELIVERED, null, null)).thenReturn(true);
+        List<Lease> delivered = new ArrayList<>();
+        var pump = new OutboxDelivery(storage, item -> {
+            delivered.add(item);
+            return Acknowledgement.APPLIED;
+        }, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertFalse(pump.deliver(a.id()));
+        assertTrue(pump.deliver(b.id()));
+        assertTrue(pump.deliver(a.id()));
+
+        assertEquals(List.of(other, recovered), delivered);
+        assertEquals(expired.key(), recovered.key());
+        assertEquals(expired.payloadHash(), recovered.payloadHash());
+        assertNotEquals(expired.fence(), recovered.fence());
+        assertNotEquals(other.key(), recovered.key());
     }
 
-    private static final class FakeStore implements Store {
-        final OutboxEvent event = OutboxEvent.prepare("event", new OutboxEvent.Identity("sample", "ref", 1L, "stable"),
+    @Test
+    void uncertainReceiverFailureKeepsTheLeaseForRecovery() throws Exception {
+        var event = event("row-a", "ref-a");
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(lease(event, 1));
+        var pump = new OutboxDelivery(storage, item -> { throw new SQLException("fixture disconnect"); },
+                POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertThrows(SQLException.class, () -> pump.deliver(event.id()));
+
+        verify(storage).claim(event.id(), NOW, NOW.plusSeconds(5), 3);
+        verifyNoMoreInteractions(storage);
+    }
+
+    static OutboxEvent event(String id, String immutableRef) {
+        return OutboxEvent.prepare(id, new OutboxEvent.Identity("sample", "aggregate", 1L, immutableRef),
                 Map.of(), new OutboxEvent.Admission() {
-                    @Override public String stableKey(OutboxEvent.Identity i) { return i.immutableEventRef(); }
+                    @Override public String stableKey(OutboxEvent.Identity i) { return "key-for-" + i.immutableEventRef(); }
                     @Override public byte[] validateAndEncode(OutboxEvent.Identity i, Map<String, ?> m) {
                         return new byte[]{1, 2, 3};
                     }
                 });
-        DeliveryState state;
-        long attempts;
+    }
 
-        @Override public Lease claim(String id, Instant now, Instant expiresAt, long maxAttempts) {
-            return new Lease(id, event.key(), "sample", "ref", 1L, event.payload(),
-                    event.payloadHash(), ++attempts, attempts, expiresAt);
-        }
-        @Override public boolean finish(Lease lease, Instant now, DeliveryState next, Instant retryAt, String reason) {
-            if (lease.fence() == 1) return false; // acknowledgement lost before updating sender state
-            state = next;
-            return true;
-        }
+    private static Lease lease(OutboxEvent event, long fence) {
+        return lease(event, fence, NOW.plusSeconds(5));
+    }
+
+    private static Lease lease(OutboxEvent event, long fence, Instant expiresAt) {
+        var identity = event.identity();
+        return new Lease(event.id(), event.key(), identity.type(), identity.aggregateRef(), identity.generation(),
+                event.payload(), event.payloadHash(), fence, fence, expiresAt);
     }
 }
