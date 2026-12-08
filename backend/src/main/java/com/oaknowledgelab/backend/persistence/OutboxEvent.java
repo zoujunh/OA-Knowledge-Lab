@@ -1,8 +1,5 @@
 package com.oaknowledgelab.backend.persistence;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
@@ -81,7 +78,8 @@ public final class OutboxEvent {
                 "Admission returned null metadata bytes");
         String key = admission.stableKey(identity);
         PersistedPayload persisted = new PersistedPayload(key, identity, metadataBytes);
-        return new OutboxEvent(id, key, identity, encode(persisted), payloadHash(persisted));
+        byte[] payload = encode(persisted);
+        return new OutboxEvent(id, key, identity, payload, payloadHash(payload));
     }
 
     public static PersistedPayload decodePayload(byte[] bytes) {
@@ -134,43 +132,14 @@ public final class OutboxEvent {
                 && Objects.equals(identity.generation(), generation);
     }
 
-    /**
-     * Hash a deterministic length-prefixed binary projection, not the JSON text stored by MySQL.
-     * MySQL's JSON binary storage may normalize key order/whitespace when read back.
-     */
-    public static String payloadHash(PersistedPayload payload) {
+    /** SHA-256 over the exact payload_bytes stored in the MEDIUMBLOB column. */
+    public static String payloadHash(byte[] payload) {
+        Objects.requireNonNull(payload);
         try {
-            byte[] canonical = canonicalBytes(payload);
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonical));
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(payload));
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("SHA-256 unavailable", impossible);
         }
-    }
-
-    private static byte[] canonicalBytes(PersistedPayload payload) {
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        try (DataOutputStream output = new DataOutputStream(buffer)) {
-            writeBytes(output, ENVELOPE_SCHEMA.getBytes(StandardCharsets.UTF_8));
-            writeBytes(output, payload.eventKey().getBytes(StandardCharsets.UTF_8));
-            writeBytes(output, payload.identity().type().getBytes(StandardCharsets.UTF_8));
-            writeBytes(output, payload.identity().aggregateRef().getBytes(StandardCharsets.UTF_8));
-            if (payload.identity().generation() == null) {
-                output.writeByte(0);
-            } else {
-                output.writeByte(1);
-                output.writeLong(payload.identity().generation());
-            }
-            writeBytes(output, payload.identity().immutableEventRef().getBytes(StandardCharsets.UTF_8));
-            writeBytes(output, payload.metadataBytes());
-        } catch (IOException impossible) {
-            throw new IllegalStateException("Could not encode canonical Outbox identity", impossible);
-        }
-        return buffer.toByteArray();
-    }
-
-    private static void writeBytes(DataOutputStream output, byte[] value) throws IOException {
-        output.writeInt(value.length);
-        output.write(value);
     }
 
     private static byte[] encode(PersistedPayload payload) {
