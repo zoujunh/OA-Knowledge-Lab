@@ -228,3 +228,6 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **范围**：仅新建独立 MySQL 8.4 Lab 和 OA Knowledge Lab 数据；保护既有 MySQL81、正式 OA 工程/数据库、九张正式 OA 核心表及 Gold/Vault。
 - **执行状态**：授权与任务书已记录；本次 GitHub 操作未连接用户本机、未安装服务、未连接数据库、未执行 DDL/DML。环境盘点、实例部署、迁移与真实字典验收仍待 Codex/本机执行并提供原始证据。
 - **门禁解释**：L-025 不改变 WP-07 未决业务规则；G0-09/G0-10/G0-12 受阻路径、外部副作用及 API-10 继续 fail-closed。A-02.1 真实验收通过前不得启动依赖它的 A-02.2。
+
+
+- **A-02.1 执行前独立静态预检**：ChatGPT 对九份迁移 SQL 完成有限文本核验：63 CREATE TABLE/63 InnoDB 声明、129 FK（59 复合）、FK 名称唯一、全部 RESTRICT、无 DROP/TRUNCATE、无关闭 FK 检查语句。详见 docs/reviews/P02A_A021_CHATGPT_PREEXECUTION_REVIEW.md。此结果不代表完整 WP-02 逐列复审或真实 MySQL 通过。
