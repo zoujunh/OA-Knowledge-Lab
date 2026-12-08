@@ -1,5 +1,8 @@
 package com.oaknowledgelab.backend.persistence;
 
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
@@ -126,6 +129,14 @@ public final class OutboxDelivery {
         requireText(value, label);
         if (value.codePointCount(0, value.length()) > maximumCharacters) {
             throw new IllegalArgumentException(label + " exceeds its physical VARCHAR character limit");
+        }
+        try {
+            StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(java.nio.CharBuffer.wrap(value));
+        } catch (CharacterCodingException failure) {
+            throw new IllegalArgumentException("Invalid UTF-8 " + label, failure);
         }
     }
 
