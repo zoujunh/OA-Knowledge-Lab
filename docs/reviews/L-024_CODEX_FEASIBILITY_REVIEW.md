@@ -1,41 +1,69 @@
-# L-024｜Codex Plus 后端技术可行性评估报告（待 Codex Plus 填写）
+# L-024｜Codex Plus 后端技术可行性评估
 
-`[Antigravity Pro/主协调者 — 待 Codex Plus 填写原始技术评估] [P02a / A-02 / L-024] [f733f0a0a55242b01971e616522d62f97170a5dc]`
+[Codex Plus/后端独立技术评估] [P02a / A-02 / L-024] [f733f0a0a55242b01971e616522d62f97170a5dc]
 
-> **状态：`PENDING CODEX PLUS ORIGINAL TECHNICAL ASSESSMENT`**  
-> 依据协作分工要求，本文件必须保留 Codex Plus 基于源码与规格的**原始独立技术判断**，不得由 Antigravity Pro 代为填写结论或以自述代替源码证据。
+**结论：七项方向具备条件性技术可行性，可提交下一轮离线版本化规格修订。** 接收端存储落位尚无安全既有方案，正式实现、启用、G0-06 与验收均待另行批准。本评估直接读取 GitHub 源码、迁移及规范；Codex 是 A-02 原始部分代码作者，此处给出与协调者说明独立的技术判断，正式第三方复审仍由 ChatGPT 承担。
 
----
+- A-02 源码审查基线 `f733f0a0a55242b01971e616522d62f97170a5dc`，L-024 初始文档提交及本轮起点 `5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7`。两者之间只有五份文档变更，`backend/` 无差异。PR #6 Base `p02/implementation-20261208` @ `847472c68d13cc7cbfbaa83faa04ed7a42de7ec6`；旧 8 笔交付提交完整。
+- WP-02 V0.2 Blob `bfa8df926049c0146d8f0604d67476902b39224f`，WP-03 V0.3 Blob `f42f5145b060c39a04414992c9c740335014b8e8`，WP-07 V0.3-R2 Blob `d54794c97ce5a046177bc6f4935b43ba41e987b1`。P01-02 固定冻结 Commit `0bc14643f50d946971715ecdc9349a59d7d65605`。[WP-02](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md) · [WP-03](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md) · [WP-07](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md) · [冻结技术契约](https://github.com/zoujunh/OA-Knowledge-Lab/blob/0bc14643f50d946971715ecdc9349a59d7d65605/docs/design/P01_MVP_TECHNICAL_CONTRACT_V0.2.7_PATCH.md)
+- [L-024 决策草案](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/decisions/L-024_P02A_A02_OWNER_DECISION_DRAFT.md)、[协调者影响矩阵](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/reviews/L-024_TECHNICAL_IMPACT_MATRIX.md)、[负责人清单](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/decisions/L-024_OWNER_APPROVAL_CHECKLIST.md) 作为待决输入；源码和冻结契约优先。本轮 G0-06 = NOT AUTHORIZED，未运行 Maven、数据库、集成测试或模型。
 
-## 1. 只读核验基线（由协调者提供）
+## 1. P1-03｜恢复终态与状态转换
 
-- **仓库 / 分支**：`zoujunh/OA-Knowledge-Lab` · `review/p02a-a02-independent-review`
-- **基线 HEAD SHA**：`f733f0a0a55242b01971e616522d62f97170a5dc`
-- **A-02.2 源码 Blob SHA**：
-  - `ControlPlane.java`：`f9b9e095dde9ec567a87ce4583980e3af6011eb7`
-  - `JdbcControlStore.java`：`4fc940e3c2a1e04fe8bf211b132b27c67890d580`
-  - `LockPlan.java`：`9e46b54f3d4d2d6a7fd01be09b9129a469063581`
-  - `OutboxDelivery.java`：`318abda31efde64841c5e8f007f149229f70e600`
-  - `OutboxEvent.java`：`9250b9ee60099570eeccf09d2548ede26a9d2e9c`
-- **硬性边界**：仅静态源码与规格分析，**禁止修改代码、禁止连接或操作 MySQL**。
+- **已实现** `ControlPlane.recover` 以 Record→Attempt 顺序核对 scope/hash、当前状态及租约。确认旧事务未提交后，优先匹配不可重放、再预算耗尽，分别以既有错误进入终态。有安全资格但策略禁止且剩余预算分支返回 RETRY_BLOCKED，当前不写 Outcome 或新 Attempt。终态通过 `finish`、`finishAttempt` 在同一抽象事务更新，`replay` 重验可见性。[ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L144-L182) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L228-L292)
+- **抽象与缺口** `Approval.policyFor` 与 `RecoveryEvidence` 未生产装配；没有候选 `RECOVERY_RETRY_DISALLOWED` 的终态写入或固定 HTTP 映射。
+- **未来源码与规格** 版本化 WP-03 V0.3 §2.5、§2.7 和 WP-07 §5.3/§6.2.3 的互操作及验收映射，补 WP-08 RACE-15/QR 对应断言。P01-02 V0.2.7 §§2.2、6.3 的旧资格分流和不可变终态属冻结约束。若拟将新增终态分支解释为改变冻结语义，须先提出单独的 P01-02 版本化补充并批准，WP-03 不单方面覆盖。批准后改 `ControlPlane.java` 的 `recover`，沿既有终态辅助方法及表 52/53/55，不新增主状态。批准外显错误后才接后续协议层。[WP-03 §2.5](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L139-L150) · [WP-03 §2.7](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L202-L240) · [冻结恢复资格](https://github.com/zoujunh/OA-Knowledge-Lab/blob/0bc14643f50d946971715ecdc9349a59d7d65605/docs/design/P01_MVP_TECHNICAL_CONTRACT_V0.2.7_PATCH.md#L198-L216) · [§6.3](https://github.com/zoujunh/OA-Knowledge-Lab/blob/0bc14643f50d946971715ecdc9349a59d7d65605/docs/design/P01_MVP_TECHNICAL_CONTRACT_V0.2.7_PATCH.md#L336-L338)
+- **测试** `ControlPlaneTest.java` 新增本分支原子结果、唯一 Outcome、无后继、同键终态回放、拒绝重放可见性和迟到 no-op；保留未到期/旧事务未证明/不可重放/耗尽预算及多个否决同时成立的优先级。后续真实验证跟踪 RACE-15-D。现有测试断言 RETRY_BLOCKED。[ControlPlaneTest.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/test/java/com/oaknowledgelab/backend/persistence/ControlPlaneTest.java#L171-L238)
+- **可行性、风险及待决** 可用现有字段实现。若切换由已有调用者观察到，processing/blocked 变成持久终态且不可逆，旧客户端可能改变重试行为。需批准触发条件、优先级、审计码及对外披露语义，以及旧 processing 的过渡策略；公共参数不在本轮确定。
 
----
+## 2. P1-02｜接收端持久化去重及事务边界
 
-## 2. Codex Plus 七项技术可行性评估表（待填写）
+- **已实现** 发送侧 `JdbcControlStore.Session.enqueue` 从同一业务 Connection 写 Outbox，`claim/finish` 用短事务、状态及 fence。 `OutboxDelivery.deliver` 从已提交 lease 调用接收端，回执不等于业务效果已提交。[JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L161-L229) · [OutboxDelivery.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java#L65-L84)
+- **抽象与缺口** `AtomicReceiver.receiveOnce` 仅接口；`OutboxDeliveryTest.repeatedSendUsesSameKeyAndReceiverAppliesOnce` 使用内存 HashSet。无接收方事务、持久 UK、跨进程回执读回及实际效果的原子提交证据。对 63 表逐项检查后的结论是 **NO SAFE EXISTING STORAGE LOCATION IDENTIFIED**。[OutboxDelivery.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java#L35-L42) · [OutboxDeliveryTest.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/test/java/com/oaknowledgelab/backend/persistence/OutboxDeliveryTest.java#L18-L33) · [完整调查](L-024_P1_02_RECEIVER_STORAGE_ASSESSMENT.md)
+- **未来源码与规格** 先批准接收者及其权威持久资源；版本化 WP-02 表字典/§5 事务与 §6 迁移（仅当选数据库落位而需变化）、WP-03 §2.5(6)/§2.6、WP-07 §5.3～5.4 和 WP-08 W09/W12 的运行验收。批准后在后端 persistence 新增接收事务仓储与效果适配器；`OutboxDelivery.java` 接收协议及 `JdbcControlStore.java` 信封投影若发生变化同步。严禁将发送行或审计行充作现有接收账本。
+- **测试** 逐一测试同键同内容、同键异 hash/异身份、过期/超前代次、回滚、不确定提交、并发及重启；接收端事实与效果必须通过真实资源独立读回。新增 receiver 测试簇，扩 `OutboxDeliveryTest.java` 冲突和回执。
+- **可行性、风险及待决** 仅在实际效果资源支持同事务/原生等价承诺且裁定持久落位后可实施。同库同 schema 的名称或跨库消息不能证明原子性。负责人决定接收范围、唯一键作用域、同事务效果所有者、代次权威、保留归档期、冲突/过期回执和是否批准辅助账本；未闭环前继续关闭相应外部效果。[A-02.2 门禁](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md#L246-L266)
 
-| 评估项 | 当前源码已实现的能力 | 仅有接口或抽象定义的能力 | 尚未实现的能力 | 必须修改的文件 | 必须版本化修订的规格 | 尚未具备验证条件的内容 |
-|---|---|---|---|---|---|---|
-| **P1-03**（恢复终态与 `ControlPlane` 状态转换） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **P1-02**（接收端持久化去重及事务边界） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **R1**（`request_hash` 编码与 Golden Vector） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **R2**（`Idempotency-Key` 格式校验） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **R3**（策略显式注入及配置边界） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **R4**（未知提交与权威读回恢复） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
-| **R5**（`event_key`、`payload_hash` 与事件白名单） | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` | `[PENDING CODEX PLUS INPUT]` |
+## 3. R1｜request_hash 版本化编码及 Golden Vectors
 
----
+- **已实现** `ControlPlane.Request` 只验证 64 位小写 hex；`reserve/recover` 比对同 scope 摘要。 `JdbcControlStore.Session.lockRecord/insertRecord` 读取和写入原 `request_hash`，不会构造摘要。[ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L17-L24) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L109-L152) · [JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L83-L120)
+- **抽象与缺口** 请求入口尚无批准实现的编码器、摘要计算、严格 DTO 前解析的端到端接线、版本映射、官方 Golden Vectors。exact-utf8-v1 的 query_hash 是另一合同。
+- **未来源码与规格** 版本化 WP-03 §2.5(1) 与 §5 D-HTTP/IDEMP/LOCK，附跨实现向量，关联 WP-08 验收；若涉及历史摘要落位和物理列另提 WP-02 表 52 修订。将后端新增严格解析与摘要适配器接至受保护请求入口；`ControlPlane.java` 仅在版本/回放契约要求时调整构造约束，无理由改变比较语义或擅增列。[请求身份](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L139-L144) · [待批参数](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L748-L753) · [表 52](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md#L561-L567)
+- **测试** 输入规范的前后空白/对象键顺序、遗漏与 null、数组顺序、Unicode、重复键及转义同键、目标路径和各 CAS 值、原始字节、不同操作相同素材、版本不匹配；每条固定原始输入、规范化 bytes 与 SHA-256、拒绝码。比较不同运行时（若采用跨语言实现），验证旧 Record 重试不会重复执行。
+- **可行性、风险及待决** 可先起草规范，算法随后实现。切换编码会造成错误的 409 或把不同请求合并；审批需明确每类请求内容边界、确定性序列化/UTF-8/SHA-256、编码版本如何绑定历史 Record 和切换期策略。JCS 只是候选，禁止借 query_hash 或物理宽度反推选择。
 
-## 3. Codex Plus 原始评估补充说明（待填写）
+## 4. R2｜Idempotency-Key 严格入口校验
 
-- **评估人署名与 SHA**：`[PENDING CODEX PLUS INPUT]`
-- **源码证据引用与风险提示**：`[PENDING CODEX PLUS INPUT]`
+- **已实现** `ControlPlane.Scope` 存储服务端 Principal、operation 和键，JDBC 精确按三元条件锁读；物理 UK 为 `(principal_id,operation,idempotency_key)`，键为 `VARCHAR(191)`，实际使用 utf8mb4_0900_bin。[ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L15-L24) · [JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L83-L94) · [表 52](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md#L561-L567)
+- **抽象与缺口** scope 是载体，无读取 Header、缺失/空白/重复值、Unicode、字符集或长度的生产约束；物理列容量不定义协议。
+- **未来源码与规格** 版本化 WP-03 §§2.5、2.7、5，明确入口解析与 `400 VALIDATION_ERROR`；扩 WP-08 入口负例。新增后端 HTTP 边界校验器，验证后才构造 `Scope`，必要时对 `ControlPlane.java` 的 Scope 作同一契约的防御性校验；无批准不得修改 DB 宽度或 collation。[入口与错误](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L139-L150) · [通用错误](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L202-L240)
+- **测试** 缺失/空、重复 Header、多值或代理拼接、首尾/内嵌空白、边界长度和超界、控制符、非 ASCII 或非规范 Unicode、大小写与尾空格、同键不同 Principal/operation、拒绝后零预约。获批后真实 HTTP+DB 验证代理和索引比较语义相同。
+- **可行性、风险及待决** 可离线起草后实施。负责人决定允许字符、最小/最大长度和单位、空白、大小写与 Unicode、多 Header/逗号值策略；禁止静默修整改变身份。协议、代理与 DB 行为不一致会产生别名或冲突逃逸。
+
+## 5. R3｜显式策略注入和配置拒绝边界
+
+- **已实现** `ControlPlane.Policy` 约束正租约、Java 安全整数上限，`Approval.policyFor` 分配业务策略；`OutboxDelivery.Policy` 有独立 lease/backoff/max 校验、显式 Clock，构造无生产默认值。 `next` 在合法领取后递增一次，重放不领取。[ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L35-L50) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L95-L101) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L242-L247) · [OutboxDelivery.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java#L44-L69)
+- **抽象与缺口** 无可信配置绑定、全操作覆盖校验、批准/不可配置操作隔离、策略版本/变更记录或统一监测；Outbox 参数与业务恢复退避不等同。现有构造的范围只是防御边界，不构成具体数值获批。
+- **未来源码与规格** 版本化 WP-03 §2.5/§5、WP-07 §§5.3、10.1，并补对应 WP-06 运行配置/启动边界及 WP-08 测试。新增服务端批准配置/操作注册与 Clock 绑定，必要时扩 `ControlPlane.java`、`OutboxDelivery.java` 实现经批准的动态/版本一致性，保持独立作用域并对缺项拒绝；应用旧默认隔离保持。[参数登记](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L748-L753) · [待决实施参数](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md#L664-L668)
+- **测试** 无配置和部分配置必拒；非法范围、溢出、单位传错、业务与 Outbox 错接、逐操作覆盖、租约边界与可信时钟、不安全重放、在途策略切换和重试耗尽；测试只用批准替身值。
+- **可行性、风险及待决** 可先版本化配置合同。负责人按操作批准 replay_safe/retryAllowed、租期、总次数及退避/时钟、量纲、配置来源及发布策略；投递参数另批。禁止隐式默认、靠系统时钟自选策略或跨场景放宽拒绝。
+
+## 6. R4｜未知提交与权威读回
+
+- **已实现** `JdbcControlStore.inTransaction` 在 commit 响应或 rollback 失败抛 TransactionOutcomeUnknown；`lockRecord/lockAttempt` 使用 FOR UPDATE；`ControlPlane.recover/current` 检查复合归属、状态和租约，已完成可经 authorizeReplay 返回原终态；processing 需要注入的旧事务确证才可能接管。[JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L19-L105) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L144-L182) · [ControlPlane.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java#L250-L267)
+- **抽象与缺口** `VerifiedConnections` 和 `RecoveryEvidence` 无生产实现；没有负责捕获异常并使用新物理连接协调读回的生产入口。现有仅 Mockito 抛异常用例，不证明跨进程、连接池、实例、旧锁已释放。另有清理边缘：commit 返回成功后 try-with-resources 的 close 异常可传播普通 SQLException，应区分提交已知与只清理失败，禁止将其误当作业务未提交。[JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L53-L81) · [JdbcControlStoreTest.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/test/java/com/oaknowledgelab/backend/persistence/JdbcControlStoreTest.java#L38-L55)
+- **未来源码与规格** 版本化 WP-03 §§2.5、2.6、2.9 和 WP-07 §§5.3、6.2.3 读回矩阵，WP-08 QR、RACE-11/15/15-D 对应验证；区分预约提交未知/业务定稿未知/回执遗失。后续新增独立读回编排及 VerifiedConnections 身份核对，在 `JdbcControlStore.java` 区分清理异常，`ControlPlane.java` 绑定原 scope/hash/Attempt/权威结果；适用查询须遵守已冻结的 query_run_id 与 Attempt 绑定，错绑不补写。[恢复与锁序](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md#L139-L161) · [崩溃及不确定提交](https://github.com/zoujunh/OA-Knowledge-Lab/blob/5a5d2afc17ff8bf429638cbe10e4d995b8bf9bd7/docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md#L308-L334)
+- **测试** Mock 捕获 commit/rollback/close 不同异常场景；同一物理连接失败不可继续使用；真实 G0-06 后模拟已提交/未提交/旧事务持锁/无 Record 或指针变化/重复恢复，不明时不得接管，只有可见且已提交的原结果可重放。用 T1/T2/O/V 取证，不靠应用异常或 sleep。
+- **可行性、风险及待决** 技术可行，必须先定义权威证据。负责人批准重连预算、身份验证、读回最长等待、告警/人工接手、何种证据足以确认旧写未提交；对已转移指针、异 hash 及仍未知去向继续拒绝。不得把事务异常解释为回滚，也不得以再次业务执行探测结果。
+
+## 7. R5｜event_key、payload_hash 与事件白名单
+
+- **已实现** `OutboxEvent.Identity` 含类型/聚合/代次/不可变引用，`prepare` 委托 Admission，封存字节后算 SHA-256。 `OutboxDelivery.verify/deliver` 在发送时复算、使用稳定队列键及接收接口。[OutboxEvent.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxEvent.java#L9-L56) · [OutboxDelivery.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java#L65-L94)
+- **抽象与缺口** 无实际获批白名单、版本化编码器或规范载荷。 `immutableEventRef` 当前未在 sender INSERT/SELECT 或 Lease 保留独立字段；若拟从键/批准 envelope 恢复，必须定义可独立验证的身份与摘要覆盖。Acknowledgement 没有不可变身份或内容冲突的专用表示，不能假定 RETRY 或 DUPLICATE 等价。接收端缺口见 P1-02。[JdbcControlStore.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java#L161-L201) · [OutboxDelivery.java](https://github.com/zoujunh/OA-Knowledge-Lab/blob/f733f0a0a55242b01971e616522d62f97170a5dc/backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java#L12-L42)
+- **未来源码与规格** 版本化 WP-03 §2.5(6)/§5、WP-02 表 56 及 §5（需要变更身份投影时才提物理变更）、WP-07 §5.3、WP-08 对应消息与证据断言；新增事件版本规范。后续新增生产 Admission，必要时修改 `OutboxEvent.java`、`JdbcControlStore.java`、`OutboxDelivery.java` 和接收端适配器。保留原 Outbox 边界，禁止先写或直接外发。
+- **测试** 事件/字段白名单、嵌套禁止字段与日志脱敏、canonical bytes Golden Vectors、同 key 异元组或 hash、原始 immutableEventRef 经过落库再出队可验证、不同编码版本、合法同键重试、hash 损坏、代次过期/未来及冲突不重试。需接收方同事务口径和真实测试。
+- **可行性、风险及待决** 可先离线定义规范与向量，外发能力依赖 P1-02。需批准每个事件身份字段、key 编码版本/跨版本碰撞规则、payload 规范化和摘要覆盖、白名单/脱敏、代次规则与冲突处置。受限正文、Gold、凭据、bearer URL 禁止入队。
+
+## 8. 进入下一阶段的条件
+
+P1-03 状态图与映射、R1/R2 校验规范及 Golden Vectors、R3 配置边界、R4 权威读回表和 R5 事件规范均可先编制成待批准的新规格。任何真实终态、入口校验、配置接线、恢复协调、事件编码或接收去重，都需要获批后的源码实现与测试。P1-02 可评审候选，但在负责人裁定接收方存储、事务权威与 63 表统计口径前，不能交付可启用实现。保持 PR Draft，等待 ChatGPT 独立复审及负责人决定。G0-06 = NOT AUTHORIZED。
