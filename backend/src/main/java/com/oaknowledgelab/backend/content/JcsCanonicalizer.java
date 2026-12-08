@@ -17,6 +17,7 @@ public final class JcsCanonicalizer {
     private JcsCanonicalizer() {}
 
     public static byte[] canonicalize(ValidatedJson json) {
+        if (json == null) throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
         StringBuilder output = new StringBuilder();
         var pending = new ArrayDeque<Object>();
         pending.push(json.root());

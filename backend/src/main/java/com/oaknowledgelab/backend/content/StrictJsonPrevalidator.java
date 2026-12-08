@@ -23,7 +23,7 @@ public final class StrictJsonPrevalidator {
     public enum Category {
         MAX_BYTES, BOM, UTF8_INVALID, JSON_GRAMMAR, DEPTH_LIMIT, NUMBER_TOKEN_LIMIT, STRING_LIMIT,
         UNPAIRED_SURROGATE, NONCHARACTER, DUPLICATE_KEY, SCHEMA_INVALID, INTEGER_NOT_EXACT,
-        INTEGER_RANGE, BINARY64_OVERFLOW, NUMBER_PROFILE_RANGE
+        INTEGER_RANGE, BINARY64_OVERFLOW, NUMBER_PROFILE_RANGE, INPUT_SOURCE_MISMATCH
     }
 
     public static final class Rejected extends IllegalArgumentException {
@@ -171,6 +171,7 @@ public final class StrictJsonPrevalidator {
 
     public ValidatedJson validate(byte[] bytes) {
         Objects.requireNonNull(bytes);
+        verifyProfileSource();
         if (bytes.length > limits.bytes()) throw new Rejected(Category.MAX_BYTES);
         byte[] owned = bytes.clone();
         if (owned.length >= 3 && owned[0] == (byte) 0xef && owned[1] == (byte) 0xbb && owned[2] == (byte) 0xbf) {
@@ -194,8 +195,13 @@ public final class StrictJsonPrevalidator {
             throw new Rejected(Category.JSON_GRAMMAR);
         }
         profile.validate(root);
+        verifyProfileSource();
         for (NumberValue number : numbers) number.binary64();
         return new ValidatedJson(owned, identity, root);
+    }
+
+    private void verifyProfileSource() {
+        if (!identity.equals(profile.identity())) throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
     }
 
     private Value read(JsonParser parser, List<NumberValue> numbers) throws IOException {
