@@ -1,6 +1,5 @@
 package com.oaknowledgelab.backend.persistence;
 
-import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
