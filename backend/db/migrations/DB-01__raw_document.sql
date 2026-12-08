@@ -1,0 +1,172 @@
+-- WP-07 §5.2, DB-01. Create only. Apply by ascending batch; no business writes.
+
+CREATE TABLE `document_version` (
+  `document_version_id` VARCHAR(128) NOT NULL,
+  `logical_document_id` VARCHAR(128) NOT NULL,
+  `version_label` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `title` VARCHAR(512) NOT NULL,
+  `lifecycle_status` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `creator_principal_id` VARCHAR(128) NOT NULL,
+  `lifecycle_revision` BIGINT UNSIGNED NOT NULL DEFAULT 1,
+  `published_at` DATETIME(6) NULL DEFAULT NULL,
+  `effective_from` DATETIME(6) NULL DEFAULT NULL,
+  `valid_until_exclusive` DATETIME(6) NULL DEFAULT NULL,
+  `withdrawal_event_at` DATETIME(6) NULL DEFAULT NULL,
+  `withdrawal_effective_at` DATETIME(6) NULL DEFAULT NULL,
+  `access_scope_id` VARCHAR(128) NOT NULL,
+  `raw_bytes_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `canonical_text_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `normalization_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `git_object_id` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  `raw_storage_key` VARCHAR(512) NOT NULL,
+  `canonical_storage_key` VARCHAR(512) NOT NULL,
+  `inventory_sequence` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `current_inventory_id` VARCHAR(128) NULL DEFAULT NULL,
+  `current_inventory_version` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `current_review_id` VARCHAR(128) NULL DEFAULT NULL,
+  `created_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`document_version_id`),
+  UNIQUE KEY uk_1 (`logical_document_id`, `version_label`),
+  UNIQUE KEY uk_2 (`logical_document_id`, `document_version_id`),
+  UNIQUE KEY uk_3 (`document_version_id`, `canonical_text_sha256`, `normalization_version`),
+  KEY ix_1 (`logical_document_id`, `lifecycle_status`),
+  KEY ix_2 (`effective_from`, `valid_until_exclusive`),
+  KEY ix_3 (`canonical_text_sha256`),
+  CONSTRAINT ck_3_1 CHECK (lifecycle_status IN ('draft','pending_review','approved','rejected','published','withdrawn')),
+  CONSTRAINT ck_3_2 CHECK ((current_inventory_id IS NULL AND current_inventory_version=0) OR (current_inventory_id IS NOT NULL AND current_inventory_version>0 AND current_inventory_version<=inventory_sequence)),
+  CONSTRAINT ck_3_3 CHECK ((withdrawal_event_at IS NULL AND withdrawal_effective_at IS NULL) OR (withdrawal_event_at IS NOT NULL AND withdrawal_effective_at IS NOT NULL AND withdrawal_event_at=withdrawal_effective_at)),
+  CONSTRAINT ck_3_4 CHECK ((lifecycle_status='withdrawn') = (withdrawal_event_at IS NOT NULL)),
+  CONSTRAINT ck_3_5 CHECK ((lifecycle_status NOT IN ('published','withdrawn')) OR published_at IS NOT NULL),
+  CONSTRAINT ck_3_6 CHECK (valid_until_exclusive IS NULL OR (effective_from IS NOT NULL AND valid_until_exclusive>effective_from)),
+  CONSTRAINT ck_3_7 CHECK (lifecycle_revision <= 9007199254740991),
+  CONSTRAINT ck_3_8 CHECK (lifecycle_revision>0),
+  CONSTRAINT ck_3_9 CHECK (inventory_sequence <= 9007199254740991),
+  CONSTRAINT ck_3_10 CHECK (current_inventory_version <= 9007199254740991)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `document_relation` (
+  `relation_id` VARCHAR(128) NOT NULL,
+  `source_document_version_id` VARCHAR(128) NOT NULL,
+  `target_document_version_id` VARCHAR(128) NOT NULL,
+  `relation_type` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `effective_at` DATETIME(6) NULL DEFAULT NULL,
+  `relation_evidence_id` VARCHAR(128) NULL DEFAULT NULL,
+  `scope_complete` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `scope_manifest_hash` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,
+  `scope_validation_status` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'unresolved',
+  `scope_reviewed_by` VARCHAR(128) NULL DEFAULT NULL,
+  `scope_reviewed_at` DATETIME(6) NULL DEFAULT NULL,
+  `current_scope_version` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `current_scope_version_id` VARCHAR(128) NULL DEFAULT NULL,
+  `current_scope_review_event_id` VARCHAR(128) NULL DEFAULT NULL,
+  PRIMARY KEY (`relation_id`),
+  KEY ix_1 (`source_document_version_id`, `relation_type`),
+  KEY ix_2 (`target_document_version_id`, `relation_type`),
+  CONSTRAINT ck_4_1 CHECK (source_document_version_id <> target_document_version_id),
+  CONSTRAINT ck_4_2 CHECK (relation_type IN ('full_supersedes','partial_amends','related')),
+  CONSTRAINT ck_4_3 CHECK (relation_type='related' OR (effective_at IS NOT NULL AND relation_evidence_id IS NOT NULL)),
+  CONSTRAINT ck_4_4 CHECK ((current_scope_version=0 AND current_scope_version_id IS NULL AND scope_manifest_hash IS NULL) OR (current_scope_version>0 AND scope_manifest_hash IS NOT NULL)),
+  CONSTRAINT ck_4_5 CHECK ((scope_validation_status='unresolved' AND current_scope_review_event_id IS NULL AND scope_reviewed_by IS NULL AND scope_reviewed_at IS NULL) OR (scope_validation_status IN ('validated','rejected') AND current_scope_version_id IS NOT NULL AND current_scope_review_event_id IS NOT NULL AND scope_reviewed_by IS NOT NULL AND scope_reviewed_at IS NOT NULL)),
+  CONSTRAINT ck_4_6 CHECK ((scope_validation_status='validated' AND scope_complete=1) OR (scope_validation_status IN ('unresolved','rejected') AND scope_complete=0)),
+  CONSTRAINT ck_4_7 CHECK (current_scope_version <= 9007199254740991)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `document_review` (
+  `review_id` VARCHAR(128) NOT NULL,
+  `document_version_id` VARCHAR(128) NOT NULL,
+  `review_seq` BIGINT UNSIGNED NOT NULL,
+  `reviewer_principal_id` VARCHAR(128) NOT NULL,
+  `decision` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `reviewed_content_hash` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `raw_bytes_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `canonical_text_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `normalization_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `comment` MEDIUMTEXT NULL DEFAULT NULL,
+  `reviewed_at` DATETIME(6) NOT NULL,
+  `trace_id` VARCHAR(128) NOT NULL,
+  PRIMARY KEY (`review_id`),
+  UNIQUE KEY uk_1 (`document_version_id`, `review_seq`),
+  UNIQUE KEY uk_2 (`document_version_id`, `review_id`),
+  KEY ix_1 (`document_version_id`, `reviewed_at`),
+  CONSTRAINT ck_5_1 CHECK (decision IN ('approved','rejected')),
+  CONSTRAINT ck_5_2 CHECK (review_seq <= 9007199254740991),
+  CONSTRAINT ck_5_3 CHECK (review_seq>0)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `section_version` (
+  `section_version_id` VARCHAR(128) NOT NULL,
+  `document_version_id` VARCHAR(128) NOT NULL,
+  `logical_section_id` VARCHAR(128) NOT NULL,
+  `heading_path` MEDIUMBLOB NOT NULL,
+  `section_order` BIGINT UNSIGNED NOT NULL,
+  `canonical_text_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `normalization_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `start_cp` BIGINT UNSIGNED NOT NULL,
+  `end_cp` BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (`section_version_id`),
+  UNIQUE KEY uk_1 (`document_version_id`, `logical_section_id`),
+  UNIQUE KEY uk_2 (`document_version_id`, `section_version_id`),
+  UNIQUE KEY uk_3 (`document_version_id`, `section_order`),
+  CONSTRAINT ck_6_1 CHECK (section_order <= 9007199254740991),
+  CONSTRAINT ck_6_2 CHECK (start_cp <= 9007199254740991),
+  CONSTRAINT ck_6_3 CHECK (end_cp <= 9007199254740991),
+  CONSTRAINT ck_6_4 CHECK (start_cp < end_cp)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `evidence_anchor` (
+  `evidence_id` VARCHAR(128) NOT NULL,
+  `release_id` VARCHAR(128) NOT NULL,
+  `document_version_id` VARCHAR(128) NOT NULL,
+  `section_version_id` VARCHAR(128) NOT NULL,
+  `canonical_text_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `normalization_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `start_cp` BIGINT UNSIGNED NOT NULL,
+  `end_cp` BIGINT UNSIGNED NOT NULL,
+  `quote_hash` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `quote_text` MEDIUMTEXT NOT NULL,
+  PRIMARY KEY (`evidence_id`),
+  UNIQUE KEY uk_1 (`document_version_id`, `section_version_id`, `evidence_id`),
+  KEY ix_1 (`document_version_id`, `section_version_id`, `start_cp`, `end_cp`),
+  CONSTRAINT ck_7_1 CHECK (start_cp <= 9007199254740991),
+  CONSTRAINT ck_7_2 CHECK (end_cp <= 9007199254740991),
+  CONSTRAINT ck_7_3 CHECK (start_cp < end_cp)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `source_mapping_manifest_snapshot` (
+  `logical_document_id` VARCHAR(128) NOT NULL,
+  `source_mapping_version` BIGINT UNSIGNED NOT NULL,
+  `schema_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `source_mapping_hash` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `manifest_jcs_bytes` MEDIUMBLOB NOT NULL,
+  `created_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`logical_document_id`, `source_mapping_version`),
+  UNIQUE KEY uk_1 (`logical_document_id`, `source_mapping_version`, `source_mapping_hash`),
+  CONSTRAINT ck_21_1 CHECK (source_mapping_version <= 9007199254740991),
+  CONSTRAINT ck_21_2 CHECK (source_mapping_version>0)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `release_version_member` (
+  `release_id` VARCHAR(128) NOT NULL,
+  `document_version_id` VARCHAR(128) NOT NULL,
+  PRIMARY KEY (`release_id`, `document_version_id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
+
+CREATE TABLE `raw_lifecycle_event` (
+  `event_id` VARCHAR(128) NOT NULL,
+  `document_version_id` VARCHAR(128) NOT NULL,
+  `lifecycle_revision` BIGINT UNSIGNED NOT NULL,
+  `event_kind` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `actor_principal_id` VARCHAR(128) NOT NULL,
+  `review_id` VARCHAR(128) NULL DEFAULT NULL,
+  `raw_bytes_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `canonical_text_sha256` CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `normalization_version` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `occurred_at` DATETIME(6) NOT NULL,
+  `audit_event_id` VARCHAR(128) NOT NULL,
+  PRIMARY KEY (`event_id`),
+  UNIQUE KEY uk_1 (`document_version_id`, `lifecycle_revision`),
+  CONSTRAINT ck_63_1 CHECK (event_kind IN ('published','withdrawn')),
+  CONSTRAINT ck_63_2 CHECK (event_kind<>'published' OR review_id IS NOT NULL),
+  CONSTRAINT ck_63_3 CHECK (lifecycle_revision <= 9007199254740991),
+  CONSTRAINT ck_63_4 CHECK (lifecycle_revision>0)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
