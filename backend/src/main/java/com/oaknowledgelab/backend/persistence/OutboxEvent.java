@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -87,7 +88,13 @@ public final class OutboxEvent {
     public static PersistedPayload decodePayload(byte[] bytes) {
         Objects.requireNonNull(bytes);
         try {
-            JsonNode root = JSON.readTree(bytes);
+            JsonNode root;
+            try (JsonParser parser = JSON.getFactory().createParser(bytes)) {
+                root = JSON.readTree(parser);
+                if (parser.nextToken() != null) {
+                    throw new IllegalArgumentException("Trailing data in Outbox payload envelope");
+                }
+            }
             if (root == null || !root.isObject() || root.size() != 7
                     || !root.path("schema").isTextual()
                     || !ENVELOPE_SCHEMA.equals(root.path("schema").textValue())
