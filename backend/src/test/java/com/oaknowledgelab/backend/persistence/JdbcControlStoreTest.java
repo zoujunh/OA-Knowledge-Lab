@@ -3,9 +3,17 @@ package com.oaknowledgelab.backend.persistence;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+import com.oaknowledgelab.backend.persistence.OutboxDelivery.DeliveryState;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.Mockito.*;
 
 class JdbcControlStoreTest {
@@ -51,6 +59,90 @@ class JdbcControlStoreTest {
         assertThrows(JdbcControlStore.TransactionOutcomeUnknown.class,
                 () -> new JdbcControlStore(() -> rollback).transaction(tx -> { throw new SQLException("failed"); }));
         verify(rollback, never()).commit();
+    }
+
+    @Test
+    void enqueueAndExpiredClaimUseTheSamePersistedIdentityProjection() throws Exception {
+        var event = OutboxDeliveryTest.event("row-a", "ref-a");
+        var identity = event.identity();
+        var now = Instant.parse("2026-12-08T00:00:00Z");
+        var initiallyLeased = LocalDateTime.ofInstant(now, ZoneOffset.UTC);
+        Connection connection = idleConnection();
+        PreparedStatement insert = mock(PreparedStatement.class);
+        PreparedStatement select = mock(PreparedStatement.class);
+        PreparedStatement update = mock(PreparedStatement.class);
+        ResultSet row = mock(ResultSet.class);
+        when(connection.prepareStatement(startsWith("INSERT INTO transactional_outbox"))).thenReturn(insert);
+        when(connection.prepareStatement(startsWith("SELECT event_key"))).thenReturn(select);
+        when(connection.prepareStatement(startsWith("UPDATE transactional_outbox SET delivery_status='leased'")))
+                .thenReturn(update);
+        when(insert.executeUpdate()).thenReturn(1);
+        when(update.executeUpdate()).thenReturn(1);
+        when(select.executeQuery()).thenReturn(row);
+        when(row.next()).thenReturn(true, false);
+        when(row.getString(1)).thenReturn(event.key());
+        when(row.getString(2)).thenReturn(identity.type());
+        when(row.getString(3)).thenReturn(identity.aggregateRef());
+        when(row.getObject(4, Long.class)).thenReturn(identity.generation());
+        when(row.getBytes(5)).thenReturn(event.payload());
+        when(row.getString(6)).thenReturn(event.payloadHash());
+        when(row.getString(7)).thenReturn("leased");
+        when(row.getLong(8)).thenReturn(1L);
+        when(row.getLong(9)).thenReturn(1L);
+        when(row.getObject("lease_expires_at", LocalDateTime.class)).thenReturn(initiallyLeased);
+
+        var store = new JdbcControlStore(() -> connection);
+        store.transaction(tx -> {
+            tx.enqueue(event, now);
+            return null;
+        });
+        var reclaimed = store.claim(event.id(), now, now.plusSeconds(5), 3);
+
+        verify(insert).setObject(1, event.id());
+        verify(insert).setObject(2, event.key());
+        verify(insert).setObject(3, identity.type());
+        verify(insert).setObject(4, identity.aggregateRef());
+        verify(insert).setObject(5, identity.generation());
+        verify(insert).setObject(eq(6), aryEq(event.payload()));
+        verify(insert).setObject(7, event.payloadHash());
+        verify(select).setObject(1, event.id());
+        verify(update).setObject(1, 2L);
+        verify(update).setObject(2, 2L);
+        verify(update).setObject(4, event.id());
+        assertNotNull(reclaimed);
+        assertEquals(event.id(), reclaimed.id());
+        assertEquals(event.key(), reclaimed.key());
+        assertEquals(identity.type(), reclaimed.type());
+        assertEquals(identity.aggregateRef(), reclaimed.aggregateRef());
+        assertEquals(identity.generation(), reclaimed.generation());
+        assertEquals(event.payloadHash(), reclaimed.payloadHash());
+        assertArrayEquals(event.payload(), reclaimed.payload());
+        assertEquals(2L, reclaimed.fence());
+    }
+
+    @Test
+    void finishBindsPersistedIdentityAndUsesNoMatchAsAStaleOrMismatchedReceipt() throws Exception {
+        var now = Instant.parse("2026-12-08T00:00:00Z");
+        var lease = new OutboxDelivery.Lease("row-a", "key-a", "sample", "aggregate", null,
+                new byte[]{1}, "hash-a", 2, 3, now.plusSeconds(5));
+        Connection connection = idleConnection();
+        PreparedStatement stmt = mock(PreparedStatement.class);
+        when(connection.prepareStatement(startsWith("UPDATE transactional_outbox"))).thenReturn(stmt);
+        when(stmt.executeUpdate()).thenReturn(0);
+        var store = new JdbcControlStore(() -> connection);
+
+        assertFalse(store.finish(lease, now, DeliveryState.DELIVERED, null, null));
+
+        verify(connection).prepareStatement(contains(
+                "AND event_key=? AND event_type=? AND aggregate_ref=? AND aggregate_generation <=> ? AND payload_hash=?"));
+        verify(stmt).setObject(5, lease.id());
+        verify(stmt).setObject(6, lease.fence());
+        verify(stmt).setObject(7, LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+        verify(stmt).setObject(8, lease.key());
+        verify(stmt).setObject(9, lease.type());
+        verify(stmt).setObject(10, lease.aggregateRef());
+        verify(stmt).setObject(11, null);
+        verify(stmt).setObject(12, lease.payloadHash());
     }
 
     private static Connection idleConnection() throws SQLException {
