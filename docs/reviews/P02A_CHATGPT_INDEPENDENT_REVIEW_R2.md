@@ -24,7 +24,6 @@
 - 限制 envelope 不得超过 MEDIUMBLOB 的 16,777,215 字节上限。
 - `outbox_event_id`、`event_key`、`aggregate_ref`、`event_type` 按 DB-05 物理列长度/字符集做边界校验。
 - Lease 对 payload/hash/generation/attempt/fence/expiry、VARCHAR 长度和严格 UTF-8 做结构校验；Policy 对 null、lease、backoff 和 attempt budget 做校验；ControlPlane/Outbox lease 的 Instant 加法溢出显式拒绝。
-- 对 Instant 加法溢出作显式拒绝，不让无效时间范围进入 Store。
 
 新增测试源码覆盖物理列长度、ASCII 类型、超范围 generation、无效 UTF-8、非规范 Base64、无效 Lease/Policy 和 payload 字节变化拒绝。
 
