@@ -197,3 +197,10 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **验证状态**：未执行 Maven/JUnit、Spring Boot、MySQL、DDL/DML、真实并发/恢复；当前无关联 Actions run 或 combined status。不得把新增测试源码写成测试通过。
 - **未关闭阻塞**：P1-02 接收端持久化去重无安全既有存储位置/真实接收端；权威读回 JDBC 适配器已实现，但 `VerifiedConnections` 尚无经 WP-06 证明的实际物理连接提供者，真实身份/重连/双连接测试仍未执行；G0-05/G0-06 仍按专项门禁执行。外部副作用保持关闭。
 - 阶段判定：`SOURCE REMEDIATION ADVANCED / NOT BUILD-VERIFIED / NOT RUNTIME-VERIFIED / NOT ACCEPTED`。PR #7/#8 不合并，A-03 不启动。
+
+### P02a / A-02 Codex 最终源码整改（2026-12-08）
+
+- PR #8 接手基线 `e4db99763a0db571f03fbbcded9abaf39948fd4b`，本轮固定源码/测试提交 `18d5bc500fa1b448874c50157939d80749b87034`；原 PR #7 及其分支保留。详情见 [最终整改交付](deliveries/P02A_A02_CODEX_FINAL_REMEDIATION_REPORT.md)。
+- A-02.1 九份迁移静态对账通过，63 表（含 7 辅助）、129 FK（59 复合）；真实 DDL、字典和部分迁移恢复均 Not Run。
+- A-02.2 补强 UTF-8 事件身份/摘要、坏记录死信、租约精度、JDBC 回调隔离、每条连接指纹校验和 Record/Attempt 恢复复核；未接线物理连接，P1-02 和真实事务验收仍阻塞。
+- Maven、JUnit、真实 MySQL、并发、RACE-15-D 和外部副作用均 Not Run。G0-05/G0-06 保持关闭。等待 ChatGPT 独立复审及负责人验收。A-03.1、A-03.2 均未启动。
