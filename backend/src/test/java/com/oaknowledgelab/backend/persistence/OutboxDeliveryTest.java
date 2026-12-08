@@ -100,6 +100,31 @@ class OutboxDeliveryTest {
     }
 
     @Test
+    void outboxEnvelopeRejectsPhysicalColumnOverflowMalformedUtf8AndNonCanonicalBase64() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("类型", "aggregate", 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("x".repeat(65), "aggregate", 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("sample", "😀".repeat(129), 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.prepare("x".repeat(129),
+                        new OutboxEvent.Identity("sample", "aggregate", 1L, "immutable-ref"),
+                        Map.of(), admission("event-key")));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.prepare("row", new OutboxEvent.Identity("sample", "aggregate", 1L, "immutable-ref"),
+                        Map.of(), admission("k".repeat(129))));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.decodePayload(new byte[]{(byte) 0xc3, 0x28}));
+        byte[] nonCanonicalBase64 = """
+                {"schema":"oa-outbox-event/v1","eventKey":"key","eventType":"sample",
+                 "aggregateRef":"aggregate","aggregateGeneration":1,"immutableEventRef":"ref","metadataBase64":"AQ"}
+                """.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertThrows(IllegalArgumentException.class, () -> OutboxEvent.decodePayload(nonCanonicalBase64));
+    }
+
+    @Test
     void alteredPersistedPayloadBytesAreRejectedBeforeReceiverInvocation() throws Exception {
         var event = event("row-a", "immutable-ref-a");
         byte[] altered = new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
@@ -164,12 +189,16 @@ class OutboxDeliveryTest {
 
     static OutboxEvent event(String id, String immutableRef) {
         return OutboxEvent.prepare(id, new OutboxEvent.Identity("sample", "aggregate", 1L, immutableRef),
-                Map.of(), new OutboxEvent.Admission() {
-                    @Override public String stableKey(OutboxEvent.Identity i) { return "key-for-" + i.immutableEventRef(); }
-                    @Override public byte[] validateAndEncode(OutboxEvent.Identity i, Map<String, ?> m) {
-                        return new byte[]{1, 2, 3};
-                    }
-                });
+                Map.of(), admission("key-for-" + immutableRef));
+    }
+
+    private static OutboxEvent.Admission admission(String key) {
+        return new OutboxEvent.Admission() {
+            @Override public String stableKey(OutboxEvent.Identity i) { return key; }
+            @Override public byte[] validateAndEncode(OutboxEvent.Identity i, Map<String, ?> m) {
+                return new byte[]{1, 2, 3};
+            }
+        };
     }
 
     private static Lease lease(OutboxEvent event, long fence) {
