@@ -186,6 +186,25 @@ class JdbcControlStoreTest {
     }
 
     @Test
+    void jdbcOutboxRejectsInvalidClaimAndFinishArgumentsBeforeOpeningConnections() {
+        var store = new JdbcControlStore(() -> {
+            fail("Invalid arguments must be rejected before acquiring a physical connection");
+            return null;
+        });
+        var now = Instant.parse("2026-12-08T00:00:00Z");
+        assertThrows(IllegalArgumentException.class, () -> store.claim("", now, now.plusSeconds(1), 1));
+        assertThrows(IllegalArgumentException.class, () -> store.claim("row", now, now, 1));
+        assertThrows(IllegalArgumentException.class, () -> store.claim("row", now, now.plusSeconds(1), 0));
+
+        var lease = new OutboxDelivery.Lease("row", "key", "sample", "aggregate", null,
+                new byte[]{1}, "a".repeat(64), 1, 1, now.plusSeconds(5));
+        assertThrows(IllegalArgumentException.class,
+                () -> store.finish(lease, now, DeliveryState.PENDING, now.minusSeconds(1), "RETRY"));
+        assertThrows(IllegalArgumentException.class,
+                () -> store.finish(lease, now, DeliveryState.DEAD_LETTER, null, null));
+    }
+
+    @Test
     void recoveryEvidenceUsesAuthoritativeRecordAndAttemptCurrentReads() throws Exception {
         var scope = new ControlPlane.Scope("principal", "operation", "idempotency-key");
         var request = new ControlPlane.Request(scope, "b".repeat(64));
