@@ -266,6 +266,12 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
 
     @Override
     public OutboxDelivery.Lease claim(String id, Instant now, Instant expiresAt, long maxAttempts) throws SQLException {
+        requireOutboxRowId(id);
+        Objects.requireNonNull(now, "Outbox claim time");
+        Objects.requireNonNull(expiresAt, "Outbox lease expiry");
+        if (!expiresAt.isAfter(now) || maxAttempts < 1 || maxAttempts > 9_007_199_254_740_991L) {
+            throw new IllegalArgumentException("Invalid Outbox claim expiry or attempt budget");
+        }
         return inTransaction(connection -> {
             Queued queued = query(connection, """
                     SELECT event_key,event_type,aggregate_ref,aggregate_generation,payload_bytes,payload_hash,
@@ -307,8 +313,17 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     @Override
     public boolean finish(OutboxDelivery.Lease lease, Instant now, DeliveryState next, Instant retryAt, String reason)
             throws SQLException {
-        if (next == DeliveryState.LEASED || (next == DeliveryState.PENDING) != (retryAt != null)) {
+        Objects.requireNonNull(lease, "Outbox lease");
+        Objects.requireNonNull(now, "Outbox finish time");
+        Objects.requireNonNull(next, "Outbox next state");
+        if (next == DeliveryState.LEASED || (next == DeliveryState.PENDING) != (retryAt != null)
+                || (retryAt != null && retryAt.isBefore(now))
+                || (next == DeliveryState.DEAD_LETTER && (reason == null || reason.isBlank()))) {
             throw new IllegalArgumentException("Invalid Outbox transition");
+        }
+        if (reason != null && (reason.isBlank() || reason.length() > 64
+                || !reason.chars().allMatch(character -> character >= 0x20 && character <= 0x7e))) {
+            throw new IllegalArgumentException("Invalid Outbox error reason code");
         }
         return inTransaction(connection -> update(connection, """
                 UPDATE transactional_outbox SET delivery_status=?,lease_expires_at=NULL,next_attempt_at=?,
@@ -431,6 +446,20 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
                         throw failure.getCause();
                     }
                 });
+    }
+
+    private static void requireOutboxRowId(String id) {
+        if (id == null || id.isBlank() || id.codePointCount(0, id.length()) > 128) {
+            throw new IllegalArgumentException("Invalid Outbox row identity");
+        }
+        try {
+            java.nio.charset.StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                    .encode(java.nio.CharBuffer.wrap(id));
+        } catch (java.nio.charset.CharacterCodingException failure) {
+            throw new IllegalArgumentException("Invalid UTF-8 Outbox row identity", failure);
+        }
     }
 
     private static State state(String value) {
