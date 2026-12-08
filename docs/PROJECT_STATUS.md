@@ -193,7 +193,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - 本轮补强：确认表 56 `payload_bytes` 为 MEDIUMBLOB；Outbox envelope 按原始字节 setBytes/getBytes 存储和 SHA-256 校验；严格 UTF-8、重复 JSON key、尾随 token、canonical Base64、MEDIUMBLOB 与物理 VARCHAR/ASCII 边界校验；Lease/Policy 参数、严格 UTF-8、时间溢出以及 JDBC Outbox claim/finish 参数边界校验。
 - JDBC 业务连接改为受限代理，阻止业务仓储 commit/rollback/close/abort、会话 set* 与 unwrap；Statement/ResultSet accessor 不再泄露物理连接。新增对应测试源码。
 - 恢复证据读取改为先释放 Record 锁事务，再通过独立 `VerifiedConnections` 执行 Record→Attempt `SELECT FOR UPDATE` 权威读回，第二段控制事务重新锁定并核验 current_attempt 所有权；`recordFailure` 证据读取同样移至控制事务外。已增加 JDBC 读回和证据锁边界测试源码。
-- 最新本轮代码/测试提交：`448c4abb55f2c86d57429d46b7b32e9ac19e7516`；审查报告提交：`70c1a71f62792056c467a230e00c07d5b8c16310`。
+- 最新本轮代码/测试提交：`448c4abb55f2c86d57429d46b7b32e9ac19e7516`；审查报告最新提交：`406c6e9a175673ea43461642d37351dbcf079c7b`。
 - **验证状态**：未执行 Maven/JUnit、Spring Boot、MySQL、DDL/DML、真实并发/恢复；当前无关联 Actions run 或 combined status。不得把新增测试源码写成测试通过。
 - **未关闭阻塞**：P1-02 接收端持久化去重无安全既有存储位置/真实接收端；权威读回 JDBC 适配器已实现，但 `VerifiedConnections` 尚无经 WP-06 证明的实际物理连接提供者，真实身份/重连/双连接测试仍未执行；G0-05/G0-06 仍按专项门禁执行。外部副作用保持关闭。
 - 阶段判定：`SOURCE REMEDIATION ADVANCED / NOT BUILD-VERIFIED / NOT RUNTIME-VERIFIED / NOT ACCEPTED`。PR #7/#8 不合并，A-03 不启动。
