@@ -37,8 +37,10 @@ public final class ControlPlane {
     public record Policy(Duration lease, long maximumAttempts, boolean retryAllowed, boolean replaySafe) {
         public Policy {
             if (lease.isZero() || lease.isNegative() || maximumAttempts < 1
-                    || maximumAttempts > 9_007_199_254_740_991L) {
-                throw new IllegalArgumentException("Invalid approved policy");
+                    || maximumAttempts > 9_007_199_254_740_991L
+                    || (!retryAllowed && replaySafe && maximumAttempts != 1)) {
+                throw new IllegalArgumentException(
+                        "Invalid approved policy: replay-safe operations that disallow retry must use one attempt");
             }
         }
     }
