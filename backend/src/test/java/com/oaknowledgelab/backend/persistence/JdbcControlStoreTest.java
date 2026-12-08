@@ -26,6 +26,8 @@ class JdbcControlStoreTest {
             assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().rollback());
             assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().close());
             assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().setAutoCommit(true));
+            assertThrows(java.sql.SQLClientInfoException.class,
+                    () -> tx.businessConnection().setClientInfo("applicationName", "forbidden"));
             assertThrows(SQLFeatureNotSupportedException.class,
                     () -> tx.businessConnection().unwrap(Connection.class));
             verify(connection, never()).close();
