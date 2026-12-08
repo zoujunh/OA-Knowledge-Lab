@@ -19,7 +19,7 @@ import static com.oaknowledgelab.backend.persistence.ControlPlane.*;
 import static com.oaknowledgelab.backend.persistence.OutboxDelivery.DeliveryState;
 
 /** Unwired adapter. No DataSource, connection URL, startup migration, or connection fallback. */
-public final class JdbcControlStore implements ControlPlane.Store, OutboxDelivery.Store {
+public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.RecoveryEvidence, OutboxDelivery.Store {
     /** Provide an idle connection whose physical Lab identity and session have already been verified. */
     @FunctionalInterface
     public interface VerifiedConnections {
@@ -64,6 +64,44 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
     @Override
     public <T> T transaction(Work<T> work) throws SQLException {
         return inTransaction(connection -> work.run(new Session(connection)));
+    }
+
+    /**
+     * Acquires the authoritative Record -> Attempt rows on a separately verified physical connection.
+     * SELECT ... FOR UPDATE waits for any prior business transaction holding Record to commit or roll back.
+     * This method is called only after ControlPlane has released its first Record lock transaction.
+     */
+    @Override
+    public PriorTransaction observe(Claim prior) throws SQLException {
+        Objects.requireNonNull(prior);
+        return inTransaction(connection -> {
+            Scope scope = prior.request().scope();
+            RecordRow row = query(connection, """
+                    SELECT idempotency_record_id,request_hash,status,current_attempt_id,attempt_count,
+                           lease_expires_at,result_ref,failure_code
+                    FROM idempotency_record
+                    WHERE principal_id=? AND operation=? AND idempotency_key=? FOR UPDATE
+                    """, rs -> new RecordRow(scope, rs.getString(1), rs.getString(2), state(rs.getString(3)),
+                    rs.getString(4), rs.getLong(5), instant(rs, "lease_expires_at"),
+                    rs.getString(7), rs.getString(8)), scope.principal(), scope.operation(), scope.key());
+            if (row == null || !row.id().equals(prior.recordId())
+                    || !row.hash().equals(prior.request().hash())
+                    || row.state() != State.PROCESSING
+                    || !prior.attemptId().equals(row.attemptId())
+                    || row.count() < 1 || row.lease() == null) {
+                return PriorTransaction.UNCONFIRMED;
+            }
+            AttemptRow attempt = query(connection, """
+                    SELECT attempt_id,idempotency_record_id,attempt_status,replay_safe
+                    FROM idempotency_attempt WHERE idempotency_record_id=? AND attempt_id=? FOR UPDATE
+                    """, rs -> new AttemptRow(rs.getString(1), rs.getString(2), state(rs.getString(3)),
+                    rs.getBoolean(4)), row.id(), prior.attemptId());
+            if (attempt == null || !attempt.id().equals(prior.attemptId())
+                    || !attempt.recordId().equals(row.id()) || attempt.state() != State.PROCESSING) {
+                return PriorTransaction.UNCONFIRMED;
+            }
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        });
     }
 
     private <T> T inTransaction(SqlWork<T> work) throws SQLException {
