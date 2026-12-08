@@ -68,11 +68,13 @@ class OutboxDeliveryTest {
                   "schema": "oa-outbox-event/v1"
                 }
                 """;
-        var normalized = OutboxEvent.decodePayload(
-                normalizedJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        assertEquals(event.payloadHash(), OutboxEvent.payloadHash(normalized));
-        var changedMetadata = OutboxEvent.decodePayload(normalizedJson.replace("AQID", "AQIE")
-                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        byte[] normalizedBytes = normalizedJson.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var normalized = OutboxEvent.decodePayload(normalizedBytes);
+        assertEquals(persisted.identity(), normalized.identity());
+        assertNotEquals(event.payloadHash(), OutboxEvent.payloadHash(normalizedBytes),
+                "The persisted MEDIUMBLOB hash covers exact bytes, including JSON formatting");
+        byte[] changedMetadata = normalizedJson.replace("AQID", "AQIE")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
         assertNotEquals(event.payloadHash(), OutboxEvent.payloadHash(changedMetadata));
         assertThrows(IllegalArgumentException.class,
                 () -> OutboxEvent.decodePayload((new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
