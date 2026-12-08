@@ -1,7 +1,5 @@
 package com.oaknowledgelab.backend.persistence;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
@@ -95,18 +93,12 @@ public final class OutboxDelivery {
 
     private static boolean verify(Lease lease) {
         try {
-            byte[] payload = lease.payload();
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(payload);
-            if (!java.util.HexFormat.of().formatHex(digest).equals(lease.payloadHash())) {
-                return false;
-            }
-            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(payload);
+            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(lease.payload());
             return OutboxEvent.matchesProjection(persisted, lease.key(), lease.type(),
-                    lease.aggregateRef(), lease.generation());
+                    lease.aggregateRef(), lease.generation())
+                    && OutboxEvent.payloadHash(persisted).equals(lease.payloadHash());
         } catch (IllegalArgumentException failure) {
             return false;
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 unavailable", impossible);
         }
     }
 }
