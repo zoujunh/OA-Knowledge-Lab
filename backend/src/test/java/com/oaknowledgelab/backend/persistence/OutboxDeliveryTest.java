@@ -100,6 +100,23 @@ class OutboxDeliveryTest {
     }
 
     @Test
+    void leaseAndPolicyRejectInvalidBoundaryValues() {
+        var now = NOW;
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "not-a-sha256", 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 0, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 0, now.plusSeconds(5)));
+        assertThrows(NullPointerException.class, () -> new Policy(null, Duration.ZERO, 1));
+        assertThrows(NullPointerException.class, () -> new Policy(Duration.ofSeconds(1), null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Policy(Duration.ZERO, Duration.ZERO, 1));
+    }
+
+    @Test
     void outboxEnvelopeRejectsPhysicalColumnOverflowMalformedUtf8AndNonCanonicalBase64() {
         assertThrows(IllegalArgumentException.class,
                 () -> new OutboxEvent.Identity("类型", "aggregate", 1L, "immutable-ref"));
