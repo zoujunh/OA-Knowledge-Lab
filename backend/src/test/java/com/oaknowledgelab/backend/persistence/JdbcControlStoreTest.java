@@ -13,7 +13,6 @@ import java.time.ZoneOffset;
 import com.oaknowledgelab.backend.persistence.OutboxDelivery.DeliveryState;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.Mockito.*;
 
 class JdbcControlStoreTest {
@@ -130,7 +129,7 @@ class JdbcControlStoreTest {
         verify(insert).setObject(3, identity.type());
         verify(insert).setObject(4, identity.aggregateRef());
         verify(insert).setObject(5, identity.generation());
-        verify(insert).setObject(eq(6), aryEq(event.payload()));
+        verify(insert).setObject(6, new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8));
         verify(insert).setObject(7, event.payloadHash());
         verify(select).setObject(1, event.id());
         verify(update).setObject(1, 2L);
