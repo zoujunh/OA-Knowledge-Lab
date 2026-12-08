@@ -42,3 +42,34 @@
 ## 待决与停止条件
 
 R-02 需要负责人批准缺省状态的正式传输策略。R-04 需要批准事件身份/白名单、旧行兼容和接收方事务边界，外部副作用继续关闭。下一步由 ChatGPT 独立复审。G0-05、G0-06 尚无专项授权，A-03 未启动。
+
+## ChatGPT 独立整改 R1｜代码补强与状态重判（2026-12-08）
+
+负责人已明确授权集中整改。本轮从 PR #7 固定交付 HEAD `5c8caa41ece5a2f9486222825d5d866a5387cf39` 派生独立分支 `fix/p02a-chatgpt-review-r1`，保留 PR #7 原始分支和提交历史。
+
+### 实际修改
+
+| 问题 | 本轮处理 | 证据文件 |
+|---|---|---|
+| JDBC commit 后 close 异常 | commit 已确认后若 Connection.close 失败，抛出 `TransactionOutcomeUnknown`，要求权威读回，防止误判为安全可重试；rollback 后 close 异常附加为 suppressed，不覆盖原始业务异常 | `JdbcControlStore.java`、`JdbcControlStoreTest.java` |
+| retryAllowed=false 与剩余预算不一致 | 采用方案 B：replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1；无效策略在预约前 fail-fast。replaySafe=false 仍使用既有终态码 | `ControlPlane.java`、`ControlPlaneTest.java` |
+| Outbox immutableEventRef 不可读回 | 使用现有表 56 JSON `payload_bytes` 持久化 `oa-outbox-event/v1` envelope，包含 event_key/type/aggregateRef/generation/immutableEventRef/metadata；payload_hash 覆盖完整 envelope；严格拒绝重复字段、尾随 JSON 和投影错配 | `OutboxEvent.java`、`OutboxDelivery.java`、`OutboxDeliveryTest.java` |
+| HTTP 405/406/413/415 被错误降为 500 | 保留原传输状态，分别使用明确的传输层错误码；不复用 400 `VALIDATION_ERROR`；未修改冻结 WP-03 原件 | `LabErrorController.java`、`LabWebTest.java` |
+
+### 当前证据边界
+
+- 新增/调整了回归测试源码，但本轮未运行 Maven、JUnit 或 Spring Boot。
+- GitHub Actions 对本轮 head commit 未返回 workflow run；不能声称 CI 通过。
+- 未连接 MySQL，未执行 DDL/DML、迁移、真实事务、并发或恢复测试。
+- 未调用真实接收端或外部 API。
+
+### 仍未关闭的硬阻塞
+
+1. **P1-02 接收端持久化去重仍未完成。** 当前没有获批的接收端存储位置，也没有真实接收端实现。发送端 envelope 不能代替“接收端 event_key 与业务效果在同一权威事务原子提交”。所有外部副作用继续关闭。
+2. **G0-05 环境/构建门禁**与 **G0-06 MySQL 实例、schema、账号、迁移、DDL/DML、备份门禁**继续按 WP-07 专项授权执行。本轮未进行本机环境或数据库操作。
+3. 405 的 `Allow`、406 内容协商及 413/415 容器/代理链路仍需真实 Servlet 容器验证。
+4. A-02.1 的 63 表/129 FK 目前仍只有静态证据；A-02.2 仍缺真实 MySQL 事务、锁竞争、死锁与恢复证据。
+
+### 状态结论
+
+本轮代码整改已提交至独立分支，**不等于已构建、已测试、独立审查通过或负责人最终验收**。在 Maven/JUnit 回归、接收端持久化去重决策与实现、G0-06 真实数据库验证完成前，不将 P02a/A-02 标记为可正式启动下一依赖阶段。
