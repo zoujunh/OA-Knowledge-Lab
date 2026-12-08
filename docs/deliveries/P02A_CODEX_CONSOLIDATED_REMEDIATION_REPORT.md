@@ -55,7 +55,7 @@ R-02 需要负责人批准缺省状态的正式传输策略。R-04 需要批准�
 |---|---|---|
 | JDBC commit 后 close 异常 | commit 已确认后若 Connection.close 失败，抛出 `TransactionCommittedCloseFailure`（committed=true），禁止将已提交事务误判为可重试；rollback 后 close 异常附加为 suppressed，不覆盖原始业务异常 | `JdbcControlStore.java`、`JdbcControlStoreTest.java` |
 | retryAllowed=false 与剩余预算不一致 | 采用方案 B：replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1；无效策略在预约前 fail-fast。replaySafe=false 仍使用既有终态码 | `ControlPlane.java`、`ControlPlaneTest.java` |
-| Outbox immutableEventRef 不可读回 | 使用表 56 既有 `payload_bytes` 存储列持久化 UTF-8 `oa-outbox-event/v1` JSON envelope；当前迁移将列定义为 `MEDIUMBLOB`，JDBC 以 `setBytes/getBytes` 原样往返；payload_hash 对完整原始字节计算 SHA-256；严格拒绝重复字段、尾随 JSON 和投影错配 | `OutboxEvent.java`、`OutboxDelivery.java`、`OutboxDeliveryTest.java` |
+| Outbox immutableEventRef 不可读回 | 使用表 56 既有 `payload_bytes` 存储列持久化 UTF-8 `oa-outbox-event/v1` JSON envelope；当前迁移将列定义为 `MEDIUMBLOB`，JDBC 以 `setBytes/getBytes` 原样往返；payload_hash 对完整原始字节计算 SHA-256；JDBC 使用 `setBytes/getBytes`；测试源码覆盖字节篡改拒绝、重复字段/尾随 JSON 和投影错配 | `OutboxEvent.java`、`OutboxDelivery.java`、`OutboxDeliveryTest.java` |
 | HTTP 405/406/413/415 被错误降为 500 | 保留原传输状态，分别使用明确的传输层错误码；不复用 400 `VALIDATION_ERROR`；未修改冻结 WP-03 原件 | `LabErrorController.java`、`LabWebTest.java` |
 
 ### 当前证据边界
