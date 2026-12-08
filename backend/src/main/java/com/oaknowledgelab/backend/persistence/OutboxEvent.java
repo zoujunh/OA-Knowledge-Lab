@@ -42,7 +42,7 @@ public final class OutboxEvent {
         byte[] validateAndEncode(Identity identity, Map<String, ?> metadata);
     }
 
-    /** Versioned payload envelope persisted in the existing JSON payload_bytes column. */
+    /** Versioned UTF-8 JSON envelope persisted as exact bytes in the existing MEDIUMBLOB payload_bytes column. */
     public record PersistedPayload(String eventKey, Identity identity, byte[] metadataBytes) {
         public PersistedPayload {
             requireColumnText(eventKey, MYSQL_VARCHAR_128_MAX_CHARACTERS, "event key");
