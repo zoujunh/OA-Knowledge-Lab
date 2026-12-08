@@ -118,7 +118,7 @@ class OutboxDeliveryTest {
                 () -> new Lease("row", "key", "类型", "aggregate", null, new byte[]{1},
                         "a".repeat(64), 1, 1, now.plusSeconds(5)));
         assertThrows(IllegalArgumentException.class,
-                () -> new Lease("row", "bad\\uD800", "type", "aggregate", null, new byte[]{1},
+                () -> new Lease("row", "bad" + (char) 0xd800, "type", "aggregate", null, new byte[]{1},
                         "a".repeat(64), 1, 1, now.plusSeconds(5)));
         assertThrows(IllegalArgumentException.class,
                 () -> new Lease("row", "key", "type", "aggregate", 9_007_199_254_740_992L,
