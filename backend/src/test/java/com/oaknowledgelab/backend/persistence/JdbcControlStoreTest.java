@@ -33,7 +33,7 @@ class JdbcControlStoreTest {
     }
 
     @Test
-    void closeFailureAfterCommitIsUnknownAndCloseFailureAfterRollbackIsSuppressed() throws Exception {
+    void closeFailureAfterCommitIsClassifiedAndRollbackCloseFailureIsSuppressed() throws Exception {
         Connection committed = idleConnection();
         SQLException closeAfterCommit = new SQLException("connection close failed after commit");
         doThrow(closeAfterCommit).when(committed).close();
