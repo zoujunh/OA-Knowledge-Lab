@@ -1,5 +1,7 @@
 # P02a / A-02.2｜R-04 Outbox 事件身份整改
 
+> 本文前部为 Codex 原始基线评估；其“immutableEventRef 仍阻塞”描述已由文末 ChatGPT 独立整改 R1 补充修正。当前发送端身份已进入版本化 payload envelope，接收端持久化去重仍阻塞。
+
 [Codex Plus/整改执行] [P02a / R-04] [2835a05019cb984deeb72b82adbac7d9fe3b1686]
 
 **结果：发送端回执绑定已补强，完整 immutableEventRef 仍阻塞。** P1-02 接收端持久化无安全既有落位。Outbox 外部副作用保持关闭。 [P1-02 存储调查](../reviews/L-024_P1_02_RECEIVER_STORAGE_ASSESSMENT.md)
