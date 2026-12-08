@@ -212,3 +212,9 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **A-05.1** 仅离线双字节身份校验候选；**A-03.1、B-01、A-03.2** 仅交付资料和验收准备，尚未达到正式实施条件。非空 fixture 未装载，受保护入口保持关闭。
 - **风险与门禁**：负责人接受 PR #8 R1 微秒精度风险，本批未改 A-02。真实迁移、P1-02 接收端持久化、权限映射与运行门禁维持原状态，外部副作用关闭。等待 ChatGPT 独立复审及负责人决定。
 - [集中交付与证据](deliveries/P02A_A03_CONSOLIDATED_DELIVERY_REPORT.md) · [未决事项](deliveries/P02A_A03_OPEN_ISSUES.md)
+
+### P02a / PR #9 联合整改（2026-12-08）
+
+- 基线 `083a64543b16fdabc6b6fbe1243a82b0561e75a3`；A-04 和 readiness 源码固定提交 `a09b3e2cdbeb657ea4c3775b484056903818eb65`、`1231dba28d84709d2cd2754839109e7cdf97caa5`，最终交接以 Draft PR HEAD 为准。
+- 已离线编译并实际运行 101 项 JUnit，三语言 41 条向量与依赖链核对通过，九份迁移仍为静态通过。完整 Maven、真实 MySQL、非空 fixture、并发和运行验收均未执行。
+- A-03.1/A-05.1 是隔离的读端口，B-01/A-03.2 是纯闭包/CAS 检查。真实迁移、P1-02、D-17、权限配置和同步事务门禁保持待决。等待独立复审及负责人验收。 [联合交付](deliveries/P02A_JOINT_REMEDIATION_REPORT.md)

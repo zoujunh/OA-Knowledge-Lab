@@ -14,3 +14,10 @@
 | A-03.2 | 仍依赖 A-02.2、A-03.1 和 B-01。 | WP-04 对应许可和同步失效第二层验收均有证据。 |
 
 [集中整改 R2 复审留言](https://github.com/zoujunh/OA-Knowledge-Lab/pull/8#issuecomment-7516485187) · [A-02 历史未决事项](P02A_A022_OPEN_ISSUES.md) · [本批交付](P02A_A03_CONSOLIDATED_DELIVERY_REPORT.md)
+
+## PR #9 联合整改后续（2026-12-08）
+
+- A-04 的 41 条离线向量已独立通过 Java、Node、Python，8 条依赖链接核对通过。生产 Profile、D-17 发布制品/依赖树/SBOM、完整 Maven 和预算验证仍未通过门禁。
+- A-03.1、A-05.1 新增离线权威读/授权和对象读端口候选；真实 Guard、物理连接、Raw 字节来源和受保护响应边界尚未接实。G0-06/G0-09 未解除。
+- B-01/A-03.2 仅实现纯闭包与代次校验。非空 fixture 仍需依赖验收和专项授权，实际同步失效、全事务回滚与授权写入未执行。P1-02 及外发门禁保持阻塞。
+- [联合报告](P02A_JOINT_REMEDIATION_REPORT.md) · [实际测试](../../experiments/evidence/p02a-joint/OFFLINE_REGRESSION.md)

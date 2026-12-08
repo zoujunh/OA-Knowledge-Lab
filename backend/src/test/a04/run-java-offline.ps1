@@ -23,6 +23,9 @@ $launcher = Join-Path $root 'OfflineA04Tests.java'
 @'
 import java.io.PrintWriter;
 import org.junit.platform.engine.discovery.DiscoverySelectors;
+import org.junit.platform.engine.TestExecutionResult;
+import org.junit.platform.launcher.TestExecutionListener;
+import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
@@ -37,7 +40,11 @@ public final class OfflineA04Tests {
         }
         var request = builder.build();
         var summaryListener = new SummaryGeneratingListener();
-        LauncherFactory.create().execute(request, summaryListener);
+        LauncherFactory.create().execute(request, summaryListener, new TestExecutionListener() {
+            @Override public void executionFinished(TestIdentifier test, TestExecutionResult result) {
+                if (test.isTest()) System.out.println(result.getStatus() + " " + test.getDisplayName());
+            }
+        });
         var summary = summaryListener.getSummary();
         var output = new PrintWriter(System.out, true);
         summary.printTo(output);

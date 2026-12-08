@@ -191,11 +191,13 @@ def run():
             digest = sha256(output).hexdigest()
             assert digest == vector["sha256"], name
             values[name], hashes[name] = root, digest
+            print(f"PASS {name} ACCEPT")
             positive += 1
         except Rejected as failure:
             assert not vector["accept"] and output is None, name
             assert str(failure) == vector["reject"], (name, str(failure), vector["reject"])
             values[name] = None
+            print(f"PASS {name} REJECT {failure}")
             negative += 1
     for vector in fixture["vectors"]:
         for link in vector.get("links", []):

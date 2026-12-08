@@ -176,12 +176,14 @@ for (const vector of vectors) {
         assert.equal(digest(output), vector.sha256, vector.id);
         hashes.set(vector.id, digest(output));
         results.set(vector.id, root);
+        console.log('PASS ' + vector.id + ' ACCEPT');
         positive++;
     } catch (error) {
         if (!(error instanceof Rejected)) throw error;
         assert(!vector.accept && output === undefined, vector.id);
         assert.equal(error.message, vector.reject, vector.id);
         results.set(vector.id, null);
+        console.log('PASS ' + vector.id + ' REJECT ' + error.message);
         negative++;
     }
 }
