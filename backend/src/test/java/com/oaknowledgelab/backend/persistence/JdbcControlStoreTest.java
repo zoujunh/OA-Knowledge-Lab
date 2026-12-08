@@ -184,6 +184,74 @@ class JdbcControlStoreTest {
     }
 
     @Test
+    void recoveryEvidenceUsesAuthoritativeRecordAndAttemptCurrentReads() throws Exception {
+        var scope = new ControlPlane.Scope("principal", "operation", "idempotency-key");
+        var request = new ControlPlane.Request(scope, "b".repeat(64));
+        var claim = new ControlPlane.Claim(request, "record-1", "attempt-1");
+        var now = Instant.parse("2026-12-08T00:00:00Z");
+        Connection connection = idleConnection();
+        PreparedStatement recordSelect = mock(PreparedStatement.class);
+        PreparedStatement attemptSelect = mock(PreparedStatement.class);
+        ResultSet record = mock(ResultSet.class);
+        ResultSet attempt = mock(ResultSet.class);
+        when(connection.prepareStatement(startsWith("SELECT idempotency_record_id,request_hash,status"))).thenReturn(recordSelect);
+        when(connection.prepareStatement(startsWith("SELECT attempt_id,idempotency_record_id,attempt_status"))).thenReturn(attemptSelect);
+        when(recordSelect.executeQuery()).thenReturn(record);
+        when(attemptSelect.executeQuery()).thenReturn(attempt);
+        when(record.next()).thenReturn(true, false);
+        when(record.getString(1)).thenReturn("record-1");
+        when(record.getString(2)).thenReturn("b".repeat(64));
+        when(record.getString(3)).thenReturn("processing");
+        when(record.getString(4)).thenReturn("attempt-1");
+        when(record.getLong(5)).thenReturn(1L);
+        when(record.getObject("lease_expires_at", LocalDateTime.class))
+                .thenReturn(LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+        when(attempt.next()).thenReturn(true, false);
+        when(attempt.getString(1)).thenReturn("attempt-1");
+        when(attempt.getString(2)).thenReturn("record-1");
+        when(attempt.getString(3)).thenReturn("processing");
+        when(attempt.getBoolean(4)).thenReturn(true);
+
+        var evidence = new JdbcControlStore(() -> connection);
+        assertEquals(ControlPlane.PriorTransaction.ENDED_WITHOUT_COMMIT, evidence.observe(claim));
+
+        verify(recordSelect).setObject(1, "principal");
+        verify(recordSelect).setObject(2, "operation");
+        verify(recordSelect).setObject(3, "idempotency-key");
+        verify(attemptSelect).setObject(1, "record-1");
+        verify(attemptSelect).setObject(2, "attempt-1");
+        var steps = inOrder(connection);
+        steps.verify(connection).setAutoCommit(false);
+        steps.verify(connection).commit();
+        steps.verify(connection).close();
+    }
+
+    @Test
+    void recoveryEvidenceDoesNotClassifyCommittedOrSupersededRecordAsUncommitted() throws Exception {
+        var scope = new ControlPlane.Scope("principal", "operation", "idempotency-key");
+        var claim = new ControlPlane.Claim(new ControlPlane.Request(scope, "b".repeat(64)),
+                "record-1", "attempt-1");
+        Connection connection = idleConnection();
+        PreparedStatement recordSelect = mock(PreparedStatement.class);
+        ResultSet record = mock(ResultSet.class);
+        when(connection.prepareStatement(startsWith("SELECT idempotency_record_id,request_hash,status"))).thenReturn(recordSelect);
+        when(recordSelect.executeQuery()).thenReturn(record);
+        when(record.next()).thenReturn(true, false);
+        when(record.getString(1)).thenReturn("record-1");
+        when(record.getString(2)).thenReturn("b".repeat(64));
+        when(record.getString(3)).thenReturn("succeeded");
+        when(record.getString(4)).thenReturn("attempt-1");
+        when(record.getLong(5)).thenReturn(1L);
+        when(record.getObject("lease_expires_at", LocalDateTime.class)).thenReturn(null);
+
+        assertEquals(ControlPlane.PriorTransaction.UNCONFIRMED,
+                new JdbcControlStore(() -> connection).observe(claim));
+        verify(connection, never()).prepareStatement(startsWith("SELECT attempt_id"));
+        verify(connection).commit();
+        verify(connection).close();
+    }
+
+    @Test
     void finishBindsPersistedIdentityAndUsesNoMatchAsAStaleOrMismatchedReceipt() throws Exception {
         var now = Instant.parse("2026-12-08T00:00:00Z");
         var lease = new OutboxDelivery.Lease("row-a", "key-a", "sample", "aggregate", null,
