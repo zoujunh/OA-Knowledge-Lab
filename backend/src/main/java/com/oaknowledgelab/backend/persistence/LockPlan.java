@@ -1,14 +1,17 @@
 package com.oaknowledgelab.backend.persistence;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 
 public final class LockPlan {
@@ -39,13 +42,58 @@ public final class LockPlan {
         public boolean isComposite() { return keyArity > 1; }
     }
 
-    public record Key(Entity entity, byte[] canonicalStableId) {
-        public Key {
-            java.util.Objects.requireNonNull(entity);
-            if (canonicalStableId.length == 0) {
+    public static final class Key {
+        private final Entity entity;
+        private final byte[] canonicalStableId;
+
+        private Key(Entity entity, byte[] canonicalStableId) {
+            this.entity = java.util.Objects.requireNonNull(entity);
+            if (canonicalStableId == null || canonicalStableId.length == 0) {
                 throw new IllegalArgumentException("Empty stable identity");
             }
-            canonicalStableId = canonicalStableId.clone();
+            byte[] copy = canonicalStableId.clone();
+            validateEncodedIdentity(entity, copy);
+            this.canonicalStableId = copy;
+        }
+
+        private static void validateEncodedIdentity(Entity entity, byte[] encoded) {
+            if (entity.isComposite()) {
+                int offset = 0;
+                int parts = 0;
+                while (offset < encoded.length) {
+                    if (encoded.length - offset < 4) {
+                        throw new IllegalArgumentException("Truncated composite length prefix");
+                    }
+                    int partLen = ((encoded[offset] & 0xFF) << 24)
+                            | ((encoded[offset + 1] & 0xFF) << 16)
+                            | ((encoded[offset + 2] & 0xFF) << 8)
+                            | (encoded[offset + 3] & 0xFF);
+                    offset += 4;
+                    if (partLen < 0 || partLen > encoded.length - offset) {
+                        throw new IllegalArgumentException("Invalid composite part length");
+                    }
+                    decodeStrictUtf8(encoded, offset, partLen);
+                    offset += partLen;
+                    parts++;
+                }
+                if (parts != entity.keyArity()) {
+                    throw new IllegalArgumentException(
+                            "Entity " + entity + " requires exactly " + entity.keyArity() + " composite parts");
+                }
+            } else {
+                decodeStrictUtf8(encoded, 0, encoded.length);
+            }
+        }
+
+        private static void decodeStrictUtf8(byte[] bytes, int offset, int length) {
+            try {
+                StandardCharsets.UTF_8.newDecoder()
+                        .onMalformedInput(CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(CodingErrorAction.REPORT)
+                        .decode(ByteBuffer.wrap(bytes, offset, length));
+            } catch (CharacterCodingException invalid) {
+                throw new IllegalArgumentException("Invalid UTF-8 identity", invalid);
+            }
         }
 
         public static Key single(Entity entity, String rawId) {
@@ -87,7 +135,10 @@ public final class LockPlan {
         private static byte[] encodeUtf8(String rawId) {
             java.util.Objects.requireNonNull(rawId, "Stable identity must not be null");
             try {
-                var bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(rawId));
+                var bytes = StandardCharsets.UTF_8.newEncoder()
+                        .onMalformedInput(CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(CodingErrorAction.REPORT)
+                        .encode(CharBuffer.wrap(rawId));
                 byte[] canonical = new byte[bytes.remaining()];
                 bytes.get(canonical);
                 return canonical;
@@ -96,9 +147,32 @@ public final class LockPlan {
             }
         }
 
-        @Override
+        public Entity entity() {
+            return entity;
+        }
+
         public byte[] canonicalStableId() {
             return canonicalStableId.clone();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            return other instanceof Key key
+                    && entity == key.entity
+                    && Arrays.equals(canonicalStableId, key.canonicalStableId);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * entity.hashCode() + Arrays.hashCode(canonicalStableId);
+        }
+
+        @Override
+        public String toString() {
+            return "Key[entity=" + entity + ", canonicalStableId=" + HexFormat.of().formatHex(canonicalStableId) + "]";
         }
     }
 

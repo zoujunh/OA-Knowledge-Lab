@@ -2,6 +2,7 @@ package com.oaknowledgelab.backend.persistence;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -124,5 +125,42 @@ class LockPlanTest {
                 assertNotNull(single(entity, "\u0000\u0000\u0000\u0001a"));
             }
         }
+    }
+
+    @Test
+    void keyCannotBypassFactoriesAndRejectsInvalidUtf8AndWrongArity() throws Exception {
+        // 1. No public constructor exists to bypass Entity.keyArity or UTF-8 validation
+        assertEquals(0, LockPlan.Key.class.getConstructors().length);
+
+        // 2. Direct factory misuse for composite / single entities is rejected
+        assertThrows(IllegalArgumentException.class, () -> single(POLICY_VERSION, "single"));
+        assertThrows(IllegalArgumentException.class, () -> composite(LOGICAL_DOCUMENT, "a", "b"));
+
+        // 3. Invalid UTF-8 input is rejected
+        assertThrows(IllegalArgumentException.class, () -> single(LOGICAL_DOCUMENT, "\uD800"));
+        assertThrows(IllegalArgumentException.class, () -> composite(POLICY_VERSION, "dom", "\uD800"));
+
+        // 4. Defense-in-depth private constructor also rejects invalid UTF-8 and malformed/single bytes for composite
+        var ctor = LockPlan.Key.class.getDeclaredConstructor(LockPlan.Entity.class, byte[].class);
+        ctor.setAccessible(true);
+        var invalidUtf8 = assertThrows(InvocationTargetException.class,
+                () -> ctor.newInstance(LOGICAL_DOCUMENT, new byte[]{(byte) 0xFF}));
+        assertInstanceOf(IllegalArgumentException.class, invalidUtf8.getCause());
+
+        var rawSingleForComposite = assertThrows(InvocationTargetException.class,
+                () -> ctor.newInstance(POLICY_VERSION, "raw".getBytes(StandardCharsets.UTF_8)));
+        assertInstanceOf(IllegalArgumentException.class, rawSingleForComposite.getCause());
+
+        // 5. Value-based equals/hashCode/toString preserved
+        var k1 = single(LOGICAL_DOCUMENT, "doc-1");
+        var k2 = single(LOGICAL_DOCUMENT, "doc-1");
+        var c1 = composite(POLICY_VERSION, "dom", "1");
+        var c2 = composite(POLICY_VERSION, "dom", "1");
+        assertEquals(k1, k2);
+        assertEquals(k1.hashCode(), k2.hashCode());
+        assertEquals(c1, c2);
+        assertEquals(c1.hashCode(), c2.hashCode());
+        assertNotEquals(k1, c1);
+        assertTrue(k1.toString().contains("LOGICAL_DOCUMENT"));
     }
 }

@@ -205,3 +205,27 @@ ChatGPT 对 Draft PR `#6`（`2c8e03f5e2a8915acef6bb3c9c1acb19f91ed3ec`）出具 
 - 真实 MySQL、`G0-06` 相关操作及 `RACE-15-D` 仍为 **`Not Run`**（`G0-06 = NOT AUTHORIZED`）。
 
 `READY FOR THIRD-ROUND CHATGPT INDEPENDENT REVIEW`
+
+---
+
+## 8. 第三轮补充整改记录（`LockPlan.Key` 构造器封闭与严格 UTF-8 校验）
+
+`[Antigravity Pro/第三轮补充整改与交付整理] [P02a / A-02] [ccebea091e6b55f6f480026e3e5dec1030fcf4e8]`
+
+- **原审查问题**：`LockPlan.Key` 原为 `public record Key(Entity entity, byte[] canonicalStableId)`，其公共规范构造器允许外部直接传入任意字节数组绕过 `Entity.keyArity` 与严格 UTF-8 校验。
+- **整改方案（方案二 + 纵深防御）**：
+  - 将 `LockPlan.Key` 改为 `public static final class Key`，并**封闭为 `private Key(Entity, byte[])` 构造器**（`getConstructors().length == 0`），强制外部只能通过 `Key.single(...)` 或 `Key.composite(...)` 工厂方法创建。
+  - 在 `private` 构造器内部同时执行纵深校验：单列实体严格校验合法 UTF-8（`CodingErrorAction.REPORT`）；复合实体严格按 4 字节大端无符号长度前缀逐段解析并校验恰好等于 `entity.keyArity()` 段且每段均为合法 UTF-8。
+  - 完整保留 `entity()`、`canonicalStableId()`（防御性拷贝）、基于值相等的 `equals`/`hashCode`（`Arrays.equals`/`Arrays.hashCode`）与 `toString()`，不改变 28 项 `Entity` 的 `(layer, rank)`、冻结无符号 UTF-8 字节排序及 4 字节大端长度前缀编码。
+- **新增测试（`LockPlanTest.keyCannotBypassFactoriesAndRejectsInvalidUtf8AndWrongArity`）**：
+  - 验证不存在公共构造器（`getConstructors().length == 0`）；
+  - 验证 `single(POLICY_VERSION, ...)` 与 `composite(LOGICAL_DOCUMENT, ...)` 直接拒绝；
+  - 验证孤立代理项 `"\uD800"` 在 `single`/`composite` 中均被拒绝；
+  - 验证反射调用 `private` 构造器传入非法 UTF-8 字节（`0xFF`）及向复合实体传入单段原始字节均抛出 `IllegalArgumentException`；
+  - 验证 `equals`/`hashCode`/`toString` 语义保持正确。
+- **最新构建与测试结果**：
+  - `node backend/db/verify-migrations.mjs`：退出码 `0`（`63/7/129/59`；`git diff -- backend/db/` 为空）。
+  - `mvn -o --batch-mode --no-transfer-progress -f backend/pom.xml clean verify`：退出码 `0`、`BUILD SUCCESS`，**46/46 PASS**（`LabConfigurationGuardTest` 13、`ControlPlaneTest` 12、`JdbcControlStoreTest` 3、`LockPlanTest` **6**、`OutboxDeliveryTest` 2、`LabWebTest` 10；0 失败 / 0 错误 / 0 跳过）。
+  - 真实 MySQL、`G0-06` 相关操作及 `RACE-15-D` 仍为 **`Not Run`**（`G0-06 = NOT AUTHORIZED`）。
+
+`READY FOR FOURTH-ROUND CHATGPT INDEPENDENT REVIEW`
