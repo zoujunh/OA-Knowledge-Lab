@@ -19,13 +19,16 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public final class OutboxEvent {
     private static final String ENVELOPE_SCHEMA = "oa-outbox-event/v1";
+    private static final int MYSQL_VARCHAR_128_MAX_CHARACTERS = 128;
+    private static final int MYSQL_VARCHAR_64_MAX_CHARACTERS = 64;
+    private static final int MYSQL_MEDIUMBLOB_MAX_BYTES = 16_777_215;
     private static final ObjectMapper JSON = new ObjectMapper(
             JsonFactory.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build());
 
     public record Identity(String type, String aggregateRef, Long generation, String immutableEventRef) {
         public Identity {
-            requireIdentityText(type, "event type");
-            requireIdentityText(aggregateRef, "aggregate reference");
+            requireAsciiColumnText(type, MYSQL_VARCHAR_64_MAX_CHARACTERS, "event type");
+            requireColumnText(aggregateRef, MYSQL_VARCHAR_128_MAX_CHARACTERS, "aggregate reference");
             requireIdentityText(immutableEventRef, "immutable event reference");
             if (generation != null && (generation < 0 || generation > 9_007_199_254_740_991L)) {
                 throw new IllegalArgumentException("Invalid aggregate generation");
@@ -42,7 +45,7 @@ public final class OutboxEvent {
     /** Versioned payload envelope persisted in the existing JSON payload_bytes column. */
     public record PersistedPayload(String eventKey, Identity identity, byte[] metadataBytes) {
         public PersistedPayload {
-            requireIdentityText(eventKey, "event key");
+            requireColumnText(eventKey, MYSQL_VARCHAR_128_MAX_CHARACTERS, "event key");
             Objects.requireNonNull(identity);
             metadataBytes = Objects.requireNonNull(metadataBytes).clone();
         }
@@ -62,10 +65,8 @@ public final class OutboxEvent {
     private OutboxEvent(String id, String key, Identity identity, byte[] payload, String payloadHash) {
         this.id = Objects.requireNonNull(id);
         this.key = Objects.requireNonNull(key);
-        if (id.isBlank()) {
-            throw new IllegalArgumentException("Missing Outbox row identity");
-        }
-        requireIdentityText(key, "event key");
+        requireColumnText(id, MYSQL_VARCHAR_128_MAX_CHARACTERS, "Outbox row identity");
+        requireColumnText(key, MYSQL_VARCHAR_128_MAX_CHARACTERS, "event key");
         this.identity = Objects.requireNonNull(identity);
         this.payload = payload.clone();
         this.payloadHash = Objects.requireNonNull(payloadHash);
@@ -79,12 +80,22 @@ public final class OutboxEvent {
         String key = admission.stableKey(identity);
         PersistedPayload persisted = new PersistedPayload(key, identity, metadataBytes);
         byte[] payload = encode(persisted);
+        if (payload.length > MYSQL_MEDIUMBLOB_MAX_BYTES) {
+            throw new IllegalArgumentException("Outbox payload exceeds the MEDIUMBLOB byte limit");
+        }
         return new OutboxEvent(id, key, identity, payload, payloadHash(payload));
     }
 
     public static PersistedPayload decodePayload(byte[] bytes) {
         Objects.requireNonNull(bytes);
+        if (bytes.length == 0 || bytes.length > MYSQL_MEDIUMBLOB_MAX_BYTES) {
+            throw new IllegalArgumentException("Outbox payload is empty or exceeds the MEDIUMBLOB byte limit");
+        }
         try {
+            StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(java.nio.ByteBuffer.wrap(bytes));
             JsonNode root;
             try (JsonParser parser = JSON.getFactory().createParser(bytes)) {
                 root = JSON.readTree(parser);
@@ -112,7 +123,11 @@ public final class OutboxEvent {
             } else {
                 throw new IllegalArgumentException("Invalid Outbox aggregate generation");
             }
-            byte[] metadata = Base64.getDecoder().decode(root.path("metadataBase64").textValue());
+            String metadataBase64 = root.path("metadataBase64").textValue();
+            byte[] metadata = Base64.getDecoder().decode(metadataBase64);
+            if (!Base64.getEncoder().encodeToString(metadata).equals(metadataBase64)) {
+                throw new IllegalArgumentException("Non-canonical Outbox metadata Base64");
+            }
             return new PersistedPayload(root.path("eventKey").textValue(),
                     new Identity(root.path("eventType").textValue(), root.path("aggregateRef").textValue(),
                             generation, root.path("immutableEventRef").textValue()), metadata);
@@ -159,6 +174,20 @@ public final class OutboxEvent {
             return JSON.writeValueAsBytes(envelope);
         } catch (Exception failure) {
             throw new IllegalArgumentException("Could not encode Outbox payload envelope", failure);
+        }
+    }
+
+    private static void requireColumnText(String value, int maximumCharacters, String label) {
+        requireIdentityText(value, label);
+        if (value.codePointCount(0, value.length()) > maximumCharacters) {
+            throw new IllegalArgumentException(label + " exceeds its physical VARCHAR character limit");
+        }
+    }
+
+    private static void requireAsciiColumnText(String value, int maximumCharacters, String label) {
+        requireColumnText(value, maximumCharacters, label);
+        if (!value.chars().allMatch(character -> character >= 0x20 && character <= 0x7e)) {
+            throw new IllegalArgumentException(label + " must contain printable ASCII characters");
         }
     }
 
