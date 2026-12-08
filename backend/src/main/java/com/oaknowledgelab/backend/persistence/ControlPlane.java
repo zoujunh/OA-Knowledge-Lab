@@ -163,7 +163,7 @@ public final class ControlPlane {
             if (now.isBefore(row.lease()) || evidence.observe(prior) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
                 return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
             }
-            if (!attempt.replaySafe() || row.count() >= policy.maximumAttempts()) {
+            if (!attempt.replaySafe() || !eligibleToRetry(row, policy)) {
                 String code = !attempt.replaySafe() ? "RECOVERY_NOT_REPLAY_SAFE" : "RETRY_BUDGET_EXHAUSTED";
                 finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, code, audit, now), null);
                 return reply(Result.TERMINAL, code);

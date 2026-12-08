@@ -1,5 +1,6 @@
 package com.oaknowledgelab.backend.persistence;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
@@ -44,11 +45,38 @@ public final class LockPlan {
         }
 
         public static Key single(Entity entity, String rawId) {
+            return new Key(entity, encodeUtf8(rawId));
+        }
+
+        /**
+         * Encodes a composite stable identity using 4-byte big-endian unsigned UTF-8 byte length prefixes
+         * for each part so distinct part tuples never collide under concatenation.
+         */
+        public static Key composite(Entity entity, String... parts) {
+            if (parts == null || parts.length == 0) {
+                throw new IllegalArgumentException("Composite identity requires at least one part");
+            }
+            var out = new ByteArrayOutputStream();
+            for (String part : parts) {
+                java.util.Objects.requireNonNull(part, "Composite identity part must not be null");
+                byte[] utf8 = encodeUtf8(part);
+                int len = utf8.length;
+                out.write((len >>> 24) & 0xFF);
+                out.write((len >>> 16) & 0xFF);
+                out.write((len >>> 8) & 0xFF);
+                out.write(len & 0xFF);
+                out.writeBytes(utf8);
+            }
+            return new Key(entity, out.toByteArray());
+        }
+
+        private static byte[] encodeUtf8(String rawId) {
+            java.util.Objects.requireNonNull(rawId, "Stable identity must not be null");
             try {
                 var bytes = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(rawId));
                 byte[] canonical = new byte[bytes.remaining()];
                 bytes.get(canonical);
-                return new Key(entity, canonical);
+                return canonical;
             } catch (CharacterCodingException invalid) {
                 throw new IllegalArgumentException("Invalid UTF-8 identity", invalid);
             }
@@ -82,7 +110,7 @@ public final class LockPlan {
 
     private LockPlan() {}
 
-    /** Composite keys must arrive pre-encoded using the same unambiguous length-prefixed identity encoding. */
+    /** Composite keys must use {@link Key#composite(Entity, String...)} unambiguous length-prefixed encoding. */
     public static List<Key> sorted(Collection<Key> discovered) {
         var sorted = new ArrayList<>(discovered);
         sorted.sort(ORDER);

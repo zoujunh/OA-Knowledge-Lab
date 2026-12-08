@@ -18,6 +18,7 @@ class OutboxDeliveryTest {
     @Test
     void repeatedSendUsesSameKeyAndReceiverAppliesOnce() throws Exception {
         var storage = new FakeStore();
+        // In-memory HashSet test double verifies sender retry & event_key reuse only; not persistent deduplication.
         Set<String> receiverKeys = new HashSet<>();
         var clock = Clock.fixed(Instant.parse("2026-12-08T00:00:00Z"), ZoneOffset.UTC);
         var pump = new OutboxDelivery(storage, event ->

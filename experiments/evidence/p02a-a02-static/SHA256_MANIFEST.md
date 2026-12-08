@@ -2,6 +2,7 @@
 
 - 分支：`review/p02a-a02-independent-review`
 - Codex 基础提交：`1d031c55957608b301bf877ac00801c938e68035`
+- 整改范围：P1-01（`ControlPlane.recover`）、P1-02（`P02A_A022_OPEN_ISSUES.md` / `OutboxDeliveryTest`）、P2-01（`LockPlan.Key.composite`）及 `P02A_A02_REMEDIATION_REPORT.md`
 - 数据库安全边界：`G0-06 NOT AUTHORIZED`（真实 MySQL 操作 `0`，全部构建与测试为离线静态/Mock 执行）
 
 | 序号 | 文件路径 | 字节数 | SHA-256 |
@@ -17,27 +18,28 @@
 | 9 | `backend/db/migrations/FK-01__acyclic.sql` | 21422 | `512CEF42E03554C3A48DC229B48E82BB95197B97C4BC2580C4B73C96E145B04B` |
 | 10 | `backend/db/migrations/FK-02__cycle_base.sql` | 3563 | `A27D0D430C05D8D1EEA61A8F9BD47ED7E9B5C9A2B7F1E2E8AEA7D521A732ECBC` |
 | 11 | `backend/db/migrations/FK-03__cycle_pointers.sql` | 3513 | `8058C0867F1C7EAF34D781EB47ACB47D6D32ACAF582FCA454FDBC1843C2E9834` |
-| 12 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java` | 14218 | `B9EB0EAC25FB581ABC65C133F30BD7D91B866C88BDDAFCA59C842AD5030A8DAC` |
+| 12 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/ControlPlane.java` | 14208 | `CC60165338D82DEDEB262868E5E8BD16B9343D869F87B68F3790888546825D8F` |
 | 13 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/JdbcControlStore.java` | 13594 | `C945B9BEB2A61147679E2AD93ED3683FD29AF8CE0E45F3DD1AE0437D003FF8CC` |
-| 14 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/LockPlan.java` | 4769 | `76647BAEFEFB035880350F5EA123A3E2194D6B88076E4A5A197D27B1FAE14C1E` |
+| 14 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/LockPlan.java` | 6036 | `FE6CB05DE395BBB466597493C01ACC88D8E157912D4E6BCECBFFBECD76F7F3E4` |
 | 15 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxDelivery.java` | 4352 | `AE4DFFF29EE2506BF8A70E00CD21D161CEBEBCD0E4060C4D61263728026221AD` |
 | 16 | `backend/src/main/java/com/oaknowledgelab/backend/persistence/OutboxEvent.java` | 2399 | `3CF009E6E1E50681BB425AB2C8D01210F45164CBECD3E8EA9D0FFFFB0ABFC953` |
-| 17 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/ControlPlaneTest.java` | 12446 | `50FF27F946F22A7CA4A8E1B6BB68AA9E61A8A539AA52675FEFA86DAF1F109B28` |
+| 17 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/ControlPlaneTest.java` | 15509 | `971027231699E4850D07B368BC9FCDBC4BF90435C94DA5A694B7EA396BA091D0` |
 | 18 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/JdbcControlStoreTest.java` | 2521 | `45F065AAD5B5CFB169EF7856A47DEE04F636446640A1253193281C429857A59A` |
-| 19 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/LockPlanTest.java` | 2034 | `9A27647ECC0D9B89B88A178BAF8B42F57CF71CFB7095F4A7489CA9E0A6912C21` |
-| 20 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/OutboxDeliveryTest.java` | 2779 | `F77969328F21549C13FC145C02E9EC5CB4904FE3295B0A8A8748A0FD7EE28018` |
+| 19 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/LockPlanTest.java` | 5465 | `D982E4C412F10CA79E08C83203FACAAE2FAE12585EFD31CBD58E2E270283D28E` |
+| 20 | `backend/src/test/java/com/oaknowledgelab/backend/persistence/OutboxDeliveryTest.java` | 2896 | `CD03ABA0F9865905C5D73A06BCE5E6C524A789A9D2B57E1CA1EEAA9A04A77752` |
 | 21 | `docs/deliveries/P02A_A02_KNOWN_ISSUES.md` | 3083 | `67371C5DFCC2983B70528A8662EBF485FB0B918D4DEDFB849B9D7797D9F7D67F` |
 | 22 | `docs/deliveries/P02A_A02_PROGRESS_AND_HANDOVER.md` | 11215 | `35AE93D0119AAB414EBF2E9BF76A2D1DF3C21A3C3EED274E70F4DD1FACC694F5` |
-| 23 | `docs/deliveries/P02A_A02_TEST_REPORT.md` | 5772 | `7D57750CD239D2627B8E3815AFC3FF934C055F5D876BB602B9E5AD4B73288A22` |
-| 24 | `docs/deliveries/P02A_A021_FK_VERIFICATION_REPORT.md` | 29186 | `650D3FE266263664B4B63138A0486CEECB0492639A111FEB9DE4EA819DA1C6A6` |
-| 25 | `docs/deliveries/P02A_A021_MIGRATION_REPORT.md` | 13674 | `135616907DE2769A8CA62DE02027B58DCBCB88F99E30B73D5848F042A09B782D` |
-| 26 | `docs/deliveries/P02A_A022_OPEN_ISSUES.md` | 3052 | `BC4B4729299375D5FCC9A707C35022E92EFBCE78BAFF50CB8C21CCC3E56C2F8E` |
-| 27 | `docs/deliveries/P02A_A022_PERSISTENCE_CONTROL_REPORT.md` | 5858 | `768E308EC5040BF906037835756AE282593F18133397D72F791CE50C4F98048D` |
-| 28 | `experiments/evidence/p02a-a02-static/mvn_clean_verify_sanitized.log` | 8058 | `6E416DA48ADA10CCA9C320839A04187E36907C7F5E88794F76D523CE1559D448` |
-| 29 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml` | 20650 | `5D37F1006AA1E87D93BF6A2B73DF5E8AEA1B8E41C44CCD47B69A83B004CB4E4B` |
-| 30 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.ControlPlaneTest.xml` | 19904 | `A781784886FE484C64C16EF097BB5AD3798FA5AFCDEC53D46C16249E6CA1D1D4` |
-| 31 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.JdbcControlStoreTest.xml` | 19147 | `2309274B44B579E7E6A84D28D7662935C58F9C8405597BF80D70306927A0F4ED` |
-| 32 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.LockPlanTest.xml` | 19091 | `855D048E2E63002EB9C8B7E97D3E7D6A83049B7A538C7103F22860805534ECCF` |
-| 33 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.OutboxDeliveryTest.xml` | 18967 | `3000439EBB8761027CA35364ABE98896D28FD3E4F2E675AEAA2418869AF94F55` |
-| 34 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.web.LabWebTest.xml` | 24667 | `63FD3F10F821AC1965D6100377BFA1DB07589DEC709223192CF547531D155232` |
-| 35 | `experiments/evidence/p02a-a02-static/verify_migrations.log` | 242 | `859646A69205D9BD83642D212B475618874398DEFF1257BE82CA03456363EA84` |
+| 23 | `docs/deliveries/P02A_A02_REMEDIATION_REPORT.md` | 8677 | `2BA5942D3305F30DE08BC2F259241FFB7E97257EB4C241F8A737CD8C680E24AE` |
+| 24 | `docs/deliveries/P02A_A02_TEST_REPORT.md` | 5772 | `7D57750CD239D2627B8E3815AFC3FF934C055F5D876BB602B9E5AD4B73288A22` |
+| 25 | `docs/deliveries/P02A_A021_FK_VERIFICATION_REPORT.md` | 29186 | `650D3FE266263664B4B63138A0486CEECB0492639A111FEB9DE4EA819DA1C6A6` |
+| 26 | `docs/deliveries/P02A_A021_MIGRATION_REPORT.md` | 13674 | `135616907DE2769A8CA62DE02027B58DCBCB88F99E30B73D5848F042A09B782D` |
+| 27 | `docs/deliveries/P02A_A022_OPEN_ISSUES.md` | 3804 | `E320AF2835892E9202ECF82A2C57EEE6AAE74094E4DDFA04A96C42513496797F` |
+| 28 | `docs/deliveries/P02A_A022_PERSISTENCE_CONTROL_REPORT.md` | 5858 | `768E308EC5040BF906037835756AE282593F18133397D72F791CE50C4F98048D` |
+| 29 | `experiments/evidence/p02a-a02-static/mvn_clean_verify_sanitized.log` | 8059 | `92F333915F1C4B89FF67D9CF20C09A10E1C35305D3384F89276B74ADA93635A2` |
+| 30 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml` | 20646 | `564F9F91BD2BF08327856FF6D57DAF4C75A86F5BC06F110A6801F2FA59A11ACC` |
+| 31 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.ControlPlaneTest.xml` | 20227 | `4A9E16F33224D71FD12018214B9B7D4693E214A58D464F8CA73EE8E0CB9FD2E9` |
+| 32 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.JdbcControlStoreTest.xml` | 19143 | `513B5D67B56B577C6D61112CE23DE63862D0C8B258E5E7559ECD161AD833F03B` |
+| 33 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.LockPlanTest.xml` | 19250 | `6F3EE7977C476AEF848293F8CEBA9455CCD31D92BB53E62A81C2EDFC4027FA3E` |
+| 34 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.persistence.OutboxDeliveryTest.xml` | 18964 | `F8535F3177DB45C442BDCAFF93916C3296E2D709FC6390BF3117DF7680D9C579` |
+| 35 | `experiments/evidence/p02a-a02-static/TEST-com.oaknowledgelab.backend.web.LabWebTest.xml` | 24663 | `B1C0BDFFC70E41207279B822DE45165F4F624975C72D2E080974AD97ACE233B2` |
+| 36 | `experiments/evidence/p02a-a02-static/verify_migrations.log` | 242 | `859646A69205D9BD83642D212B475618874398DEFF1257BE82CA03456363EA84` |

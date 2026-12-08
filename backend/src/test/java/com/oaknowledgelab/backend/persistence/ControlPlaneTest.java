@@ -171,6 +171,64 @@ class ControlPlaneTest {
     }
 
     @Test
+    void recoverRespectsRetryAllowedFalseAcrossLeaseAndPriorTransactionStates() throws Exception {
+        retryAllowed = false;
+        replaySafe = true;
+        maxAttempts = 3;
+        Claim old = control.reserve(REQUEST).claim();
+
+        // 1. retryAllowed=false, lease not expired -> IN_PROGRESS, no new attempt, no outcome
+        Reply beforeExpiry = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
+        assertEquals(Result.IN_PROGRESS, beforeExpiry.result());
+        assertEquals(1, database.attempts.size());
+        assertTrue(database.outcomes.isEmpty());
+        assertEquals(old.attemptId(), database.record.attemptId());
+        assertEquals(1, database.record.count());
+        assertEquals(0, database.businessEffects);
+
+        // 2. retryAllowed=false, lease expired, prior transaction unconfirmed -> IN_PROGRESS
+        clock.now = clock.now.plusSeconds(6);
+        Reply unconfirmed = service().recover(REQUEST, x -> PriorTransaction.UNCONFIRMED, AUDIT);
+        assertEquals(Result.IN_PROGRESS, unconfirmed.result());
+        assertEquals(1, database.attempts.size());
+        assertTrue(database.outcomes.isEmpty());
+        assertEquals(old.attemptId(), database.record.attemptId());
+        assertEquals(1, database.record.count());
+        assertEquals(0, database.businessEffects);
+
+        // 3. retryAllowed=false, lease expired, prior transaction ended without commit -> TERMINAL, no next()
+        Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
+        assertEquals(Result.TERMINAL, ended.result());
+        assertNull(ended.claim());
+        assertEquals("RETRY_BUDGET_EXHAUSTED", ended.value());
+        assertEquals(State.TERMINAL_FAILURE, database.attempts.get(old.attemptId()).state());
+        assertEquals(State.TERMINAL_FAILURE, database.record.state());
+        assertEquals(old.attemptId(), database.record.attemptId());
+        assertEquals(1, database.attempts.size());
+        assertEquals(1, database.outcomes.size());
+        assertEquals(1, database.record.count());
+        assertEquals(0, database.businessEffects);
+    }
+
+    @Test
+    void recoverSucceedsWhenRetryAllowedTrueAndConditionsMet() throws Exception {
+        retryAllowed = true;
+        replaySafe = true;
+        maxAttempts = 2;
+        Claim old = control.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+        Reply recovered = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
+        assertEquals(Result.EXECUTE, recovered.result());
+        assertNotNull(recovered.claim());
+        assertNotEquals(old.attemptId(), recovered.claim().attemptId());
+        assertEquals(State.ABANDONED, database.attempts.get(old.attemptId()).state());
+        assertEquals(State.PROCESSING, database.attempts.get(recovered.claim().attemptId()).state());
+        assertEquals(2, database.attempts.size());
+        assertEquals(2, database.record.count());
+        assertEquals(1, database.outcomes.size());
+    }
+
+    @Test
     void outboxJoinsSameCommitAndIsNotWrittenOnFailure() throws Exception {
         Claim claim = control.reserve(REQUEST).claim();
         OutboxEvent event = OutboxEvent.prepare("out", new OutboxEvent.Identity("sample", "aggregate", 1L, "stable"),
