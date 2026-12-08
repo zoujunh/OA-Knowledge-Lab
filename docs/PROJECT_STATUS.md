@@ -184,3 +184,15 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
   - G0-05 环境/构建操作、G0-06 MySQL 连接/迁移/DDL/DML/备份仍按 WP-07 专项授权执行；本轮未操作本机环境或任何数据库。
 - **阶段判定**：P02a/A-02 当前为 `STATIC IMPLEMENTATION + SOURCE REVIEW SUPPLEMENTED / RUNTIME VALIDATION PENDING`。不得标记为最终验收通过；A-03 不启动，直到依赖任务与适用专项门禁完成并由负责人验收。
 
+
+
+### P02a / A-02 ChatGPT 独立复审 R2（2026-12-08）
+
+- 本轮源码/测试补强基线：PR #7 HEAD `5c8caa41ece5a2f9486222825d5d866a5387cf39`；独立分支 `fix/p02a-chatgpt-review-r1`。
+- 最新独立复审报告：`docs/reviews/P02A_CHATGPT_INDEPENDENT_REVIEW_R2.md`。
+- 本轮补强：确认表 56 `payload_bytes` 为 MEDIUMBLOB；Outbox envelope 按原始字节 setBytes/getBytes 存储和 SHA-256 校验；严格 UTF-8、重复 JSON key、尾随 token、canonical Base64、MEDIUMBLOB 与物理 VARCHAR/ASCII 边界校验；Lease/Policy 参数和时间范围校验。
+- JDBC 业务连接改为受限代理，阻止业务仓储 commit/rollback/close/abort、会话 set* 与 unwrap；Statement/ResultSet accessor 不再泄露物理连接。新增对应测试源码。
+- 最新本轮代码/测试提交：`9c3b53f581ddeca21eec9bc6d7980f0c3fdfb83a`；审查报告提交：`70c1a71f62792056c467a230e00c07d5b8c16310`。
+- **验证状态**：未执行 Maven/JUnit、Spring Boot、MySQL、DDL/DML、真实并发/恢复；当前无关联 Actions run 或 combined status。不得把新增测试源码写成测试通过。
+- **未关闭阻塞**：P1-02 接收端持久化去重无安全既有存储位置/真实接收端；权威读回尚无经真实物理连接身份核验的接线实现；G0-05/G0-06 仍按专项门禁执行。外部副作用保持关闭。
+- 阶段判定：`SOURCE REMEDIATION ADVANCED / NOT BUILD-VERIFIED / NOT RUNTIME-VERIFIED / NOT ACCEPTED`。PR #7/#8 不合并，A-03 不启动。
