@@ -45,11 +45,11 @@ public final class OutboxDelivery {
 
         /** Immutable identity persisted inside the versioned payload envelope. */
         public String immutableEventRef() {
-            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(payload);
-            if (!OutboxEvent.matchesProjection(persisted, key, type, aggregateRef, generation)) {
-                throw new IllegalStateException("Outbox payload identity does not match its persisted projection");
-            }
-            return persisted.identity().immutableEventRef();
+            return verifiedPayload().identity().immutableEventRef();
+        }
+
+        OutboxEvent.PersistedPayload verifiedPayload() {
+            return OutboxEvent.verifyPayload(payload, payloadHash, key, type, aggregateRef, generation);
         }
     }
 
@@ -97,7 +97,7 @@ public final class OutboxDelivery {
         Instant now = clock.instant();
         Lease lease = store.claim(id, now, plus(now, policy.lease(), "Outbox lease"),
                 policy.maximumAttempts());
-        if (lease == null || !clock.instant().isBefore(lease.expiresAt())) {
+        if (lease == null || !id.equals(lease.id()) || !clock.instant().isBefore(lease.expiresAt())) {
             return false;
         }
         if (!verify(lease)) {
@@ -155,10 +155,8 @@ public final class OutboxDelivery {
 
     private static boolean verify(Lease lease) {
         try {
-            OutboxEvent.PersistedPayload persisted = OutboxEvent.decodePayload(lease.payload());
-            return OutboxEvent.matchesProjection(persisted, lease.key(), lease.type(),
-                    lease.aggregateRef(), lease.generation())
-                    && OutboxEvent.payloadHash(lease.payload()).equals(lease.payloadHash());
+            lease.verifiedPayload();
+            return true;
         } catch (IllegalArgumentException failure) {
             return false;
         }

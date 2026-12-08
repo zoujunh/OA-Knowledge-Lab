@@ -230,6 +230,38 @@ class OutboxDeliveryTest {
         };
     }
 
+    @Test
+    void envelopeMustUseUtf8EvenWhenJacksonCouldDetectAnotherEncoding() {
+        var event = event("row-a", "ref-a");
+        var valid = new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8);
+        assertThrows(IllegalArgumentException.class, () -> OutboxEvent.decodePayload(
+                valid.getBytes(java.nio.charset.StandardCharsets.UTF_16LE)));
+    }
+
+    @Test
+    void pumpDoesNotDeliverOrAcknowledgeAMismatchedClaim() throws Exception {
+        var other = event("row-b", "ref-b");
+        Store storage = mock(Store.class);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        when(storage.claim("row-a", NOW, NOW.plusSeconds(5), 3)).thenReturn(lease(other, 1));
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertFalse(pump.deliver("row-a"));
+
+        verify(storage).claim("row-a", NOW, NOW.plusSeconds(5), 3);
+        verifyNoMoreInteractions(storage);
+        verifyNoInteractions(receiver);
+    }
+
+    @Test
+    void identityAccessorRejectsPayloadWithAnOtherwiseWellFormedWrongDigest() {
+        var event = event("row-a", "ref-a");
+        var identity = event.identity();
+        var invalid = new Lease(event.id(), event.key(), identity.type(), identity.aggregateRef(), identity.generation(),
+                event.payload(), "0".repeat(64), 1, 1, NOW.plusSeconds(5));
+        assertThrows(IllegalArgumentException.class, invalid::immutableEventRef);
+    }
+
     private static Lease lease(OutboxEvent event, long fence) {
         return lease(event, fence, NOW.plusSeconds(5));
     }

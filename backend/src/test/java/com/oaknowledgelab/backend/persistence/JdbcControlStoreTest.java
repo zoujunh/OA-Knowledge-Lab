@@ -194,6 +194,7 @@ class JdbcControlStoreTest {
         var now = Instant.parse("2026-12-08T00:00:00Z");
         assertThrows(IllegalArgumentException.class, () -> store.claim("", now, now.plusSeconds(1), 1));
         assertThrows(IllegalArgumentException.class, () -> store.claim("row", now, now, 1));
+        assertThrows(IllegalArgumentException.class, () -> store.claim("row", now, now.plusNanos(1), 1));
         assertThrows(IllegalArgumentException.class, () -> store.claim("row", now, now.plusSeconds(1), 0));
 
         var lease = new OutboxDelivery.Lease("row", "key", "sample", "aggregate", null,
@@ -295,6 +296,86 @@ class JdbcControlStoreTest {
         verify(stmt).setObject(10, lease.aggregateRef());
         verify(stmt).setObject(11, null);
         verify(stmt).setObject(12, lease.payloadHash());
+    }
+
+    @Test
+    void retainedBusinessHandlesCannotExecuteAfterTransactionCallback() throws Exception {
+        Connection physical = idleConnection();
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet result = mock(ResultSet.class);
+        when(physical.prepareStatement("SELECT 1")).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(result);
+        record BusinessHandles(ControlPlane.Transaction tx, Connection connection,
+                               PreparedStatement statement, ResultSet result) {}
+        var handles = new JdbcControlStore(() -> physical).transaction(tx -> {
+            var view = tx.businessConnection();
+            var prepared = view.prepareStatement("SELECT 1");
+            return new BusinessHandles(tx, view, prepared, prepared.executeQuery());
+        });
+
+        assertThrows(SQLException.class, () -> handles.connection().prepareStatement("SELECT 2"));
+        assertThrows(SQLException.class, () -> handles.statement().executeQuery());
+        assertThrows(SQLException.class, () -> handles.result().next());
+        assertThrows(SQLException.class, () -> handles.tx().lockRecord(new ControlPlane.Scope("p", "op", "key")));
+        verify(physical, never()).prepareStatement("SELECT 2");
+        verify(statement, times(1)).executeQuery();
+        verifyNoInteractions(result);
+    }
+
+    @Test
+    void businessJdbcCannotSendTransactionControlThroughStatementMethods() throws Exception {
+        Connection physical = idleConnection();
+        PreparedStatement statement = mock(PreparedStatement.class);
+        when(physical.prepareStatement("SELECT 1")).thenReturn(statement);
+
+        new JdbcControlStore(() -> physical).transaction(tx -> {
+            Connection view = tx.businessConnection();
+            assertThrows(SQLFeatureNotSupportedException.class, view::createStatement);
+            assertThrows(SQLFeatureNotSupportedException.class, () -> view.prepareStatement("COMMIT"));
+            assertThrows(SQLFeatureNotSupportedException.class, () -> view.prepareStatement("SELECT 1; COMMIT"));
+            try (var prepared = view.prepareStatement("SELECT 1")) {
+                assertThrows(SQLFeatureNotSupportedException.class, () -> prepared.execute("COMMIT"));
+                assertThrows(SQLFeatureNotSupportedException.class, () -> prepared.addBatch("ROLLBACK"));
+            }
+            return null;
+        });
+
+        verify(physical, never()).createStatement();
+        verify(physical, never()).prepareStatement("COMMIT");
+        verify(physical, never()).prepareStatement("SELECT 1; COMMIT");
+        verify(statement, never()).execute(anyString());
+        verify(statement, never()).addBatch(anyString());
+        verify(physical).commit();
+    }
+
+    @Test
+    void corruptHashIsDeadLetteredByTheClaimWithoutLeasing() throws Exception {
+        var now = Instant.parse("2026-12-08T00:00:00Z");
+        Connection physical = idleConnection();
+        PreparedStatement select = mock(PreparedStatement.class);
+        PreparedStatement mark = mock(PreparedStatement.class);
+        ResultSet row = mock(ResultSet.class);
+        when(physical.prepareStatement(startsWith("SELECT event_key"))).thenReturn(select);
+        when(physical.prepareStatement(startsWith("UPDATE transactional_outbox SET delivery_status='dead_letter'")))
+                .thenReturn(mark);
+        when(select.executeQuery()).thenReturn(row);
+        when(mark.executeUpdate()).thenReturn(1);
+        when(row.next()).thenReturn(true, false);
+        when(row.getString(1)).thenReturn("key");
+        when(row.getString(2)).thenReturn("type");
+        when(row.getString(3)).thenReturn("aggregate");
+        when(row.getBytes(5)).thenReturn(new byte[]{1});
+        when(row.getString(6)).thenReturn("not-a-digest");
+        when(row.getString(7)).thenReturn("pending");
+        when(row.getObject("next_attempt_at", LocalDateTime.class))
+                .thenReturn(LocalDateTime.ofInstant(now, ZoneOffset.UTC));
+
+        assertNull(new JdbcControlStore(() -> physical).claim("outbox-row", now, now.plusSeconds(1), 3));
+
+        verify(mark).setObject(1, "PAYLOAD_INTEGRITY");
+        verify(mark).setObject(2, "outbox-row");
+        verify(physical, never()).prepareStatement(startsWith("UPDATE transactional_outbox SET delivery_status='leased'"));
+        verify(physical).commit();
     }
 
     private static Connection idleConnection() throws SQLException {

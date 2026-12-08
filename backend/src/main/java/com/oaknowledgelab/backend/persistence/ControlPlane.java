@@ -199,7 +199,8 @@ public final class ControlPlane {
             if (row.state() == State.RETRYABLE_FAILURE) {
                 return blockedRetry(tx, request, row);
             }
-            if (row.state() != State.PROCESSING || !prior.attemptId().equals(attempt.id())) {
+            if (row.state() != State.PROCESSING || !prior.recordId().equals(row.id())
+                    || !prior.attemptId().equals(attempt.id())) {
                 return reply(Result.NO_OP, null);
             }
             Instant now = clock.instant();
@@ -255,11 +256,13 @@ public final class ControlPlane {
             throw new IllegalArgumentException("Expected a failure state");
         }
         Objects.requireNonNull(evidence);
-        PriorTransaction priorState = evidence.observe(claim);
+        if (evidence.observe(claim) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            return reply(Result.NO_OP, null);
+        }
         return store.transaction(tx -> {
             RecordRow row = tx.lockRecord(claim.request().scope());
             AttemptRow attempt = ownedAttempt(tx, row, claim);
-            if (attempt == null || priorState != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            if (attempt == null) {
                 return reply(Result.NO_OP, null);
             }
             finish(tx, row, attempt, outcome(claim, failedState, code, audit, clock.instant()), null);

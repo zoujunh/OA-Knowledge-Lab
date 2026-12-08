@@ -343,6 +343,25 @@ class ControlPlaneTest {
         assertEquals(1, database.outcomes.size());
     }
 
+    @Test
+    void evidenceCannotTransferOwnershipToAnotherRecordIdentity() throws Exception {
+        Claim old = control.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+        Reply reply = control.recover(REQUEST, prior -> {
+            var row = database.record;
+            database.record = new RecordRow(row.scope(), "different-record", row.hash(), row.state(),
+                    row.attemptId(), row.count(), row.lease(), null, null);
+            database.attempts.put(old.attemptId(),
+                    new AttemptRow(old.attemptId(), "different-record", State.PROCESSING, true));
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, AUDIT);
+
+        assertEquals(Result.NO_OP, reply.result());
+        assertEquals("different-record", database.record.id());
+        assertTrue(database.outcomes.isEmpty());
+        assertEquals(1, database.attempts.size());
+    }
+
     private static BusinessWrite business(Work<?> write) {
         return new BusinessWrite() {
             @Override public void lockAndRevalidate(Transaction tx) {}

@@ -92,12 +92,12 @@ public final class OutboxEvent {
             throw new IllegalArgumentException("Outbox payload is empty or exceeds the MEDIUMBLOB byte limit");
         }
         try {
-            StandardCharsets.UTF_8.newDecoder()
+            String json = StandardCharsets.UTF_8.newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(java.nio.ByteBuffer.wrap(bytes));
+                    .decode(java.nio.ByteBuffer.wrap(bytes)).toString();
             JsonNode root;
-            try (JsonParser parser = JSON.getFactory().createParser(bytes)) {
+            try (JsonParser parser = JSON.getFactory().createParser(json)) {
                 root = JSON.readTree(parser);
                 if (parser.nextToken() != null) {
                     throw new IllegalArgumentException("Trailing data in Outbox payload envelope");
@@ -145,6 +145,18 @@ public final class OutboxEvent {
                 && identity.type().equals(eventType)
                 && identity.aggregateRef().equals(aggregateRef)
                 && Objects.equals(identity.generation(), generation);
+    }
+
+    static PersistedPayload verifyPayload(byte[] bytes, String hash, String key, String type,
+                                          String aggregateRef, Long generation) {
+        if (!payloadHash(bytes).equals(hash)) {
+            throw new IllegalArgumentException("Outbox payload hash does not match stored bytes");
+        }
+        PersistedPayload decoded = decodePayload(bytes);
+        if (!matchesProjection(decoded, key, type, aggregateRef, generation)) {
+            throw new IllegalArgumentException("Outbox envelope does not match stored identity");
+        }
+        return decoded;
     }
 
     /** SHA-256 over the exact payload_bytes stored in the MEDIUMBLOB column. */
