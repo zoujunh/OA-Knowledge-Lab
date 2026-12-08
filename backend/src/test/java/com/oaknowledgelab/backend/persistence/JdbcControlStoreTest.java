@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLFeatureNotSupportedException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -20,7 +21,15 @@ class JdbcControlStoreTest {
     void commitsOnceAndClosesTheVerifiedConnection() throws Exception {
         Connection connection = idleConnection();
         String result = new JdbcControlStore(() -> connection).transaction(tx -> {
-            assertSame(connection, tx.businessConnection());
+            assertNotSame(connection, tx.businessConnection());
+            assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().commit());
+            assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().rollback());
+            assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().close());
+            assertThrows(SQLFeatureNotSupportedException.class, () -> tx.businessConnection().setAutoCommit(true));
+            assertThrows(SQLFeatureNotSupportedException.class,
+                    () -> tx.businessConnection().unwrap(Connection.class));
+            verify(connection, never()).close();
+            verify(connection, never()).rollback();
             return "result";
         });
         assertEquals("result", result);
@@ -29,6 +38,34 @@ class JdbcControlStoreTest {
         steps.verify(connection).commit();
         steps.verify(connection).close();
         verify(connection, never()).rollback();
+    }
+
+    @Test
+    void statementAndResultSetCannotLeakThePhysicalConnection() throws Exception {
+        Connection physical = idleConnection();
+        PreparedStatement statement = mock(PreparedStatement.class);
+        ResultSet rows = mock(ResultSet.class);
+        when(physical.prepareStatement("SELECT 1")).thenReturn(statement);
+        when(statement.executeQuery()).thenReturn(rows);
+        when(rows.getStatement()).thenReturn(statement);
+
+        new JdbcControlStore(() -> physical).transaction(tx -> {
+            Connection business = tx.businessConnection();
+            PreparedStatement guardedStatement = business.prepareStatement("SELECT 1");
+            assertNotSame(statement, guardedStatement);
+            assertSame(business, guardedStatement.getConnection());
+            ResultSet guardedRows = guardedStatement.executeQuery();
+            assertNotSame(rows, guardedRows);
+            assertSame(guardedStatement, guardedRows.getStatement());
+            assertSame(business, guardedRows.getStatement().getConnection());
+            assertThrows(SQLFeatureNotSupportedException.class,
+                    () -> guardedRows.getStatement().getConnection().close());
+            return null;
+        });
+
+        verify(physical).commit();
+        verify(physical).close();
+        verify(physical, never()).rollback();
     }
 
     @Test
