@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.oaknowledgelab.backend.persistence.ControlPlane.*;
@@ -131,6 +132,68 @@ class ControlPlaneTest {
         assertEquals(State.ABANDONED, database.attempts.get(old.attemptId()).state());
         assertEquals(State.PROCESSING, database.attempts.get(second.attemptId()).state());
         assertEquals(2, database.record.count());
+        assertEquals(1, database.outcomes.size());
+    }
+
+    @Test
+    void recoveryEvidenceRunsOutsideTheRecordLockTransactionAndOwnershipIsRevalidated() throws Exception {
+        AtomicBoolean insideTransaction = new AtomicBoolean();
+        Store tracking = new Store() {
+            @Override public <T> T transaction(Work<T> work) throws SQLException {
+                return database.transaction(tx -> {
+                    assertFalse(insideTransaction.get());
+                    insideTransaction.set(true);
+                    try {
+                        return work.run(tx);
+                    } finally {
+                        insideTransaction.set(false);
+                    }
+                });
+            }
+        };
+        ControlPlane tracked = service(tracking);
+        Claim old = tracked.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+
+        Reply recovered = tracked.recover(REQUEST, prior -> {
+            assertFalse(insideTransaction.get(), "Recovery evidence must not run while Record is locked");
+            assertEquals(old, prior);
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, AUDIT);
+
+        assertEquals(Result.EXECUTE, recovered.result());
+        assertNotNull(recovered.claim());
+        assertNotEquals(old.attemptId(), recovered.claim().attemptId());
+        assertEquals(2, database.record.count());
+    }
+
+    @Test
+    void failureEvidenceRunsBeforeOpeningTheFailureControlTransaction() throws Exception {
+        AtomicBoolean insideTransaction = new AtomicBoolean();
+        Store tracking = new Store() {
+            @Override public <T> T transaction(Work<T> work) throws SQLException {
+                return database.transaction(tx -> {
+                    assertFalse(insideTransaction.get());
+                    insideTransaction.set(true);
+                    try {
+                        return work.run(tx);
+                    } finally {
+                        insideTransaction.set(false);
+                    }
+                });
+            }
+        };
+        ControlPlane tracked = service(tracking);
+        Claim claim = tracked.reserve(REQUEST).claim();
+
+        Reply result = tracked.recordFailure(claim, prior -> {
+            assertFalse(insideTransaction.get(), "Failure evidence must be read outside the control transaction");
+            assertEquals(claim, prior);
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, State.RETRYABLE_FAILURE, "FIXTURE_FAILURE", AUDIT);
+
+        assertEquals(Result.RETRY_BLOCKED, result.result());
+        assertEquals(State.RETRYABLE_FAILURE, database.record.state());
         assertEquals(1, database.outcomes.size());
     }
 
