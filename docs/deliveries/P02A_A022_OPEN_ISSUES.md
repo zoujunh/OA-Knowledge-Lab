@@ -40,3 +40,11 @@
 - **JDBC 事务关闭异常：** 已补充 commit 成功后 close 失败的 `TransactionCommittedCloseFailure` 分类，防止调用方把已提交事务误认为可安全重试；已增加回归测试源码。
 
 本轮仅进行 GitHub 分支源码/测试/文档修改。Maven/JUnit、真实 MySQL、真实并发、容器传输头、接收端持久化副作用仍未执行；G0-05/G0-06 的精确环境和数据库操作授权继续按 WP-07 专项门禁执行。
+
+## ChatGPT 独立复审 R2 补充（2026-12-08）
+
+- **恢复证据锁边界**：`ControlPlane.recover()` 先在短事务中取得并释放 Record→Attempt，再调用 RecoveryEvidence，最后重新取得 Record→Attempt 并复核 current_attempt/lease/状态；`recordFailure()` 也在独立失败控制事务前读取证据。避免在持有 Record 行锁时用第二物理连接读取同一 Record 造成锁等待环。
+- **JDBC 权威读回适配器**：`JdbcControlStore` 已实现 `ControlPlane.RecoveryEvidence`，使用 `VerifiedConnections` 在独立连接上按 Record→Attempt 执行 `SELECT ... FOR UPDATE`；只有同一 scope/hash/record/current_attempt 均仍为 processing 才返回 `ENDED_WITHOUT_COMMIT`，其他形状 fail closed。
+- **验证边界**：新增 JDBC 读回状态测试与 evidence 锁边界测试源码；Maven/JUnit 仍 Not Run。实际 `VerifiedConnections` provider、WP-06 物理身份验证、重连、双连接及 RACE-15-D 仍待 G0-05/G0-06 专项授权与真实环境执行。
+- **P1-02 不变**：接收端持久化去重仍无安全既有落点/真实接收端；所有真实外部副作用继续关闭。
+
