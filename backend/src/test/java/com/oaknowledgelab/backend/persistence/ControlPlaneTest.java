@@ -165,49 +165,22 @@ class ControlPlaneTest {
         Claim claim = control.reserve(REQUEST).claim();
         control.recordFailure(claim, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, State.RETRYABLE_FAILURE, "FAIL", AUDIT);
         retryAllowed = false;
+        maxAttempts = 1;
         assertEquals(Result.RETRY_BLOCKED, control.reserve(REQUEST).result());
         assertEquals(State.RETRYABLE_FAILURE, database.record.state());
         assertEquals(1, database.outcomes.size());
     }
 
     @Test
-    void recoverRespectsRetryAllowedFalseWithRemainingBudget() throws Exception {
+    void replaySafePolicyCannotDisableRetryWhileLeavingUnusedAttempts() throws Exception {
         retryAllowed = false;
         replaySafe = true;
         maxAttempts = 3;
-        Claim old = control.reserve(REQUEST).claim();
 
-        // 1. retryAllowed=false, lease not expired -> IN_PROGRESS, no new attempt, no outcome
-        Reply beforeExpiry = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
-        assertEquals(Result.IN_PROGRESS, beforeExpiry.result());
-        assertEquals(1, database.attempts.size());
+        assertThrows(IllegalArgumentException.class, () -> control.reserve(REQUEST));
+        assertNull(database.record);
+        assertTrue(database.attempts.isEmpty());
         assertTrue(database.outcomes.isEmpty());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.record.count());
-        assertEquals(0, database.businessEffects);
-
-        // 2. retryAllowed=false, lease expired, prior transaction unconfirmed -> IN_PROGRESS
-        clock.now = clock.now.plusSeconds(6);
-        Reply unconfirmed = service().recover(REQUEST, x -> PriorTransaction.UNCONFIRMED, AUDIT);
-        assertEquals(Result.IN_PROGRESS, unconfirmed.result());
-        assertEquals(1, database.attempts.size());
-        assertTrue(database.outcomes.isEmpty());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.record.count());
-        assertEquals(0, database.businessEffects);
-
-        // 3. retryAllowed=false, lease expired, prior transaction ended without commit ->
-        // safe fail-closed RETRY_BLOCKED, no next(), no fabricated RETRY_BUDGET_EXHAUSTED, no terminal mutation
-        Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
-        assertEquals(Result.RETRY_BLOCKED, ended.result());
-        assertNull(ended.claim());
-        assertNull(ended.value());
-        assertEquals(State.PROCESSING, database.attempts.get(old.attemptId()).state());
-        assertEquals(State.PROCESSING, database.record.state());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.attempts.size());
-        assertTrue(database.outcomes.isEmpty());
-        assertEquals(1, database.record.count());
         assertEquals(0, database.businessEffects);
     }
 
