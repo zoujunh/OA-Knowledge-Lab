@@ -56,6 +56,24 @@ class OutboxDeliveryTest {
         assertEquals(event.identity(), persisted.identity());
         assertEquals(event.identity().immutableEventRef(), lease(event, 1).immutableEventRef());
         assertArrayEquals(new byte[]{1, 2, 3}, persisted.metadataBytes());
+
+        String normalizedJson = """
+                {
+                  "metadataBase64": "AQID",
+                  "immutableEventRef": "immutable-ref-a",
+                  "aggregateGeneration": 1,
+                  "aggregateRef": "aggregate",
+                  "eventType": "sample",
+                  "eventKey": "key-for-immutable-ref-a",
+                  "schema": "oa-outbox-event/v1"
+                }
+                """;
+        var normalized = OutboxEvent.decodePayload(
+                normalizedJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(event.payloadHash(), OutboxEvent.payloadHash(normalized));
+        var changedMetadata = OutboxEvent.decodePayload(normalizedJson.replace("AQID", "AQIE")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertNotEquals(event.payloadHash(), OutboxEvent.payloadHash(changedMetadata));
         assertThrows(IllegalArgumentException.class,
                 () -> OutboxEvent.decodePayload((new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
                         + " {}").getBytes(java.nio.charset.StandardCharsets.UTF_8)));
