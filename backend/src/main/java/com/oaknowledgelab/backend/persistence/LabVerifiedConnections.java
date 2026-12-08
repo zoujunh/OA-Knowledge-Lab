@@ -53,15 +53,20 @@ public final class LabVerifiedConnections implements JdbcControlStore.VerifiedCo
         }
     }
 
+    record VerifiedConnection(Connection connection, long id) {}
+
     @Override
     public Connection open() throws SQLException {
+        return openVerified().connection();
+    }
+
+    VerifiedConnection openVerified() throws SQLException {
         Connection connection = source.open();
         if (connection == null) {
             throw new SQLException("Approved Lab connection source did not return a connection");
         }
         try {
-            verify(connection);
-            return connection;
+            return new VerifiedConnection(connection, verifySession(connection));
         } catch (SQLException | RuntimeException | Error failure) {
             try {
                 connection.close();
@@ -74,7 +79,7 @@ public final class LabVerifiedConnections implements JdbcControlStore.VerifiedCo
         }
     }
 
-    private void verify(Connection connection) throws SQLException {
+    long verifySession(Connection connection) throws SQLException {
         if (!connection.getAutoCommit() || connection.isReadOnly()) {
             throw new SQLException("Lab control plane requires an idle writable session");
         }
@@ -93,6 +98,7 @@ public final class LabVerifiedConnections implements JdbcControlStore.VerifiedCo
                     approvedFingerprint.get("server_uuid"), connectionId, approvedFingerprint.get("login_identity"))) {
                 throw new SQLException("Lab session origin was not verified");
             }
+            return connectionId;
         }
     }
 }
