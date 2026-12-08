@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLClientInfoException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Statement;
 import java.time.Instant;
@@ -344,6 +345,10 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
                     }
                     if (name.equals("getMetaData")) {
                         throw new SQLFeatureNotSupportedException("Connection metadata is unavailable through the business view");
+                    }
+                    if (name.equals("setClientInfo")) {
+                        throw new SQLClientInfoException(
+                                "Business repositories cannot change physical connection client properties", null);
                     }
                     if (name.equals("commit") || name.equals("rollback") || name.equals("close")
                             || name.equals("abort") || name.equals("releaseSavepoint")
