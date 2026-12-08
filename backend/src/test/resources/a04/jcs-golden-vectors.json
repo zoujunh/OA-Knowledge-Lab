@@ -1,0 +1,172 @@
+{
+  "format": "a04-candidate-vectors-v1",
+  "reference": "RFC 8785 sections 3.2 and Appendix B. Positive bytes independently generated with Node ECMAScript JSON primitives and UTF-16 key sorting. Negative outcomes specified by WP-05 section 7.4 and the synthetic profile.",
+  "vectors": [
+    {
+      "id": "JCS-OBJ",
+      "profile": "generic",
+      "accept": true,
+      "inputHex": "7b20227a22203a207b2262223a322c2261223a317d2c202261223a5b332c312c6e756c6c2c747275655d207d",
+      "canonical": "{\"a\":[3,1,null,true],\"z\":{\"a\":1,\"b\":2}}",
+      "canonicalHex": "7b2261223a5b332c312c6e756c6c2c747275655d2c227a223a7b2261223a312c2262223a327d7d",
+      "sha256": "8e528bb9c3f6c226774b627111074d06cc58058e34f85403b00518080058b44f"
+    },
+    {
+      "id": "JCS-UTF16",
+      "profile": "generic",
+      "accept": true,
+      "inputHex": "7b225c7565303030223a312c225c75643833645c7564653030223a322c2241223a22c3a9222c2261223a22655c7530333031227d",
+      "canonical": "{\"A\":\"\u00e9\",\"a\":\"e\u0301\",\"\ud83d\ude00\":2,\"\ue000\":1}",
+      "canonicalHex": "7b2241223a22c3a9222c2261223a2265cc81222c22f09f9880223a322c22ee8080223a317d",
+      "sha256": "87fe3e193746031028444b6f4a5bb9208d6333d8c38c47dabb45064841d2bf58"
+    },
+    {
+      "id": "JCS-ESC",
+      "profile": "generic",
+      "accept": true,
+      "inputHex": "5b225c75303030665c625c745c6e5c665c725c225c5c2f222c20225c7566666664225d",
+      "canonical": "[\"\\u000f\\b\\t\\n\\f\\r\\\"\\\\/\",\"\ufffd\"]",
+      "canonicalHex": "5b225c75303030665c625c745c6e5c665c725c225c5c2f222c22efbfbd225d",
+      "sha256": "2810ebffc7f87eda8acca9f75d3988894d56d559f953cd80de6dcac8871ce9e4"
+    },
+    {
+      "id": "JCS-BINARY64",
+      "profile": "generic",
+      "accept": true,
+      "inputHex": "5b2d302c35652d3332342c2d31652d3939392c312e37393736393331333438363233313537653330382c392e3939393939393939393939393939376532322c316532332c312e303030303030303030303030303030316532332c316532312c302e3030303030312c31652d372c313432343935333932333738313230362e32352c3333333333333333332e33333333333332395d",
+      "canonical": "[0,5e-324,0,1.7976931348623157e+308,9.999999999999997e+22,1e+23,1.0000000000000001e+23,1e+21,0.000001,1e-7,1424953923781206.2,333333333.3333333]",
+      "canonicalHex": "5b302c35652d3332342c302c312e37393736393331333438363233313537652b3330382c392e393939393939393939393939393937652b32322c31652b32332c312e30303030303030303030303030303031652b32332c31652b32312c302e3030303030312c31652d372c313432343935333932333738313230362e322c3333333333333333332e333333333333335d",
+      "sha256": "09c6bfea7095b5e0dca3cc06ff66ae559ec269a4bb77d2934e878bf5a12d5db9"
+    },
+    {
+      "id": "JCS-INT",
+      "profile": "integer",
+      "accept": true,
+      "inputHex": "7b226e223a392e3030373139393235343734303939316531357d",
+      "canonical": "{\"n\":9007199254740991}",
+      "canonicalHex": "7b226e223a393030373139393235343734303939317d",
+      "sha256": "e1da48c6a6089f06ecb4e0a2259e658e3786b2420f52baccdf929ec6460d7b41"
+    },
+    {
+      "id": "JCS-INT-ZERO",
+      "profile": "integer",
+      "accept": true,
+      "inputHex": "7b226e223a3065393939393939393939393939393939393939393939397d",
+      "canonical": "{\"n\":0}",
+      "canonicalHex": "7b226e223a307d",
+      "sha256": "f3013f933b9fb80ab6d995e7ad9da36f683837ba1d81e950c943d40111eac2f0"
+    },
+    {
+      "id": "JSON-DUP",
+      "profile": "generic",
+      "accept": false,
+      "reject": "DUPLICATE_KEY",
+      "inputHex": "7b2261223a6e756c6c2c225c7530303631223a317d"
+    },
+    {
+      "id": "JSON-NESTED-DUP",
+      "profile": "generic",
+      "accept": false,
+      "reject": "DUPLICATE_KEY",
+      "inputHex": "5b7b2278223a312c2278223a327d5d"
+    },
+    {
+      "id": "JSON-TRAIL",
+      "profile": "generic",
+      "accept": false,
+      "reject": "JSON_GRAMMAR",
+      "inputHex": "7b7d205b5d"
+    },
+    {
+      "id": "JSON-COMMENT",
+      "profile": "generic",
+      "accept": false,
+      "reject": "JSON_GRAMMAR",
+      "inputHex": "7b2f2a782a2f2261223a317d"
+    },
+    {
+      "id": "JSON-ZERO",
+      "profile": "generic",
+      "accept": false,
+      "reject": "JSON_GRAMMAR",
+      "inputHex": "3031"
+    },
+    {
+      "id": "JSON-TRAILING-COMMA",
+      "profile": "generic",
+      "accept": false,
+      "reject": "JSON_GRAMMAR",
+      "inputHex": "5b312c5d"
+    },
+    {
+      "id": "JSON-NAN",
+      "profile": "generic",
+      "accept": false,
+      "reject": "JSON_GRAMMAR",
+      "inputHex": "4e614e"
+    },
+    {
+      "id": "JSON-SURROGATE",
+      "profile": "generic",
+      "accept": false,
+      "reject": "UNPAIRED_SURROGATE",
+      "inputHex": "225c756438303022"
+    },
+    {
+      "id": "JSON-NONCHAR",
+      "profile": "generic",
+      "accept": false,
+      "reject": "NONCHARACTER",
+      "inputHex": "225c75643833665c756466666622"
+    },
+    {
+      "id": "JSON-DOUBLOVER",
+      "profile": "generic",
+      "accept": false,
+      "reject": "BINARY64_OVERFLOW",
+      "inputHex": "3165393939"
+    },
+    {
+      "id": "JSON-INTEGER-ROUND",
+      "profile": "integer",
+      "accept": false,
+      "reject": "INTEGER_NOT_EXACT",
+      "inputHex": "7b226e223a393030373139393235343734303939312e317d"
+    },
+    {
+      "id": "JSON-INTEGER-HUGE",
+      "profile": "integer",
+      "accept": false,
+      "reject": "INTEGER_RANGE",
+      "inputHex": "7b226e223a3165393939393939393939393939393939393939393939397d"
+    },
+    {
+      "id": "JSON-INTEGER-TINY",
+      "profile": "integer",
+      "accept": false,
+      "reject": "INTEGER_NOT_EXACT",
+      "inputHex": "7b226e223a31652d393939393939393939393939393939393939393939397d"
+    },
+    {
+      "id": "JSON-PROFILE",
+      "profile": "integer",
+      "accept": false,
+      "reject": "SCHEMA_INVALID",
+      "inputHex": "7b2278223a317d"
+    },
+    {
+      "id": "JSON-UTF8",
+      "inputHex": "22c32822",
+      "accept": false,
+      "reject": "UTF8_INVALID",
+      "profile": "generic"
+    },
+    {
+      "id": "JSON-BOM",
+      "inputHex": "efbbbf7b7d",
+      "accept": false,
+      "reject": "BOM",
+      "profile": "generic"
+    }
+  ]
+}

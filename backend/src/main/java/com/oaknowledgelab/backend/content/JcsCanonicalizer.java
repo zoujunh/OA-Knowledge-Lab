@@ -1,0 +1,113 @@
+package com.oaknowledgelab.backend.content;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static com.oaknowledgelab.backend.content.StrictJsonPrevalidator.*;
+
+/** Offline RFC 8785 candidate. Production use requires WP-05 D-17 approval and cross-language verification. */
+public final class JcsCanonicalizer {
+    private static final String HEX = "0123456789abcdef";
+
+    private JcsCanonicalizer() {}
+
+    public static byte[] canonicalize(ValidatedJson json) {
+        StringBuilder output = new StringBuilder();
+        var pending = new ArrayDeque<Object>();
+        pending.push(json.root());
+        while (!pending.isEmpty()) {
+            Object next = pending.pop();
+            if (next instanceof ObjectValue object) {
+                output.append('{');
+                var entries = new ArrayList<>(object.members().entrySet());
+                entries.sort(Map.Entry.comparingByKey());
+                pending.push("}");
+                for (int i = entries.size() - 1; i >= 0; i--) {
+                    var entry = entries.get(i);
+                    pending.push(entry.getValue());
+                    pending.push(":");
+                    pending.push(new TextValue(entry.getKey()));
+                    if (i != 0) pending.push(",");
+                }
+            } else if (next instanceof ArrayValue array) {
+                output.append('[');
+                pending.push("]");
+                List<Value> elements = array.elements();
+                for (int i = elements.size() - 1; i >= 0; i--) {
+                    pending.push(elements.get(i));
+                    if (i != 0) pending.push(",");
+                }
+            } else if (next instanceof TextValue text) {
+                quote(output, text.text());
+            } else if (next instanceof NumberValue number) {
+                output.append(format(number.binary64()));
+            } else if (next instanceof Literal literal) {
+                output.append(switch (literal) {
+                    case TRUE -> "true";
+                    case FALSE -> "false";
+                    case NULL -> "null";
+                });
+            } else {
+                output.append((String) next);
+            }
+        }
+        return output.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static void quote(StringBuilder output, String text) {
+        output.append('"');
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '"' -> output.append("\\\"");
+                case '\\' -> output.append("\\\\");
+                case '\b' -> output.append("\\b");
+                case '\t' -> output.append("\\t");
+                case '\n' -> output.append("\\n");
+                case '\f' -> output.append("\\f");
+                case '\r' -> output.append("\\r");
+                default -> {
+                    if (c < 0x20) output.append("\\u00").append(HEX.charAt(c >>> 4)).append(HEX.charAt(c & 15));
+                    else output.append(c);
+                }
+            }
+        }
+        output.append('"');
+    }
+
+    private static String format(double binary64) {
+        if (binary64 == 0) return "0";
+        boolean negative = binary64 < 0;
+        double magnitude = Math.abs(binary64);
+        BigDecimal exact = new BigDecimal(magnitude);
+        int exponent = exact.precision() - exact.scale() - 1;
+
+        // At each digit length, only the two decimals bracketing the exact value can be closest.
+        // HALF_EVEN selects the nearest including ties. Check both sides because a binary64 rounding
+        // interval can be asymmetric at powers of two.
+        for (int digits = 1; digits <= 17; digits++) {
+            int scale = digits - 1 - exponent;
+            BigDecimal nearest = exact.setScale(scale, RoundingMode.HALF_EVEN);
+            if (Double.parseDouble(nearest.toString()) == magnitude) return render(nearest, negative);
+            RoundingMode otherSide = nearest.compareTo(exact) < 0 ? RoundingMode.CEILING : RoundingMode.FLOOR;
+            BigDecimal other = exact.setScale(scale, otherSide);
+            if (Double.parseDouble(other.toString()) == magnitude) return render(other, negative);
+        }
+        throw new IllegalStateException("No round-tripping binary64 decimal");
+    }
+
+    private static String render(BigDecimal candidate, boolean negative) {
+        BigDecimal decimal = candidate.stripTrailingZeros();
+        String sign = negative ? "-" : "";
+        int exponent = decimal.precision() - decimal.scale() - 1;
+        if (exponent >= -6 && exponent < 21) return sign + decimal.toPlainString();
+        String digits = decimal.unscaledValue().toString();
+        String mantissa = digits.length() == 1 ? digits : digits.charAt(0) + "." + digits.substring(1);
+        return sign + mantissa + "e" + (exponent >= 0 ? "+" : "") + exponent;
+    }
+}
