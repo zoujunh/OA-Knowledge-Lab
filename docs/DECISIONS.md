@@ -354,7 +354,7 @@
 - **负责人批准的实现选择**：
   1. **P1-03 重试策略采用方案 B**：replaySafe=true 且 retryAllowed=false 时，maximumAttempts 必须为 1；replaySafe=false 仍按冻结的 `RECOVERY_NOT_REPLAY_SAFE` 语义处理。不得新增 WP-03 未定义的终态码。
   2. **R-02 保留原始传输状态**：Servlet ERROR dispatch 的 405/406/413/415 不降级为 500；使用传输层错误码 `METHOD_NOT_ALLOWED`、`NOT_ACCEPTABLE`、`PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`。不复用 400 `VALIDATION_ERROR`，不修改冻结 WP-03 原件。
-  3. **R-04 发送端事件身份**：允许在表 56 既有 JSON `payload_bytes` 中采用版本化 `oa-outbox-event/v1` envelope 持久化 event_key、event type、aggregateRef、generation、immutableEventRef 和受控元数据；不得增加表/列，不得改变 WP-02 63 张表统计口径。
+  3. **R-04 发送端事件身份**：允许在表 56 既有 `payload_bytes` 列中采用 UTF-8 JSON 编码的版本化 `oa-outbox-event/v1` envelope 持久化 event_key、event type、aggregateRef、generation、immutableEventRef 和受控元数据；不得增加表/列，不得改变 WP-02 63 张表统计口径。
   4. **JDBC 提交后关闭异常**：commit 已确认但 Connection.close 失败时，按 `TransactionCommittedCloseFailure` 处理，要求权威读回，不得作为普通可重试业务失败。
 - **ChatGPT 执行授权**：允许 ChatGPT 在独立非受保护整改分支直接实施上述源码、测试和文档修改，形成 Git Commit 与独立 PR，保留 PR #7 原分支及历史，不执行 force push、历史重写或合并 main。
 - **仍然有效的停止条件**：
