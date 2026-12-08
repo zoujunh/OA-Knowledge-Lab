@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -197,7 +196,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
                     (outbox_event_id,event_key,event_type,aggregate_ref,aggregate_generation,payload_bytes,payload_hash,
                      created_at,next_attempt_at) VALUES (?,?,?,?,?,?,?,?,?)
                     """, event.id(), event.key(), identity.type(), identity.aggregateRef(), identity.generation(),
-                    new String(event.payload(), StandardCharsets.UTF_8), event.payloadHash(), now, now);
+                    event.payload(), event.payloadHash(), now, now);
         }
     }
 
@@ -300,7 +299,12 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
         try {
             for (int i = 0; i < args.length; i++) {
                 Object arg = args[i];
-                stmt.setObject(i + 1, arg instanceof Instant time ? LocalDateTime.ofInstant(time, ZoneOffset.UTC) : arg);
+                if (arg instanceof byte[] bytes) {
+                    stmt.setBytes(i + 1, bytes);
+                } else {
+                    stmt.setObject(i + 1, arg instanceof Instant time
+                            ? LocalDateTime.ofInstant(time, ZoneOffset.UTC) : arg);
+                }
             }
             return stmt;
         } catch (SQLException | RuntimeException failure) {
