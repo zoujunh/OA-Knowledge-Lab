@@ -82,7 +82,8 @@ public final class ControlPlane {
 
     @FunctionalInterface
     public interface RecoveryEvidence {
-        PriorTransaction observe(Claim prior);
+        /** Read authoritative transaction outcome after releasing the caller's Record lock. */
+        PriorTransaction observe(Claim prior) throws SQLException;
     }
 
     public interface BusinessWrite {
