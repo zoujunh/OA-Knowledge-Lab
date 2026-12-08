@@ -1,0 +1,95 @@
+package com.oaknowledgelab.backend.persistence;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
+
+/** Explicit pump entry point, with no scheduling, receiver binding, or default retry policy. */
+public final class OutboxDelivery {
+    public enum Acknowledgement { APPLIED, DUPLICATE, STALE, RETRY }
+    public enum DeliveryState { PENDING, LEASED, DELIVERED, DEAD_LETTER }
+
+    public record Lease(String id, String key, String type, String aggregateRef, Long generation,
+                        byte[] payload, String payloadHash, long attempts, long fence, Instant expiresAt) {
+        public Lease {
+            payload = payload.clone();
+        }
+
+        @Override
+        public byte[] payload() {
+            return payload.clone();
+        }
+    }
+
+    public interface Store {
+        /** Committed lease transaction. Returns null when not ready or another lease is valid. */
+        Lease claim(String id, Instant now, Instant expiresAt, long maxAttempts) throws SQLException;
+        /** CAS by id, LEASED, fence and non-expired lease. A stale acknowledgement changes nothing. */
+        boolean finish(Lease lease, Instant now, DeliveryState next, Instant retryAt, String reason) throws SQLException;
+    }
+
+    /**
+     * Only register a receiver that atomically revalidates generation, records event_key and applies the effect.
+     * An existing key may return DUPLICATE only if the immutable event identity and payload hash both match.
+     */
+    @FunctionalInterface
+    public interface AtomicReceiver {
+        Acknowledgement receiveOnce(Lease event) throws SQLException;
+    }
+
+    public record Policy(Duration lease, Duration backoff, long maximumAttempts) {
+        public Policy {
+            if (lease.isNegative() || lease.isZero() || backoff.isNegative()
+                    || maximumAttempts < 1 || maximumAttempts > 9_007_199_254_740_991L) {
+                throw new IllegalArgumentException("Invalid approved delivery policy");
+            }
+        }
+    }
+
+    private final Store store;
+    private final AtomicReceiver receiver;
+    private final Policy policy;
+    private final Clock clock;
+
+    public OutboxDelivery(Store store, AtomicReceiver receiver, Policy policy, Clock clock) {
+        this.store = Objects.requireNonNull(store);
+        this.receiver = Objects.requireNonNull(receiver);
+        this.policy = Objects.requireNonNull(policy);
+        this.clock = Objects.requireNonNull(clock);
+    }
+
+    public boolean deliver(String id) throws SQLException {
+        Instant now = clock.instant();
+        Lease lease = store.claim(id, now, now.plus(policy.lease()), policy.maximumAttempts());
+        if (lease == null || !clock.instant().isBefore(lease.expiresAt())) {
+            return false;
+        }
+        if (!verify(lease)) {
+            return store.finish(lease, clock.instant(), DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+        }
+        // No database transaction surrounds the receiver call. On an uncertain send, leave the lease
+        // for recovery and reuse event_key; the receiver must make replay harmless.
+        Acknowledgement ack = Objects.requireNonNull(receiver.receiveOnce(lease));
+        Instant completed = clock.instant();
+        return switch (ack) {
+            case APPLIED, DUPLICATE -> store.finish(lease, completed, DeliveryState.DELIVERED, null, null);
+            case STALE -> store.finish(lease, completed, DeliveryState.DELIVERED, null, "STALE_GENERATION");
+            case RETRY -> lease.attempts() >= policy.maximumAttempts()
+                    ? store.finish(lease, completed, DeliveryState.DEAD_LETTER, null, "DELIVERY_BUDGET")
+                    : store.finish(lease, completed, DeliveryState.PENDING, completed.plus(policy.backoff()), "RETRY");
+        };
+    }
+
+    private static boolean verify(Lease lease) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(lease.payload());
+            return java.util.HexFormat.of().formatHex(digest).equals(lease.payloadHash());
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 unavailable", impossible);
+        }
+    }
+}
