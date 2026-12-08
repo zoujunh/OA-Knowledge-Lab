@@ -38,4 +38,4 @@
 - `Lease.immutableEventRef()` 从持久化 envelope 读回身份；发送前严格解析并校验 schema、重复 JSON 字段、尾随数据、事件键及表 56 已持久化的 type/ref/generation 投影。身份不匹配按完整性失败拒绝发送。
 - 现有 `finish` CAS 继续绑定 event key、type、aggregate ref、generation、payload hash、lease fence 和状态。
 
-**本轮边界：** 该修复关闭发送端“immutableEventRef 未持久化/无法读回”的缺口，不证明接收端已具备原子持久化去重。P1-02 的接收端去重仍没有获批的既有存储位置或实际接收端实现；所有外部副作用继续关闭，直到接收端在其业务效果事务中持久化 event_key 与身份/摘要并完成真实验证。当前未执行 Maven/JUnit、MySQL 或外部副作用测试。
+**本轮边界：** 该修复关闭发送端“immutableEventRef 未持久化/无法读回”的缺口，不证明接收端已具备原子持久化去重。P1-02 的接收端去重仍没有获批的既有存储位置或实际接收端实现；所有外部副作用继续关闭，直到接收端在其业务效果事务中持久化 event_key 与身份/摘要并完成真实验证。新增源码测试覆盖 JSON envelope 读回、重复字段/尾随数据拒绝、结构化投影错配、原始字节摘要变化拒绝及 JDBC `setBytes` 绑定；当前未执行 Maven/JUnit、MySQL 或外部副作用测试。
