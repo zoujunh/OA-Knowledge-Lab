@@ -170,7 +170,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 
 - **负责人授权**：集中整改方案已由负责人通过本对话明确授权，决策记录见 `docs/DECISIONS.md` L-024。该授权允许在独立整改分支实施源码、测试和文档补强；不取消 G0-05/G0-06 专项门禁。
 - **PR #7（Codex 集中整改）**：Draft/Open；head `fix/p02a-consolidated-r02-r04` @ `5c8caa41ece5a2f9486222825d5d866a5387cf39`；尚未合并。
-- **PR #8（ChatGPT 独立复审补强）**：Draft/Open；head `fix/p02a-chatgpt-review-r1` @ `e0b76d44f51f5109fbee25e33db82093dcf822fd`；base 为 PR #7 head 分支，保留 PR #7 原始分支和提交历史。
+- **PR #8（ChatGPT 独立复审补强）**：Draft/Open；源代码最后一笔补强提交 `e0b76d44f51f5109fbee25e33db82093dcf822fd`；当前状态文档同步提交 `d962cbfe1a478d4e5f8ac711e0a931211c1deecc`；base 为 PR #7 head 分支，保留 PR #7 原始分支和提交历史。
 - **本轮补强**：
   1. JDBC commit 成功后 Connection.close 失败使用 `TransactionCommittedCloseFailure`（committed=true），rollback 后 close 异常保留为 suppressed。
   2. replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1。
