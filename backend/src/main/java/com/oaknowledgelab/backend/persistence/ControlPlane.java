@@ -163,10 +163,19 @@ public final class ControlPlane {
             if (now.isBefore(row.lease()) || evidence.observe(prior) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
                 return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
             }
-            if (!attempt.replaySafe() || !eligibleToRetry(row, policy)) {
-                String code = !attempt.replaySafe() ? "RECOVERY_NOT_REPLAY_SAFE" : "RETRY_BUDGET_EXHAUSTED";
-                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, code, audit, now), null);
-                return reply(Result.TERMINAL, code);
+            if (!attempt.replaySafe()) {
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
+                return reply(Result.TERMINAL, "RECOVERY_NOT_REPLAY_SAFE");
+            }
+            if (row.count() >= policy.maximumAttempts()) {
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RETRY_BUDGET_EXHAUSTED", audit, now), null);
+                return reply(Result.TERMINAL, "RETRY_BUDGET_EXHAUSTED");
+            }
+            if (!policy.retryAllowed()) {
+                // WP-03 §2.5 does not define a terminal outcome code for retryAllowed=false when
+                // replaySafe=true and attempt_count < maximumAttempts. Fail closed: do not create a new
+                // Attempt, do not fabricate RETRY_BUDGET_EXHAUSTED, and do not mutate Record/Attempt.
+                return reply(Result.RETRY_BLOCKED, null);
             }
             finishAttempt(tx, attempt, outcome(prior, State.ABANDONED, approval.abandonedOutcomeCode(request), audit, now));
             return next(tx, request, row, policy, now);

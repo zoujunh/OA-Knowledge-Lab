@@ -13,26 +13,30 @@ import java.util.List;
 
 public final class LockPlan {
     public enum Entity {
-        IDEMPOTENCY_RECORD(0, 0), IDEMPOTENCY_ATTEMPT(5, 0), POLICY_GUARD(10, 0),
-        PRINCIPAL_MAPPING_GUARD(20, 0), LOGICAL_DOCUMENT(30, 0), DOCUMENT_VERSION(40, 0),
-        DOCUMENT_RELATION(50, 0), ACCESS_SCOPE_BINDING(60, 10), ACL_VERSION(60, 20),
-        POLICY_VERSION(60, 30), POLICY_DEFINITION(60, 40), DOCUMENT_REVIEW(70, 10),
-        CLAIM_INVENTORY(70, 20), CLAIM_INVENTORY_ATTESTATION(70, 30), AMENDMENT_SCOPE(70, 40),
-        SCOPE_REVIEW_EVENT(70, 50), WIKI_BUILD(80, 0), TOPIC_MAPPING_MANIFEST(85, 0),
-        WIKI_CONTRIBUTION(90, 10), BUILD_SOURCE_SNAPSHOT(90, 20), BUILD_SOURCE_SNAPSHOT_ENTRY(90, 30),
-        SOURCE_TOPIC_MAPPING(90, 40), PRINCIPAL_MAPPING_DEPENDENCY(90, 50), BUILD_SOURCE_REF(90, 60),
-        TOPIC_GENERATION(100, 0), SEARCH_INDEX_GENERATION(110, 0), PUBLICATION_EVENT(120, 10), AUDIT_EVENT(120, 20);
+        IDEMPOTENCY_RECORD(0, 0, 1), IDEMPOTENCY_ATTEMPT(5, 0, 1), POLICY_GUARD(10, 0, 1),
+        PRINCIPAL_MAPPING_GUARD(20, 0, 1), LOGICAL_DOCUMENT(30, 0, 1), DOCUMENT_VERSION(40, 0, 1),
+        DOCUMENT_RELATION(50, 0, 1), ACCESS_SCOPE_BINDING(60, 10, 1), ACL_VERSION(60, 20, 1),
+        POLICY_VERSION(60, 30, 2), POLICY_DEFINITION(60, 40, 2), DOCUMENT_REVIEW(70, 10, 1),
+        CLAIM_INVENTORY(70, 20, 1), CLAIM_INVENTORY_ATTESTATION(70, 30, 1), AMENDMENT_SCOPE(70, 40, 1),
+        SCOPE_REVIEW_EVENT(70, 50, 1), WIKI_BUILD(80, 0, 1), TOPIC_MAPPING_MANIFEST(85, 0, 1),
+        WIKI_CONTRIBUTION(90, 10, 1), BUILD_SOURCE_SNAPSHOT(90, 20, 1), BUILD_SOURCE_SNAPSHOT_ENTRY(90, 30, 2),
+        SOURCE_TOPIC_MAPPING(90, 40, 1), PRINCIPAL_MAPPING_DEPENDENCY(90, 50, 2), BUILD_SOURCE_REF(90, 60, 2),
+        TOPIC_GENERATION(100, 0, 1), SEARCH_INDEX_GENERATION(110, 0, 1), PUBLICATION_EVENT(120, 10, 1), AUDIT_EVENT(120, 20, 1);
 
         private final int layer;
         private final int rank;
+        private final int keyArity;
 
-        Entity(int layer, int rank) {
+        Entity(int layer, int rank, int keyArity) {
             this.layer = layer;
             this.rank = rank;
+            this.keyArity = keyArity;
         }
 
         public int layer() { return layer; }
         public int rank() { return rank; }
+        public int keyArity() { return keyArity; }
+        public boolean isComposite() { return keyArity > 1; }
     }
 
     public record Key(Entity entity, byte[] canonicalStableId) {
@@ -45,6 +49,11 @@ public final class LockPlan {
         }
 
         public static Key single(Entity entity, String rawId) {
+            java.util.Objects.requireNonNull(entity);
+            if (entity.isComposite()) {
+                throw new IllegalArgumentException(
+                        "Entity " + entity + " requires a composite key of " + entity.keyArity() + " parts");
+            }
             return new Key(entity, encodeUtf8(rawId));
         }
 
@@ -53,8 +62,13 @@ public final class LockPlan {
          * for each part so distinct part tuples never collide under concatenation.
          */
         public static Key composite(Entity entity, String... parts) {
-            if (parts == null || parts.length == 0) {
-                throw new IllegalArgumentException("Composite identity requires at least one part");
+            java.util.Objects.requireNonNull(entity);
+            if (!entity.isComposite()) {
+                throw new IllegalArgumentException("Entity " + entity + " requires a single-part key");
+            }
+            if (parts == null || parts.length != entity.keyArity()) {
+                throw new IllegalArgumentException(
+                        "Entity " + entity + " requires exactly " + entity.keyArity() + " composite parts");
             }
             var out = new ByteArrayOutputStream();
             for (String part : parts) {

@@ -19,3 +19,12 @@
 - **现状**：`OutboxDelivery.AtomicReceiver` 当前仅定义接口契约；`OutboxDeliveryTest` 中的 `HashSet` 仅为内存测试替身，用于验证发送端至少一次重投与 `event_key` 复用，**不代表**真实接收端已实现“业务效果与稳定 `event_key` 在同一持久化事务内原子提交”。
 - **约束**：不得擅自新增数据库表、不得改变 WP-02 63 张表统计口径，也不得假定某种接收端存储方案已获批。
 - **状态**：接收端持久化去重维持**未完成 / 待负责人决策**；在获批并完成真实持久化去重验证之前，所有缺乏接收端幂等保障的外部副作用保持**关闭**。
+
+## P1-03 恢复路径 `retryAllowed=false` 且预算有余量待决说明（2026-12-08）
+
+- **问题**：当 `recover()` 遇到 `retryAllowed=false`、`replaySafe=true`、`attempt_count < maximumAttempts`、租约已过期且旧事务已确认结束时，WP-03 V0.3 §2.5 仅定义了 `RECOVERY_NOT_REPLAY_SAFE` 与 `RETRY_BUDGET_EXHAUSTED` 两个恢复终态码，未定义“策略禁止重试但预算未耗尽”的终态 Outcome 码。
+- **当前安全处理**：`ControlPlane.recover()` 拒绝创建新 `Attempt`、拒绝伪造 `RETRY_BUDGET_EXHAUSTED`、拒绝擅自永久终止 Record/Attempt，返回 `Result.RETRY_BLOCKED` 保持安全阻塞（fail-closed）。
+- **候选裁定方案（供负责人选择）**：
+  - **方案 A（推荐｜版本化补充终态码）**：在 WP-03 后续版本中批准专用终态码（如 `RECOVERY_RETRY_DISALLOWED`），允许 `recover()` 在旧事务确认结束后将 Record/Attempt 置为 `terminal_failure` 并记录真实审计原因。影响：需变更 WP-03 枚举契约并补齐相应 API/审计测试。
+  - **方案 B（策略约束规避）**：在审批操作策略时强制规定：凡 `retryAllowed=false` 的操作，其 `maximumAttempts` 必须配置为 `1`（或 `replaySafe=false`），使所有禁止重试操作在恢复时自然命中 `RETRY_BUDGET_EXHAUSTED` 或 `RECOVERY_NOT_REPLAY_SAFE`。影响：无需改 WP-03 契约，但需在 `Approval.policyFor()` 入口加校验。
+  - **方案 C（保持阻塞等待人工/原处理者）**：维持当前 `RETRY_BLOCKED` 阻塞语义，不自动终止 Record。影响：若原进程崩溃，需人工运维介入解锁。

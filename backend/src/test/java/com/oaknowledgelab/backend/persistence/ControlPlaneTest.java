@@ -171,7 +171,7 @@ class ControlPlaneTest {
     }
 
     @Test
-    void recoverRespectsRetryAllowedFalseAcrossLeaseAndPriorTransactionStates() throws Exception {
+    void recoverRespectsRetryAllowedFalseWithRemainingBudget() throws Exception {
         retryAllowed = false;
         replaySafe = true;
         maxAttempts = 3;
@@ -196,11 +196,52 @@ class ControlPlaneTest {
         assertEquals(1, database.record.count());
         assertEquals(0, database.businessEffects);
 
-        // 3. retryAllowed=false, lease expired, prior transaction ended without commit -> TERMINAL, no next()
+        // 3. retryAllowed=false, lease expired, prior transaction ended without commit ->
+        // safe fail-closed RETRY_BLOCKED, no next(), no fabricated RETRY_BUDGET_EXHAUSTED, no terminal mutation
+        Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
+        assertEquals(Result.RETRY_BLOCKED, ended.result());
+        assertNull(ended.claim());
+        assertNull(ended.value());
+        assertEquals(State.PROCESSING, database.attempts.get(old.attemptId()).state());
+        assertEquals(State.PROCESSING, database.record.state());
+        assertEquals(old.attemptId(), database.record.attemptId());
+        assertEquals(1, database.attempts.size());
+        assertTrue(database.outcomes.isEmpty());
+        assertEquals(1, database.record.count());
+        assertEquals(0, database.businessEffects);
+    }
+
+    @Test
+    void recoverTerminatesWithBudgetExhaustedWhenRetryAllowedFalseAndBudgetExhausted() throws Exception {
+        retryAllowed = false;
+        replaySafe = true;
+        maxAttempts = 1;
+        Claim old = control.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
         Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
         assertEquals(Result.TERMINAL, ended.result());
         assertNull(ended.claim());
         assertEquals("RETRY_BUDGET_EXHAUSTED", ended.value());
+        assertEquals(State.TERMINAL_FAILURE, database.attempts.get(old.attemptId()).state());
+        assertEquals(State.TERMINAL_FAILURE, database.record.state());
+        assertEquals(old.attemptId(), database.record.attemptId());
+        assertEquals(1, database.attempts.size());
+        assertEquals(1, database.outcomes.size());
+        assertEquals(1, database.record.count());
+        assertEquals(0, database.businessEffects);
+    }
+
+    @Test
+    void recoverUsesNotReplaySafeEvenWhenRetryAllowedFalse() throws Exception {
+        retryAllowed = false;
+        replaySafe = false;
+        maxAttempts = 3;
+        Claim old = control.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+        Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
+        assertEquals(Result.TERMINAL, ended.result());
+        assertNull(ended.claim());
+        assertEquals("RECOVERY_NOT_REPLAY_SAFE", ended.value());
         assertEquals(State.TERMINAL_FAILURE, database.attempts.get(old.attemptId()).state());
         assertEquals(State.TERMINAL_FAILURE, database.record.state());
         assertEquals(old.attemptId(), database.record.attemptId());

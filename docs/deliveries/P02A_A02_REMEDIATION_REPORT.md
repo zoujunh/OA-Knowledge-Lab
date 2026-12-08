@@ -113,3 +113,95 @@ ChatGPT 对 Draft PR `#6`（`2c8e03f5e2a8915acef6bb3c9c1acb19f91ed3ec`）出具 
 
 - **当前风险**：`G0-06` 未授权期间，A-02 无法获得真实 MySQL 字典与并发/恢复运行证据；接收端去重方案未裁定前，外部副作用必须继续保持关闭。
 - **下一步**：提交并推送本轮整改至 `review/p02a-a02-independent-review`，更新 Draft PR `#6` 描述，正式交由 ChatGPT（03）重新独立审查；不合并 PR、不启动 `A-03`、不执行任何数据库操作。
+
+
+---
+
+## 7. 第三轮整改记录（针对 ChatGPT 第二轮审查 `6236036314`｜P1-03 + P2-02）
+
+`[Antigravity Pro/第三轮整改与交付整理] [P02a / A-02] [ff56f853d528532f6ef3a30ec02389b6fa530655]`
+
+### 7.1 P1-03｜区分 `retryAllowed=false` 与 `RETRY_BUDGET_EXHAUSTED`
+
+- **原问题**：`ControlPlane.recover()` 将 `!eligibleToRetry(row, policy)`（包含 `policy.retryAllowed()==false` 与 `row.count() >= policy.maximumAttempts()`）统一映射为 `RETRY_BUDGET_EXHAUSTED` 并置为 `TERMINAL_FAILURE`，导致策略禁止重试但预算仍有余量时审计原因失真。
+- **修订前代码**（`ControlPlane.java`）：
+  ```java
+  if (!attempt.replaySafe() || !eligibleToRetry(row, policy)) {
+      String code = !attempt.replaySafe() ? "RECOVERY_NOT_REPLAY_SAFE" : "RETRY_BUDGET_EXHAUSTED";
+      finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, code, audit, now), null);
+      return reply(Result.TERMINAL, code);
+  }
+  ```
+- **修订后代码**（`ControlPlane.java`）：
+  ```java
+  if (!attempt.replaySafe()) {
+      finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
+      return reply(Result.TERMINAL, "RECOVERY_NOT_REPLAY_SAFE");
+  }
+  if (row.count() >= policy.maximumAttempts()) {
+      finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RETRY_BUDGET_EXHAUSTED", audit, now), null);
+      return reply(Result.TERMINAL, "RETRY_BUDGET_EXHAUSTED");
+  }
+  if (!policy.retryAllowed()) {
+      return reply(Result.RETRY_BLOCKED, null);
+  }
+  ```
+- **P1-03 状态转换测试矩阵（`ControlPlaneTest`，全部 PASS）**：
+  1. `retryAllowed=false, replaySafe=true, maxAttempts=3`、租约未过期 → `Result.IN_PROGRESS`（1 Attempt、0 Outcome、`count=1`、业务写入 `0`）。
+  2. `retryAllowed=false, replaySafe=true, maxAttempts=3`、租约过期但 `PriorTransaction.UNCONFIRMED` → `Result.IN_PROGRESS`（1 Attempt、0 Outcome、`count=1`、业务写入 `0`）。
+  3. `retryAllowed=false, replaySafe=true, maxAttempts=3`、租约过期且 `PriorTransaction.ENDED_WITHOUT_COMMIT` → `Result.RETRY_BLOCKED`（`value=null`、`claim=null`、Record/Attempt 保持 `PROCESSING`、未调用 `next()`、未伪造 `RETRY_BUDGET_EXHAUSTED`、0 Outcome、`count=1`、业务写入 `0`）。
+  4. `retryAllowed=false, replaySafe=true, maxAttempts=1`、预算已耗尽、租约过期且 `ENDED_WITHOUT_COMMIT` → `Result.TERMINAL`（`RETRY_BUDGET_EXHAUSTED`、1 Attempt、1 Outcome、`count=1`）。
+  5. `retryAllowed=false, replaySafe=false, maxAttempts=3`、租约过期且 `ENDED_WITHOUT_COMMIT` → `Result.TERMINAL`（`RECOVERY_NOT_REPLAY_SAFE`、1 Attempt、1 Outcome、`count=1`）。
+  6. `retryAllowed=true, replaySafe=true, maxAttempts=2`、租约过期且 `ENDED_WITHOUT_COMMIT` → `Result.EXECUTE`（旧 Attempt 置 `ABANDONED`，新 Attempt 置 `PROCESSING`，`attempts=2`、`count=2`、1 Outcome）。
+- **待负责人裁定方案（同步登记于 [P02A_A022_OPEN_ISSUES.md](P02A_A022_OPEN_ISSUES.md)）**：
+  - **方案 A（推荐）**：版本化更新 WP-03 §2.5，补充专用恢复终态码（如 `RECOVERY_RETRY_DISALLOWED`）。
+  - **方案 B**：在审批策略时强制 `retryAllowed=false` 必须搭配 `maximumAttempts=1` 或 `replaySafe=false`。
+  - **方案 C**：维持当前 `RETRY_BLOCKED` 安全阻塞，等待人工/运维介入。
+
+### 7.2 P2-02｜28 项 Entity 物理主键形态映射与跨编码互斥约束
+
+依据 WP-02（`DB-00～DB-05` 物理 DDL），28 个锁定实体中 **23 个为单列主键（仅允许 `Key.single`）**、**5 个为双列复合主键（仅允许 2 分段 `Key.composite`）**；同一 Entity 严格禁止混用 `single()` 与 `composite()`，从而在不改变冻结 `stable_id_utf8_bytes` 无符号字节排序契约的前提下彻底消除单/复合跨编码碰撞：
+
+| Entity | Layer | Rank | 物理主键字段 | 主键字段数量 | 允许编码方式 |
+|---|---:|---:|---|---:|---|
+| `IDEMPOTENCY_RECORD` | 0 | 0 | `idempotency_record_id` | 1 | 仅 `Key.single` |
+| `IDEMPOTENCY_ATTEMPT` | 5 | 0 | `attempt_id` | 1 | 仅 `Key.single` |
+| `POLICY_GUARD` | 10 | 0 | `policy_domain_key` | 1 | 仅 `Key.single` |
+| `PRINCIPAL_MAPPING_GUARD` | 20 | 0 | `principal_mapping_domain_key` | 1 | 仅 `Key.single` |
+| `LOGICAL_DOCUMENT` | 30 | 0 | `logical_document_id` | 1 | 仅 `Key.single` |
+| `DOCUMENT_VERSION` | 40 | 0 | `document_version_id` | 1 | 仅 `Key.single` |
+| `DOCUMENT_RELATION` | 50 | 0 | `relation_id` | 1 | 仅 `Key.single` |
+| `ACCESS_SCOPE_BINDING` | 60 | 10 | `binding_id` | 1 | 仅 `Key.single` |
+| `ACL_VERSION` | 60 | 20 | `acl_version_id` | 1 | 仅 `Key.single` |
+| `POLICY_VERSION` | 60 | 30 | `policy_domain_key, policy_version` | 2 | 仅 `Key.composite(2)` |
+| `POLICY_DEFINITION` | 60 | 40 | `policy_domain_key, policy_version` | 2 | 仅 `Key.composite(2)` |
+| `DOCUMENT_REVIEW` | 70 | 10 | `review_id` | 1 | 仅 `Key.single` |
+| `CLAIM_INVENTORY` | 70 | 20 | `inventory_id` | 1 | 仅 `Key.single` |
+| `CLAIM_INVENTORY_ATTESTATION` | 70 | 30 | `attestation_id` | 1 | 仅 `Key.single` |
+| `AMENDMENT_SCOPE` | 70 | 40 | `scope_version_id` | 1 | 仅 `Key.single` |
+| `SCOPE_REVIEW_EVENT` | 70 | 50 | `scope_review_event_id` | 1 | 仅 `Key.single` |
+| `WIKI_BUILD` | 80 | 0 | `build_id` | 1 | 仅 `Key.single` |
+| `TOPIC_MAPPING_MANIFEST` | 85 | 0 | `topic_key` | 1 | 仅 `Key.single` |
+| `WIKI_CONTRIBUTION` | 90 | 10 | `contribution_id` | 1 | 仅 `Key.single` |
+| `BUILD_SOURCE_SNAPSHOT` | 90 | 20 | `build_id` | 1 | 仅 `Key.single` |
+| `BUILD_SOURCE_SNAPSHOT_ENTRY` | 90 | 30 | `build_id, mapping_id` | 2 | 仅 `Key.composite(2)` |
+| `SOURCE_TOPIC_MAPPING` | 90 | 40 | `mapping_id` | 1 | 仅 `Key.single` |
+| `PRINCIPAL_MAPPING_DEPENDENCY` | 90 | 50 | `principal_mapping_domain_key, logical_document_id` | 2 | 仅 `Key.composite(2)` |
+| `BUILD_SOURCE_REF` | 90 | 60 | `build_id, mapping_id` | 2 | 仅 `Key.composite(2)` |
+| `TOPIC_GENERATION` | 100 | 0 | `topic_key` | 1 | 仅 `Key.single` |
+| `SEARCH_INDEX_GENERATION` | 110 | 0 | `index_generation_id` | 1 | 仅 `Key.single` |
+| `PUBLICATION_EVENT` | 120 | 10 | `publication_event_id` | 1 | 仅 `Key.single` |
+| `AUDIT_EVENT` | 120 | 20 | `event_id` | 1 | 仅 `Key.single` |
+
+- **P2-02 测试结果（`LockPlanTest` 5/5 PASS）**：
+  - 全 28 个 Entity 跨编码互斥检查：23 个单列 Entity 拒绝 `composite()`、5 个复合 Entity 拒绝 `single()` 及错误分段数（1/3）；
+  - 即使单列 Entity 传入含 `\u0000\u0000\u0000\u0001a` 的字符串，同一 Entity 上 `composite()` 已被硬性禁止；
+  - 保持 28 项 `(layer, rank)` 排名、无符号 UTF-8 字节序、复合键分段顺序与确定性编码。
+
+### 7.3 第三轮验证结果（离线构建与静态核验）
+
+- `node backend/db/verify-migrations.mjs`：退出码 `0`（`63/7/129/59`）。
+- `mvn -o --batch-mode --no-transfer-progress -f backend/pom.xml clean verify`：退出码 `0`、`BUILD SUCCESS`，**45/45 PASS**（`LabConfigurationGuardTest` 13、`ControlPlaneTest` 12、`JdbcControlStoreTest` 3、`LockPlanTest` 5、`OutboxDeliveryTest` 2、`LabWebTest` 10；0 失败 / 0 错误 / 0 跳过）。
+- 真实 MySQL、`G0-06` 相关操作及 `RACE-15-D` 仍为 **`Not Run`**（`G0-06 = NOT AUTHORIZED`）。
+
+`READY FOR THIRD-ROUND CHATGPT INDEPENDENT REVIEW`
