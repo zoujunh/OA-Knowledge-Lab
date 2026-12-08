@@ -28,3 +28,15 @@
   - **方案 A（推荐｜版本化补充终态码）**：在 WP-03 后续版本中批准专用终态码（如 `RECOVERY_RETRY_DISALLOWED`），允许 `recover()` 在旧事务确认结束后将 Record/Attempt 置为 `terminal_failure` 并记录真实审计原因。影响：需变更 WP-03 枚举契约并补齐相应 API/审计测试。
   - **方案 B（策略约束规避）**：在审批操作策略时强制规定：凡 `retryAllowed=false` 的操作，其 `maximumAttempts` 必须配置为 `1`（或 `replaySafe=false`），使所有禁止重试操作在恢复时自然命中 `RETRY_BUDGET_EXHAUSTED` 或 `RECOVERY_NOT_REPLAY_SAFE`。影响：无需改 WP-03 契约，但需在 `Approval.policyFor()` 入口加校验。
   - **方案 C（保持阻塞等待人工/原处理者）**：维持当前 `RETRY_BLOCKED` 阻塞语义，不自动终止 Record。影响：若原进程崩溃，需人工运维介入解锁。
+
+## 负责人授权集中整改 R1（2026-12-08）
+
+负责人在本对话明确授权对集中整改事项全部推进，并要求不再逐项询问。以下为已采用的实现决策及其边界：
+
+- **P1-03 / retryAllowed=false：** 采用方案 B。`Policy` 在 replaySafe=true 且 retryAllowed=false 时强制 maximumAttempts=1；replaySafe=false 仍按 `RECOVERY_NOT_REPLAY_SAFE` 终止。禁止策略与多余重试预算不再形成运行时悬挂组合。对应源码及单元测试已补充。
+- **R-02：** 对 405/406/413/415 保留原 HTTP 状态，并使用明确的传输层错误码；不复用 400 `VALIDATION_ERROR`。WP-03 冻结原件未改。
+- **R-04 发送端身份：** 在表 56 既有 JSON `payload_bytes` 中采用 `oa-outbox-event/v1` 版本化 envelope，持久化并读回 immutableEventRef；不增加表/列、不改变 63 表统计。
+- **R-04 接收端去重：** 仍未完成。现有 63 张表没有可安全承担接收方“event_key + 业务效果同事务提交”的位置，也没有真实接收端实现。不得把发送端 envelope、内存 HashSet 或接口契约写成接收端持久化去重。所有外部副作用继续关闭。
+- **JDBC 事务关闭异常：** 已补充 commit 成功后 close 失败的 `TransactionOutcomeUnknown` 分类，防止调用方把已提交事务误认为可安全重试；已增加回归测试源码。
+
+本轮仅进行 GitHub 分支源码/测试/文档修改。Maven/JUnit、真实 MySQL、真实并发、容器传输头、接收端持久化副作用仍未执行；G0-05/G0-06 的精确环境和数据库操作授权继续按 WP-07 专项门禁执行。
