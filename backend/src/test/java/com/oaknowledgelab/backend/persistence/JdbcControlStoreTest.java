@@ -33,6 +33,32 @@ class JdbcControlStoreTest {
     }
 
     @Test
+    void closeFailureAfterCommitIsUnknownAndCloseFailureAfterRollbackIsSuppressed() throws Exception {
+        Connection committed = idleConnection();
+        SQLException closeAfterCommit = new SQLException("connection close failed after commit");
+        doThrow(closeAfterCommit).when(committed).close();
+
+        JdbcControlStore.TransactionOutcomeUnknown unknown = assertThrows(
+                JdbcControlStore.TransactionOutcomeUnknown.class,
+                () -> new JdbcControlStore(() -> committed).transaction(tx -> "committed"));
+        assertSame(closeAfterCommit, unknown.getCause());
+        verify(committed).commit();
+        verify(committed, never()).rollback();
+
+        Connection rolledBack = idleConnection();
+        SQLException workFailure = new SQLException("business transaction failed");
+        SQLException closeAfterRollback = new SQLException("connection close failed after rollback");
+        doThrow(closeAfterRollback).when(rolledBack).close();
+
+        SQLException caught = assertThrows(SQLException.class,
+                () -> new JdbcControlStore(() -> rolledBack).transaction(tx -> { throw workFailure; }));
+        assertSame(workFailure, caught);
+        assertArrayEquals(new Throwable[]{closeAfterRollback}, caught.getSuppressed());
+        verify(rolledBack).rollback();
+        verify(rolledBack, never()).commit();
+    }
+
+    @Test
     void deadlockAndTimeoutRollBackRatherThanBeingClassifiedAsDomainFailure() throws Exception {
         for (int error : new int[]{1205, 1213}) {
             Connection connection = idleConnection();
