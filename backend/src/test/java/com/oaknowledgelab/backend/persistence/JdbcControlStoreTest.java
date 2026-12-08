@@ -150,7 +150,7 @@ class JdbcControlStoreTest {
     void finishBindsPersistedIdentityAndUsesNoMatchAsAStaleOrMismatchedReceipt() throws Exception {
         var now = Instant.parse("2026-12-08T00:00:00Z");
         var lease = new OutboxDelivery.Lease("row-a", "key-a", "sample", "aggregate", null,
-                new byte[]{1}, "hash-a", 2, 3, now.plusSeconds(5));
+                new byte[]{1}, "a".repeat(64), 2, 3, now.plusSeconds(5));
         Connection connection = idleConnection();
         PreparedStatement stmt = mock(PreparedStatement.class);
         when(connection.prepareStatement(startsWith("UPDATE transactional_outbox"))).thenReturn(stmt);
