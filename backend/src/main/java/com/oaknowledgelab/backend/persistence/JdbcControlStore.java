@@ -27,6 +27,16 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
         }
     }
 
+    public static final class TransactionCommittedCloseFailure extends SQLException {
+        TransactionCommittedCloseFailure(Throwable cause) {
+            super("Transaction committed, but connection close failed; do not retry the business operation", cause);
+        }
+
+        public boolean committed() {
+            return true;
+        }
+    }
+
     @FunctionalInterface
     private interface SqlWork<T> {
         T run(Connection connection) throws SQLException;
@@ -92,7 +102,7 @@ public final class JdbcControlStore implements ControlPlane.Store, OutboxDeliver
                 } else if (committed) {
                     // A close failure after an acknowledged commit must not look like a safe-to-retry
                     // business failure. The caller must perform authoritative readback before retrying.
-                    throw new TransactionOutcomeUnknown(closeFailure);
+                    throw new TransactionCommittedCloseFailure(closeFailure);
                 } else {
                     throw closeFailure;
                 }
