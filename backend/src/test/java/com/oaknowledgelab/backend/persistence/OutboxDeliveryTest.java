@@ -111,6 +111,15 @@ class OutboxDeliveryTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
                         "a".repeat(64), 1, 0, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("x".repeat(129), "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "类型", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", 9_007_199_254_740_992L,
+                        new byte[]{1}, "a".repeat(64), 1, 1, now.plusSeconds(5)));
         assertThrows(NullPointerException.class, () -> new Policy(null, Duration.ZERO, 1));
         assertThrows(NullPointerException.class, () -> new Policy(Duration.ofSeconds(1), null, 1));
         assertThrows(IllegalArgumentException.class, () -> new Policy(Duration.ZERO, Duration.ZERO, 1));
