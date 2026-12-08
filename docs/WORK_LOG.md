@@ -9,3 +9,12 @@
 - 核验现有 Maven 3.9.9 归档摘要，使用 JDK 17.0.12 离线构建两次，136 项通过，Boot JAR 摘要一致。
 - 九份冻结 SQL 静态对账通过。实际安装、连库、DDL/DML、字典验收和备份恢复 Not Run。缺少受支持且有服务权限的目标环境及获批 JDBC/连接池接入。
 - [执行交付](deliveries/P02A_A021_FINAL_DELIVERY.md) · [脱敏原始证据](../experiments/evidence/p02a-a021-preflight/READ_ONLY_PREFLIGHT.md)
+
+
+## 2026-12-08｜P02a / A-02.1 续执行
+
+[Codex Plus/执行记录] [P02a / A-02.1] [794155352f46c487a7a401e57792f37bd5d9f393]
+
+- 取证 MySQL84Lab 已运行，SCM 服务、子进程和端口关联成立。复核通配、X 协议、防火墙有效策略、共用服务主体与权限拒绝，暂停实库操作。
+- `d5b759c45565a2b5a5d1292feb7349b6bf6b53c1` 实施独立 JDBC 来源、物理连接核验及借出拒绝淘汰候选，离线 Maven verify 退出 0，141 项测试通过。
+- SQL 连接 0，迁移 0/9。真实字典、约束拒绝、身份漂移和备份恢复 Not Run。[交付](deliveries/P02A_A021_FINAL_DELIVERY.md)

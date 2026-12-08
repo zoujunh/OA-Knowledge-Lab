@@ -19,3 +19,18 @@
 核对结果为 DB-00～05 的 16/8/12/13/11/3 表，合计 63（56 + 7），173 个显式 PK/UK/普通键、4 个生成列。FK-01～03 为 102/15/12，129 RESTRICT、59 复合，与 WP-07 附录 A 的双向列序、父键和类型一致。MySQL 自动补建的支持索引属于未来字典对账，不能混同显式 173 条。真实 MySQL 中尚无实例指纹、schema、执行命令、退出码、字典、物理对象或失败现场可记。
 
 [原始静态输出](../../experiments/evidence/p02a-a021-preflight/READ_ONLY_PREFLIGHT.md) · [WP-02](../design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md)
+
+
+## 续执行结果（2026-12-08）
+
+负责人已成功启动 MySQL84Lab。接口仍为通配地址，Windows 防火墙有效配置文件均停用，服务主体共用，Lab UUID 未能从独立来源读取，当前会话无权落实 Lab 配置变更。因此在主机门禁处停止。详见[主机与网络核验](P02A_A021_MYSQL84_HOST_IDENTITY_AND_NETWORK.md)。
+
+| 步骤 | 执行数与结果 |
+| --- | --- |
+| WP-06 §8.4 引导、SQL 指纹、Lab schema 和账号 | 0，Not Run |
+| DB-00～DB-05、FK-01～FK-03 | 0/9，Not Run |
+| 结构字典对账，预期 63 表、173 显式键、129 FK、59 复合 FK | 无真实观测，Not Run |
+| 生成列、CHECK、InnoDB/DYNAMIC、字符集、排序规则、唯一性和外键列顺序 | Not Run |
+| 数据库约束拒绝、真实身份漂移与隔离区备份恢复 | Not Run |
+
+没有 SQL 命令或 SQL 退出码可记录。迁移文件未调整。继续执行时须先完成主机验收、连接身份登记和实验授权身份接线，再运行原九份 SQL 并采集逐文件退出码及真实数据字典。

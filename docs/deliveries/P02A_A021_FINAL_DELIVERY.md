@@ -40,3 +40,19 @@
 工作已在前置阻塞处停止。继续执行需要负责人确定受支持、具独立服务权限的 Windows Lab 环境，及确定纳入 A-01 的 JDBC 驱动/连接池精确版本。届时继续沿 L-025 和 WP-06 主流程执行，无需重新批准常规操作。若在本机升级 Windows，须单独评估对已有 MySQL81 的影响。A-02.1 未申请验收，A-02.2 未启动。MySQL81、正式 OA、Gold/Vault、外发和 P1-02 边界继续保持。
 
 [原始输出摘要清单](../../experiments/evidence/p02a-a021-preflight/SHA256SUMS.txt) · [项目状态](../PROJECT_STATUS.md) · [工作日志](../WORK_LOG.md)
+
+
+## 续执行交付（2026-12-08）
+
+本节记录 PR #10 最新接手后的实际执行，取代上面预检阶段的实时状态。接手 HEAD 为 `794155352f46c487a7a401e57792f37bd5d9f393`，候选源码及测试提交为 `d5b759c45565a2b5a5d1292feb7349b6bf6b53c1`。
+
+| 项目 | 本次实际结果 | 证据 |
+| --- | --- | --- |
+| 实例识别及网络隔离 | MySQL84Lab 已运行。3307/33061 通配，防火墙配置文件停用，新旧服务共用 Windows 主体。当前无权写配置或读独立 UUID。 | [身份与网络](P02A_A021_MYSQL84_HOST_IDENTITY_AND_NETWORK.md) |
+| JDBC/连接池 | 交付未接入应用的候选及测试。Connector/J 8.4.0、HikariCP 5.0.1 待选型确认。 | [选型及实现](P02A_A021_JDBC_POOL_CANDIDATE.md) |
+| 自动化 | 离线 Maven verify 退出 0，141 项通过，0 失败、0 错误、0 跳过。 | [脱敏原始输出](../../experiments/evidence/p02a-a021-continuation/MAVEN_VERIFY.log) |
+| 实库迁移及结构字典 | Not Run。数据库连接 0，执行迁移 0/9。63/173/129/59 为静态预期，未取得真实字典计数。 | [迁移执行](P02A_A021_MIGRATION_EXECUTION_REPORT.md) |
+| 约束拒绝、真实身份漂移和厂商池集成 | Not Run。已执行替身测试。 | [候选验证说明](P02A_A021_JDBC_POOL_CANDIDATE.md) |
+| 备份及隔离恢复 | Not Run。未创建实验 schema，未生成备份制品，也未验证恢复目标。需在迁移和字典验收后使用独立登记目标核验恢复后的结构及约束。 | [主机门禁](P02A_A021_MYSQL84_HOST_IDENTITY_AND_NETWORK.md) |
+
+交付范围为三个 JDBC 相关 Java 源码、两个测试、主机与网络报告、JDBC 选型说明、两份脱敏取证和四份既有记录的追加。冻结 DDL、应用 POM、正式决策与上游规格未修改。未动 MySQL81、未安装软件、未重启服务、未触及正式 OA。A-02.1 尚不具备独立验收所需的实库证据。L-025 持续有效。恢复条件为通过主机隔离与独立身份登记、提供受控的 Lab 连接身份，并确认正式驱动与连接池版本。A-02.2 未启动。

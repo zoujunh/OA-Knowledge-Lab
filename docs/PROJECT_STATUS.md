@@ -238,3 +238,10 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **真实部署阻塞**：Windows 11 Enterprise 21H2 已结束更新；当前 SCM CREATE_SERVICE 返回 Win32 5。A-01 制品未包含 MySQL 驱动或连接池，且实际连接身份接线未落实。
 - **实际运行**：数据库连接、安装、服务创建、账号、九份迁移、真实结构/拒绝测试和恢复全部 Not Run。MySQL81、正式 OA 与 Gold/Vault 保持隔离，A-02.1 未验收，A-02.2 未启动。
 - [A-02.1 执行交付与原始证据](deliveries/P02A_A021_FINAL_DELIVERY.md)
+
+
+### P02a / A-02.1 续执行（2026-12-08）
+
+- L-025 有效。PR #10 接手 HEAD 为 `794155352f46c487a7a401e57792f37bd5d9f393`。负责人已安装并启动 MySQL84Lab，服务注册阻塞解除。
+- 新 Lab Classic/X 仍通配，防火墙配置文件停用，新旧服务共用 NetworkService，专用主体、目录 ACL 和独立 UUID 尚未核验。当前会话写配置被拒绝。真实数据库连接、迁移、字典对账、约束拒绝、真实漂移、备份恢复均为 Not Run。
+- JDBC 候选离线 Maven 测试 141 项通过。厂商驱动和池版本待正式选型，尚未接入应用。A-02.1 未具备独立验收条件，A-02.2 未启动。[最新交付](deliveries/P02A_A021_FINAL_DELIVERY.md)
