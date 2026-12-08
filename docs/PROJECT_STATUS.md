@@ -174,7 +174,7 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **本轮补强**：
   1. JDBC commit 成功后 Connection.close 失败使用 `TransactionCommittedCloseFailure`（committed=true），rollback 后 close 异常保留为 suppressed。
   2. replaySafe=true 且 retryAllowed=false 时，Policy 强制 maximumAttempts=1。
-  3. 表 56 既有 JSON `payload_bytes` 采用 `oa-outbox-event/v1` envelope 持久化 immutableEventRef，并严格校验重复字段、尾随数据及与结构化列投影的一致性。
+  3. 表 56 既有 `payload_bytes` 列采用 UTF-8 JSON 编码的 `oa-outbox-event/v1` envelope 持久化 immutableEventRef，并严格校验重复字段、尾随数据及与结构化列投影的一致性。
   4. HTTP 405/406/413/415 保留原始状态，使用传输层错误码；WP-03 冻结原件未修改。
 - **当前实现状态**：源码和测试文件已修改并提交；测试源码已增加/调整。Maven/JUnit、Spring Boot、CI、真实 HTTP 容器链路均未执行，不能标记为已构建或已测试。
 - **仍未关闭的阻塞**：
