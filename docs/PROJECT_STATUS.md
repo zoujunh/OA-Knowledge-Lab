@@ -1,8 +1,8 @@
 # OA Knowledge Lab｜项目状态总览
 
-- **更新时间**：2026-12-08
+- **更新时间**：2026-12-10
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（私有）
-- **当前阶段**：**P02｜MVP 原型实施（负责人于 2026-12-08 通过 L-025 授权 P02a/P02b/P02c 全阶段及适用 G0-05/G0-06 操作；当前推进 P02a/A-02.1，严格按 WP-07 依赖和 WP-06 环境身份门禁执行；真实 MySQL 迁移尚未开始/尚无运行证据）**
+- **当前阶段**：**P02a / A-02.2 共享事务控制面与真实 MySQL 验证已获实施授权（L-025、L-027），尚未执行；A-02.1 已按固定基线正式验收，历史状态以下方最新记录为准。**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -271,3 +271,10 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **R-08 统一门禁**：`LabIdentityGuard` 建立精确 `SessionContract`（时区 `+00:00`、字符集 `utf8mb4`、排序规则 `utf8mb4_0900_ai_ci`、完整 `sql_mode`、`REPEATABLE-READ`、`FOREIGN_KEY_CHECKS=1`、`DATABASE()`），全部通过后才输出 `PASS`；已建立连接上的错误 schema、字符集、排序规则、SQL mode、FK checks 与 HikariCP `+01:00` 漂移均由 Guard 自身拒绝；`reconcile-physical-dictionary.mjs` tokenizer 拒绝未知字符（18/18 PASS）。
 - **R-10 最小权限收口**：已回收 `provisioner` 对 `oa_knowledge_lab.*` 权限，回收 `app` 对 `oa_knowledge_lab.*` 与 `oa_knowledge_lab_a021_restore.*` 权限（仅留 `oa_knowledge_lab_a021.*` DML），回收 `migrator` 全部三库权限并 `ACCOUNT LOCK`（登录拒绝 `3118`），保留 `observer` 三库只读 `SELECT` 及三库结构/零残留完好。
 - **待决状态**：**待 ChatGPT（03）最终独立复审及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 未启动。[R-08/R-10 最终闭环报告](deliveries/P02A_A021_L026_R08_R10_FINAL_CLOSURE.md)
+
+
+### 2026-12-10｜L-027 负责人验收及 A-02.2 启动
+
+- A-02.1 正式验收通过（限定范围及残余风险），固定实施 SHA `579b272dea6a3c40b688025c2495d5fe86b9234e`；独立复审 [6265190873](https://github.com/zoujunh/OA-Knowledge-Lab/pull/10#pullrequestreview-6265190873)。
+- L-027 决策归档 `ced3685a42711a5791e696f15cc107f4add34d07`；RR-01～05 按决策保留。PR #10 Draft/Open，不合并；Antigravity 临时接管结束。
+- A-02.2 按 WP-07 §5.3/5.4/8.1 获准推进，Codex 主责；真实事务、并发、死锁、未知提交、跨进程恢复、RACE-15-D、接收端持久化去重仍待实施或验证。首个权威写入口及外部副作用继续关闭；未决门禁不因验收而解除。新任务须独立后继分支及独立测试目标，保护 A-02.1 三个 schema。
