@@ -50,3 +50,11 @@
 - 完成 `LabIdentityGuard` 精确会话契约与 fail-closed 负向验证（错误 schema、latin1 字符集、排序规则、SQL mode、FK checks 禁用及 HikariCP `+01:00` 漂移均直接拒绝），并补强 `reconcile-physical-dictionary.mjs` tokenizer 未知字符拒绝（18/18 PASS）。
 - 完成 R-10 最小权限收口（`provisioner` 回收旧库、`app` 仅留 `oa_knowledge_lab_a021.*` DML、`migrator` 回收三库并 `ACCOUNT LOCK`），三库结构与全表零残留完整保持。
 - 提交 ChatGPT（03）最终独立复审及项目负责人最终验收；PR #10 保持 Draft，A-02.2 未启动。[R-08/R-10 最终闭环报告](deliveries/P02A_A021_L026_R08_R10_FINAL_CLOSURE.md)
+
+## 2026-12-10｜L-027 A-02.1 正式验收与 A-02.2 授权
+
+[负责人决定 / ChatGPT 03 归档] [579b272dea6a3c40b688025c2495d5fe86b9234e]
+
+- 负责人接受最终独立审查及 RR-01～05，A-02.1 限定范围正式验收；决策 L-027，归档提交 `ced3685a42711a5791e696f15cc107f4add34d07`。
+- PR #10 保持 Draft/Open，不合并；A-02.1 临时接管结束，A-02.2 按 WP-07 §5.3、§5.4、§8.1 获准实施。尚未执行新任务，不宣称真实事务或接收端去重通过。
+- 本轮仅更新管理文档，无源码或数据库操作。
