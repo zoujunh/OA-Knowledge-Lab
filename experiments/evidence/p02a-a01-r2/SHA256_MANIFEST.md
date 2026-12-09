@@ -1,0 +1,28 @@
+# P02a / A-01 第二轮证据闭环 SHA-256 清单
+
+- **源码基线 Commit**：`2483115dad6601e5011f3aa28a755b8bc6640a42`
+- **构建日期**：`2026-12-09`
+- **工具链**：Oracle JDK `17.0.12` + Apache Maven `3.9.9`
+
+## 1. 构建产物（未提交 Git，本地 `backend/target/` 实测）
+
+| 文件名 | SHA-256 |
+|---|---|
+| `lab-backend-0.1.0.jar` | `6CD06D6F61E7121E6FCFE2367605F15CF683599ADF65106F3543BE3997304D2E` |
+| `lab-backend-0.1.0.jar.original` | `A244EBC4AAC027533745276E3E9C2E3A8181391E0E9E7A6777A951C34F778C7F` |
+
+## 2. 归档日志、Surefire XML 与回归证据（`experiments/evidence/p02a-a01-r2/`）
+
+| 文件名 | SHA-256 |
+|---|---|
+| `mvn_clean_verify_sanitized.log` | `B2E385EAFFEF2870C89FD9160B1B61621D11E020D2785C0056B7886B942F2094` |
+| `TEST-com.oaknowledgelab.backend.config.LabConfigurationGuardTest.xml` | `69DCA50F2A7A2358172A25D994709FB6E94446F9CE10A556759CB412F92983D8` |
+| `TEST-com.oaknowledgelab.backend.persistence.ControlPlaneTest.xml` | `D4E8EBFD9809E3FD84C15D0A0B78A6125FA11BC8B5D7D4C6705B703244CBC8D9` |
+| `TEST-com.oaknowledgelab.backend.persistence.JdbcControlStoreTest.xml` | `310B32911510BCD487CD3C8833E8262BCB3B27DB61F2B254B938107998687BC9` |
+| `TEST-com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest.xml` | `54C2E22C974CC04C6B485D6347D6478613C6F7A112FC7F37400DE3C23297E362` |
+| `TEST-com.oaknowledgelab.backend.persistence.LockPlanTest.xml` | `E601F1D16C8B06D0C087834E154B2490A660E10A7C2C32584CF61CC3F49F9686` |
+| `TEST-com.oaknowledgelab.backend.persistence.OutboxDeliveryTest.xml` | `A9030A063B99300B16616B8E14AB9CD56771A730350F03949FCAF4E52C7A8A57` |
+| `TEST-com.oaknowledgelab.backend.web.LabWebTest.xml` | `27A402CE2B1B4233EB1C3097277965F321FE29CA32FFC0B67B02F0DF780CA04B` |
+| `tomcat_startup_sanitized.log` | `9890E62F74E056E6D3D6442BADFF454FE51B163623C1AA624E56050941B88148` |
+| `http_regression_sanitized.txt` | `91515985035F5F8310244F51731CB1F80D3B2FE83920742AD009962072D022B8` |
+| `negative_startup_sanitized.txt` | `DEB88E0592C1E048F12F2B53A2931ECC6191F6E5596A6380263EC9051EDEDB01` |
