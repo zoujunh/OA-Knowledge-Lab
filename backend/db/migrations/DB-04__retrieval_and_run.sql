@@ -192,8 +192,8 @@ CREATE TABLE `retrieval_candidate` (
   PRIMARY KEY (`candidate_id`),
   UNIQUE KEY uk_1 (`query_run_id`, `rank`),
   KEY ix_1 (`chunk_id`),
-  CONSTRAINT ck_50_1 CHECK (rank <= 9007199254740991),
-  CONSTRAINT ck_50_2 CHECK (rank>0),
+  CONSTRAINT ck_50_1 CHECK (`rank` <= 9007199254740991),
+  CONSTRAINT ck_50_2 CHECK (`rank`>0),
   CONSTRAINT ck_50_3 CHECK (generation <= 9007199254740991),
   CONSTRAINT ck_50_4 CHECK (selected IN (0,1))
 ) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;
