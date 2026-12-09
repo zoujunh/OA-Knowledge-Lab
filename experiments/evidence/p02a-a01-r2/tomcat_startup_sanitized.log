@@ -1,0 +1,33 @@
+﻿
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-12-09T20:40:56.409+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 30536 (<WORKTREE_ROOT>\backend\target\lab-backend-0.1.0.jar started by <USER> in <REPO_ROOT>)
+2026-12-09T20:40:56.413+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-09T20:40:57.697+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18080 (http)
+2026-12-09T20:40:57.709+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-09T20:40:57.709+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-09T20:40:57.753+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-09T20:40:57.753+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1246 ms
+2026-12-09T20:40:58.127+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18080 (http) with context path ''
+2026-12-09T20:40:58.145+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 2.318 seconds (process running for 2.804)
+2026-12-09T20:40:59.426+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-09T20:40:59.426+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-09T20:40:59.426+08:00  INFO [traceId:] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-09T20:40:59.636+08:00  WARN [traceId:6bee144a-acda-45a8-a2e8-b5c774327c62] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-5] o.s.web.servlet.PageNotFound             : No mapping for GET /api/lab/v1/non-existent-route
+2026-12-09T20:40:59.637+08:00  WARN [traceId:6bee144a-acda-45a8-a2e8-b5c774327c62] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-5] o.s.web.servlet.PageNotFound             : No endpoint GET /api/lab/v1/non-existent-route.
+2026-12-09T20:40:59.681+08:00  WARN [traceId:12258308-96d3-49c8-9ab7-d3ed6582bf83] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-6] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/health
+2026-12-09T20:40:59.681+08:00  WARN [traceId:12258308-96d3-49c8-9ab7-d3ed6582bf83] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-6] o.s.web.servlet.PageNotFound             : No endpoint GET /api/v1/health.
+2026-12-09T20:40:59.741+08:00  WARN [traceId:12b2c64b-51c0-4f80-a6f8-d4017bc95558] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-9] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-09T20:40:59.759+08:00  WARN [traceId:0c8281e3-3770-4269-8454-ff21e3314a3e] 30536 --- [oa-knowledge-lab-backend] [1-18080-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-09T20:40:59.795+08:00  WARN [traceId:3dea48dc-6133-4bd4-b4a1-0eb1e890adf6] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+2026-12-09T20:40:59.818+08:00  WARN [traceId:1fc883a0-f8ce-43d2-baea-42c609423f95] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpMediaTypeNotAcceptableException: No acceptable representation]
+2026-12-09T20:40:59.847+08:00  WARN [traceId:0acea78b-1876-4a7a-846a-1099073345dd] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-09T20:40:59.924+08:00  WARN [traceId:cbd626fb-0e8b-46ba-926e-af93646cadd2] 30536 --- [oa-knowledge-lab-backend] [.1-18080-exec-4] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+
+

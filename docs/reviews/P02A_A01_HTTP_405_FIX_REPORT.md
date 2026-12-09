@@ -106,3 +106,10 @@
 ---
 
 `P02a / A-01-RUN — FIX COMPLETED — WAITING FOR CHATGPT INDEPENDENT REVIEW`
+
+---
+
+## 6. 版本追踪与历史证据替代声明（2026-12-09，基于 L-024 与 `2483115`）
+
+- 本报告正文的 `23/23` 测试记录及 `405/406/413/415 -> VALIDATION_ERROR` 映射仅对应历史基线 `847472c68d13cc7cbfbaa83faa04ed7a42de7ec6`。
+- `L-024` 正式批准后，`LabErrorController.java` 与 `LabWebTest.java` 已在 `2483115dad6601e5011f3aa28a755b8bc6640a42` 更改为独立传输错误码（`METHOD_NOT_ALLOWED`、`NOT_ACCEPTABLE`、`PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`）。因此，本报告的历史 `23/23` 与 `405 -> VALIDATION_ERROR` 运行结果**不得继续作为当前版本验证证据**；最新证据见 [P02A_A01_SECOND_REVIEW_DELIVERY.md](../deliveries/P02A_A01_SECOND_REVIEW_DELIVERY.md)。

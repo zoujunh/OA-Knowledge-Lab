@@ -36,9 +36,12 @@ public final class ControlPlane {
     /** The caller supplies approved parameters; the module does not select production values. */
     public record Policy(Duration lease, long maximumAttempts, boolean retryAllowed, boolean replaySafe) {
         public Policy {
+            Objects.requireNonNull(lease, "Control-plane lease duration");
             if (lease.isZero() || lease.isNegative() || maximumAttempts < 1
-                    || maximumAttempts > 9_007_199_254_740_991L) {
-                throw new IllegalArgumentException("Invalid approved policy");
+                    || maximumAttempts > 9_007_199_254_740_991L
+                    || (!retryAllowed && replaySafe && maximumAttempts != 1)) {
+                throw new IllegalArgumentException(
+                        "Invalid approved policy: replay-safe operations that disallow retry must use one attempt");
             }
         }
     }
@@ -79,7 +82,8 @@ public final class ControlPlane {
 
     @FunctionalInterface
     public interface RecoveryEvidence {
-        PriorTransaction observe(Claim prior);
+        /** Read authoritative transaction outcome after releasing the caller's Record lock. */
+        PriorTransaction observe(Claim prior) throws SQLException;
     }
 
     public interface BusinessWrite {
@@ -124,7 +128,7 @@ public final class ControlPlane {
                 throw new SQLException("Conflicting insert did not identify the requested scope");
             }
             row = new RecordRow(request.scope(), ids.next(), request.hash(), State.PROCESSING,
-                    null, 0, now.plus(policy.lease()), null, null);
+                    null, 0, plus(now, policy.lease()), null, null);
             tx.insertRecord(row, now);
             return next(tx, request, row, policy, now);
         }
@@ -143,6 +147,43 @@ public final class ControlPlane {
 
     public Reply recover(Request request, RecoveryEvidence evidence, AuditContext audit) throws SQLException {
         Policy policy = approval.policyFor(request);
+        Objects.requireNonNull(evidence);
+
+        // First acquire and release Record -> Attempt. This waits for any prior business transaction
+        // holding Record to finish, but deliberately releases the lock before asking the evidence source.
+        // A JDBC-backed evidence source must never open a second connection while this transaction holds Record.
+        Reply observedOwner = store.transaction(tx -> {
+            RecordRow row = tx.lockRecord(request.scope());
+            if (row == null) {
+                return reply(Result.NO_OP, null);
+            }
+            if (!row.hash().equals(request.hash())) {
+                return reply(Result.CONFLICT, "IDEMPOTENCY_CONFLICT");
+            }
+            AttemptRow attempt = current(tx, row);
+            if (row.state() == State.SUCCEEDED || row.state() == State.TERMINAL_FAILURE) {
+                return replay(tx, request, row);
+            }
+            if (row.state() == State.RETRYABLE_FAILURE) {
+                return blockedRetry(tx, request, row);
+            }
+            if (row.state() != State.PROCESSING) {
+                return reply(Result.NO_OP, null);
+            }
+            if (clock.instant().isBefore(row.lease())) {
+                return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
+            }
+            return new Reply(Result.EXECUTE, new Claim(request, row.id(), attempt.id()), null);
+        });
+        if (observedOwner.result() != Result.EXECUTE) {
+            return observedOwner;
+        }
+
+        Claim prior = observedOwner.claim();
+        PriorTransaction priorState = evidence.observe(prior);
+
+        // Reacquire and revalidate ownership after the evidence read. The old Attempt may have been
+        // completed or superseded while the lock was released; stale evidence must never transfer ownership.
         return store.transaction(tx -> {
             RecordRow row = tx.lockRecord(request.scope());
             if (row == null) {
@@ -158,26 +199,29 @@ public final class ControlPlane {
             if (row.state() == State.RETRYABLE_FAILURE) {
                 return blockedRetry(tx, request, row);
             }
-            Claim prior = new Claim(request, row.id(), attempt.id());
+            if (row.state() != State.PROCESSING || !prior.recordId().equals(row.id())
+                    || !prior.attemptId().equals(attempt.id())) {
+                return reply(Result.NO_OP, null);
+            }
             Instant now = clock.instant();
-            if (now.isBefore(row.lease()) || evidence.observe(prior) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            if (now.isBefore(row.lease()) || priorState != PriorTransaction.ENDED_WITHOUT_COMMIT) {
                 return reply(Result.IN_PROGRESS, "IDEMPOTENCY_IN_PROGRESS");
             }
             if (!attempt.replaySafe()) {
-                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE,
+                        "RECOVERY_NOT_REPLAY_SAFE", audit, now), null);
                 return reply(Result.TERMINAL, "RECOVERY_NOT_REPLAY_SAFE");
             }
             if (row.count() >= policy.maximumAttempts()) {
-                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE, "RETRY_BUDGET_EXHAUSTED", audit, now), null);
+                finish(tx, row, attempt, outcome(prior, State.TERMINAL_FAILURE,
+                        "RETRY_BUDGET_EXHAUSTED", audit, now), null);
                 return reply(Result.TERMINAL, "RETRY_BUDGET_EXHAUSTED");
             }
             if (!policy.retryAllowed()) {
-                // WP-03 §2.5 does not define a terminal outcome code for retryAllowed=false when
-                // replaySafe=true and attempt_count < maximumAttempts. Fail closed: do not create a new
-                // Attempt, do not fabricate RETRY_BUDGET_EXHAUSTED, and do not mutate Record/Attempt.
                 return reply(Result.RETRY_BLOCKED, null);
             }
-            finishAttempt(tx, attempt, outcome(prior, State.ABANDONED, approval.abandonedOutcomeCode(request), audit, now));
+            finishAttempt(tx, attempt, outcome(prior, State.ABANDONED,
+                    approval.abandonedOutcomeCode(request), audit, now));
             return next(tx, request, row, policy, now);
         });
     }
@@ -211,15 +255,27 @@ public final class ControlPlane {
         if (failedState != State.TERMINAL_FAILURE && failedState != State.RETRYABLE_FAILURE) {
             throw new IllegalArgumentException("Expected a failure state");
         }
+        Objects.requireNonNull(evidence);
+        if (evidence.observe(claim) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            return reply(Result.NO_OP, null);
+        }
         return store.transaction(tx -> {
             RecordRow row = tx.lockRecord(claim.request().scope());
             AttemptRow attempt = ownedAttempt(tx, row, claim);
-            if (attempt == null || evidence.observe(claim) != PriorTransaction.ENDED_WITHOUT_COMMIT) {
+            if (attempt == null) {
                 return reply(Result.NO_OP, null);
             }
             finish(tx, row, attempt, outcome(claim, failedState, code, audit, clock.instant()), null);
             return reply(failedState == State.TERMINAL_FAILURE ? Result.TERMINAL : Result.RETRY_BLOCKED, code);
         });
+    }
+
+    private static Instant plus(Instant base, Duration duration) {
+        try {
+            return base.plus(duration);
+        } catch (java.time.DateTimeException | ArithmeticException failure) {
+            throw new IllegalArgumentException("Control-plane lease exceeds the supported instant range", failure);
+        }
     }
 
     private static boolean eligibleToRetry(RecordRow row, Policy policy) {
@@ -243,7 +299,7 @@ public final class ControlPlane {
         var attempt = new AttemptRow(ids.next(), row.id(), State.PROCESSING, policy.replaySafe());
         tx.insertAttempt(attempt, now);
         tx.replaceRecord(new RecordRow(row.scope(), row.id(), row.hash(), State.PROCESSING, attempt.id(),
-                Math.addExact(row.count(), 1), now.plus(policy.lease()), null, null), now);
+                Math.addExact(row.count(), 1), plus(now, policy.lease()), null, null), now);
         return new Reply(Result.EXECUTE, new Claim(request, row.id(), attempt.id()), null);
     }
 

@@ -28,3 +28,31 @@
   - **方案 A（推荐｜版本化补充终态码）**：在 WP-03 后续版本中批准专用终态码（如 `RECOVERY_RETRY_DISALLOWED`），允许 `recover()` 在旧事务确认结束后将 Record/Attempt 置为 `terminal_failure` 并记录真实审计原因。影响：需变更 WP-03 枚举契约并补齐相应 API/审计测试。
   - **方案 B（策略约束规避）**：在审批操作策略时强制规定：凡 `retryAllowed=false` 的操作，其 `maximumAttempts` 必须配置为 `1`（或 `replaySafe=false`），使所有禁止重试操作在恢复时自然命中 `RETRY_BUDGET_EXHAUSTED` 或 `RECOVERY_NOT_REPLAY_SAFE`。影响：无需改 WP-03 契约，但需在 `Approval.policyFor()` 入口加校验。
   - **方案 C（保持阻塞等待人工/原处理者）**：维持当前 `RETRY_BLOCKED` 阻塞语义，不自动终止 Record。影响：若原进程崩溃，需人工运维介入解锁。
+
+## 负责人授权集中整改 R1（2026-12-08）
+
+负责人在本对话明确授权对集中整改事项全部推进，并要求不再逐项询问。以下为已采用的实现决策及其边界：
+
+- **P1-03 / retryAllowed=false：** 采用方案 B。`Policy` 在 replaySafe=true 且 retryAllowed=false 时强制 maximumAttempts=1；replaySafe=false 仍按 `RECOVERY_NOT_REPLAY_SAFE` 终止。禁止策略与多余重试预算不再形成运行时悬挂组合。对应源码及单元测试已补充。
+- **R-02：** 对 405/406/413/415 保留原 HTTP 状态，并使用明确的传输层错误码；不复用 400 `VALIDATION_ERROR`。WP-03 冻结原件未改。
+- **R-04 发送端身份：** 在表 56 既有 `payload_bytes` 列中存储 UTF-8 `oa-outbox-event/v1` JSON envelope（当前迁移类型为 `MEDIUMBLOB`），持久化并读回 immutableEventRef；不增加表/列、不改变 63 表统计。
+- **R-04 接收端去重：** 仍未完成。现有 63 张表没有可安全承担接收方“event_key + 业务效果同事务提交”的位置，也没有真实接收端实现。不得把发送端 envelope、内存 HashSet 或接口契约写成接收端持久化去重。所有外部副作用继续关闭。
+- **JDBC 事务关闭异常：** 已补充 commit 成功后 close 失败的 `TransactionCommittedCloseFailure` 分类，防止调用方把已提交事务误认为可安全重试；已增加回归测试源码。
+
+本轮仅进行 GitHub 分支源码/测试/文档修改。Maven/JUnit、真实 MySQL、真实并发、容器传输头、接收端持久化副作用仍未执行；G0-05/G0-06 的精确环境和数据库操作授权继续按 WP-07 专项门禁执行。
+
+## ChatGPT 独立复审 R2 补充（2026-12-08）
+
+- **恢复证据锁边界**：`ControlPlane.recover()` 先在短事务中取得并释放 Record→Attempt，再调用 RecoveryEvidence，最后重新取得 Record→Attempt 并复核 current_attempt/lease/状态；`recordFailure()` 也在独立失败控制事务前读取证据。避免在持有 Record 行锁时用第二物理连接读取同一 Record 造成锁等待环。
+- **JDBC 权威读回适配器**：`JdbcControlStore` 已实现 `ControlPlane.RecoveryEvidence`，使用 `VerifiedConnections` 在独立连接上按 Record→Attempt 执行 `SELECT ... FOR UPDATE`；只有同一 scope/hash/record/current_attempt 均仍为 processing 才返回 `ENDED_WITHOUT_COMMIT`，其他形状 fail closed。
+- **验证边界**：新增 JDBC 读回状态测试与 evidence 锁边界测试源码；Maven/JUnit 仍 Not Run。实际 `VerifiedConnections` provider、WP-06 物理身份验证、重连、双连接及 RACE-15-D 仍待 G0-05/G0-06 专项授权与真实环境执行。
+- **P1-02 不变**：接收端持久化去重仍无安全既有落点/真实接收端；所有真实外部副作用继续关闭。
+
+## Codex 最终源码整改后的未决事项（2026-12-08）
+
+源码/测试固定提交 `18d5bc500fa1b448874c50157939d80749b87034`。前面的 P1-03 方案分析是历史记录，L-024 已批准并保留方案 B。R-02 的传输状态由 L-024 决定，仍需真实容器验证。
+
+- **P1-02** 保持未关闭。真实接收端、原生幂等或接收方事务账本仍待裁定和验证。表 56 及测试替身能验证发送投影，外部副作用保持关闭。
+- **R-05 / R4** `LabVerifiedConnections` 已实现验核逻辑。实际物理连接来源、独立来源证据和受控配置均未接线。真实连接、重连、旧事务结束、零残留和权威结果读回需 G0-06 与 RACE 证据。业务回调只能使用受控 JDBC 句柄和经审 SQL。
+- **R1–R3 / R5** 仍须批准摘要编码和值匹配向量、幂等 Header 字符与长度、运行策略与时钟、event_key 构造、Admission 白名单和旧行策略。未启用业务 API、调度或实际接收端。
+- **退出门禁** 真实 A-02.1 A-02.2 验收及负责人批准未完成。Maven/JUnit、MySQL 与并发均 Not Run，A-03 未启动。 [本轮交付及前置核对](P02A_A02_CODEX_FINAL_REMEDIATION_REPORT.md)

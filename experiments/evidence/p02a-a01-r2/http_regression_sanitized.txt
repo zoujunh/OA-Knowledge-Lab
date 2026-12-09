@@ -1,0 +1,90 @@
+=== Real Tomcat HTTP Regression on Commit 2483115dad6601e5011f3aa28a755b8bc6640a42 ===
+Server: 127.0.0.1:18080 (PID 30536, SPRING_PROFILES_ACTIVE=lab, OA_LAB_RUNTIME_IDENTITY=isolated-lab)
+JAR SHA-256: 6CD06D6F61E7121E6FCFE2367605F15CF683599ADF65106F3543BE3997304D2E
+
+=== HTTP-01_health ===
+HTTP/1.1 200
+X-Trace-Id: 9ce2faa8-bfa7-4078-83bd-cd202660771d
+Content-Type: application/json
+{"data":{"status":"UP","scope":"bootstrap"},"traceId":"9ce2faa8-bfa7-4078-83bd-cd202660771d","success":true}
+
+=== HTTP-02_forged_trace (Request Header: X-Trace-Id: client-forged-trace-id-001) ===
+HTTP/1.1 200
+X-Trace-Id: 2872897a-4e4e-412e-b19f-cda7e7e2aa87
+Content-Type: application/json
+{"data":{"status":"UP","scope":"bootstrap"},"traceId":"2872897a-4e4e-412e-b19f-cda7e7e2aa87","success":true}
+
+=== HTTP-03a_distinct1 ===
+HTTP/1.1 200
+X-Trace-Id: 860594ce-cdf2-4399-af2e-9a06aa220ea4
+Content-Type: application/json
+{"data":{"status":"UP","scope":"bootstrap"},"traceId":"860594ce-cdf2-4399-af2e-9a06aa220ea4","success":true}
+
+=== HTTP-03b_distinct2 ===
+HTTP/1.1 200
+X-Trace-Id: 2bba467e-ff63-48ed-bf29-9221ff48a910
+Content-Type: application/json
+{"data":{"status":"UP","scope":"bootstrap"},"traceId":"2bba467e-ff63-48ed-bf29-9221ff48a910","success":true}
+
+=== HTTP-04_404_nonexistent (GET /api/lab/v1/non-existent-route) ===
+HTTP/1.1 404
+X-Trace-Id: 6bee144a-acda-45a8-a2e8-b5c774327c62
+Content-Type: application/json
+{"error":{"code":"NOT_FOUND_OR_NOT_VISIBLE","message":"Resource not found","details":{}},"traceId":"6bee144a-acda-45a8-a2e8-b5c774327c62","success":false}
+
+=== HTTP-05_404_legacy (GET /api/v1/health) ===
+HTTP/1.1 404
+X-Trace-Id: 12258308-96d3-49c8-9ab7-d3ed6582bf83
+Content-Type: application/json
+{"error":{"code":"NOT_FOUND_OR_NOT_VISIBLE","message":"Resource not found","details":{}},"traceId":"12258308-96d3-49c8-9ab7-d3ed6582bf83","success":false}
+
+=== HTTP-06_404_direct_error (GET /error) ===
+HTTP/1.1 404
+X-Trace-Id: 77ab2a3c-be0a-4cee-bbe0-f318e6647ca6
+Content-Type: application/json
+{"error":{"code":"NOT_FOUND_OR_NOT_VISIBLE","message":"Resource not found","details":{}},"traceId":"77ab2a3c-be0a-4cee-bbe0-f318e6647ca6","success":false}
+
+=== HTTP-07a_405_post (POST /api/lab/v1/health) ===
+HTTP/1.1 405
+X-Trace-Id: 12b2c64b-51c0-4f80-a6f8-d4017bc95558
+Allow: GET
+Content-Type: application/json
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"HTTP method is not supported","details":{}},"traceId":"12b2c64b-51c0-4f80-a6f8-d4017bc95558","success":false}
+
+=== HTTP-07b_405_put (PUT /api/lab/v1/health) ===
+HTTP/1.1 405
+X-Trace-Id: 0c8281e3-3770-4269-8454-ff21e3314a3e
+Allow: GET
+Content-Type: application/json
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"HTTP method is not supported","details":{}},"traceId":"0c8281e3-3770-4269-8454-ff21e3314a3e","success":false}
+
+=== HTTP-07c_405_delete (DELETE /api/lab/v1/health) ===
+HTTP/1.1 405
+X-Trace-Id: 3dea48dc-6133-4bd4-b4a1-0eb1e890adf6
+Allow: GET
+Content-Type: application/json
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"HTTP method is not supported","details":{}},"traceId":"3dea48dc-6133-4bd4-b4a1-0eb1e890adf6","success":false}
+
+=== HTTP-08_406_accept_xml (GET /api/lab/v1/health, Accept: application/xml) ===
+HTTP/1.1 406
+X-Trace-Id: 1fc883a0-f8ce-43d2-baea-42c609423f95
+Accept: application/json
+Content-Type: application/json
+{"error":{"code":"NOT_ACCEPTABLE","message":"Requested response representation is not available","details":{}},"traceId":"1fc883a0-f8ce-43d2-baea-42c609423f95","success":false}
+
+=== HTTP-09_415_post_xml (POST /api/lab/v1/health, Content-Type: application/xml) ===
+HTTP/1.1 405 (Restricted: A-01 only exposes GET /api/lab/v1/health; Spring MVC rejects POST with 405 before 415)
+X-Trace-Id: 0acea78b-1876-4a7a-846a-1099073345dd
+Allow: GET
+Content-Type: application/json
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"HTTP method is not supported","details":{}},"traceId":"0acea78b-1876-4a7a-846a-1099073345dd","success":false}
+
+=== HTTP-10_413_large_post (POST /api/lab/v1/health, ~3MB JSON body) ===
+HTTP/1.1 405 (Restricted: A-01 only exposes GET /api/lab/v1/health; Spring MVC rejects POST with 405 before 413)
+X-Trace-Id: cbd626fb-0e8b-46ba-926e-af93646cadd2
+Allow: GET
+Content-Type: application/json
+{"error":{"code":"METHOD_NOT_ALLOWED","message":"HTTP method is not supported","details":{}},"traceId":"cbd626fb-0e8b-46ba-926e-af93646cadd2","success":false}
+
+=== Post-Stop Lifecycle ===
+Stop-Process -Id 30536 -> ProcessExists=False, PostStopListenCount=0

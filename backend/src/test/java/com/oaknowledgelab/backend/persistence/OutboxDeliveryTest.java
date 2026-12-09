@@ -49,6 +49,131 @@ class OutboxDeliveryTest {
     }
 
     @Test
+    void persistedEnvelopeCarriesImmutableIdentityAndRejectsProjectionMismatch() throws Exception {
+        var event = event("row-a", "immutable-ref-a");
+        var persisted = OutboxEvent.decodePayload(event.payload());
+        assertEquals(event.key(), persisted.eventKey());
+        assertEquals(event.identity(), persisted.identity());
+        assertEquals(event.identity().immutableEventRef(), lease(event, 1).immutableEventRef());
+        assertArrayEquals(new byte[]{1, 2, 3}, persisted.metadataBytes());
+
+        String normalizedJson = """
+                {
+                  "metadataBase64": "AQID",
+                  "immutableEventRef": "immutable-ref-a",
+                  "aggregateGeneration": 1,
+                  "aggregateRef": "aggregate",
+                  "eventType": "sample",
+                  "eventKey": "key-for-immutable-ref-a",
+                  "schema": "oa-outbox-event/v1"
+                }
+                """;
+        byte[] normalizedBytes = normalizedJson.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var normalized = OutboxEvent.decodePayload(normalizedBytes);
+        assertEquals(persisted.identity(), normalized.identity());
+        assertNotEquals(event.payloadHash(), OutboxEvent.payloadHash(normalizedBytes),
+                "The persisted MEDIUMBLOB hash covers exact bytes, including JSON formatting");
+        byte[] changedMetadata = normalizedJson.replace("AQID", "AQIE")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertNotEquals(event.payloadHash(), OutboxEvent.payloadHash(changedMetadata));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.decodePayload((new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
+                        + " {}").getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertThrows(IllegalArgumentException.class, () -> OutboxEvent.decodePayload("""
+                {"schema":"oa-outbox-event/v1","schema":"duplicate"}
+                """.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+        var now = NOW;
+        var mismatched = new Lease(event.id(), "different-key", event.identity().type(),
+                event.identity().aggregateRef(), event.identity().generation(), event.payload(),
+                event.payloadHash(), 1, 1, NOW.plusSeconds(5));
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), now, now.plusSeconds(5), 3)).thenReturn(mismatched);
+        when(storage.finish(mismatched, now, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY"))
+                .thenReturn(true);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(pump.deliver(event.id()));
+        verify(receiver, never()).receiveOnce(any());
+        verify(storage).finish(mismatched, now, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+    }
+
+    @Test
+    void leaseAndPolicyRejectInvalidBoundaryValues() {
+        var now = NOW;
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "not-a-sha256", 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 0, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 0, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("x".repeat(129), "key", "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "类型", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "bad" + (char) 0xd800, "type", "aggregate", null, new byte[]{1},
+                        "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Lease("row", "key", "type", "aggregate", 9_007_199_254_740_992L,
+                        new byte[]{1}, "a".repeat(64), 1, 1, now.plusSeconds(5)));
+        assertThrows(NullPointerException.class, () -> new Policy(null, Duration.ZERO, 1));
+        assertThrows(NullPointerException.class, () -> new Policy(Duration.ofSeconds(1), null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new Policy(Duration.ZERO, Duration.ZERO, 1));
+    }
+
+    @Test
+    void outboxEnvelopeRejectsPhysicalColumnOverflowMalformedUtf8AndNonCanonicalBase64() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("类型", "aggregate", 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("x".repeat(65), "aggregate", 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new OutboxEvent.Identity("sample", "😀".repeat(129), 1L, "immutable-ref"));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.prepare("x".repeat(129),
+                        new OutboxEvent.Identity("sample", "aggregate", 1L, "immutable-ref"),
+                        Map.of(), admission("event-key")));
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.prepare("row", new OutboxEvent.Identity("sample", "aggregate", 1L, "immutable-ref"),
+                        Map.of(), admission("k".repeat(129))));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> OutboxEvent.decodePayload(new byte[]{(byte) 0xc3, 0x28}));
+        byte[] nonCanonicalBase64 = """
+                {"schema":"oa-outbox-event/v1","eventKey":"key","eventType":"sample",
+                 "aggregateRef":"aggregate","aggregateGeneration":1,"immutableEventRef":"ref","metadataBase64":"AQ"}
+                """.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertThrows(IllegalArgumentException.class, () -> OutboxEvent.decodePayload(nonCanonicalBase64));
+    }
+
+    @Test
+    void alteredPersistedPayloadBytesAreRejectedBeforeReceiverInvocation() throws Exception {
+        var event = event("row-a", "immutable-ref-a");
+        byte[] altered = new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8)
+                .replace("AQID", "AQIE").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var identity = event.identity();
+        var tampered = new Lease(event.id(), event.key(), identity.type(), identity.aggregateRef(),
+                identity.generation(), altered, event.payloadHash(), 1, 1, NOW.plusSeconds(5));
+        Store storage = mock(Store.class);
+        when(storage.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(tampered);
+        when(storage.finish(tampered, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY"))
+                .thenReturn(true);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(pump.deliver(event.id()));
+        verify(receiver, never()).receiveOnce(any());
+        verify(storage).finish(tampered, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+    }
+
+    @Test
     void expiredLeaseRecoveryRedeliversTheSameProjectionAndKeepsOtherEventsSeparate() throws Exception {
         var a = event("row-a", "ref-a");
         var b = event("row-b", "ref-b");
@@ -93,12 +218,48 @@ class OutboxDeliveryTest {
 
     static OutboxEvent event(String id, String immutableRef) {
         return OutboxEvent.prepare(id, new OutboxEvent.Identity("sample", "aggregate", 1L, immutableRef),
-                Map.of(), new OutboxEvent.Admission() {
-                    @Override public String stableKey(OutboxEvent.Identity i) { return "key-for-" + i.immutableEventRef(); }
-                    @Override public byte[] validateAndEncode(OutboxEvent.Identity i, Map<String, ?> m) {
-                        return new byte[]{1, 2, 3};
-                    }
-                });
+                Map.of(), admission("key-for-" + immutableRef));
+    }
+
+    private static OutboxEvent.Admission admission(String key) {
+        return new OutboxEvent.Admission() {
+            @Override public String stableKey(OutboxEvent.Identity i) { return key; }
+            @Override public byte[] validateAndEncode(OutboxEvent.Identity i, Map<String, ?> m) {
+                return new byte[]{1, 2, 3};
+            }
+        };
+    }
+
+    @Test
+    void envelopeMustUseUtf8EvenWhenJacksonCouldDetectAnotherEncoding() {
+        var event = event("row-a", "ref-a");
+        var valid = new String(event.payload(), java.nio.charset.StandardCharsets.UTF_8);
+        assertThrows(IllegalArgumentException.class, () -> OutboxEvent.decodePayload(
+                valid.getBytes(java.nio.charset.StandardCharsets.UTF_16LE)));
+    }
+
+    @Test
+    void pumpDoesNotDeliverOrAcknowledgeAMismatchedClaim() throws Exception {
+        var other = event("row-b", "ref-b");
+        Store storage = mock(Store.class);
+        AtomicReceiver receiver = mock(AtomicReceiver.class);
+        when(storage.claim("row-a", NOW, NOW.plusSeconds(5), 3)).thenReturn(lease(other, 1));
+        var pump = new OutboxDelivery(storage, receiver, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertFalse(pump.deliver("row-a"));
+
+        verify(storage).claim("row-a", NOW, NOW.plusSeconds(5), 3);
+        verifyNoMoreInteractions(storage);
+        verifyNoInteractions(receiver);
+    }
+
+    @Test
+    void identityAccessorRejectsPayloadWithAnOtherwiseWellFormedWrongDigest() {
+        var event = event("row-a", "ref-a");
+        var identity = event.identity();
+        var invalid = new Lease(event.id(), event.key(), identity.type(), identity.aggregateRef(), identity.generation(),
+                event.payload(), "0".repeat(64), 1, 1, NOW.plusSeconds(5));
+        assertThrows(IllegalArgumentException.class, invalid::immutableEventRef);
     }
 
     private static Lease lease(OutboxEvent event, long fence) {

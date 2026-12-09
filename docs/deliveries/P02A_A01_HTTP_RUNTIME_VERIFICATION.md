@@ -113,3 +113,11 @@
 - **负向启动回归（`NEG-01～NEG-07`，7/7 PASS）**：全部 `ExitCode=1`、`TomcatStarted=False`，证据见 [negative_startup_results_sanitized.log](../../experiments/evidence/p02a-a01-run-fix/negative_startup_results_sanitized.log)。
 
 `P02a / A-01-RUN — FIX COMPLETED — WAITING FOR CHATGPT INDEPENDENT REVIEW`
+
+---
+
+## 8. 版本追踪与历史证据替代声明（2026-12-09，基于 L-024 与 `2483115`）
+
+- 本报告第 1～6 节对应历史源码 `2f189268`（`405 -> 400 VALIDATION_ERROR`），第 7 节对应历史源码 `847472c6`（`23/23` 测试与 `405 -> VALIDATION_ERROR`），**均已过期，不得继续作为当前 `L-024` 批准后最新源码的验证证据**。
+- 依据已批准的 `L-024` 决策及源码基线 `2483115dad6601e5011f3aa28a755b8bc6640a42`，最新 HTTP 错误映射已更新为：`400 -> VALIDATION_ERROR`、`404 -> NOT_FOUND_OR_NOT_VISIBLE`、`405 -> METHOD_NOT_ALLOWED`、`406 -> NOT_ACCEPTABLE`、`413 -> PAYLOAD_TOO_LARGE`、`415 -> UNSUPPORTED_MEDIA_TYPE`、`其他 -> INTERNAL_ERROR`。
+- 基于 `2483115dad6601e5011f3aa28a755b8bc6640a42` 重新执行的 `mvn clean verify`（`82/82` PASS）与真实 Tomcat HTTP 回归结果（`405 -> METHOD_NOT_ALLOWED` 含 `Allow: GET`、`406 -> NOT_ACCEPTABLE`；`413/415` 真实容器受限说明），见 [P02A_A01_SECOND_REVIEW_DELIVERY.md](P02A_A01_SECOND_REVIEW_DELIVERY.md)。

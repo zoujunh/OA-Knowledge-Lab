@@ -1,0 +1,8 @@
+=== Negative Startup Regression on Commit 2483115dad6601e5011f3aa28a755b8bc6640a42 ===
+NEG-01_no_profile | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: the only active profile must be lab
+NEG-02_empty_id | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: lab.runtime.identity
+NEG-03_wrong_id | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: lab.runtime.identity
+NEG-04_non_loopback | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: missing or unsupported setting: server.address
+NEG-05_empty_port | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: server.port must be an explicit TCP port from 1 to 65535
+NEG-06_zero_port | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: server.port must be an explicit TCP port from 1 to 65535
+NEG-07_datasource | exit=1 | tomcat=False | msg=java.lang.IllegalStateException: Lab configuration rejected: data source settings are outside the A-01 scope

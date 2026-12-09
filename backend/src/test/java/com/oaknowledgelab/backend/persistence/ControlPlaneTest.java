@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.oaknowledgelab.backend.persistence.ControlPlane.*;
@@ -135,6 +136,84 @@ class ControlPlaneTest {
     }
 
     @Test
+    void overflowingLeaseIsRejectedBeforeAnyRecordOrAttemptIsPersisted() {
+        ControlPlane invalidLease = new ControlPlane(database, new Approval() {
+            @Override public Policy policyFor(Request request) {
+                return new Policy(Duration.ofSeconds(Long.MAX_VALUE), 2, true, true);
+            }
+            @Override public String abandonedOutcomeCode(Request request) { return "FIXTURE_ABANDONED"; }
+            @Override public void authorizeReplay(Transaction tx, Request request, State state, String ref) {}
+        }, clock, () -> "overflow-id");
+
+        assertThrows(IllegalArgumentException.class, () -> invalidLease.reserve(REQUEST));
+        assertNull(database.record);
+        assertTrue(database.attempts.isEmpty());
+        assertTrue(database.outcomes.isEmpty());
+    }
+
+    @Test
+    void recoveryEvidenceRunsOutsideTheRecordLockTransactionAndOwnershipIsRevalidated() throws Exception {
+        AtomicBoolean insideTransaction = new AtomicBoolean();
+        Store tracking = new Store() {
+            @Override public <T> T transaction(Work<T> work) throws SQLException {
+                return database.transaction(tx -> {
+                    assertFalse(insideTransaction.get());
+                    insideTransaction.set(true);
+                    try {
+                        return work.run(tx);
+                    } finally {
+                        insideTransaction.set(false);
+                    }
+                });
+            }
+        };
+        ControlPlane tracked = service(tracking);
+        Claim old = tracked.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+
+        Reply recovered = tracked.recover(REQUEST, prior -> {
+            assertFalse(insideTransaction.get(), "Recovery evidence must not run while Record is locked");
+            assertEquals(old, prior);
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, AUDIT);
+
+        assertEquals(Result.EXECUTE, recovered.result());
+        assertNotNull(recovered.claim());
+        assertNotEquals(old.attemptId(), recovered.claim().attemptId());
+        assertEquals(2, database.record.count());
+    }
+
+    @Test
+    void failureEvidenceRunsBeforeOpeningTheFailureControlTransaction() throws Exception {
+        AtomicBoolean insideTransaction = new AtomicBoolean();
+        Store tracking = new Store() {
+            @Override public <T> T transaction(Work<T> work) throws SQLException {
+                return database.transaction(tx -> {
+                    assertFalse(insideTransaction.get());
+                    insideTransaction.set(true);
+                    try {
+                        return work.run(tx);
+                    } finally {
+                        insideTransaction.set(false);
+                    }
+                });
+            }
+        };
+        ControlPlane tracked = service(tracking);
+        Claim claim = tracked.reserve(REQUEST).claim();
+
+        Reply result = tracked.recordFailure(claim, prior -> {
+            assertFalse(insideTransaction.get(), "Failure evidence must be read outside the control transaction");
+            assertEquals(claim, prior);
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, State.RETRYABLE_FAILURE, "FIXTURE_FAILURE", AUDIT);
+
+        assertEquals(Result.RETRY_BLOCKED, result.result());
+        assertEquals(State.RETRYABLE_FAILURE, database.record.state());
+        assertEquals(1, database.outcomes.size());
+    }
+
+    @Test
     void replayOrBudgetDenialKeepsOldPointerInTerminalState() throws Exception {
         replaySafe = false;
         Claim old = control.reserve(REQUEST).claim();
@@ -165,49 +244,22 @@ class ControlPlaneTest {
         Claim claim = control.reserve(REQUEST).claim();
         control.recordFailure(claim, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, State.RETRYABLE_FAILURE, "FAIL", AUDIT);
         retryAllowed = false;
+        maxAttempts = 1;
         assertEquals(Result.RETRY_BLOCKED, control.reserve(REQUEST).result());
         assertEquals(State.RETRYABLE_FAILURE, database.record.state());
         assertEquals(1, database.outcomes.size());
     }
 
     @Test
-    void recoverRespectsRetryAllowedFalseWithRemainingBudget() throws Exception {
+    void replaySafePolicyCannotDisableRetryWhileLeavingUnusedAttempts() throws Exception {
         retryAllowed = false;
         replaySafe = true;
         maxAttempts = 3;
-        Claim old = control.reserve(REQUEST).claim();
 
-        // 1. retryAllowed=false, lease not expired -> IN_PROGRESS, no new attempt, no outcome
-        Reply beforeExpiry = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
-        assertEquals(Result.IN_PROGRESS, beforeExpiry.result());
-        assertEquals(1, database.attempts.size());
+        assertThrows(IllegalArgumentException.class, () -> control.reserve(REQUEST));
+        assertNull(database.record);
+        assertTrue(database.attempts.isEmpty());
         assertTrue(database.outcomes.isEmpty());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.record.count());
-        assertEquals(0, database.businessEffects);
-
-        // 2. retryAllowed=false, lease expired, prior transaction unconfirmed -> IN_PROGRESS
-        clock.now = clock.now.plusSeconds(6);
-        Reply unconfirmed = service().recover(REQUEST, x -> PriorTransaction.UNCONFIRMED, AUDIT);
-        assertEquals(Result.IN_PROGRESS, unconfirmed.result());
-        assertEquals(1, database.attempts.size());
-        assertTrue(database.outcomes.isEmpty());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.record.count());
-        assertEquals(0, database.businessEffects);
-
-        // 3. retryAllowed=false, lease expired, prior transaction ended without commit ->
-        // safe fail-closed RETRY_BLOCKED, no next(), no fabricated RETRY_BUDGET_EXHAUSTED, no terminal mutation
-        Reply ended = service().recover(REQUEST, x -> PriorTransaction.ENDED_WITHOUT_COMMIT, AUDIT);
-        assertEquals(Result.RETRY_BLOCKED, ended.result());
-        assertNull(ended.claim());
-        assertNull(ended.value());
-        assertEquals(State.PROCESSING, database.attempts.get(old.attemptId()).state());
-        assertEquals(State.PROCESSING, database.record.state());
-        assertEquals(old.attemptId(), database.record.attemptId());
-        assertEquals(1, database.attempts.size());
-        assertTrue(database.outcomes.isEmpty());
-        assertEquals(1, database.record.count());
         assertEquals(0, database.businessEffects);
     }
 
@@ -289,6 +341,25 @@ class ControlPlaneTest {
         control.succeed(claim, "result", "OK", AUDIT, List.of(event), business(tx -> database.businessEffects++));
         assertEquals(List.of(event), database.events);
         assertEquals(1, database.outcomes.size());
+    }
+
+    @Test
+    void evidenceCannotTransferOwnershipToAnotherRecordIdentity() throws Exception {
+        Claim old = control.reserve(REQUEST).claim();
+        clock.now = clock.now.plusSeconds(6);
+        Reply reply = control.recover(REQUEST, prior -> {
+            var row = database.record;
+            database.record = new RecordRow(row.scope(), "different-record", row.hash(), row.state(),
+                    row.attemptId(), row.count(), row.lease(), null, null);
+            database.attempts.put(old.attemptId(),
+                    new AttemptRow(old.attemptId(), "different-record", State.PROCESSING, true));
+            return PriorTransaction.ENDED_WITHOUT_COMMIT;
+        }, AUDIT);
+
+        assertEquals(Result.NO_OP, reply.result());
+        assertEquals("different-record", database.record.id());
+        assertTrue(database.outcomes.isEmpty());
+        assertEquals(1, database.attempts.size());
     }
 
     private static BusinessWrite business(Work<?> write) {

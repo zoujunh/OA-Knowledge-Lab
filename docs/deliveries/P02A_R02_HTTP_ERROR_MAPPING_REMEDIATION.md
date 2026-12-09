@@ -26,3 +26,9 @@
 - `backend/src/test/java/com/oaknowledgelab/backend/web/LabWebTest.java`，覆盖上述状态、未知状态和错误类型的属性，继续验证响应结构、请求隔离与脱敏。MockMvc 使用构造的 ERROR dispatch，真实容器链路需要另测。
 - A 测试源码已编写。B 静态差异及空白检查通过。C Maven 构建和自动化测试 Not Run。D MySQL Not Run。G0-05 与 G0-06 均未授权。
 - 本项修订 Commit 与最终交付参见 [集中整改报告](P02A_CODEX_CONSOLIDATED_REMEDIATION_REPORT.md)。本报告的固定审查基线见顶部。
+
+## ChatGPT 独立整改 R1（2026-12-08）
+
+负责人已授权保留原始传输状态。`LabErrorController` 现对 Servlet ERROR dispatch 的 405、406、413、415 保留原 HTTP 状态，并分别返回 `METHOD_NOT_ALLOWED`、`NOT_ACCEPTABLE`、`PAYLOAD_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE`。这些是传输层错误码，不替代 WP-03 §2.7 的业务错误映射，也不将 405/406/413/415 错误归类为 400 `VALIDATION_ERROR`。统一 JSON envelope、固定安全消息和服务端 traceId 保持。
+
+新增映射由本轮负责人对集中整改的授权批准，作为实现补充；未修改冻结的 WP-03 原件。MockMvc 测试已更新为断言原始状态与传输码。真实 Servlet 容器/代理行为及 `Allow` 等传输头仍需在获准环境中验证；当前 Maven/JUnit 未运行。
