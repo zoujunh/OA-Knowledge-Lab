@@ -1,0 +1,86 @@
+fingerprint=PASS role=oa_a021_bootstrap schema=none session=11 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+negative_permission=PASS sqlstate=42000 errno=1142
+fingerprint=PASS role=oa_a021_provisioner schema=none session=12 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+created=oa_a021_migrator
+created=oa_a021_app
+created=oa_a021_observer
+fingerprint=PASS role=oa_a021_observer schema=oa_knowledge_lab session=13 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+negative_permission=PASS sqlstate=42000 errno=1142
+empty_recovery_point_sha256=07df34ab57a82399aee12f1dd90637d56052f2fa8066e6736df3f7a8fc54de7f
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab session=15 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab session=15 timezone=+01:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari_drift_rejected=true;evicted_session=15;business_sql=0
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab session=16 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari=PASS first=15 replacement=16 utc=true tls=true
+fingerprint=PASS role=oa_a021_migrator schema=oa_knowledge_lab session=17 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+fingerprint=PASS role=oa_a021_migrator schema=oa_knowledge_lab session=17 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_bin fk_global=1 fk_session=1
+migration_begin=DB-00__stable_roots.sql time=2026-12-09T15:51:37.402186700Z sha256=54974c2291f7c245b87950567d4b7ab2b2f356890231b400e27f9f6c6b0363c2 connection=17
+statement_applied=DB-00__stable_roots.sql#1
+statement_applied=DB-00__stable_roots.sql#2
+statement_applied=DB-00__stable_roots.sql#3
+statement_applied=DB-00__stable_roots.sql#4
+statement_applied=DB-00__stable_roots.sql#5
+statement_applied=DB-00__stable_roots.sql#6
+statement_applied=DB-00__stable_roots.sql#7
+statement_applied=DB-00__stable_roots.sql#8
+statement_applied=DB-00__stable_roots.sql#9
+statement_applied=DB-00__stable_roots.sql#10
+statement_applied=DB-00__stable_roots.sql#11
+statement_applied=DB-00__stable_roots.sql#12
+statement_applied=DB-00__stable_roots.sql#13
+statement_applied=DB-00__stable_roots.sql#14
+statement_applied=DB-00__stable_roots.sql#15
+statement_applied=DB-00__stable_roots.sql#16
+migration_complete=DB-00__stable_roots.sql time=2026-12-09T15:51:38.052548700Z statements=16
+migration_begin=DB-01__raw_document.sql time=2026-12-09T15:51:38.057550900Z sha256=1ce6d7e902a7420eaad1a5d4a2d0d475963aa21942295d336e5e794665942ec0 connection=17
+statement_applied=DB-01__raw_document.sql#1
+statement_applied=DB-01__raw_document.sql#2
+statement_applied=DB-01__raw_document.sql#3
+statement_applied=DB-01__raw_document.sql#4
+statement_applied=DB-01__raw_document.sql#5
+statement_applied=DB-01__raw_document.sql#6
+statement_applied=DB-01__raw_document.sql#7
+statement_applied=DB-01__raw_document.sql#8
+migration_complete=DB-01__raw_document.sql time=2026-12-09T15:51:38.388421200Z statements=8
+migration_begin=DB-02__mapping_and_scope.sql time=2026-12-09T15:51:38.388421200Z sha256=b1e5a6f4aab729227f148af04e8dcf4bd46e365b585e9d322c504d20d729c49e connection=17
+statement_applied=DB-02__mapping_and_scope.sql#1
+statement_applied=DB-02__mapping_and_scope.sql#2
+statement_applied=DB-02__mapping_and_scope.sql#3
+statement_applied=DB-02__mapping_and_scope.sql#4
+statement_applied=DB-02__mapping_and_scope.sql#5
+statement_applied=DB-02__mapping_and_scope.sql#6
+statement_applied=DB-02__mapping_and_scope.sql#7
+statement_applied=DB-02__mapping_and_scope.sql#8
+statement_applied=DB-02__mapping_and_scope.sql#9
+statement_applied=DB-02__mapping_and_scope.sql#10
+statement_applied=DB-02__mapping_and_scope.sql#11
+statement_applied=DB-02__mapping_and_scope.sql#12
+migration_complete=DB-02__mapping_and_scope.sql time=2026-12-09T15:51:38.871695600Z statements=12
+migration_begin=DB-03__wiki.sql time=2026-12-09T15:51:38.872696700Z sha256=fd4b3279b264bf955a9014b4f14070245e11ba4c18d56f38d85feb9b76b66b14 connection=17
+statement_applied=DB-03__wiki.sql#1
+statement_applied=DB-03__wiki.sql#2
+statement_applied=DB-03__wiki.sql#3
+statement_applied=DB-03__wiki.sql#4
+statement_applied=DB-03__wiki.sql#5
+statement_applied=DB-03__wiki.sql#6
+statement_applied=DB-03__wiki.sql#7
+statement_applied=DB-03__wiki.sql#8
+statement_applied=DB-03__wiki.sql#9
+statement_applied=DB-03__wiki.sql#10
+statement_applied=DB-03__wiki.sql#11
+statement_applied=DB-03__wiki.sql#12
+statement_applied=DB-03__wiki.sql#13
+migration_complete=DB-03__wiki.sql time=2026-12-09T15:51:39.415509800Z statements=13
+migration_begin=DB-04__retrieval_and_run.sql time=2026-12-09T15:51:39.416503600Z sha256=c740011140a1f447e513c73567fd5bfa6afdc934606f2e44c5924999023621c5 connection=17
+statement_applied=DB-04__retrieval_and_run.sql#1
+statement_applied=DB-04__retrieval_and_run.sql#2
+statement_applied=DB-04__retrieval_and_run.sql#3
+statement_applied=DB-04__retrieval_and_run.sql#4
+statement_applied=DB-04__retrieval_and_run.sql#5
+statement_applied=DB-04__retrieval_and_run.sql#6
+statement_applied=DB-04__retrieval_and_run.sql#7
+statement_applied=DB-04__retrieval_and_run.sql#8
+statement_applied=DB-04__retrieval_and_run.sql#9
+STOP stage=DB-04__retrieval_and_run.sql#10 sqlstate=42000 errno=1064
+exit=3
+stderrPresent=True

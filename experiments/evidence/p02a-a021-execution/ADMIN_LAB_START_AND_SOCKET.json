@@ -1,0 +1,81 @@
+{
+    "time":  "2026-12-09T23:37:20.5059567+08:00",
+    "started":  true,
+    "keptRunning":  true,
+    "mysqlConnected":  false,
+    "validateConfigExit":  0,
+    "startExit":  0,
+    "serviceState":  "Running",
+    "registeredAccount":  "NT SERVICE\\MySQL84Lab",
+    "servicePid":  11376,
+    "listeners":  [
+                      {
+                          "LocalAddress":  "127.0.0.1",
+                          "LocalPort":  3307,
+                          "OwningProcess":  29348
+                      }
+                  ],
+    "identity":  [
+                     {
+                         "pid":  11376,
+                         "parent":  1772,
+                         "imageMatches":  true,
+                         "uid":  "S-1-5-80-2148185101-3246555659-3328625767-2888792558-4160243985"
+                     },
+                     {
+                         "pid":  29348,
+                         "parent":  11376,
+                         "imageMatches":  true,
+                         "uid":  "S-1-5-80-2148185101-3246555659-3328625767-2888792558-4160243985"
+                     }
+                 ],
+    "classicLocalTcp":  true,
+    "classicV6LoopbackTcp":  false,
+    "nonLoopbackOwnedNicTcp":  [
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetworkV6",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetwork",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetwork",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetwork",
+                                       "connected":  false
+                                   },
+                                   {
+                                       "family":  "InterNetwork",
+                                       "connected":  false
+                                   }
+                               ],
+    "mysql81PidUnchanged":  true
+}

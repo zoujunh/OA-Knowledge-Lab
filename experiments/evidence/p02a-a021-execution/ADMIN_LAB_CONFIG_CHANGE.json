@@ -1,0 +1,15 @@
+{
+    "time":  "2026-12-09T23:24:23.8509542+08:00",
+    "configChanged":  true,
+    "labStarted":  false,
+    "firewallChanged":  false,
+    "rollbackLocalDirectoryId":  "OA-A021-Config-Rollback-053bb689074d408dbc9368511fc148ce",
+    "rollbackConfigSha256":  "95E04FAEDA2B721D30C838658E2CAE07BE269FCA06E6AC05AA6AA8DAE0BBD657",
+    "rollbackSddlSha256":  "CCE037822806AA2E28AAA7B7174DCC11C8E510E93A9413EA4714BD73993DD8D2",
+    "directoryAclProtected_lab-log":  true,
+    "directoryAclProtected_lab-tmp":  true,
+    "configAclProtected":  true,
+    "configAfterSha256":  "573C67313FC60439A071729D5CA33A96E7EE0719D482CCE25512EEA90CCA97C7",
+    "recoveryNotes":  "New empty Lab log/tmp directories are retained if the prepared configuration is rolled back.",
+    "mysql81PidUnchanged":  true
+}

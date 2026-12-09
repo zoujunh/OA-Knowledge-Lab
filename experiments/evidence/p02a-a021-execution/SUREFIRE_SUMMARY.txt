@@ -1,0 +1,12 @@
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.478 s -- in com.oaknowledgelab.backend.config.LabConfigurationGuardTest
+Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.842 s -- in com.oaknowledgelab.backend.content.JcsContentIdentityTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.oaknowledgelab.backend.content.RawContentIdentityTest
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.106 s -- in com.oaknowledgelab.backend.persistence.ControlPlaneTest
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.486 s -- in com.oaknowledgelab.backend.persistence.JdbcControlStoreTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in com.oaknowledgelab.backend.persistence.LockPlanTest
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.209 s -- in com.oaknowledgelab.backend.persistence.OutboxDeliveryTest
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.105 s -- in com.oaknowledgelab.backend.readiness.ReadinessTest
+Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.331 s -- in com.oaknowledgelab.backend.web.LabWebTest
+JAR sha256: 9ACCB0945A008828FA5D60F60F2E6CEDD83CBD3C7C9665CB8616EE5A5047854A

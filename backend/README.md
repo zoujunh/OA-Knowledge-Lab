@@ -22,3 +22,11 @@ mvn --batch-mode --no-transfer-progress -f backend/pom.xml clean verify
 确认 Maven 与 POM 版本约束一致并登记分发及校验值，明确 JDK、依赖缓存及仓库策略，记录 effective POM/依赖树、命令、退出码和 Surefire 报告。可复现性用相同批准工具链在独立清洁目录重复打包并比较 JAR SHA-256。装载、启动、HTTP、停止/重启和故障配置验证均须获得相应专项授权。
 
 `LabConfigurationGuardTest` 用内存环境覆盖配置正负例。 `LabWebTest` 用 MockMvc 和 Servlet 模拟对象检验响应外形、健康探针、错误分派、非可信 traceId、上下文恢复与旧路径拒绝。它们无需网络、数据库或外部服务；MockMvc 的分派结果不能替代真实容器验证。A-01 中测试源码、构建及运行验证均为 Not Run。
+
+## Windows 项目级离线构建
+
+在 Lab 仓库根目录传入已核验的 JDK 与 Maven 安装目录。脚本显式校验 Java/javac 17、Maven 3.9.9 及 Maven 实际选用的 JDK。只验证入口时加 -CheckOnly。脚本运行期间临时设置 JAVA_HOME，并在结束后恢复调用者环境。
+
+~~~powershell
+.\backend\build-local.ps1 -JdkHome '<JDK 17 目录>' -MavenHome '<Maven 3.9.9 目录>'
+~~~

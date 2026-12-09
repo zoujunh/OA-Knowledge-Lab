@@ -1,0 +1,86 @@
+[
+    {
+        "elevated":  true,
+        "time":  "2026-12-09T23:19:15.7376986+08:00",
+        "check":  "elevated-token"
+    },
+    {
+        "labRootSha256":  "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27",
+        "oldAndLabDistinct":  true,
+        "oldRootSha256":  "9593c33b043703453f35e856be15fe2ac2422fe9e00275985dd75b1f25a3b6d2",
+        "check":  "datadir-root-boundary"
+    },
+    {
+        "check":  "mysql81-process-image",
+        "pid":  7652,
+        "sha256":  "E9BFB44921FA15CE3EAC76ADF6F098C3DA70FCF1C3CE7DDD947D341913230C9B",
+        "parent":  1772,
+        "matchesConfigured":  true,
+        "observable":  true
+    },
+    {
+        "check":  "mysql81-process-image",
+        "pid":  9112,
+        "sha256":  "E9BFB44921FA15CE3EAC76ADF6F098C3DA70FCF1C3CE7DDD947D341913230C9B",
+        "parent":  7652,
+        "matchesConfigured":  true,
+        "observable":  true
+    },
+    {
+        "check":  "lab-binary",
+        "pathSha256":  "3e2ca43106febdc4c8a36aa713536f9ba76874cceb9c20a6ab4dd60afa9166d7",
+        "ownerSidSha256":  "593347bdfcc9bfa79cc97429b11427482b25806b63f83535f56bafe845dd4229",
+        "sddlSha256":  "09d2d32db027ad2c573b53da326c637ce9f3a16d1c778eeb04b2827881c9c077",
+        "inheritanceProtected":  false,
+        "networkServiceAces":  [
+                                   {
+                                       "FileSystemRights":  1179817,
+                                       "AccessControlType":  0,
+                                       "IsInherited":  true
+                                   }
+                               ],
+        "reparsePoint":  false
+    },
+    {
+        "check":  "lab-config",
+        "pathSha256":  "e242611f61be963d899538ef446dddc16570e8f9ff3e66ec4de7261cb50e0a9b",
+        "ownerSidSha256":  "3c31830c08affd76b282da3bc73c292c4d915dd86b7059056421893aa48b3151",
+        "sddlSha256":  "cce037822806aa2e28aaa7b7174dcc11c8e510e93a9413ea4714bd73993dd8d2",
+        "inheritanceProtected":  false,
+        "networkServiceAces":  [
+                                   {
+                                       "FileSystemRights":  2032127,
+                                       "AccessControlType":  0,
+                                       "IsInherited":  true
+                                   }
+                               ],
+        "reparsePoint":  false
+    },
+    {
+        "check":  "lab-data",
+        "pathSha256":  "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27",
+        "ownerSidSha256":  "3c31830c08affd76b282da3bc73c292c4d915dd86b7059056421893aa48b3151",
+        "sddlSha256":  "7552aa36236033cd84fd633800f63c489db0973ed8bace103ccc458498baecd9",
+        "inheritanceProtected":  true,
+        "networkServiceAces":  [
+                                   {
+                                       "FileSystemRights":  2032127,
+                                       "AccessControlType":  0,
+                                       "IsInherited":  false
+                                   }
+                               ],
+        "reparsePoint":  false
+    },
+    {
+        "validUuid":  true,
+        "uuidSha256":  "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b",
+        "fileSha256":  "CD9F4803FA1B059E6B63B2D47D1128A0CD019FE84FF5842B6F3024A7EF5D424B",
+        "check":  "lab-auto.cnf"
+    },
+    {
+        "signature":  "Valid",
+        "product":  "8.4.13.1",
+        "sha256":  "2B9EE196D901F07B78497AA1814D0C5693F579FC0B77748D182C4CCBBB6D6430",
+        "check":  "lab-file-identity"
+    }
+]

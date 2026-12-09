@@ -1,0 +1,249 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+import com.mysql.cj.jdbc.MysqlDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+class A021Migrate {
+    static final String SCHEMA = "oa_knowledge_lab";
+    static final String[] FILES = {
+        "DB-00__stable_roots.sql","DB-01__raw_document.sql","DB-02__mapping_and_scope.sql",
+        "DB-03__wiki.sql","DB-04__retrieval_and_run.sql","DB-05__outcome_and_outbox.sql",
+        "FK-01__acyclic.sql","FK-02__cycle_base.sql","FK-03__cycle_pointers.sql"};
+    static final int[] COUNTS = {16,8,12,13,11,3,102,15,12};
+    static final String BOOT = "oa_a021_bootstrap";
+    static final String PROVISIONER = "oa_a021_provisioner";
+    static final String MIGRATION = "oa_a021_migrator";
+    static final String APP = "oa_a021_app";
+    static final String OBSERVER = "oa_a021_observer";
+    static String stage = "preflight";
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static String sha(String input) throws Exception { return sha(input.getBytes(StandardCharsets.UTF_8)); }
+    static void need(boolean check, String id) { if(!check) throw new IllegalStateException(id); }
+    static Properties tls(Path trust,String trustPassword,String name,String password){
+        var p=new Properties();
+        p.setProperty("user",name); p.setProperty("password",password);
+        p.setProperty("sslMode","VERIFY_IDENTITY");
+        p.setProperty("fallbackToSystemTrustStore","false");
+        p.setProperty("trustCertificateKeyStoreUrl",trust.toUri().toASCIIString());
+        p.setProperty("trustCertificateKeyStoreType","PKCS12");
+        p.setProperty("trustCertificateKeyStorePassword",trustPassword);
+        p.setProperty("allowPublicKeyRetrieval","false");
+        p.setProperty("allowLoadLocalInfile","false");
+        p.setProperty("autoReconnect","false"); p.setProperty("allowMultiQueries","false");
+        p.setProperty("connectTimeout","5000"); p.setProperty("socketTimeout","60000");
+        return p;
+    }
+    static long checked(Connection c,String schema,String name) throws Exception{
+        try(var st=c.createStatement(); var rs=st.executeQuery(
+            "SELECT @@version,@@version_comment,@@server_uuid,@@port,@@hostname,@@datadir,@@innodb_page_size,DATABASE(),CURRENT_USER(),@@sql_mode,@@time_zone,@@transaction_isolation,@@character_set_connection,@@collation_connection,@@GLOBAL.foreign_key_checks,@@SESSION.foreign_key_checks,CONNECTION_ID()")){
+            need(rs.next(),"missing-fingerprint");
+            need(rs.getString(1).equals("8.4.13") && rs.getString(2).equals("MySQL Community Server - GPL"),"version-distribution");
+            need(sha(UUID.fromString(rs.getString(3)).toString()).equals("26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b"),"uuid");
+            need(rs.getInt(4)==3307 && rs.getString(5).equalsIgnoreCase(System.getenv("COMPUTERNAME")), "port-host");
+            need(sha(Path.of(rs.getString(6)).normalize().toString()).equals("fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27"),"datadir");
+            need(rs.getInt(7)==16384&&Objects.equals(rs.getString(8),schema),"page-and-schema");
+            need(rs.getString(9).equals(name+"@127.0.0.1"),"account");
+            need(Arrays.asList(rs.getString(10).split(",")).contains("STRICT_TRANS_TABLES"),"sql-mode");
+            need(rs.getInt(15)==1 && rs.getInt(16)==1 && rs.getLong(17)>0,"fk-session");
+            System.out.println("fingerprint=PASS role="+name+" schema="+(schema==null?"none":schema)+
+                " session="+rs.getLong(17)+" timezone="+rs.getString(11)+" isolation="+rs.getString(12)+
+                " charset="+rs.getString(13)+" collation="+rs.getString(14)+" fk_global=1 fk_session=1");
+            return rs.getLong(17);
+        }
+    }
+    static Connection open(Path trust,String trustPassword,String name,String password,String schema) throws Exception {
+        var c=new Driver().connect("jdbc:mysql://127.0.0.1:3307/"+(schema==null?"":schema),
+                tls(trust,trustPassword,name,password));
+        try{
+            checked(c,schema,name);
+            try(var s=c.createStatement();var r=s.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")){
+                need(r.next()&&!r.getString(2).isBlank(),"tls-cipher");
+            }
+            return c;
+        } catch(Exception failure){c.close();throw failure;}
+    }
+    static void denied(Statement st,String sql,int... acceptable) throws Exception{
+        try{
+            st.execute(sql);
+        }catch(SQLException error){
+            for(int errno:acceptable) if(error.getErrorCode()==errno){
+                System.out.println("negative_permission=PASS sqlstate="+error.getSQLState()+" errno="+errno);
+                return;
+            }
+            throw error;
+        }
+        throw new IllegalStateException("negative-permission-unexpectedly-allowed");
+    }
+    static void createUser(Connection c,String name,String secret) throws SQLException {
+        try(var s=c.prepareStatement("CREATE USER '"+name+"'@'127.0.0.1' IDENTIFIED BY ? REQUIRE SSL")){
+            s.setString(1,secret);s.executeUpdate();
+        }
+        System.out.println("created="+name);
+    }
+    static long count(Statement s,String q)throws SQLException {
+        try(var rs=s.executeQuery(q)){if(!rs.next())throw new SQLException("Missing count");return rs.getLong(1);}
+    }
+    static List<String> statements(byte[] bytes,String prefix,int count) {
+        var result=new ArrayList<String>();
+        var current=new StringBuilder();
+        for(String line:new String(bytes,StandardCharsets.UTF_8).split("\\R")){
+            if(line.isBlank()||line.stripLeading().startsWith("--"))continue;
+            current.append(line).append('\n');
+            if(line.stripTrailing().endsWith(";")){
+                String s=current.toString().trim();
+                need(s.startsWith(prefix)&&s.indexOf(';')==s.length()-1,"unexpected-sql-statement");
+                result.add(s.substring(0,s.length()-1));current.setLength(0);
+            }
+        }
+        need(current.length()==0&&result.size()==count,"unexpected-statement-count");
+        return result;
+    }
+
+    static void poolTest(Path trust,String tp,String password) throws Exception {
+        var source=new MysqlDataSource();
+        source.setUrl("jdbc:mysql://127.0.0.1:3307/"+SCHEMA);
+        source.setUser(APP); source.setPassword(password);
+        source.setSslMode("VERIFY_IDENTITY");source.setFallbackToSystemTrustStore(false);
+        source.setTrustCertificateKeyStoreUrl(trust.toUri().toASCIIString());
+        source.setTrustCertificateKeyStoreType("PKCS12");source.setTrustCertificateKeyStorePassword(tp);
+        source.setAllowPublicKeyRetrieval(false);source.setAllowLoadLocalInfile(false);
+        source.setAutoReconnect(false);source.setAllowMultiQueries(false);
+        var config=new HikariConfig();
+        config.setDataSource(source);config.setPoolName("OA-A021-Physical-Probe");
+        config.setMaximumPoolSize(1);config.setMinimumIdle(0);config.setConnectionTimeout(5000);
+        config.setConnectionInitSql("SET SESSION time_zone = '+00:00'");
+        try(var pool=new HikariDataSource(config)){
+            long first;
+            try(var c=pool.getConnection();var st=c.createStatement()){
+                first=checked(c,SCHEMA,APP);
+                need(zone(st).equals("+00:00"),"initial-pool-utc");
+                st.execute("SET SESSION time_zone = '+01:00'");
+            }
+            try(var drift=pool.getConnection();var st=drift.createStatement()){
+                need(checked(drift,SCHEMA,APP)==first,"pool-expected-reused-session");
+                need(!zone(st).equals("+00:00"),"pool-drift-fixture");
+                pool.evictConnection(drift);
+                System.out.println("hikari_drift_rejected=true;evicted_session="+first+";business_sql=0");
+            }
+            try(var c=pool.getConnection();var st=c.createStatement()){
+                long replacement=checked(c,SCHEMA,APP);
+                need(replacement!=first&&zone(st).equals("+00:00"),"pool-reconnected-fresh-identity");
+                try(var r=st.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")){
+                    need(r.next()&&!r.getString(2).isBlank(),"hikari-tls");
+                }
+                System.out.println("hikari=PASS first="+first+" replacement="+replacement+" utc=true tls=true");
+            }
+        }
+    }
+    static String zone(Statement s) throws SQLException{
+        try(var r=s.executeQuery("SELECT @@SESSION.time_zone")){if(!r.next())throw new SQLException("No time zone");return r.getString(1);}
+    }
+    public static void main(String[] args)throws Exception {
+        Path trust=null;int exit=0;
+        try(var in=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8))){
+            String bootstrap=read(in),pro=read(in),migrate=read(in),app=read(in),observer=read(in);
+            Path ca=Path.of(read(in)), execution=Path.of(read(in)), recover=Path.of(read(in));
+            var scriptBytes=new ArrayList<byte[]>();
+            var scriptSql=new ArrayList<List<String>>();
+            var expected=new HashMap<String,String>();
+            for(String l:Files.readAllLines(execution.resolve("experiments/evidence/p02a-a021-execution/INPUT_BLOB_AND_SHA256.txt"))){
+                var fields=l.split(" ",3);
+                if(fields.length==3&&fields[2].startsWith("backend/db/migrations/"))expected.put(fields[2],fields[1]);
+            }
+            for(int idx=0;idx<FILES.length;idx++){
+                String rel="backend/db/migrations/"+FILES[idx];
+                byte[] b=Files.readAllBytes(execution.resolve(rel));
+                need(sha(b).equals(expected.get(rel)),"migration-sha256-"+idx);
+                scriptBytes.add(b);scriptSql.add(statements(b,idx<6?"CREATE TABLE ":"ALTER TABLE ",COUNTS[idx]));
+            }
+            byte[] caBytes=Files.readAllBytes(ca);
+            need(sha(caBytes).equals("b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31"),"ca-sha");
+            var ks=KeyStore.getInstance("PKCS12");ks.load(null,null);
+            ks.setCertificateEntry("oa-a021",CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust=Files.createTempFile("a021-trust-", ".p12");String tp=UUID.randomUUID().toString();
+            try(var out=Files.newOutputStream(trust)){ks.store(out,tp.toCharArray());}
+            stage="independent-bootstrap";
+            try(var c=open(trust,tp,BOOT,bootstrap,null);var s=c.createStatement()){
+                need(count(s,"SELECT 1")==1,"bootstrap-read");
+                denied(s,"SELECT 1 FROM mysql.user LIMIT 0",1142);
+            }
+            stage="provision-roles";
+            try(var c=open(trust,tp,PROVISIONER,pro,null);var s=c.createStatement()){
+                need(count(s,"SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='oa_knowledge_lab'")==0,"existing-schema-refused");
+                s.executeUpdate("CREATE DATABASE oa_knowledge_lab CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin");
+                createUser(c,MIGRATION,migrate);
+                s.executeUpdate("GRANT CREATE,ALTER,INDEX,REFERENCES,SELECT ON oa_knowledge_lab.* TO 'oa_a021_migrator'@'127.0.0.1'");
+                createUser(c,APP,app);
+                s.executeUpdate("GRANT SELECT,INSERT,UPDATE,DELETE ON oa_knowledge_lab.* TO 'oa_a021_app'@'127.0.0.1'");
+                createUser(c,OBSERVER,observer);
+                s.executeUpdate("GRANT SELECT ON oa_knowledge_lab.* TO 'oa_a021_observer'@'127.0.0.1'");
+            }
+            stage="capture-empty-recovery-point";
+            try(var c=open(trust,tp,OBSERVER,observer,SCHEMA);var s=c.createStatement()){
+                need(count(s,"SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()")==0,"schema-not-empty");
+                try(var rs=s.executeQuery("SHOW CREATE DATABASE oa_knowledge_lab")){
+                    need(rs.next(),"empty-schema-ddl");
+                    Files.writeString(recover,rs.getString(2)+";\n",StandardOpenOption.CREATE_NEW);
+                }
+                denied(s,"SELECT 1 FROM mysql.user LIMIT 0",1142);
+                System.out.println("empty_recovery_point_sha256="+sha(Files.readAllBytes(recover)));
+            }
+            stage="real-hikari-admission";
+            poolTest(trust,tp,app);
+            stage="ordered-migrations";
+            try(var c=open(trust,tp,MIGRATION,migrate,SCHEMA);var s=c.createStatement()){
+                s.execute("SET SESSION time_zone = '+00:00'");
+                s.execute("SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin");
+                long session=checked(c,SCHEMA,MIGRATION);
+                for(int i=0;i<FILES.length;i++){
+                    stage=FILES[i];
+                    need(count(s,"SELECT @@SESSION.foreign_key_checks")==1,"fk-not-enabled");
+                    System.out.println("migration_begin="+stage+" time="+java.time.Instant.now()+" sha256="+sha(scriptBytes.get(i))+" connection="+session);
+                    int n=0;
+                    for(String sql:scriptSql.get(i)){
+                        stage=FILES[i]+"#"+(n+1);
+                        s.executeUpdate(sql);
+                        n++;
+                        if(s.getWarnings()!=null)throw s.getWarnings();
+                        System.out.println("statement_applied="+stage);
+                    }
+                    System.out.println("migration_complete="+FILES[i]+" time="+java.time.Instant.now()+" statements="+n);
+                }
+            }
+            stage="independent-data-dictionary";
+            try(var c=open(trust,tp,OBSERVER,observer,SCHEMA);var s=c.createStatement()){
+                long tables=count(s,"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'");
+                long fks=count(s,"SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE()");
+                long compound=count(s,"SELECT COUNT(*) FROM (SELECT table_name,constraint_name FROM information_schema.key_column_usage WHERE constraint_schema=DATABASE() AND referenced_table_name IS NOT NULL GROUP BY table_name,constraint_name HAVING COUNT(*)>1) f");
+                long gen=count(s,"SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND extra LIKE '%STORED GENERATED%'");
+                System.out.println("dictionary tables="+tables+" foreign_keys="+fks+" composite="+compound+" stored_generated="+gen);
+                need(tables==63&&fks==129&&compound==59&&gen==4,"dictionary-counts");
+                denied(s,"DELETE FROM logical_document WHERE 1=0",1142);
+            }
+            stage="application-boundary";
+            try(var c=open(trust,tp,APP,app,SCHEMA);var s=c.createStatement()){
+                need(count(s,"SELECT COUNT(*) FROM logical_document WHERE 1=0")==0,"app-read");
+                denied(s,"CREATE TABLE a021_permission_probe (id INT PRIMARY KEY)",1142);
+            }
+            System.out.println("migration=PASS files=9; full-structure-and-recovery-still-pending");
+        }catch(SQLException e){
+            System.out.println("STOP stage="+stage+" sqlstate="+e.getSQLState()+" errno="+e.getErrorCode());exit=3;
+        }catch(Exception e){
+            System.out.println("STOP stage="+stage+" assertion="+
+                (e instanceof IllegalStateException?e.getMessage():e.getClass().getSimpleName()));exit=4;
+        }finally{if(trust!=null)Files.deleteIfExists(trust);}
+        if(exit!=0)System.exit(exit);
+    }
+}

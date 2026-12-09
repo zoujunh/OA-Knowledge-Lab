@@ -1,0 +1,9 @@
+{
+  "binarySha256": "2B9EE196D901F07B78497AA1814D0C5693F579FC0B77748D182C4CCBBB6D6430",
+  "fileVersion": "8.4.13.1",
+  "productVersion": "8.4.13.1",
+  "versionOutput": [
+    "mysqld.exe  Ver 8.4.13 for Win64 on x86_64 (MySQL Community Server - GPL)"
+  ],
+  "exit": 0
+}

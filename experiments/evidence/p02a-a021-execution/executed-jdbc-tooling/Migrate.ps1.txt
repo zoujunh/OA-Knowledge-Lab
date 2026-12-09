@@ -1,0 +1,50 @@
+param([string]$Checkout)
+$ErrorActionPreference='Stop'
+$e=Join-Path $Checkout 'experiments/evidence/p02a-a021-execution/REAL_MIGRATION_EXECUTION.log'
+try{
+ $session=Get-CimInstance Win32_Service -Filter "Name='MySQL84Lab'"
+ if($session.State -ne 'Running' -or $session.StartName -ine 'NT SERVICE\MySQL84Lab' -or $session.PathName -notmatch '--defaults-file="([^"]+)"'){throw 'Lab service identity drift'}
+ $cfg=$Matches[1]
+ $f=Get-NetFirewallProfile -PolicyStore ActiveStore -Profile Public
+ $socket=@(Get-NetTCPConnection -State Listen -LocalPort 3307)
+ if($f.Enabled -ne 'True' -or $f.DefaultInboundAction -ne 'Block' -or $socket.Count -ne 1 -or $socket[0].LocalAddress -ne '127.0.0.1'){throw 'Firewall/socket identity drift'}
+ $ca=Join-Path (Split-Path $cfg) 'lab-tls\ca-cert.pem'
+ $backup=Join-Path (Split-Path $cfg) 'lab-backup\A021-empty-schema.sql'
+ if(Test-Path -LiteralPath $backup){throw 'Recovery point already exists; refuse replay'}
+ $client=Join-Path $env:LOCALAPPDATA 'OA-A021-Local-Authorization'
+ function Read-Dpapi([string]$who){
+  $s=ConvertTo-SecureString -String (Get-Content -LiteralPath (Join-Path $client ($who+'.dpapi')) -Raw).Trim()
+  $marshal=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+  try{[Runtime.InteropServices.Marshal]::PtrToStringBSTR($marshal)}finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($marshal)}
+ }
+ $bootstrap=Read-Dpapi 'bootstrap';$pro=Read-Dpapi 'provisioner'
+ $new=@{}
+ foreach($who in 'migrator','app','observer'){
+   $out=Join-Path $client ($who+'.dpapi')
+   if(Test-Path -LiteralPath $out){throw 'Refuse to replace an existing credential'}
+   $pw=([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(36)).Replace('/','_').Replace('+','-'))+'Aa7_-'
+   ConvertTo-SecureString $pw -AsPlainText -Force|ConvertFrom-SecureString|Set-Content -LiteralPath $out -Encoding utf8
+   $new[$who]=$pw
+ }
+ $deps=Join-Path $env:USERPROFILE '.m2\repository'
+ $driver=Join-Path $deps 'com\mysql\mysql-connector-j\26.10.0\mysql-connector-j-26.10.0.jar'
+ $pool=Join-Path $deps 'com\zaxxer\HikariCP\5.0.1\HikariCP-5.0.1.jar'
+ $slf=Join-Path $deps 'org\slf4j\slf4j-api\2.0.13\slf4j-api-2.0.13.jar'
+ $si=[Diagnostics.ProcessStartInfo]::new()
+ $si.FileName='C:\Program Files\Java\jdk-17\bin\java.exe'
+ foreach($item in @('-cp',(@($PSScriptRoot,$driver,$pool,$slf) -join ';'),'A021Migrate')){$si.ArgumentList.Add($item)}
+ $si.UseShellExecute=$false;$si.RedirectStandardInput=$true;$si.RedirectStandardOutput=$true;$si.RedirectStandardError=$true
+ $job=[Diagnostics.Process]::Start($si)
+ foreach($v in @($bootstrap,$pro,$new.migrator,$new.app,$new.observer,$ca,$Checkout,$backup)){
+   $job.StandardInput.WriteLine([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($v)))
+ }
+ $job.StandardInput.Close()
+ while($null -ne ($line=$job.StandardOutput.ReadLine())){Add-Content -LiteralPath $e -Value $line -Encoding utf8}
+ $err=$job.StandardError.ReadToEnd()
+ $job.WaitForExit()
+ Add-Content -LiteralPath $e -Value @("exit=$($job.ExitCode)","stderrPresent=$([bool]$err)") -Encoding utf8
+ exit $job.ExitCode
+}catch{
+ "STOP local migration wrapper type=$($_.Exception.GetType().Name)"|Add-Content -LiteralPath $e -Encoding utf8
+ exit 5
+}

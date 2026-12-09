@@ -1,0 +1,9 @@
+tls-transport-handshake=PASS; trust-pinned=true; verify-identity=true
+identity=PASS same-physical-session=true-no-default-schema; session_id=10
+tls=PASS verify-identity=true
+created=oa_a021_bootstrap
+created=oa_a021_provisioner
+provision=PASS schema-created=false
+
+exit=0
+stderrPresent=False

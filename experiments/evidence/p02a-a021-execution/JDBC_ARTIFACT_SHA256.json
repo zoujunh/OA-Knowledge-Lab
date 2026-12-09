@@ -1,0 +1,30 @@
+[
+  {
+    "artifact": "com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.pom",
+    "origin": "https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.pom",
+    "sha256": "f0e237f555e9b6c313a4d9f5a0c070f0fd2301d785f804330477c8884155f888",
+    "publishedVerification": "SHA-256",
+    "destination": "local Maven artifact cache"
+  },
+  {
+    "artifact": "com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar",
+    "origin": "https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar",
+    "sha256": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
+    "publishedVerification": "SHA-256",
+    "destination": "local Maven artifact cache"
+  },
+  {
+    "artifact": "com/zaxxer/HikariCP/5.0.1/HikariCP-5.0.1.pom",
+    "origin": "https://repo.maven.apache.org/maven2/com/zaxxer/HikariCP/5.0.1/HikariCP-5.0.1.pom",
+    "sha256": "c4735f5d3ff6ca5b322345e87f0ddd880f5790d88bce57bafe1a9f9fc79e02ae",
+    "publishedVerification": "SHA-1 (publisher sidecar); SHA-256 recorded locally",
+    "destination": "local Maven artifact cache"
+  },
+  {
+    "artifact": "com/zaxxer/HikariCP/5.0.1/HikariCP-5.0.1.jar",
+    "origin": "https://repo.maven.apache.org/maven2/com/zaxxer/HikariCP/5.0.1/HikariCP-5.0.1.jar",
+    "sha256": "26d492397e6775b4296737a8919bf04047afe5827fdd2c08b4557595436b3a2b",
+    "publishedVerification": "SHA-1 (publisher sidecar); SHA-256 recorded locally",
+    "destination": "local Maven artifact cache"
+  }
+]

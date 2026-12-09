@@ -1,0 +1,89 @@
+[
+  {
+    "artifact": "mysql-connector-j",
+    "version": "26.10.0",
+    "licenses": [
+      {
+        "name": "The GNU General Public License, v2 with Universal FOSS Exception, v1.0",
+        "url": null
+      }
+    ],
+    "dependencies": [
+      {
+        "groupId": "com.google.protobuf",
+        "artifactId": "protobuf-java",
+        "version": "4.36.1",
+        "scope": null,
+        "optional": null
+      },
+      {
+        "groupId": "com.oracle.oci.sdk",
+        "artifactId": "oci-java-sdk-common",
+        "version": "3.95.2",
+        "scope": null,
+        "optional": "true"
+      }
+    ]
+  },
+  {
+    "artifact": "HikariCP",
+    "version": "5.0.1",
+    "licenses": [
+      {
+        "name": "The Apache Software License, Version 2.0",
+        "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      }
+    ],
+    "dependencies": [
+      {
+        "groupId": "org.slf4j",
+        "artifactId": "slf4j-api",
+        "version": "${slf4j.version}",
+        "scope": null,
+        "optional": null
+      },
+      {
+        "groupId": "org.javassist",
+        "artifactId": "javassist",
+        "version": "${javassist.version}",
+        "scope": null,
+        "optional": "true"
+      },
+      {
+        "groupId": "io.micrometer",
+        "artifactId": "micrometer-core",
+        "version": "${micrometer.version}",
+        "scope": null,
+        "optional": "true"
+      },
+      {
+        "groupId": "org.hibernate",
+        "artifactId": "hibernate-core",
+        "version": "${hibernate.version}",
+        "scope": "provided",
+        "optional": "true"
+      },
+      {
+        "groupId": "io.dropwizard.metrics",
+        "artifactId": "metrics-core",
+        "version": "${metrics.version}",
+        "scope": "provided",
+        "optional": "true"
+      },
+      {
+        "groupId": "io.dropwizard.metrics",
+        "artifactId": "metrics-healthchecks",
+        "version": "${metrics.version}",
+        "scope": "provided",
+        "optional": "true"
+      },
+      {
+        "groupId": "io.prometheus",
+        "artifactId": "simpleclient",
+        "version": "${simpleclient.version}",
+        "scope": "provided",
+        "optional": "true"
+      }
+    ]
+  }
+]

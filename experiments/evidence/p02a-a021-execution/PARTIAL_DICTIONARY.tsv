@@ -1,0 +1,69 @@
+fingerprint=PASS role=oa_a021_observer schema=oa_knowledge_lab session=18 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+dictionary_counts	58	0	0	157	1	200
+keyword	RANK	1
+table	access_scope	InnoDB	Dynamic	utf8mb4_0900_bin
+table	access_scope_binding	InnoDB	Dynamic	utf8mb4_0900_bin
+table	access_scope_member	InnoDB	Dynamic	utf8mb4_0900_bin
+table	acl_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	amendment_scope	InnoDB	Dynamic	utf8mb4_0900_bin
+table	amendment_scope_entry	InnoDB	Dynamic	utf8mb4_0900_bin
+table	amendment_scope_evidence_ref	InnoDB	Dynamic	utf8mb4_0900_bin
+table	approved_scenario	InnoDB	Dynamic	utf8mb4_0900_bin
+table	approved_scenario_revocation_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	build_snapshot_source_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	build_source_ref	InnoDB	Dynamic	utf8mb4_0900_bin
+table	build_source_snapshot	InnoDB	Dynamic	utf8mb4_0900_bin
+table	build_source_snapshot_entry	InnoDB	Dynamic	utf8mb4_0900_bin
+table	chunk_record	InnoDB	Dynamic	utf8mb4_0900_bin
+table	claim_inventory	InnoDB	Dynamic	utf8mb4_0900_bin
+table	claim_inventory_attestation	InnoDB	Dynamic	utf8mb4_0900_bin
+table	claim_inventory_claim	InnoDB	Dynamic	utf8mb4_0900_bin
+table	claim_inventory_section	InnoDB	Dynamic	utf8mb4_0900_bin
+table	dataset_release	InnoDB	Dynamic	utf8mb4_0900_bin
+table	document_relation	InnoDB	Dynamic	utf8mb4_0900_bin
+table	document_review	InnoDB	Dynamic	utf8mb4_0900_bin
+table	document_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	embedding_record	InnoDB	Dynamic	utf8mb4_0900_bin
+table	evidence_anchor	InnoDB	Dynamic	utf8mb4_0900_bin
+table	experiment_config_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	experiment_principal	InnoDB	Dynamic	utf8mb4_0900_bin
+table	experiment_run	InnoDB	Dynamic	utf8mb4_0900_bin
+table	idempotency_record	InnoDB	Dynamic	utf8mb4_0900_bin
+table	logical_document	InnoDB	Dynamic	utf8mb4_0900_bin
+table	model_artifact	InnoDB	Dynamic	utf8mb4_0900_bin
+table	policy_binding	InnoDB	Dynamic	utf8mb4_0900_bin
+table	policy_definition	InnoDB	Dynamic	utf8mb4_0900_bin
+table	policy_guard	InnoDB	Dynamic	utf8mb4_0900_bin
+table	policy_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	principal_mapping_dependency	InnoDB	Dynamic	utf8mb4_0900_bin
+table	principal_mapping_domain	InnoDB	Dynamic	utf8mb4_0900_bin
+table	principal_mapping_guard	InnoDB	Dynamic	utf8mb4_0900_bin
+table	principal_membership	InnoDB	Dynamic	utf8mb4_0900_bin
+table	publication_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	query_input_reference	InnoDB	Dynamic	utf8mb4_0900_bin
+table	query_run	InnoDB	Dynamic	utf8mb4_0900_bin
+table	raw_lifecycle_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	release_version_member	InnoDB	Dynamic	utf8mb4_0900_bin
+table	scope_review_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	search_index_generation	InnoDB	Dynamic	utf8mb4_0900_bin
+table	section_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	source_mapping_manifest_snapshot	InnoDB	Dynamic	utf8mb4_0900_bin
+table	source_topic_mapping	InnoDB	Dynamic	utf8mb4_0900_bin
+table	source_topic_mapping_version	InnoDB	Dynamic	utf8mb4_0900_bin
+table	topic_generation	InnoDB	Dynamic	utf8mb4_0900_bin
+table	topic_mapping_manifest	InnoDB	Dynamic	utf8mb4_0900_bin
+table	topic_mapping_manifest_snapshot	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_build	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_build_review_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_build_validation_event	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_contribution	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_evidence_reference	InnoDB	Dynamic	utf8mb4_0900_bin
+table	wiki_page	InnoDB	Dynamic	utf8mb4_0900_bin
+schema	oa_knowledge_lab	utf8mb4	utf8mb4_0900_bin
+grants	GRANT USAGE ON *.* TO `oa_a021_observer`@`127.0.0.1`
+grants	GRANT SELECT ON `oa_knowledge_lab`.* TO `oa_a021_observer`@`127.0.0.1`
+negative_permission=PASS sqlstate=42000 errno=1142
+still_empty_selected_roots	0
+
+exit=0
+stderrPresent=False

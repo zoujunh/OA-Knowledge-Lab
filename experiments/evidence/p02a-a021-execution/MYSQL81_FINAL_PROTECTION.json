@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-09T23:53:31.7126081+08:00",
+  "state": "Running",
+  "startMode": "Auto",
+  "account": "NT AUTHORITY\\NetworkService",
+  "scmPid": 7652,
+  "binarySha256": "E9BFB44921FA15CE3EAC76ADF6F098C3DA70FCF1C3CE7DDD947D341913230C9B",
+  "configSha256": "2274E2C7D83342B2052D77DBA82EAB30693FD5DC6D4C24E548E4C01791667DFF",
+  "configuredDatadirSha256": "992f4321bfd6083e1997ac5693855c799df9e6c6155edf04d81d8d02e9f0446e",
+  "listeners": [
+    {
+      "LocalAddress": "::",
+      "LocalPort": 33060,
+      "OwningProcess": 9112
+    },
+    {
+      "LocalAddress": "::",
+      "LocalPort": 3306,
+      "OwningProcess": 9112
+    }
+  ],
+  "connectedToMySQL81": false,
+  "publicEnabled": "True",
+  "publicDefaultInbound": "Block",
+  "publicDefaultOutbound": "Allow",
+  "policyRuleCount": 1425,
+  "labState": "Running",
+  "labPid": 11376
+}

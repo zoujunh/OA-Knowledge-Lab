@@ -1,0 +1,44 @@
+{
+    "time":  "2026-12-09T23:30:26.5817505+08:00",
+    "changed":  true,
+    "rolledBack":  false,
+    "labStarted":  false,
+    "rollbackLocalDirectoryId":  "OA-A021-Firewall-Rollback-1ecb86e9abc04dadb6ed66e42318bdc0",
+    "rollbackWfwSha256":  "E5104574BC89AD84C0E68F6B102BBC749B4121FF32C3E37F331CC284D45A0F68",
+    "priorPersistentEnabled":  "False",
+    "priorPersistentInbound":  "NotConfigured",
+    "activeStoreRuleCountBefore":  1425,
+    "effectivePublicEnabled":  "True",
+    "effectivePublicDefaultInbound":  "Block",
+    "effectivePublicOutbound":  "Allow",
+    "activeStoreRuleCountAfter":  1425,
+    "loopbackTcpNonMySQL":  [
+                                {
+                                    "port":  80,
+                                    "before":  true,
+                                    "after":  true
+                                },
+                                {
+                                    "port":  912,
+                                    "before":  true,
+                                    "after":  true
+                                },
+                                {
+                                    "port":  902,
+                                    "before":  true,
+                                    "after":  true
+                                }
+                            ],
+    "mysql81Listening":  [
+                             {
+                                 "LocalAddress":  "::",
+                                 "LocalPort":  33060,
+                                 "OwningProcess":  9112
+                             },
+                             {
+                                 "LocalAddress":  "::",
+                                 "LocalPort":  3306,
+                                 "OwningProcess":  9112
+                             }
+                         ]
+}
