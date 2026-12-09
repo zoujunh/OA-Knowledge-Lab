@@ -1,0 +1,14 @@
+{
+  "zeroResidual": {
+    "oa_knowledge_lab_a021": {"nonEmptyTables": 0, "probeObjectsFound": 0, "tablesChecked": 63},
+    "oa_knowledge_lab_a021_restore": {"nonEmptyTables": 0, "probeObjectsFound": 0, "tablesChecked": 63},
+    "oa_knowledge_lab_preserved": {"fks": 0, "tables": 58}
+  },
+  "grants": {
+    "oa_a021_bootstrap": ["GRANT USAGE ON *.* TO `oa_a021_bootstrap`@`127.0.0.1`"],
+    "oa_a021_provisioner": ["GRANT CREATE USER ON *.* TO `oa_a021_provisioner`@`127.0.0.1`", "GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab`.* TO `oa_a021_provisioner`@`127.0.0.1` WITH GRANT OPTION"],
+    "oa_a021_migrator": ["GRANT USAGE ON *.* TO `oa_a021_migrator`@`127.0.0.1`", "GRANT SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab`.* TO `oa_a021_migrator`@`127.0.0.1`", "GRANT SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab_a021`.* TO `oa_a021_migrator`@`127.0.0.1`", "GRANT SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab_a021_restore`.* TO `oa_a021_migrator`@`127.0.0.1`"],
+    "oa_a021_app": ["GRANT USAGE ON *.* TO `oa_a021_app`@`127.0.0.1`", "GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab`.* TO `oa_a021_app`@`127.0.0.1`", "GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a021`.* TO `oa_a021_app`@`127.0.0.1`", "GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a021_restore`.* TO `oa_a021_app`@`127.0.0.1`"],
+    "oa_a021_observer": ["GRANT USAGE ON *.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab`.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab_a021`.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab_a021_restore`.* TO `oa_a021_observer`@`127.0.0.1`"]
+  }
+}

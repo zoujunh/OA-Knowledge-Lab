@@ -1,0 +1,11 @@
+{
+    "time":  "2026-12-09T23:28:08.3640164+08:00",
+    "updated":  180,
+    "rollbackFailures":  0,
+    "labStarted":  false,
+    "tablespaceHeaderFlags":  18432,
+    "tablespaceHeaderPageSize":  16384,
+    "tablespacePageZeroType":  8,
+    "readbackFailures":  0,
+    "mysql81PidUnchanged":  true
+}

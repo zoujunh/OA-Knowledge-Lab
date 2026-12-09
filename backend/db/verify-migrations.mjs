@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+const APPROVED_QUOTED_CHECKS = new Map([
+  ['retrieval_candidate.ck_50_1', { actual: '`rank`<=9007199254740991', spec: 'rank<=9007199254740991' }],
+  ['retrieval_candidate.ck_50_2', { actual: '`rank`>0', spec: 'rank>0' }],
+]);
+
+export function verifyMigrations(migrationsDir = fileURLToPath(new URL('migrations', import.meta.url))) {
 const ddl = read('../../docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md');
 const wp07 = read('../../docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md');
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -57,14 +65,14 @@ for (const [i, match] of tableSpecs.entries()) {
 }
 assert.equal(tableMap.size, 63);
 const actualTables = new Map();
-const ddlNames = readdirSync(new URL('migrations/', import.meta.url)).filter((p) => p.endsWith('.sql')).sort();
+const ddlNames = readdirSync(migrationsDir).filter((p) => p.endsWith('.sql')).sort();
 assert.equal(ddlNames.length, 9);
 const ckNames = new Set();
-const norm = (s) => s.replaceAll(/\s+/g, '');
+const norm = (s) => s.replaceAll(/(`[^`]*`)|\s+/g, (m, q) => q ?? '');
 for (const [i, ids] of batches.entries()) {
   const batch = ddlNames[i];
   assert(batch.startsWith('DB-0' + i + '__'), batch);
-  const sql = read('migrations/' + batch);
+  const sql = readFileSync(join(migrationsDir, batch), 'utf8').replaceAll('\r\n', '\n');
   const matches = [...sql.matchAll(patterns.create)];
   assert.equal(sql.split('\n').filter((line) => !line.startsWith('--')).join('\n').replace(patterns.create, '').trim(), '');
   assert.deepEqual(matches.map(([, table]) => tableMap.get(table)?.n), ids, batch);
@@ -81,7 +89,13 @@ for (const [i, ids] of batches.entries()) {
       const [, id, expr] = s.match(/^CONSTRAINT (ck_\d+_\d+) CHECK \((.+)\)$/);
       assert(!ckNames.has(id), id);
       ckNames.add(id);
-      return norm(expr);
+      const normalized = norm(expr);
+      const approved = APPROVED_QUOTED_CHECKS.get(name + '.' + id);
+      if (approved) {
+        assert.equal(normalized, approved.actual, name + '.' + id + ' must use approved backtick-quoted rank');
+        return approved.spec;
+      }
+      return normalized;
     });
     assert.deepEqual(checks, spec.checks.map(norm), name + ' checks');
     assert.equal(rows.length, cols.size + 1 + spec.unique.length + spec.index.length + checks.length);
@@ -95,7 +109,7 @@ const fkIds = new Set();
 for (const phase of range(1, 3)) {
   const file = ddlNames[phase + 5];
   assert(file.startsWith('FK-0' + phase + '__'));
-  const text = read('migrations/' + file);
+  const text = readFileSync(join(migrationsDir, file), 'utf8').replaceAll('\r\n', '\n');
   migrations.add(file);
   const matches = [...text.matchAll(patterns.fk)];
   assert.equal(text.split('\n').filter((l) => !l.startsWith('--')).join('\n').replace(patterns.fk, '').trim(), '');
@@ -124,3 +138,8 @@ const actualGenerated = [...actualTables.values()].flatMap((t) =>
 assert.deepEqual(actualGenerated, ['active_document_version_id', 'current_processing_record_id', 'outcome_attempt_id', 'outcome_record_id']);
 console.log('PASS: DB-00..05 = 16/8/12/13/11/3; 63 tables, 7 auxiliary; all columns, CHECK, PK/UK/indexes and 4 generated columns match.');
 console.log('PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 Appendix A, parent key, type and column order match.');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  verifyMigrations();
+}

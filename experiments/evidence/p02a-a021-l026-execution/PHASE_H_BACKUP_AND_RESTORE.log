@@ -1,0 +1,9 @@
+﻿backup_sha256=8f1b05ce104cdcdf980371add0d3da3fb85c51cb73f95e2ec68780235218b8f9
+mysqldump_contains_fk_checks_zero=true
+parsed_from_backup tables=63 fks=129
+restore_precondition=PASS schema=oa_knowledge_lab_a021_restore fk_checks=1 existing_tables=0
+restore_stage1_create_tables=PASS count=63 fk_checks=1
+restore_stage2_add_fks=PASS count=129 fk_checks=1
+
+exit=0
+stderrPresent=False

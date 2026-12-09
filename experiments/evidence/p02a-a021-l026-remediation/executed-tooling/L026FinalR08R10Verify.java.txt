@@ -1,0 +1,222 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+import com.mysql.cj.jdbc.MysqlDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+public class L026FinalR08R10Verify {
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+
+    static String esc(String s) {
+        if (s == null) return "null";
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+    }
+
+    @FunctionalInterface interface GuardCheck { void run() throws Exception; }
+
+    static void expectGuardFail(String label, String expectedPrefix, GuardCheck fn) throws Exception {
+        try {
+            fn.run();
+            throw new IllegalStateException("Guard unexpectedly passed for " + label);
+        } catch (IllegalStateException e) {
+            LabIdentityGuard.need(e.getMessage() != null && e.getMessage().contains(expectedPrefix),
+                "unexpected-guard-error for " + label + ": " + e.getMessage());
+            System.out.println("r08_guard_negative=PASS case=" + label + " err=" + e.getMessage());
+        }
+    }
+
+    static void expectSqlDenied(String label, Statement st, String sql, int expectedErrno) throws SQLException {
+        try {
+            st.execute(sql);
+            throw new IllegalStateException("SQL unexpectedly allowed for " + label);
+        } catch (SQLException e) {
+            LabIdentityGuard.need(e.getErrorCode() == expectedErrno,
+                "unexpected-errno for " + label + ": got " + e.getErrorCode() + " msg=" + e.getMessage());
+            System.out.println("r10_perm_denied=PASS case=" + label + " sqlstate=" + e.getSQLState() + " errno=" + e.getErrorCode());
+        }
+    }
+
+    static List<String> getGrants(Path trust, String tp, LabIdentityGuard.SessionContract contract, String pw) throws Exception {
+        var list = new ArrayList<String>();
+        try (var c = LabIdentityGuard.openVerified(trust, tp, contract, pw);
+             var st = c.createStatement();
+             var rs = st.executeQuery("SHOW GRANTS FOR CURRENT_USER()")) {
+            while (rs.next()) list.add(rs.getString(1));
+        }
+        return list;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String bootPw = read(in), provPw = read(in), migPw = read(in), appPw = read(in), obsPw = read(in);
+            Path ca = Path.of(read(in)), evDir = Path.of(read(in));
+
+            String tp = UUID.randomUUID().toString();
+            trust = LabIdentityGuard.createVerifiedTrustStore(ca, tp);
+
+            // === PART 1: R-08 Guard Positive & Negative Tests on already-established connections ===
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw)) {
+                expectGuardFail("wrong_schema_on_live_conn", "IDENTITY_GUARD_FAIL:schema-mismatch", () ->
+                    LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021_restore")));
+            }
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw);
+                 var st = c.createStatement()) {
+                st.execute("SET NAMES latin1");
+                expectGuardFail("charset_drift_latin1", "IDENTITY_GUARD_FAIL:charset-mismatch", () ->
+                    LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021")));
+            }
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw);
+                 var st = c.createStatement()) {
+                st.execute("SET SESSION collation_connection = 'utf8mb4_general_ci'");
+                expectGuardFail("collation_drift", "IDENTITY_GUARD_FAIL:collation-mismatch", () ->
+                    LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021")));
+            }
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw);
+                 var st = c.createStatement()) {
+                st.execute("SET SESSION sql_mode = ''");
+                expectGuardFail("sql_mode_drift", "IDENTITY_GUARD_FAIL:sql-mode-mismatch", () ->
+                    LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021")));
+            }
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw);
+                 var st = c.createStatement()) {
+                st.execute("SET SESSION foreign_key_checks = 0");
+                expectGuardFail("fk_checks_drift", "IDENTITY_GUARD_FAIL:fk-checks-disabled", () ->
+                    LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021")));
+            }
+
+            // HikariCP pool: drift -> Guard rejects BEFORE any PASS -> evict -> replacement passes
+            var ds = new MysqlDataSource();
+            LabIdentityGuard.configureDataSource(ds, trust, tp, "oa_a021_app", appPw, "oa_knowledge_lab_a021");
+            var cfg = new HikariConfig();
+            cfg.setDataSource(ds);
+            cfg.setPoolName("OA-A021-R08-Strict-Pool");
+            cfg.setMaximumPoolSize(1);
+            cfg.setMinimumIdle(0);
+            cfg.setConnectionTimeout(5000);
+            cfg.setConnectionInitSql("SET SESSION time_zone = '+00:00'");
+            try (var pool = new HikariDataSource(cfg)) {
+                long first;
+                try (var c = pool.getConnection(); var st = c.createStatement()) {
+                    first = LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.appUtc("oa_knowledge_lab_a021"));
+                    st.execute("SET SESSION time_zone = '+01:00'");
+                }
+                try (var drift = pool.getConnection()) {
+                    expectGuardFail("hikari_timezone_drift", "IDENTITY_GUARD_FAIL:timezone-mismatch:expected=+00:00,actual=+01:00", () ->
+                        LabIdentityGuard.verifyConnection(drift, LabIdentityGuard.SessionContract.appUtc("oa_knowledge_lab_a021")));
+                    pool.evictConnection(drift);
+                    System.out.println("r08_hikari_evicted=PASS evicted_session=" + first + " business_sql=0");
+                }
+                try (var c = pool.getConnection()) {
+                    long rep = LabIdentityGuard.verifyConnection(c, LabIdentityGuard.SessionContract.appUtc("oa_knowledge_lab_a021"));
+                    LabIdentityGuard.need(rep != first, "replacement-must-be-new-session");
+                    System.out.println("r08_hikari_replacement=PASS new_session=" + rep);
+                }
+            }
+
+            // === PART 2: R-10 Post-Lockdown Permission & Protection Verification ===
+            var grants = new LinkedHashMap<String, List<String>>();
+            grants.put("oa_a021_bootstrap", getGrants(trust, tp, LabIdentityGuard.SessionContract.adminNoSchemaUtc("oa_a021_bootstrap"), bootPw));
+            grants.put("oa_a021_provisioner", getGrants(trust, tp, LabIdentityGuard.SessionContract.adminNoSchemaUtc("oa_a021_provisioner"), provPw));
+            grants.put("oa_a021_app", getGrants(trust, tp, LabIdentityGuard.SessionContract.appUtc("oa_knowledge_lab_a021"), appPw));
+            grants.put("oa_a021_observer", getGrants(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab_a021"), obsPw));
+
+            // Verify migrator account is locked (migration window closed)
+            try (var bad = new Driver().connect("jdbc:mysql://127.0.0.1:3307/", LabIdentityGuard.tlsProperties(trust, tp, "oa_a021_migrator", migPw))) {
+                throw new IllegalStateException("Migrator login unexpectedly succeeded after lock!");
+            } catch (SQLException e) {
+                LabIdentityGuard.need(e.getErrorCode() == 3118, "expected-account-locked-3118, got=" + e.getErrorCode());
+                System.out.println("r10_migrator_locked=PASS sqlstate=" + e.getSQLState() + " errno=" + e.getErrorCode());
+                grants.put("oa_a021_migrator", List.of("ACCOUNT LOCKED (login rejected errno=3118; migration window closed)"));
+            }
+
+            // App denials on oa_knowledge_lab (old failed) and oa_knowledge_lab_a021_restore (restore)
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.appUtc("oa_knowledge_lab_a021"), appPw);
+                 var st = c.createStatement()) {
+                expectSqlDenied("app_old_schema_select_denied", st, "SELECT COUNT(*) FROM oa_knowledge_lab.experiment_principal", 1142);
+                expectSqlDenied("app_old_schema_insert_denied", st, "INSERT INTO oa_knowledge_lab.experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('x','x',1,'2026-12-10 00:00:00','2026-12-10 00:00:00')", 1142);
+                expectSqlDenied("app_old_schema_create_denied", st, "CREATE TABLE oa_knowledge_lab.__l026_perm_probe (id INT)", 1142);
+                expectSqlDenied("app_restore_schema_select_denied", st, "SELECT COUNT(*) FROM oa_knowledge_lab_a021_restore.experiment_principal", 1142);
+                expectSqlDenied("app_restore_schema_insert_denied", st, "INSERT INTO oa_knowledge_lab_a021_restore.experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('x','x',1,'2026-12-10 00:00:00','2026-12-10 00:00:00')", 1142);
+                expectSqlDenied("app_restore_schema_create_denied", st, "CREATE TABLE oa_knowledge_lab_a021_restore.__l026_perm_probe (id INT)", 1142);
+                expectSqlDenied("app_primary_create_denied", st, "CREATE TABLE oa_knowledge_lab_a021.__l026_perm_probe (id INT)", 1142);
+
+                // Approved target DML positive check (rolled back)
+                c.setAutoCommit(false);
+                try {
+                    st.executeUpdate("INSERT INTO oa_knowledge_lab_a021.experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p_chk','pk_chk',1,'2026-12-10 00:00:00','2026-12-10 00:00:00')");
+                    try (var rs = st.executeQuery("SELECT COUNT(*) FROM oa_knowledge_lab_a021.experiment_principal")) {
+                        rs.next();
+                        LabIdentityGuard.need(rs.getLong(1) == 1, "app-dml-insert-count");
+                    }
+                    System.out.println("r10_app_approved_target_dml=PASS rolled_back=true");
+                } finally {
+                    c.rollback();
+                    c.setAutoCommit(true);
+                }
+            }
+
+            // Observer read-only protection check across all 3 schemas
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc("oa_knowledge_lab"), obsPw);
+                 var st = c.createStatement()) {
+                try (var rs = st.executeQuery("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='oa_knowledge_lab'")) {
+                    rs.next(); LabIdentityGuard.need(rs.getLong(1) == 58, "old-58");
+                }
+                try (var rs = st.executeQuery("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='oa_knowledge_lab' AND CONSTRAINT_TYPE='FOREIGN KEY'")) {
+                    rs.next(); LabIdentityGuard.need(rs.getLong(1) == 0, "old-0-fk");
+                }
+                System.out.println("r10_old_failed_preserved=PASS tables=58 fks=0");
+            }
+
+            for (String schema : new String[]{"oa_knowledge_lab_a021", "oa_knowledge_lab_a021_restore"}) {
+                try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.observerUtc(schema), obsPw);
+                     var st = c.createStatement()) {
+                    var tbls = new ArrayList<String>();
+                    try (var rs = st.executeQuery("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME")) {
+                        while (rs.next()) tbls.add(rs.getString(1));
+                    }
+                    LabIdentityGuard.need(tbls.size() == 63, "tables-63-" + schema);
+                    try (var rs = st.executeQuery("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='FOREIGN KEY'")) {
+                        rs.next(); LabIdentityGuard.need(rs.getLong(1) == 129, "fks-129-" + schema);
+                    }
+                    for (String t : tbls) {
+                        try (var rs = st.executeQuery("SELECT COUNT(*) FROM `" + t + "`")) {
+                            rs.next(); LabIdentityGuard.need(rs.getLong(1) == 0, "non-zero-" + schema + "." + t);
+                        }
+                    }
+                    expectSqlDenied("observer_insert_denied_" + schema, st, "INSERT INTO `" + schema + "`.experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('x','x',1,'2026-12-10 00:00:00','2026-12-10 00:00:00')", 1142);
+                    System.out.println("r10_schema_intact_zero_residual=PASS schema=" + schema + " tables=63 fks=129 rows=0");
+                }
+            }
+
+            // Write POST_LOCKDOWN_GRANTS_AND_VERIFY.json
+            var sb = new StringBuilder("{\n  \"postLockdownGrants\": {\n");
+            int gi = 0;
+            for (var e : grants.entrySet()) {
+                if (gi++ > 0) sb.append(",\n");
+                sb.append("    ").append(esc(e.getKey())).append(": [");
+                for (int i = 0; i < e.getValue().size(); i++) {
+                    if (i > 0) sb.append(", ");
+                    sb.append(esc(e.getValue().get(i)));
+                }
+                sb.append("]");
+            }
+            sb.append("\n  },\n  \"verified\": {\n")
+              .append("    \"oa_knowledge_lab\": {\"tables\": 58, \"fks\": 0, \"appAccess\": \"DENIED_1142\"},\n")
+              .append("    \"oa_knowledge_lab_a021\": {\"tables\": 63, \"fks\": 129, \"rows\": 0, \"appAccess\": \"DML_ONLY_DDL_DENIED_1142\"},\n")
+              .append("    \"oa_knowledge_lab_a021_restore\": {\"tables\": 63, \"fks\": 129, \"rows\": 0, \"appAccess\": \"DENIED_1142\"},\n")
+              .append("    \"oa_a021_migrator\": \"ACCOUNT_LOCKED_3118\"\n")
+              .append("  }\n}\n");
+            Files.writeString(evDir.resolve("POST_LOCKDOWN_GRANTS_AND_VERIFY.json"), sb.toString(), StandardCharsets.UTF_8);
+            System.out.println("post_lockdown_json_saved=PASS");
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

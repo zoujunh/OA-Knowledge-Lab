@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const checkout = 'C:\\Users\\sakura\\.codex\\worktrees\\p02a-a021-g004\\OA-Knowledge-Lab';
+const dictPath = process.argv[2] ?? path.join(checkout, 'experiments', 'evidence', 'p02a-a021-l026-execution', 'PHYSICAL_DICTIONARY.json');
+const outPath  = process.argv[3] ?? path.join(checkout, 'experiments', 'evidence', 'p02a-a021-l026-execution', 'DICTIONARY_RECONCILIATION.json');
+
+const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+const migDir = path.join(checkout, 'backend', 'db', 'migrations');
+const files = fs.readdirSync(migDir).filter(f => f.endsWith('.sql')).sort();
+
+const expectedTables = new Map();
+const expectedExplicitKeys = new Map(); // table.indexName -> { nonUnique, cols }
+const expectedFks = new Map(); // table.fkName -> { childCols, refTable, refCols }
+const expectedChecks = new Map(); // table.ckName -> expr
+let expectedGenCount = 0;
+
+for (const f of files) {
+  const sql = fs.readFileSync(path.join(migDir, f), 'utf8').replaceAll('\r\n', '\n');
+  for (const m of sql.matchAll(/^CREATE TABLE `([^`]+)` \(\n([\s\S]*?)^\) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_0900_bin;$/gm)) {
+    const [, tName, body] = m;
+    const cols = [];
+    const rows = body.split('\n').map(s => s.trim().replace(/,$/, '')).filter(Boolean);
+    for (const r of rows) {
+      if (r.startsWith('`')) {
+        const [, cName, def] = r.match(/^`([^`]+)` (.*)$/);
+        const isGen = /GENERATED ALWAYS AS \(.+?\) STORED/.test(def);
+        if (isGen) expectedGenCount++;
+        const isNull = /\bNULL DEFAULT NULL\b/.test(def) || isGen ? 'YES' : 'NO';
+        cols.push({ cName, def, isGen, isNull });
+      } else if (r.startsWith('PRIMARY KEY')) {
+        const c = [...r.matchAll(/`([^`]+)`/g)].map(x => x[1]);
+        expectedExplicitKeys.set(`${tName}.PRIMARY`, { table: tName, name: 'PRIMARY', nonUnique: '0', cols: c });
+      } else if (r.startsWith('UNIQUE KEY')) {
+        const [, kName, kCols] = r.match(/^UNIQUE KEY ([^\s(]+) \(([^)]+)\)$/);
+        const c = [...kCols.matchAll(/`([^`]+)`/g)].map(x => x[1]);
+        expectedExplicitKeys.set(`${tName}.${kName}`, { table: tName, name: kName, nonUnique: '0', cols: c });
+      } else if (r.startsWith('KEY')) {
+        const [, kName, kCols] = r.match(/^KEY ([^\s(]+) \(([^)]+)\)$/);
+        const c = [...kCols.matchAll(/`([^`]+)`/g)].map(x => x[1]);
+        expectedExplicitKeys.set(`${tName}.${kName}`, { table: tName, name: kName, nonUnique: '1', cols: c });
+      } else if (r.startsWith('CONSTRAINT')) {
+        const [, ckName, expr] = r.match(/^CONSTRAINT (ck_\d+_\d+) CHECK \((.+)\)$/);
+        expectedChecks.set(`${tName}.${ckName}`, expr);
+      }
+    }
+    expectedTables.set(tName, cols);
+  }
+  for (const m of sql.matchAll(/^ALTER TABLE `([^`]+)` ADD CONSTRAINT (fk_\d+_\d+) FOREIGN KEY \(([^)]+)\) REFERENCES `([^`]+)` \(([^)]+)\) ON DELETE RESTRICT ON UPDATE RESTRICT;$/gm)) {
+    const [, tName, fkName, cCols, refTable, rCols] = m;
+    expectedFks.set(`${tName}.${fkName}`, {
+      table: tName,
+      name: fkName,
+      childCols: [...cCols.matchAll(/`([^`]+)`/g)].map(x => x[1]),
+      refTable,
+      refCols: [...rCols.matchAll(/`([^`]+)`/g)].map(x => x[1]),
+    });
+  }
+}
+
+const diffs = [];
+
+// 1. Tables
+assert.equal(dict.tables.length, 63, 'Table count must be 63');
+for (const t of dict.tables) {
+  if (!expectedTables.has(t.TABLE_NAME)) diffs.push(`Unexpected table: ${t.TABLE_NAME}`);
+  if (t.ENGINE !== 'InnoDB') diffs.push(`Non-InnoDB table: ${t.TABLE_NAME} (${t.ENGINE})`);
+  if (t.ROW_FORMAT !== 'Dynamic') diffs.push(`Non-Dynamic row format: ${t.TABLE_NAME} (${t.ROW_FORMAT})`);
+  if (t.TABLE_COLLATION !== 'utf8mb4_0900_bin') diffs.push(`Wrong collation: ${t.TABLE_NAME} (${t.TABLE_COLLATION})`);
+}
+
+// 2. Columns & Generated columns
+const actualColsByTable = new Map();
+let actualGenCount = 0;
+for (const c of dict.columns) {
+  if (!actualColsByTable.has(c.TABLE_NAME)) actualColsByTable.set(c.TABLE_NAME, []);
+  actualColsByTable.get(c.TABLE_NAME).push(c);
+  if (c.EXTRA.includes('STORED GENERATED')) actualGenCount++;
+}
+assert.equal(actualGenCount, expectedGenCount, 'STORED generated column count must be 4');
+for (const [tName, expCols] of expectedTables) {
+  const actCols = actualColsByTable.get(tName) ?? [];
+  if (actCols.length !== expCols.length) {
+    diffs.push(`Column count mismatch on ${tName}: actual=${actCols.length} expected=${expCols.length}`);
+    continue;
+  }
+  for (let i = 0; i < expCols.length; i++) {
+    const e = expCols[i], a = actCols[i];
+    if (a.COLUMN_NAME !== e.cName) diffs.push(`Column name mismatch ${tName}[${i}]: ${a.COLUMN_NAME} != ${e.cName}`);
+    const expType = e.def.split(' ')[0].toLowerCase().replace('bigint', 'bigint unsigned').replace('tinyint', 'tinyint unsigned');
+    // Normalize BIGINT UNSIGNED vs BIGINT
+    const normType = (t) => t.toLowerCase().replace(/\s+/g, ' ');
+    if (e.def.toUpperCase().includes('BIGINT UNSIGNED') && normType(a.COLUMN_TYPE) !== 'bigint unsigned') {
+      diffs.push(`Type mismatch ${tName}.${e.cName}: ${a.COLUMN_TYPE}`);
+    }
+    if (e.isGen && !a.EXTRA.includes('STORED GENERATED')) {
+      diffs.push(`Missing STORED GENERATED on ${tName}.${e.cName}`);
+    }
+  }
+}
+
+// 3. Explicit Keys vs Auto FK Supporting Indexes
+const actualIndexesGrouped = new Map();
+for (const idx of dict.indexes) {
+  const key = `${idx.TABLE_NAME}.${idx.INDEX_NAME}`;
+  if (!actualIndexesGrouped.has(key)) {
+    actualIndexesGrouped.set(key, { table: idx.TABLE_NAME, name: idx.INDEX_NAME, nonUnique: idx.NON_UNIQUE, cols: [] });
+  }
+  actualIndexesGrouped.get(key).cols.push(idx.COLUMN_NAME);
+}
+
+const autoFkSupportIndexes = [];
+for (const [k, expIdx] of expectedExplicitKeys) {
+  const actIdx = actualIndexesGrouped.get(k);
+  if (!actIdx) {
+    diffs.push(`Missing explicit index: ${k}`);
+  } else {
+    if (actIdx.nonUnique !== expIdx.nonUnique) diffs.push(`Index uniqueness mismatch on ${k}`);
+    if (actIdx.cols.join(',') !== expIdx.cols.join(',')) diffs.push(`Index columns mismatch on ${k}: ${actIdx.cols.join(',')} != ${expIdx.cols.join(',')}`);
+  }
+}
+for (const [k, actIdx] of actualIndexesGrouped) {
+  if (!expectedExplicitKeys.has(k)) {
+    if (expectedFks.has(k)) {
+      autoFkSupportIndexes.push({ key: k, cols: actIdx.cols });
+    } else {
+      diffs.push(`Unexpected non-FK index: ${k}`);
+    }
+  }
+}
+
+// 4. Foreign Keys (129 total, 59 composite)
+const actualFksGrouped = new Map();
+for (const fk of dict.foreignKeys) {
+  const key = `${fk.TABLE_NAME}.${fk.CONSTRAINT_NAME}`;
+  if (!actualFksGrouped.has(key)) {
+    actualFksGrouped.set(key, {
+      table: fk.TABLE_NAME,
+      name: fk.CONSTRAINT_NAME,
+      childCols: [],
+      refTable: fk.REFERENCED_TABLE_NAME,
+      refCols: [],
+      updateRule: fk.UPDATE_RULE,
+      deleteRule: fk.DELETE_RULE,
+      uniqueConstraintName: fk.UNIQUE_CONSTRAINT_NAME,
+    });
+  }
+  actualFksGrouped.get(key).childCols.push(fk.COLUMN_NAME);
+  actualFksGrouped.get(key).refCols.push(fk.REFERENCED_COLUMN_NAME);
+}
+assert.equal(actualFksGrouped.size, 129, 'FK count must be 129');
+let compositeFkCount = 0;
+for (const [k, expFk] of expectedFks) {
+  const actFk = actualFksGrouped.get(k);
+  if (!actFk) {
+    diffs.push(`Missing FK: ${k}`);
+    continue;
+  }
+  if (expFk.childCols.length > 1) compositeFkCount++;
+  if (actFk.refTable !== expFk.refTable) diffs.push(`FK refTable mismatch on ${k}`);
+  if (actFk.childCols.join(',') !== expFk.childCols.join(',')) diffs.push(`FK childCols mismatch on ${k}`);
+  if (actFk.refCols.join(',') !== expFk.refCols.join(',')) diffs.push(`FK refCols mismatch on ${k}`);
+  if (actFk.updateRule !== 'RESTRICT' || actFk.deleteRule !== 'RESTRICT') diffs.push(`FK rule not RESTRICT on ${k}`);
+  if (!actFk.uniqueConstraintName) diffs.push(`FK parent key not unique on ${k}`);
+}
+assert.equal(compositeFkCount, 59, 'Composite FK count must be 59');
+
+// 5. CHECK Constraints (220 total, all ENFORCED)
+assert.equal(dict.checks.length, 220, 'CHECK count must be 220');
+for (const ck of dict.checks) {
+  const k = `${ck.TABLE_NAME}.${ck.CONSTRAINT_NAME}`;
+  if (!expectedChecks.has(k)) diffs.push(`Unexpected CHECK: ${k}`);
+  if (ck.ENFORCED !== 'YES') diffs.push(`Unenforced CHECK: ${k}`);
+}
+
+// 6. R-06 Live INFORMATION_SCHEMA.KEYWORDS cross-check
+const auditSrc = fs.readFileSync(path.join(checkout, 'backend', 'db', 'audit-mysql84-compat.mjs'), 'utf8');
+const auditSetMatch = auditSrc.match(/const MYSQL84_RESERVED = new Set\(\[([\s\S]*?)\]\);/);
+const auditReserved = new Set([...auditSetMatch[1].matchAll(/'([A-Z0-9_]+)'/g)].map(m => m[1]));
+const liveReserved = new Set(dict.reservedKeywords.map(k => k.WORD.toUpperCase()));
+const missingInAudit = [...liveReserved].filter(w => !auditReserved.has(w));
+const extraInAudit = [...auditReserved].filter(w => !liveReserved.has(w));
+
+const report = {
+  schema: dict.fingerprint[0].db,
+  mysqlVersion: dict.fingerprint[0].version,
+  innodbPageSize: Number(dict.fingerprint[0].innodb_page_size),
+  sqlMode: dict.fingerprint[0].sql_mode,
+  tableCount: dict.tables.length,
+  columnCount: dict.columns.length,
+  explicitKeyCount: expectedExplicitKeys.size,
+  autoFkSupportIndexCount: autoFkSupportIndexes.length,
+  totalPhysicalIndexes: actualIndexesGrouped.size,
+  fkCount: actualFksGrouped.size,
+  compositeFkCount,
+  checkCount: dict.checks.length,
+  storedGeneratedCount: actualGenCount,
+  diffs,
+  liveReservedKeywordCount: liveReserved.size,
+  auditReservedKeywordCount: auditReserved.size,
+  missingInAuditFromLiveKeywords: missingInAudit,
+  extraInAuditNotInLiveKeywords: extraInAudit,
+  autoFkSupportIndexesSample: autoFkSupportIndexes.slice(0, 10),
+};
+fs.writeFileSync(outPath, JSON.stringify(report, null, 2), 'utf8');
+console.log(JSON.stringify({ ...report, autoFkSupportIndexesSample: undefined }, null, 2));
+assert.equal(diffs.length, 0, 'Dictionary reconciliation found diffs!');

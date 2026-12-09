@@ -1,0 +1,51 @@
+param([string]$Checkout)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+function Ask {
+ $f=[Windows.Forms.Form]::new();$f.Text='OA Knowledge Lab 一次性安装委派';$f.StartPosition='CenterScreen';$f.Width=530;$f.Height=220;$f.TopMost=$true
+ $l=[Windows.Forms.Label]::new();$l.SetBounds(14,12,485,45);$l.Text='请输入本机 Lab 安装管理账号和密码。凭据只用于 127.0.0.1:3307，不保存到日志。'
+ $u=[Windows.Forms.TextBox]::new();$u.SetBounds(14,56,480,26);$u.PlaceholderText='Lab 管理账号'
+ $pw=[Windows.Forms.TextBox]::new();$pw.SetBounds(14,91,480,26);$pw.UseSystemPasswordChar=$true;$pw.PlaceholderText='Lab 管理密码'
+ $yes=[Windows.Forms.Button]::new();$yes.SetBounds(310,130,85,26);$yes.Text='继续';$yes.DialogResult='OK'
+ $no=[Windows.Forms.Button]::new();$no.SetBounds(405,130,85,26);$no.Text='取消';$no.DialogResult='Cancel'
+ $f.Controls.AddRange(@($l,$u,$pw,$yes,$no));$f.AcceptButton=$yes;$f.CancelButton=$no
+ try{if($f.ShowDialog() -eq 'OK' -and $u.Text -and $pw.Text){@($u.Text,$pw.Text)}}finally{$pw.Clear();$f.Dispose()}
+}
+function New-Secret {[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(36)).Replace('/','_').Replace('+','-')}
+$e=Join-Path $Checkout 'experiments/evidence/p02a-a021-execution/BOOTSTRAP_PROVISIONING.log'
+try{
+ $svc=Get-CimInstance Win32_Service -Filter "Name='MySQL84Lab'"
+ if($svc.State -ne 'Running' -or $svc.StartName -ine 'NT SERVICE\MySQL84Lab' -or $svc.PathName -notmatch '--defaults-file="([^"]+)"'){throw 'Service gate drift'}
+ $config=$Matches[1];$ca=Join-Path (Split-Path $config) 'lab-tls\ca-cert.pem'
+ $jar=Join-Path $env:USERPROFILE '.m2\repository\com\mysql\mysql-connector-j\26.10.0\mysql-connector-j-26.10.0.jar'
+ if((Get-FileHash -LiteralPath $jar).Hash -ne 'cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e'){throw 'Connector digest mismatch'}
+ $client=Join-Path $env:LOCALAPPDATA 'OA-A021-Local-Authorization'
+ if(Test-Path -LiteralPath $client){throw 'Existing local authorization directory; do not overwrite'}
+ $expectedCa='B519B8D48F291EF335E7EF770A6B0D80C73A91BB26D46C81F037DE72C2552E31'
+$liveCa=(Get-FileHash -LiteralPath $ca -Algorithm SHA256).Hash
+"caPinIsIndependentAndMatches=$($liveCa -ieq $expectedCa)" | Set-Content -LiteralPath (Join-Path (Split-Path $e) 'BOOTSTRAP_CA_RECHECK.log') -Encoding utf8
+if($liveCa -ine $expectedCa){throw 'Live CA mismatch against installation evidence'}
+$cred=Ask
+ if(!$cred){'STOP before database connection: operator cancelled'|Set-Content $e -Encoding utf8;exit 2}
+ New-Item -ItemType Directory -Path $client | Out-Null
+ $b=(New-Secret)+'Aa7_-';$p=(New-Secret)+'Aa7_-'
+ foreach($record in @(@('bootstrap',$b),@('provisioner',$p))){
+  ConvertTo-SecureString $record[1] -AsPlainText -Force|ConvertFrom-SecureString|Set-Content -LiteralPath (Join-Path $client ($record[0]+'.dpapi')) -Encoding utf8
+ }
+ $si=[Diagnostics.ProcessStartInfo]::new()
+ $si.FileName='C:\Program Files\Java\jdk-17\bin\java.exe'
+ foreach($s in @('-cp',("$PSScriptRoot;"+$jar),'A021Provision')){$si.ArgumentList.Add($s)}
+ $si.UseShellExecute=$false;$si.RedirectStandardInput=$true;$si.RedirectStandardOutput=$true;$si.RedirectStandardError=$true;$si.CreateNoWindow=$true
+ $pr=[Diagnostics.Process]::Start($si)
+ foreach($value in @($cred[0],$cred[1],$b,$p,$ca)){
+  $pr.StandardInput.WriteLine([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($value)))
+ }
+ $pr.StandardInput.Close()
+ $out=$pr.StandardOutput.ReadToEnd()
+ $stderr=$pr.StandardError.ReadToEnd()
+ $pr.WaitForExit()
+ @($out,"exit=$($pr.ExitCode)","stderrPresent=$([bool]$stderr)")|Set-Content -LiteralPath $e -Encoding utf8
+ $result=if($pr.ExitCode -eq 0){'一次性委派完成。'}else{'委派已停止，请返回 Codex 查看脱敏证据。'}
+ [void][Windows.Forms.MessageBox]::Show($result,'OA Knowledge Lab')
+ exit $pr.ExitCode
+}catch{('STOP in local wrapper: '+$_.Exception.GetType().Name)|Set-Content -LiteralPath $e -Encoding utf8; exit 5}

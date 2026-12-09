@@ -1,0 +1,10 @@
+﻿restore_test_positive=PASS tables=63 fks=129
+restore_test_negative=PASS case=sha_mismatch err=BACKUP_SHA256_MISMATCH: expected=0000000000000000000000000000000000000000000000000000000000000000 actual=8F1B05CE104CDCDF980371ADD0D3DA3FB85C51CB73F95E2EC68780235218B8F9
+restore_test_negative=PASS case=data_insert_rejected err=UNSUPPORTED_DATA_STATEMENT_IN_STRUCTURAL_RESTORE
+restore_test_negative=PASS case=use_statement_rejected err=FORBIDDEN_SCHEMA_OR_DROP_STATEMENT_IN_BACKUP: USE `oa_knowledge_lab`;
+restore_test_negative=PASS case=unknown_statement_rejected err=UNAPPROVED_OR_UNPARSEABLE_STATEMENT: CREATE VIEW v_bad AS SELECT 1;
+
+backup_validation=PASS sha256=8F1B05CE104CDCDF980371ADD0D3DA3FB85C51CB73F95E2EC68780235218B8F9 tables=63 fks=129 had_fk_zero=true
+identity_guard=PASS role=oa_a021_migrator schema=oa_knowledge_lab_a021_restore session=43 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+restore_target_identity=PASS fk_checks=1
+

@@ -1,0 +1,41 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.sql.*;
+import java.util.*;
+
+public class L026RevokePermissions {
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+
+    public static void main(String[] args) throws Exception {
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String rootPw = read(in);
+            Path ca = Path.of(read(in));
+            String tp = UUID.randomUUID().toString();
+            Path trust = LabIdentityGuard.createVerifiedTrustStore(ca, tp);
+            try (var c = LabIdentityGuard.openVerified(trust, tp, LabIdentityGuard.SessionContract.adminNoSchemaUtc("root"), rootPw);
+                 var s = c.createStatement()) {
+
+                // 1. Revoke legacy oa_knowledge_lab.* management grants from provisioner
+                s.executeUpdate("REVOKE SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, GRANT OPTION ON `oa_knowledge_lab`.* FROM 'oa_a021_provisioner'@'127.0.0.1'");
+                System.out.println("revoke_provisioner_old_schema=PASS");
+
+                // 2. Revoke app write/read privileges on old failed schema and restore schema (keep ONLY oa_knowledge_lab_a021.*)
+                s.executeUpdate("REVOKE SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab`.* FROM 'oa_a021_app'@'127.0.0.1'");
+                s.executeUpdate("REVOKE SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a021_restore`.* FROM 'oa_a021_app'@'127.0.0.1'");
+                System.out.println("revoke_app_non_target_schemas=PASS");
+
+                // 3. Close migration window: revoke all schema privileges from migrator and lock account
+                s.executeUpdate("REVOKE SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab`.* FROM 'oa_a021_migrator'@'127.0.0.1'");
+                s.executeUpdate("REVOKE SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab_a021`.* FROM 'oa_a021_migrator'@'127.0.0.1'");
+                s.executeUpdate("REVOKE SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab_a021_restore`.* FROM 'oa_a021_migrator'@'127.0.0.1'");
+                s.executeUpdate("ALTER USER 'oa_a021_migrator'@'127.0.0.1' ACCOUNT LOCK");
+                System.out.println("close_migration_window_and_lock_migrator=PASS");
+            } finally {
+                Files.deleteIfExists(trust);
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "time":  "2026-12-09T23:25:28.5394772+08:00",
+    "aclChanged":  false,
+    "labStarted":  false,
+    "objectsInspected":  180,
+    "childObjectsWithProtectedOrOtherExplicitAcl":  144,
+    "rollbackLocalDirectoryId":  "OA-A021-DataAcl-Rollback-344cd193f1b84b059637328f70e95786",
+    "rollbackSddlSha256":  "031570849E4BAD4D6A29B0AC29BADF600A49AB7ADBAD505DD15553A91E2E6214",
+    "aclProtected_lab-backup":  true,
+    "aclProtected_lab-evidence":  true,
+    "errorType":  "RuntimeException",
+    "error":  "Lab descendants have protected or nonstandard explicit ACLs; root propagation stopped"
+}

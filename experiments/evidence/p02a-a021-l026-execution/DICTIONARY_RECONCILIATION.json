@@ -1,0 +1,101 @@
+{
+  "schema": "oa_knowledge_lab_a021",
+  "mysqlVersion": "8.4.13",
+  "innodbPageSize": 16384,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "tableCount": 63,
+  "columnCount": 604,
+  "explicitKeyCount": 173,
+  "autoFkSupportIndexCount": 85,
+  "totalPhysicalIndexes": 258,
+  "fkCount": 129,
+  "compositeFkCount": 59,
+  "checkCount": 220,
+  "storedGeneratedCount": 4,
+  "diffs": [],
+  "liveReservedKeywordCount": 262,
+  "auditReservedKeywordCount": 262,
+  "missingInAuditFromLiveKeywords": [],
+  "extraInAuditNotInLiveKeywords": [],
+  "autoFkSupportIndexesSample": [
+    {
+      "key": "access_scope.fk_8_1",
+      "cols": [
+        "policy_domain_key",
+        "policy_version"
+      ]
+    },
+    {
+      "key": "access_scope_binding.fk_10_2",
+      "cols": [
+        "policy_domain_key",
+        "access_scope_id"
+      ]
+    },
+    {
+      "key": "acl_version.fk_11_2",
+      "cols": [
+        "policy_domain_key",
+        "access_scope_id"
+      ]
+    },
+    {
+      "key": "acl_version.fk_11_3",
+      "cols": [
+        "policy_domain_key",
+        "policy_version",
+        "policy_hash"
+      ]
+    },
+    {
+      "key": "amendment_scope.fk_29_2",
+      "cols": [
+        "source_claim_inventory_id",
+        "source_inventory_version",
+        "source_claim_inventory_hash",
+        "source_inventory_attestation_id"
+      ]
+    },
+    {
+      "key": "amendment_scope.fk_29_3",
+      "cols": [
+        "target_claim_inventory_id",
+        "target_inventory_version",
+        "target_claim_inventory_hash",
+        "target_inventory_attestation_id"
+      ]
+    },
+    {
+      "key": "amendment_scope.fk_29_4",
+      "cols": [
+        "created_by"
+      ]
+    },
+    {
+      "key": "amendment_scope_entry.fk_30_2",
+      "cols": [
+        "source_inventory_id",
+        "source_section_version_id",
+        "source_claim_key",
+        "source_claim_text_sha256",
+        "source_document_version_id"
+      ]
+    },
+    {
+      "key": "amendment_scope_entry.fk_30_3",
+      "cols": [
+        "target_inventory_id",
+        "target_section_version_id",
+        "target_claim_key",
+        "target_claim_text_sha256",
+        "target_document_version_id"
+      ]
+    },
+    {
+      "key": "amendment_scope_evidence_ref.fk_31_2",
+      "cols": [
+        "evidence_id"
+      ]
+    }
+  ]
+}

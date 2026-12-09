@@ -51,22 +51,29 @@ class LabVerifiedConnectionsTest {
     }
 
     private static Connection session(Map<String, String> fields) throws SQLException {
+        return session(fields, () -> 10L);
+    }
+
+    static Connection session(Map<String, String> fields, java.util.function.LongSupplier sessionId)
+            throws SQLException {
         Connection connection = mock(Connection.class);
         PreparedStatement query = mock(PreparedStatement.class);
-        ResultSet result = mock(ResultSet.class);
         when(connection.getAutoCommit()).thenReturn(true);
         when(connection.prepareStatement(startsWith("SELECT @@version"))).thenReturn(query);
-        when(query.executeQuery()).thenReturn(result);
-        when(result.next()).thenReturn(true, false);
-        int index = 0;
-        for (String value : fields.values()) {
-            when(result.getString(++index)).thenReturn(value);
-        }
-        when(result.getLong(index + 1)).thenReturn(10L);
+        when(query.executeQuery()).thenAnswer(call -> {
+            ResultSet result = mock(ResultSet.class);
+            when(result.next()).thenReturn(true, false);
+            int index = 0;
+            for (String value : fields.values()) {
+                when(result.getString(++index)).thenReturn(value);
+            }
+            when(result.getLong(index + 1)).thenReturn(sessionId.getAsLong());
+            return result;
+        });
         return connection;
     }
 
-    private static Map<String, String> fingerprint() {
+    static Map<String, String> fingerprint() {
         var fields = new LinkedHashMap<String, String>();
         fields.put("version", "8.4.0");
         fields.put("distribution", "fixture-distribution");

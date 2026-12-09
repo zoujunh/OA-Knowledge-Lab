@@ -1,0 +1,12 @@
+[
+    {
+        "elevated":  true,
+        "time":  "2026-12-09T23:18:55.8719024+08:00",
+        "check":  "elevated-token"
+    },
+    {
+        "errorType":  "RuntimeException",
+        "message":  "Details withheld",
+        "check":  "preflight-error"
+    }
+]

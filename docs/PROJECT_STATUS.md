@@ -1,8 +1,8 @@
 # OA Knowledge Lab｜项目状态总览
 
-- **更新时间**：2026-12-08
+- **更新时间**：2026-12-10
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（私有）
-- **当前阶段**：**P02｜MVP 原型实施（负责人已于 2026-12-08 正式验收 P01-04/P01-05 并授权 P02；P02a/A-00 GitHub 远端基线核验已完成；P02a/A-01 已按 L-023 获准启动（源码/模板与只读盘点）；构建/下载/安装/服务启动仍待专项授权）**
+- **当前阶段**：**P02a / A-02.2 共享事务控制面与真实 MySQL 验证已获实施授权（L-025、L-027），尚未执行；A-02.1 已按固定基线正式验收，历史状态以下方最新记录为准。**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -218,3 +218,63 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - 基线 `083a64543b16fdabc6b6fbe1243a82b0561e75a3`；A-04 和 readiness 源码固定提交 `a09b3e2cdbeb657ea4c3775b484056903818eb65`、`1231dba28d84709d2cd2754839109e7cdf97caa5`，最终交接以 Draft PR HEAD 为准。
 - 已离线编译并实际运行 101 项 JUnit，三语言 41 条向量与依赖链核对通过，九份迁移仍为静态通过。完整 Maven、真实 MySQL、非空 fixture、并发和运行验收均未执行。
 - A-03.1/A-05.1 是隔离的读端口，B-01/A-03.2 是纯闭包/CAS 检查。真实迁移、P1-02、D-17、权限配置和同步事务门禁保持待决。等待独立复审及负责人验收。 [联合交付](deliveries/P02A_JOINT_REMEDIATION_REPORT.md)
+
+
+## P02a / A-02.1 启动记录（2026-12-08）
+
+- **负责人授权**：L-025；负责人明确授权 P02 全阶段及适用 G0-05/G0-06 操作，不再对既定任务步骤重复请求批准。
+- **执行分支**：p02/a02-1-g0-06-authorized，从 PR #9 固定 HEAD f67d55b514c4cd4ed607c84f4fbad5368e737b44 创建；PR #9 原分支、提交和残余风险保持不变。
+- **当前任务**：A-02.1《MySQL 8.4 Lab 真实迁移与物理模型验收准备及执行》；任务书见 docs/tasks/P02A_A021_MYSQL84_LAB_EXECUTION.md。
+- **范围**：仅新建独立 MySQL 8.4 Lab 和 OA Knowledge Lab 数据；保护既有 MySQL81、正式 OA 工程/数据库、九张正式 OA 核心表及 Gold/Vault。
+- **执行状态**：授权与任务书已记录；本次 GitHub 操作未连接用户本机、未安装服务、未连接数据库、未执行 DDL/DML。环境盘点、实例部署、迁移与真实字典验收仍待 Codex/本机执行并提供原始证据。
+- **门禁解释**：L-025 不改变 WP-07 未决业务规则；G0-09/G0-10/G0-12 受阻路径、外部副作用及 API-10 继续 fail-closed。A-02.1 真实验收通过前不得启动依赖它的 A-02.2。
+
+
+- **A-02.1 执行前独立静态预检**：ChatGPT 对九份迁移 SQL 完成有限文本核验：63 CREATE TABLE/63 InnoDB 声明、129 FK（59 复合）、FK 名称唯一、全部 RESTRICT、无 DROP/TRUNCATE、无关闭 FK 检查语句。详见 docs/reviews/P02A_A021_CHATGPT_PREEXECUTION_REVIEW.md。此结果不代表完整 WP-02 逐列复审或真实 MySQL 通过。
+
+### P02a / A-02.1 执行预检与构建（2026-12-08）
+
+- **当前状态**：L-025 有效。PR #10 Draft，接手基线 `fbbe2cd5219152fcdcc9b1eab618ce14899845bf`。G0-04、环境只读盘点、136 项 Maven 测试及静态 DDL 对账已完成。
+- **真实部署阻塞**：Windows 11 Enterprise 21H2 已结束更新；当前 SCM CREATE_SERVICE 返回 Win32 5。A-01 制品未包含 MySQL 驱动或连接池，且实际连接身份接线未落实。
+- **实际运行**：数据库连接、安装、服务创建、账号、九份迁移、真实结构/拒绝测试和恢复全部 Not Run。MySQL81、正式 OA 与 Gold/Vault 保持隔离，A-02.1 未验收，A-02.2 未启动。
+- [A-02.1 执行交付与原始证据](deliveries/P02A_A021_FINAL_DELIVERY.md)
+
+
+### P02a / A-02.1 续执行（2026-12-08）
+
+- L-025 有效。PR #10 接手 HEAD 为 `794155352f46c487a7a401e57792f37bd5d9f393`。负责人已安装并启动 MySQL84Lab，服务注册阻塞解除。
+- 新 Lab Classic/X 仍通配，防火墙配置文件停用，新旧服务共用 NetworkService，专用主体、目录 ACL 和独立 UUID 尚未核验。当前会话写配置被拒绝。真实数据库连接、迁移、字典对账、约束拒绝、真实漂移、备份恢复均为 Not Run。
+- JDBC 候选离线 Maven 测试 141 项通过。厂商驱动和池版本待正式选型，尚未接入应用。A-02.1 未具备独立验收条件，A-02.2 未启动。[最新交付](deliveries/P02A_A021_FINAL_DELIVERY.md)
+
+### P02a / A-02.1 Windows 升级后专项复核（2026-12-09）
+
+- 实际运行版本仍为 Windows 11 Enterprise 21H2 22000.2176，已超支持期；功能版本切换未证实。MySQL81 与 MySQL84Lab 均停止。未操作旧实例。
+- Lab 主机门禁继续阻断。Lab 配置未限制回环或禁用 X，防火墙配置文件停用，服务主体仍共用，SID 类型均 NONE，独立 UUID 与 ACL 不齐。
+- 离线 clean verify 退出 0，141/141。真实 MySQL 连接、迁移、约束/事务和备份恢复均 Not Run。A-02.1 未恢复实库实施，A-02.2 未启动，L-025 保持适用。
+- 原生隔离 Lab 是满足门禁后的优先候选。精确 Connector/J/Hikari 选型待确认。等 GitHub 独立复审与负责人决定。[专项报告](deliveries/P02A_POST_OS_UPGRADE_ENVIRONMENT_REASSESSMENT.md) · [门禁矩阵](reviews/P02A_POST_OS_UPGRADE_GATE_MATRIX.md)
+
+### P02a / A-02.1 L-026 集中修订、隔离恢复与实库验收交付（2026-12-10，Antigravity Pro 临时接管）
+
+- **授权与范围**：依据 L-025、L-026（D1～D4）及 Phase A 审查意见（R-05、R-06），在 Codex Plus 额度耗尽后由 Antigravity Pro 接续完成全部剩余实施与实库验证。
+- **静态补强（R-05 / R-06）**：`verify-migrations.mjs` 保留反引号内部空白并完成 12/12 正反向回归；`audit-mysql84-compat.mjs` 消除未知列类型静默 0 字节放行缺陷并与实库 `MySQL 8.4.13` `INFORMATION_SCHEMA.KEYWORDS`（262 保留字）100% 对齐。
+- **权限解阻与隔离恢复**：通过一次性 UAC 提权暂存 `ca-cert.pem`（`B519B8D4...`）与空恢复点（`07DF34AB...`），未复制私钥、未放宽源 ACL；因原空恢复点硬编码 `oa_knowledge_lab` 且 58 表失败现场须保留，按 D3 备选方案 A 经受控 `root` 安全窗口新建隔离 schema `oa_knowledge_lab_a021` 与独立恢复目标 `oa_knowledge_lab_a021_restore` 并最小权限授权。
+- **实库迁移与验收证据**：9/9 迁移（192/192 DDL，`FOREIGN_KEY_CHECKS=1`）全部执行通过；`oa_knowledge_lab_a021` 物理字典逐项对账 `63` 表 / `604` 列 / `173` 显式键 / `85` FK 自动支撑索引 / `129` FK（`59` 复合） / `220` CHECK / `4` STORED 生成列零差异；RANK 上下边界及 PK/UK/FK/复合FK/RESTRICT/生成列/NO PAD 约束拒绝与 `app`/`observer` 权限负向测试全部通过；HikariCP 5.0.1 漂移淘汰测试通过；`mysqldump` 迁移后备份（`8F1B05CE...`）并在 `FOREIGN_KEY_CHECKS=1` 下分阶段恢复至 `oa_knowledge_lab_a021_restore` 且对账零差异；最终 `mvn clean verify` `141/141` 通过；`oa_knowledge_lab`（58 表）与 `MySQL81`（PID 9112）保持受保护未变更。
+- **待决状态**：**待 ChatGPT（03）独立审查及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 尚未启动。[最终集中交付报告](deliveries/P02A_A021_L026_FINAL_CONSOLIDATED_DELIVERY.md) · [SHA256SUMS](../experiments/evidence/p02a-a021-l026-execution/SHA256SUMS.txt)
+
+### P02a / A-02.1 R-07～R-11 最终独立复审补强闭环（2026-12-10）
+
+- **补强范围**：依据 ChatGPT（03）审查意见 `pullrequestreview-6264861041`（`PASS WITH CONDITIONS`），完成 R-07（`backend/db/reconcile-physical-dictionary.mjs` 全物理属性逐项对账 + 17/17 变异测试）、R-08（统一 `LabIdentityGuard` fail-closed 逐物理连接核验与 HikariCP 回归）、R-09（`EMPTY-SCHEMA BACKUP AND STRUCTURAL RESTORE` 明确边界 + `L026PhaseHRestoreHardened` 5/5 安全护栏测试）、R-10（主目标与恢复目标全部 63 表 `COUNT(*)=0` 零残留 + 五角色 `SHOW GRANTS`）、R-11（脱敏占位符、Group A/B 分组 `SHA256SUMS.txt`、`MySQL81` 配置/datadir 摘要保护性核验）。
+- **待决状态**：**待 ChatGPT（03）最终独立复审及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 未启动。[R-07～R-11 补强交付报告](deliveries/P02A_A021_L026_R07_R11_REMEDIATION_DELIVERY.md) · [Group A/B SHA256SUMS](../experiments/evidence/p02a-a021-l026-remediation/SHA256SUMS.txt)
+
+### P02a / A-02.1 R-08 与 R-10 最终定向整改闭环（2026-12-10）
+
+- **R-08 统一门禁**：`LabIdentityGuard` 建立精确 `SessionContract`（时区 `+00:00`、字符集 `utf8mb4`、排序规则 `utf8mb4_0900_ai_ci`、完整 `sql_mode`、`REPEATABLE-READ`、`FOREIGN_KEY_CHECKS=1`、`DATABASE()`），全部通过后才输出 `PASS`；已建立连接上的错误 schema、字符集、排序规则、SQL mode、FK checks 与 HikariCP `+01:00` 漂移均由 Guard 自身拒绝；`reconcile-physical-dictionary.mjs` tokenizer 拒绝未知字符（18/18 PASS）。
+- **R-10 最小权限收口**：已回收 `provisioner` 对 `oa_knowledge_lab.*` 权限，回收 `app` 对 `oa_knowledge_lab.*` 与 `oa_knowledge_lab_a021_restore.*` 权限（仅留 `oa_knowledge_lab_a021.*` DML），回收 `migrator` 全部三库权限并 `ACCOUNT LOCK`（登录拒绝 `3118`），保留 `observer` 三库只读 `SELECT` 及三库结构/零残留完好。
+- **待决状态**：**待 ChatGPT（03）最终独立复审及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 未启动。[R-08/R-10 最终闭环报告](deliveries/P02A_A021_L026_R08_R10_FINAL_CLOSURE.md)
+
+
+### 2026-12-10｜L-027 负责人验收及 A-02.2 启动
+
+- A-02.1 正式验收通过（限定范围及残余风险），固定实施 SHA `579b272dea6a3c40b688025c2495d5fe86b9234e`；独立复审 [6265190873](https://github.com/zoujunh/OA-Knowledge-Lab/pull/10#pullrequestreview-6265190873)。
+- L-027 决策归档 `ced3685a42711a5791e696f15cc107f4add34d07`；RR-01～05 按决策保留。PR #10 Draft/Open，不合并；Antigravity 临时接管结束。
+- A-02.2 按 WP-07 §5.3/5.4/8.1 获准推进，Codex 主责；真实事务、并发、死锁、未知提交、跨进程恢复、RACE-15-D、接收端持久化去重仍待实施或验证。首个权威写入口及外部副作用继续关闭；未决门禁不因验收而解除。新任务须独立后继分支及独立测试目标，保护 A-02.1 三个 schema。

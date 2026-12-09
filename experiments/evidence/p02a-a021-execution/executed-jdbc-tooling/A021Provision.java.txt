@@ -1,0 +1,72 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+class A021Provision {
+ static String read(BufferedReader in) throws Exception {return new String(Base64.getDecoder().decode(in.readLine()),StandardCharsets.UTF_8);}
+ static String sha(byte[] bytes) throws Exception {return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));}
+ static String sha(String v) throws Exception {return sha(v.getBytes(StandardCharsets.UTF_8));}
+ static void need(boolean ok,String msg){if(!ok)throw new IllegalStateException(msg);}
+ static void create(Connection c,String name,String pw) throws Exception {
+  try(var s=c.prepareStatement("CREATE USER '"+name+"'@'127.0.0.1' IDENTIFIED BY ? REQUIRE SSL")){
+   s.setString(1,pw);s.executeUpdate();
+  }
+  System.out.println("created="+name);
+ }
+ public static void main(String[] args) throws Exception {
+  Path trust=null; String phase="read-input"; int status=0;
+  try(var in=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8))){
+   String user=read(in), pass=read(in), b=read(in), p=read(in); Path ca=Path.of(read(in));
+   need(user.matches("[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,31}")&&!pass.isEmpty(),"explicit-admin-input");
+   need(b.matches("[a-zA-Z0-9_-]{40,}")&&p.matches("[a-zA-Z0-9_-]{40,}"),"generated-secret-format");
+   phase="verify-local-ca";
+   byte[] bytes=Files.readAllBytes(ca);
+   need(sha(bytes).equals("b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31"),"CA-sha256");
+   var k=KeyStore.getInstance("PKCS12"); k.load(null,null);
+   k.setCertificateEntry("oa-lab-ca",CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(bytes)));
+   String tp=UUID.randomUUID().toString(); trust=Files.createTempFile("a021-public-ca-", ".p12");
+   try(var out=Files.newOutputStream(trust)){k.store(out,tp.toCharArray());}
+   var props=new Properties();
+   props.setProperty("user",user); props.setProperty("password",pass);
+   props.setProperty("sslMode","VERIFY_IDENTITY"); props.setProperty("fallbackToSystemTrustStore","false");
+   props.setProperty("trustCertificateKeyStoreUrl",trust.toUri().toASCIIString());
+   props.setProperty("trustCertificateKeyStoreType","PKCS12");props.setProperty("trustCertificateKeyStorePassword",tp);
+   props.setProperty("allowPublicKeyRetrieval","false");props.setProperty("allowLoadLocalInfile","false");
+   props.setProperty("autoReconnect","false");props.setProperty("allowMultiQueries","false");
+   props.setProperty("connectTimeout","5000");props.setProperty("socketTimeout","10000");
+   phase="connect-approved-lab";
+   try(Connection c=new Driver().connect("jdbc:mysql://127.0.0.1:3307/",props);var st=c.createStatement()){
+    System.out.println("tls-transport-handshake=PASS; trust-pinned=true; verify-identity=true"); phase="same-session-identity";
+    try(var rs=st.executeQuery("SELECT @@version,@@version_comment,@@server_uuid,@@port,@@hostname,@@datadir,@@innodb_page_size,DATABASE(),CURRENT_USER(),@@SESSION.sql_mode,@@SESSION.time_zone,@@SESSION.transaction_isolation,@@SESSION.character_set_connection,@@SESSION.collation_connection,@@SESSION.foreign_key_checks,CONNECTION_ID()")){
+     need(rs.next(),"identity-row"); need(rs.getString(1).equals("8.4.13")&&rs.getString(2).equals("MySQL Community Server - GPL"),"version-edition");
+     need(sha(UUID.fromString(rs.getString(3)).toString()).equals("26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b"),"uuid");
+     need(rs.getInt(4)==3307 && rs.getString(5).equalsIgnoreCase(System.getenv("COMPUTERNAME")),"port-host");
+     need(sha(Path.of(rs.getString(6)).normalize().toString()).equals("fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27"),"datadir");
+     need(rs.getInt(7)==16384 && rs.getString(8)==null,"page-size-no-schema");
+     need(Set.of(user+"@localhost",user+"@127.0.0.1").contains(rs.getString(9)),"effective-account");
+     need(rs.getInt(15)==1 && rs.getLong(16)>0,"fk-and-session-id");
+     System.out.println("identity=PASS same-physical-session=true-no-default-schema; session_id="+rs.getLong(16));
+    }
+    try(var rs=st.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")){need(rs.next()&&!rs.getString(2).isBlank(),"tls-session");}
+    System.out.println("tls=PASS verify-identity=true");
+    phase="account-collision-check";
+    try(var rs=st.executeQuery("SELECT COUNT(*) FROM mysql.user WHERE User IN ('oa_a021_bootstrap','oa_a021_provisioner')")){
+     need(rs.next()&&rs.getInt(1)==0,"refuse-existing-accounts");
+    }
+    phase="create-bootstrap"; create(c,"oa_a021_bootstrap",b);
+    phase="create-provisioner"; create(c,"oa_a021_provisioner",p);
+    phase="grant-provisioner";
+    st.executeUpdate("GRANT CREATE USER ON *.* TO 'oa_a021_provisioner'@'127.0.0.1'");
+    st.executeUpdate("GRANT CREATE,DROP,ALTER,INDEX,REFERENCES,SELECT,INSERT,UPDATE,DELETE ON oa_knowledge_lab.* TO 'oa_a021_provisioner'@'127.0.0.1' WITH GRANT OPTION");
+    System.out.println("provision=PASS schema-created=false");
+   }
+  } catch(SQLException e){System.out.println("STOP phase="+phase+" SQLState="+e.getSQLState()+" errno="+e.getErrorCode());status=3;}
+    catch(Exception e){System.out.println("STOP phase="+phase+" assertion="+(e instanceof IllegalStateException?e.getMessage():e.getClass().getSimpleName()));status=4;}
+    finally{if(trust!=null)Files.deleteIfExists(trust);}
+  if(status!=0)System.exit(status);
+ }
+}

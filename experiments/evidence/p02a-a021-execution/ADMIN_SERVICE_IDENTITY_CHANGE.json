@@ -1,0 +1,21 @@
+{
+    "timestamp":  "2026-12-09T23:23:18.0714417+08:00",
+    "elevated":  true,
+    "target":  "MySQL84Lab",
+    "changed":  true,
+    "rolledBack":  false,
+    "hostFirewallModified":  false,
+    "serviceStarted":  false,
+    "rollbackSha256_config-before.ini":  "95E04FAEDA2B721D30C838658E2CAE07BE269FCA06E6AC05AA6AA8DAE0BBD657",
+    "rollbackSha256_service-qc.txt":  "9E93BBBE3C9841DEAF94C1AA6F43C55F80A2671C61D0EA944BE9974A7964547B",
+    "rollbackSha256_service-sddl.txt":  "44280E3D2C0DF8880449EC3AEF2B140ACB81E5D9212992D4422F6B9DFA5DBA0D",
+    "rollbackSha256_service-sidtype.txt":  "4C55711E51FC5CAD2CAB5E8BF6BCF521F4FDC03EF99E45403775A9D1B9563D4A",
+    "rollbackLocalDirectoryId":  "OA-A021-Service-Rollback-b05e54495989469692b73fdbbf2424dc",
+    "candidateServiceSid":  "S-1-5-80-2148185101-3246555659-3328625767-2888792558-4160243985",
+    "accountExit":  0,
+    "sidExit":  0,
+    "registeredAccount":  "NT SERVICE\\MySQL84Lab",
+    "sidType":  "UNRESTRICTED",
+    "mysql81Unchanged":  true,
+    "labState":  "Stopped"
+}

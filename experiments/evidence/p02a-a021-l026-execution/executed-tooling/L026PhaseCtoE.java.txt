@@ -1,0 +1,252 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.time.Instant;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+import com.mysql.cj.jdbc.MysqlDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+public class L026PhaseCtoE {
+    static final String OLD_FAILED_SCHEMA = "oa_knowledge_lab";
+    static final String NEW_SCHEMA = "oa_knowledge_lab_a021";
+    static final String[] FILES = {
+        "DB-00__stable_roots.sql", "DB-01__raw_document.sql", "DB-02__mapping_and_scope.sql",
+        "DB-03__wiki.sql", "DB-04__retrieval_and_run.sql", "DB-05__outcome_and_outbox.sql",
+        "FK-01__acyclic.sql", "FK-02__cycle_base.sql", "FK-03__cycle_pointers.sql"
+    };
+    static final int[] COUNTS = {16, 8, 12, 13, 11, 3, 102, 15, 12};
+    static final String PROVISIONER = "oa_a021_provisioner";
+    static final String MIGRATOR = "oa_a021_migrator";
+    static final String APP = "oa_a021_app";
+    static final String OBSERVER = "oa_a021_observer";
+
+    static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    static final String EXPECTED_UUID_SHA = "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b";
+    static final String EXPECTED_DATADIR_SHA = "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27";
+    static final Map<String, String> EXPECTED_SQL_SHA = Map.of(
+        "DB-00__stable_roots.sql", "54974c2291f7c245b87950567d4b7ab2b2f356890231b400e27f9f6c6b0363c2",
+        "DB-01__raw_document.sql", "1ce6d7e902a7420eaad1a5d4a2d0d475963aa21942295d336e5e794665942ec0",
+        "DB-02__mapping_and_scope.sql", "b1e5a6f4aab729227f148af04e8dcf4bd46e365b585e9d322c504d20d729c49e",
+        "DB-03__wiki.sql", "fd4b3279b264bf955a9014b4f14070245e11ba4c18d56f38d85feb9b76b66b14",
+        "DB-04__retrieval_and_run.sql", "c7c36331dfbccbf7b9cd3638d52a37a98ed4ec05656a28af6985a7cef0bf73c0",
+        "DB-05__outcome_and_outbox.sql", "1f4065b012aa7211ef79a04cf3eabad50e7e83f7d7ce1088b0ee0c9dfc55a161",
+        "FK-01__acyclic.sql", "512cef42e03554c3a48dc229b48e82bb95197b97c4bc2580c4b73c96e145b04b",
+        "FK-02__cycle_base.sql", "a27d0d430c05d8d1eea61a8f9bd47ed7e9b5c9a2b7f1e2e8aea7d521a732ecbc",
+        "FK-03__cycle_pointers.sql", "8058c0867f1c7EAF34D781EB47ACB47D6D32ACAF582FCA454FDBC1843C2E9834".toLowerCase()
+    );
+
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static String sha(String input) throws Exception { return sha(input.getBytes(StandardCharsets.UTF_8)); }
+    static void need(boolean check, String id) { if (!check) throw new IllegalStateException(id); }
+
+    static Properties tls(Path trust, String trustPassword, String name, String password) {
+        var p = new Properties();
+        p.setProperty("user", name);
+        p.setProperty("password", password);
+        p.setProperty("sslMode", "VERIFY_IDENTITY");
+        p.setProperty("fallbackToSystemTrustStore", "false");
+        p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+        p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+        p.setProperty("trustCertificateKeyStorePassword", trustPassword);
+        p.setProperty("allowPublicKeyRetrieval", "false");
+        p.setProperty("allowLoadLocalInfile", "false");
+        p.setProperty("autoReconnect", "false");
+        p.setProperty("allowMultiQueries", "false");
+        p.setProperty("connectTimeout", "5000");
+        p.setProperty("socketTimeout", "60000");
+        return p;
+    }
+
+    static long checked(Connection c, String schema, String name) throws Exception {
+        try (var st = c.createStatement(); var rs = st.executeQuery(
+            "SELECT @@version,@@version_comment,@@server_uuid,@@port,@@hostname,@@datadir,@@innodb_page_size,DATABASE(),CURRENT_USER(),@@sql_mode,@@time_zone,@@transaction_isolation,@@character_set_connection,@@collation_connection,@@GLOBAL.foreign_key_checks,@@SESSION.foreign_key_checks,CONNECTION_ID()")) {
+            need(rs.next(), "missing-fingerprint");
+            need(rs.getString(1).equals("8.4.13") && rs.getString(2).equals("MySQL Community Server - GPL"), "version-distribution");
+            need(sha(UUID.fromString(rs.getString(3)).toString()).equals(EXPECTED_UUID_SHA), "uuid");
+            need(rs.getInt(4) == 3307 && rs.getString(5).equalsIgnoreCase(System.getenv("COMPUTERNAME")), "port-host");
+            need(sha(Path.of(rs.getString(6)).normalize().toString()).equals(EXPECTED_DATADIR_SHA), "datadir");
+            need(rs.getInt(7) == 16384 && Objects.equals(rs.getString(8), schema), "page-and-schema");
+            need(rs.getString(9).equals(name + "@127.0.0.1"), "account");
+            need(Arrays.asList(rs.getString(10).split(",")).contains("STRICT_TRANS_TABLES"), "sql-mode");
+            need(rs.getInt(15) == 1 && rs.getInt(16) == 1 && rs.getLong(17) > 0, "fk-session");
+            System.out.println("fingerprint=PASS role=" + name + " schema=" + (schema == null ? "none" : schema) +
+                " session=" + rs.getLong(17) + " timezone=" + rs.getString(11) + " isolation=" + rs.getString(12) +
+                " charset=" + rs.getString(13) + " collation=" + rs.getString(14) + " fk_global=1 fk_session=1");
+            return rs.getLong(17);
+        }
+    }
+
+    static Connection open(Path trust, String trustPassword, String name, String password, String schema) throws Exception {
+        var c = new Driver().connect("jdbc:mysql://127.0.0.1:3307/" + (schema == null ? "" : schema),
+                tls(trust, trustPassword, name, password));
+        try {
+            checked(c, schema, name);
+            try (var s = c.createStatement(); var r = s.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")) {
+                need(r.next() && !r.getString(2).isBlank(), "tls-cipher");
+                System.out.println("tls_cipher=" + r.getString(2) + " role=" + name);
+            }
+            return c;
+        } catch (Exception failure) {
+            c.close();
+            throw failure;
+        }
+    }
+
+    static long count(Statement s, String q) throws SQLException {
+        try (var rs = s.executeQuery(q)) {
+            if (!rs.next()) throw new SQLException("Missing count");
+            return rs.getLong(1);
+        }
+    }
+
+    static List<String> statements(byte[] bytes, String prefix, int count) {
+        var result = new ArrayList<String>();
+        var current = new StringBuilder();
+        for (String line : new String(bytes, StandardCharsets.UTF_8).split("\\R")) {
+            if (line.isBlank() || line.stripLeading().startsWith("--")) continue;
+            current.append(line).append('\n');
+            if (line.stripTrailing().endsWith(";")) {
+                String s = current.toString().trim();
+                need(s.startsWith(prefix) && s.indexOf(';') == s.length() - 1, "unexpected-sql-statement");
+                result.add(s.substring(0, s.length() - 1));
+                current.setLength(0);
+            }
+        }
+        need(current.length() == 0 && result.size() == count, "unexpected-statement-count");
+        return result;
+    }
+
+    static String zone(Statement s) throws SQLException {
+        try (var r = s.executeQuery("SELECT @@SESSION.time_zone")) {
+            if (!r.next()) throw new SQLException("No time zone");
+            return r.getString(1);
+        }
+    }
+
+    static void poolTest(Path trust, String tp, String password) throws Exception {
+        var source = new MysqlDataSource();
+        source.setUrl("jdbc:mysql://127.0.0.1:3307/" + NEW_SCHEMA);
+        source.setUser(APP);
+        source.setPassword(password);
+        source.setSslMode("VERIFY_IDENTITY");
+        source.setFallbackToSystemTrustStore(false);
+        source.setTrustCertificateKeyStoreUrl(trust.toUri().toASCIIString());
+        source.setTrustCertificateKeyStoreType("PKCS12");
+        source.setTrustCertificateKeyStorePassword(tp);
+        source.setAllowPublicKeyRetrieval(false);
+        source.setAllowLoadLocalInfile(false);
+        source.setAutoReconnect(false);
+        source.setAllowMultiQueries(false);
+        var config = new HikariConfig();
+        config.setDataSource(source);
+        config.setPoolName("OA-A021-L026-Physical-Probe");
+        config.setMaximumPoolSize(1);
+        config.setMinimumIdle(0);
+        config.setConnectionTimeout(5000);
+        config.setConnectionInitSql("SET SESSION time_zone = '+00:00'");
+        try (var pool = new HikariDataSource(config)) {
+            long first;
+            try (var c = pool.getConnection(); var st = c.createStatement()) {
+                first = checked(c, NEW_SCHEMA, APP);
+                need(zone(st).equals("+00:00"), "initial-pool-utc");
+                st.execute("SET SESSION time_zone = '+01:00'");
+            }
+            try (var drift = pool.getConnection(); var st = drift.createStatement()) {
+                need(checked(drift, NEW_SCHEMA, APP) == first, "pool-expected-reused-session");
+                need(!zone(st).equals("+00:00"), "pool-drift-fixture");
+                pool.evictConnection(drift);
+                System.out.println("hikari_drift_rejected=true;evicted_session=" + first + ";business_sql=0");
+            }
+            try (var c = pool.getConnection(); var st = c.createStatement()) {
+                long replacement = checked(c, NEW_SCHEMA, APP);
+                need(replacement != first && zone(st).equals("+00:00"), "pool-reconnected-fresh-identity");
+                try (var r = st.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")) {
+                    need(r.next() && !r.getString(2).isBlank(), "hikari-tls");
+                }
+                System.out.println("hikari=PASS first=" + first + " replacement=" + replacement + " utc=true tls=true");
+            }
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String pro = read(in), migrate = read(in), app = read(in), observer = read(in);
+            Path ca = Path.of(read(in)), checkout = Path.of(read(in));
+
+            byte[] caBytes = Files.readAllBytes(ca);
+            need(sha(caBytes).equals(EXPECTED_CA_SHA), "ca-sha");
+            var ks = KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust = Files.createTempFile("a021-l026-trust-", ".p12");
+            String tp = UUID.randomUUID().toString();
+            try (var out = Files.newOutputStream(trust)) { ks.store(out, tp.toCharArray()); }
+
+            var scriptSql = new ArrayList<List<String>>();
+            var scriptSha = new ArrayList<String>();
+            for (int idx = 0; idx < FILES.length; idx++) {
+                Path p = checkout.resolve("backend/db/migrations/" + FILES[idx]);
+                byte[] b = Files.readAllBytes(p);
+                String actualSha = sha(b);
+                need(actualSha.equals(EXPECTED_SQL_SHA.get(FILES[idx])), "migration-sha256-" + FILES[idx]);
+                scriptSha.add(actualSha);
+                scriptSql.add(statements(b, idx < 6 ? "CREATE TABLE " : "ALTER TABLE ", COUNTS[idx]));
+            }
+
+            // 1. Verify original 58-table failed schema is preserved untouched
+            try (var c = open(trust, tp, OBSERVER, observer, OLD_FAILED_SCHEMA); var s = c.createStatement()) {
+                long oldTables = count(s, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()");
+                long oldFks = count(s, "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='FOREIGN KEY'");
+                need(oldTables == 58 && oldFks == 0, "old-failed-schema-drifted: tables=" + oldTables + " fks=" + oldFks);
+                System.out.println("old_failed_schema_preserved=PASS schema=" + OLD_FAILED_SCHEMA + " tables=" + oldTables + " fks=" + oldFks);
+            }
+
+            // 2. Verify new isolated schema exists (provisioned via scoped root delegation) and is empty
+            try (var c = open(trust, tp, OBSERVER, observer, NEW_SCHEMA); var s = c.createStatement()) {
+                need(count(s, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()") == 0, "new-schema-not-empty");
+                System.out.println("new_schema_empty=PASS schema=" + NEW_SCHEMA);
+            }
+
+            // 4. HikariCP 5.0.1 pool drift/eviction/replacement regression on new schema
+            poolTest(trust, tp, app);
+
+            // 5. Execute all 9 migrations (192 DDL) on a single physical migrator session with FOREIGN_KEY_CHECKS=1
+            try (var c = open(trust, tp, MIGRATOR, migrate, NEW_SCHEMA); var s = c.createStatement()) {
+                long sessionId = checked(c, NEW_SCHEMA, MIGRATOR);
+                for (int idx = 0; idx < FILES.length; idx++) {
+                    String start = Instant.now().toString();
+                    List<String> stmts = scriptSql.get(idx);
+                    for (int j = 0; j < stmts.size(); j++) {
+                        s.execute(stmts.get(j));
+                        System.out.println("ddl_exec=PASS file=" + FILES[idx] + " stmt=" + (j + 1) + "/" + stmts.size() + " session=" + sessionId);
+                    }
+                    String end = Instant.now().toString();
+                    System.out.println("file_exec=PASS file=" + FILES[idx] + " sha256=" + scriptSha.get(idx) + " count=" + stmts.size() + " start=" + start + " end=" + end + " session=" + sessionId);
+                }
+            }
+
+            // 6. Quick post-migration count check via observer
+            try (var c = open(trust, tp, OBSERVER, observer, NEW_SCHEMA); var s = c.createStatement()) {
+                long tables = count(s, "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()");
+                long fks = count(s, "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='FOREIGN KEY'");
+                long checks = count(s, "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='CHECK'");
+                long gen = count(s, "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND EXTRA LIKE '%STORED GENERATED%'");
+                System.out.println("post_migration_summary=PASS tables=" + tables + " fks=" + fks + " checks=" + checks + " generated=" + gen);
+                need(tables == 63 && fks == 129 && checks == 220 && gen == 4, "post-migration-count-mismatch");
+            }
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

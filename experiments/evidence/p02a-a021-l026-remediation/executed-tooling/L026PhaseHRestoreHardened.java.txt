@@ -1,0 +1,147 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.sql.*;
+import java.util.*;
+import java.util.regex.*;
+
+public class L026PhaseHRestoreHardened {
+    public static record ParsedBackup(List<String> createStmts, List<String> alterFkStmts, String sha256, boolean hadFkChecksZero) {}
+
+    public static ParsedBackup parseAndValidateBackup(Path dumpPath, String expectedSha256) throws Exception {
+        byte[] raw = Files.readAllBytes(dumpPath);
+        String actualSha = LabIdentityGuard.sha256(raw).toUpperCase(Locale.ROOT);
+        if (!actualSha.equalsIgnoreCase(expectedSha256)) {
+            throw new SecurityException("BACKUP_SHA256_MISMATCH: expected=" + expectedSha256 + " actual=" + actualSha);
+        }
+        String dump = new String(raw, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        if (dump.startsWith("\uFEFF")) dump = dump.substring(1);
+        boolean hadFkZero = dump.contains("FOREIGN_KEY_CHECKS=0");
+
+        // Split into logical top-level SQL statements (ignoring -- comments and empty lines) and reject unsupported/dangerous statements
+        StringBuilder cur = new StringBuilder();
+        List<String> topLevel = new ArrayList<>();
+        for (String line : dump.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("--")) continue;
+            cur.append(line).append('\n');
+            if (trimmed.endsWith(";")) {
+                topLevel.add(cur.toString().trim());
+                cur.setLength(0);
+            }
+        }
+        if (!cur.toString().trim().isEmpty()) {
+            throw new IllegalArgumentException("UNTERMINATED_STATEMENT_IN_BACKUP");
+        }
+
+        Pattern createPat = Pattern.compile("^CREATE TABLE `([^`]+)` \\(\\n([\\s\\S]*?)^\\) ENGINE=InnoDB[^;]*;$", Pattern.MULTILINE);
+        List<String> createStmts = new ArrayList<>();
+        List<String> alterFkStmts = new ArrayList<>();
+
+        for (String stmt : topLevel) {
+            String upper = stmt.toUpperCase(Locale.ROOT);
+            if (upper.startsWith("INSERT ") || upper.startsWith("REPLACE ") || upper.startsWith("LOAD DATA")) {
+                throw new SecurityException("UNSUPPORTED_DATA_STATEMENT_IN_STRUCTURAL_RESTORE");
+            }
+            if (upper.startsWith("DROP TABLE IF EXISTS `")) {
+                continue; // mysqldump per-table preamble; NEVER executed against target
+            }
+            if (upper.startsWith("DROP ") || upper.startsWith("USE ") || upper.startsWith("CREATE DATABASE") || upper.startsWith("ALTER DATABASE")) {
+                throw new SecurityException("FORBIDDEN_SCHEMA_OR_DROP_STATEMENT_IN_BACKUP: " + stmt.substring(0, Math.min(40, stmt.length())));
+            }
+            if (stmt.startsWith("/*!") || upper.startsWith("SET ") || upper.startsWith("LOCK TABLES") || upper.startsWith("UNLOCK TABLES")) {
+                continue; // Allowed mysqldump metadata wrapper; NEVER executed (especially never FOREIGN_KEY_CHECKS=0)
+            }
+            Matcher m = createPat.matcher(stmt);
+            if (!m.matches()) {
+                throw new IllegalArgumentException("UNAPPROVED_OR_UNPARSEABLE_STATEMENT: " + stmt.substring(0, Math.min(60, stmt.length())));
+            }
+            String tName = m.group(1);
+            var lines = stmt.split("\n");
+            var kept = new ArrayList<String>();
+            for (String l : lines) {
+                String lt = l.trim();
+                if (lt.startsWith("CONSTRAINT `fk_") || lt.startsWith("CONSTRAINT fk_")) {
+                    String fkDef = lt.endsWith(",") ? lt.substring(0, lt.length() - 1) : lt;
+                    alterFkStmts.add("ALTER TABLE `" + tName + "` ADD " + fkDef);
+                } else {
+                    kept.add(l);
+                }
+            }
+            for (int i = 0; i < kept.size() - 1; i++) {
+                if (kept.get(i + 1).startsWith(") ENGINE=")) {
+                    String prev = kept.get(i);
+                    if (prev.endsWith(",")) kept.set(i, prev.substring(0, prev.length() - 1));
+                }
+            }
+            String cleanCreate = String.join("\n", kept);
+            if (cleanCreate.endsWith(";")) cleanCreate = cleanCreate.substring(0, cleanCreate.length() - 1);
+            createStmts.add(cleanCreate);
+        }
+        LabIdentityGuard.need(createStmts.size() == 63 && alterFkStmts.size() == 129, "backup-structure-count-mismatch");
+        return new ParsedBackup(createStmts, alterFkStmts, actualSha, hadFkZero);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String mode = args.length > 0 ? args[0] : "self-test";
+        if ("self-test".equals(mode)) {
+            runSelfTests();
+            return;
+        }
+        // Live preflight/identity verification mode (does NOT overwrite existing restore schema)
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String migPw = new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+            Path ca = Path.of(new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8));
+            Path dumpPath = Path.of(new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8));
+            String expectedSha = args[1];
+
+            ParsedBackup parsed = parseAndValidateBackup(dumpPath, expectedSha);
+            System.out.println("backup_validation=PASS sha256=" + parsed.sha256() + " tables=" + parsed.createStmts().size() + " fks=" + parsed.alterFkStmts().size() + " had_fk_zero=" + parsed.hadFkChecksZero());
+
+            String tp = UUID.randomUUID().toString();
+            Path trust = LabIdentityGuard.createVerifiedTrustStore(ca, tp);
+            try (var c = LabIdentityGuard.openVerified(trust, tp, "oa_a021_migrator", migPw, "oa_knowledge_lab_a021_restore")) {
+                System.out.println("restore_target_identity=PASS fk_checks=1");
+            } finally {
+                Files.deleteIfExists(trust);
+            }
+        }
+    }
+
+    static void runSelfTests() throws Exception {
+        Path realDump = Path.of("<LOCAL_AUTH_ROOT>/lab-staging\\oa_knowledge_lab_a021_post_migration.sql");
+        String realSha = "8F1B05CE104CDCDF980371ADD0D3DA3FB85C51CB73F95E2EC68780235218B8F9";
+        ParsedBackup ok = parseAndValidateBackup(realDump, realSha);
+        LabIdentityGuard.need(ok.createStmts().size() == 63 && ok.alterFkStmts().size() == 129, "real-backup-parse");
+        System.out.println("restore_test_positive=PASS tables=63 fks=129");
+
+        String realText = Files.readString(realDump, StandardCharsets.UTF_8);
+        Path tmp = Files.createTempFile("restore-neg-", ".sql");
+        try {
+            // 1. Wrong SHA-256 rejected
+            expectThrows("sha_mismatch", SecurityException.class, () -> parseAndValidateBackup(realDump, "0".repeat(64)));
+            // 2. INSERT data statement rejected
+            Files.writeString(tmp, realText + "\nINSERT INTO `experiment_principal` VALUES ('x');\n", StandardCharsets.UTF_8);
+            expectThrows("data_insert_rejected", SecurityException.class, () -> parseAndValidateBackup(tmp, LabIdentityGuard.sha256(Files.readAllBytes(tmp))));
+            // 3. DROP/USE statement rejected
+            Files.writeString(tmp, "USE `oa_knowledge_lab`;\n" + realText, StandardCharsets.UTF_8);
+            expectThrows("use_statement_rejected", SecurityException.class, () -> parseAndValidateBackup(tmp, LabIdentityGuard.sha256(Files.readAllBytes(tmp))));
+            // 4. Unparseable/unknown statement rejected
+            Files.writeString(tmp, realText + "\nCREATE VIEW v_bad AS SELECT 1;\n", StandardCharsets.UTF_8);
+            expectThrows("unknown_statement_rejected", IllegalArgumentException.class, () -> parseAndValidateBackup(tmp, LabIdentityGuard.sha256(Files.readAllBytes(tmp))));
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    @FunctionalInterface interface ThrowingRunnable { void run() throws Exception; }
+    static void expectThrows(String label, Class<? extends Throwable> cls, ThrowingRunnable r) {
+        try {
+            r.run();
+            throw new IllegalStateException("Expected " + cls.getSimpleName() + " for " + label);
+        } catch (Throwable t) {
+            if (!cls.isInstance(t)) throw new IllegalStateException("Wrong exception for " + label + ": " + t);
+            System.out.println("restore_test_negative=PASS case=" + label + " err=" + t.getMessage());
+        }
+    }
+}

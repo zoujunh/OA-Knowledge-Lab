@@ -1,0 +1,8 @@
+﻿root_identity=PASS user=root@localhost
+old_failed_schema_check=PASS tables=58
+provisioned_schema=PASS schema=oa_knowledge_lab_a021
+provisioned_schema=PASS schema=oa_knowledge_lab_a021_restore
+root_connection_closed=true
+
+exit=0
+stderrPresent=False

@@ -1,0 +1,26 @@
+
+param([string]$Checkout)
+$ErrorActionPreference='Stop'
+$e=Join-Path $Checkout 'experiments/evidence/p02a-a021-execution/PARTIAL_DICTIONARY.tsv'
+try{
+ $svc=Get-CimInstance Win32_Service -Filter "Name='MySQL84Lab'"
+ if($svc.State -ne 'Running' -or $svc.StartName -ine 'NT SERVICE\MySQL84Lab' -or $svc.PathName -notmatch '--defaults-file="([^"]+)"'){throw 'Service drift'}
+ $ca=Join-Path (Split-Path $Matches[1]) 'lab-tls\ca-cert.pem'
+ $local=Join-Path $env:LOCALAPPDATA 'OA-A021-Local-Authorization\observer.dpapi'
+ $cipher=ConvertTo-SecureString -String (Get-Content -LiteralPath $local -Raw).Trim()
+ $bstr=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($cipher)
+ try{$pw=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)}finally{[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)}
+ $dep=Join-Path $env:USERPROFILE '.m2\repository'
+ $deps=@($PSScriptRoot,(Join-Path $dep 'com\mysql\mysql-connector-j\26.10.0\mysql-connector-j-26.10.0.jar'),(Join-Path $dep 'com\zaxxer\HikariCP\5.0.1\HikariCP-5.0.1.jar'),(Join-Path $dep 'org\slf4j\slf4j-api\2.0.13\slf4j-api-2.0.13.jar')) -join ';'
+ $si=[Diagnostics.ProcessStartInfo]::new();$si.FileName='C:\Program Files\Java\jdk-17\bin\java.exe'
+ foreach($arg in @('-cp',$deps,'A021Observe')){$si.ArgumentList.Add($arg)}
+ $si.UseShellExecute=$false;$si.RedirectStandardInput=$true;$si.RedirectStandardOutput=$true;$si.RedirectStandardError=$true
+ $job=[Diagnostics.Process]::Start($si)
+ foreach($value in $pw,$ca){$job.StandardInput.WriteLine([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($value)))}
+ $job.StandardInput.Close()
+ $result=$job.StandardOutput.ReadToEnd()
+ $stderr=$job.StandardError.ReadToEnd()
+ $job.WaitForExit()
+ @($result,"exit=$($job.ExitCode)","stderrPresent=$([bool]$stderr)")|Set-Content -LiteralPath $e -Encoding utf8
+ exit $job.ExitCode
+}catch{('STOP observer wrapper '+$_.Exception.GetType().Name)|Set-Content -LiteralPath $e -Encoding utf8;exit 5}

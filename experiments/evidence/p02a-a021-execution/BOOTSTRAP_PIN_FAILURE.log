@@ -1,0 +1,4 @@
+STOP phase=verify-local-ca assertion=CA-sha256
+
+exit=4
+stderrPresent=False

@@ -1,0 +1,44 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+
+class A021Observe {
+ static void rows(Statement st,String label,String sql)throws SQLException{
+   try(var rs=st.executeQuery(sql)){
+    int n=rs.getMetaData().getColumnCount();
+    while(rs.next()){
+      var row=new StringJoiner("\t");row.add(label);
+      for(int i=1;i<=n;i++)row.add(String.valueOf(rs.getString(i)));
+      System.out.println(row);
+    }
+   }
+ }
+ public static void main(String[] args)throws Exception{
+  Path trust=null;int exit=0;
+  try(var in=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8))){
+   var password=A021Migrate.read(in); var ca=Path.of(A021Migrate.read(in));
+   byte[] caBytes=Files.readAllBytes(ca);
+   A021Migrate.need(A021Migrate.sha(caBytes).equals("b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31"),"ca-sha");
+   var ks=KeyStore.getInstance("PKCS12");ks.load(null,null);
+   ks.setCertificateEntry("oa-a021",CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+   trust=Files.createTempFile("a021-observer-ca-", ".p12");var tp=UUID.randomUUID().toString();
+   try(var out=Files.newOutputStream(trust)){ks.store(out,tp.toCharArray());}
+   try(var c=A021Migrate.open(trust,tp,A021Migrate.OBSERVER,password,A021Migrate.SCHEMA);var st=c.createStatement()){
+    rows(st,"dictionary_counts","SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE'),(SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()),(SELECT COUNT(*) FROM (SELECT TABLE_NAME,CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE CONSTRAINT_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL GROUP BY TABLE_NAME,CONSTRAINT_NAME HAVING COUNT(*)>1) fk),(SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND SEQ_IN_INDEX=1),(SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND EXTRA LIKE '%STORED GENERATED%'),(SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='CHECK')");
+    rows(st,"keyword","SELECT WORD,RESERVED FROM information_schema.KEYWORDS WHERE WORD='RANK'");
+    rows(st,"table","SELECT TABLE_NAME,ENGINE,ROW_FORMAT,TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY BINARY TABLE_NAME");
+    rows(st,"schema","SELECT SCHEMA_NAME,DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE()");
+    rows(st,"grants","SHOW GRANTS");
+    A021Migrate.denied(st,"DELETE FROM logical_document WHERE 1=0",1142);
+    rows(st,"still_empty_selected_roots","SELECT COUNT(*) FROM logical_document");
+   }
+  }catch(SQLException e){System.out.println("STOP SQLState="+e.getSQLState()+" errno="+e.getErrorCode());exit=3;}
+   catch(Exception e){System.out.println("STOP "+(e instanceof IllegalStateException?e.getMessage():e.getClass().getSimpleName()));exit=4;}
+   finally{if(trust!=null)Files.deleteIfExists(trust);}
+  if(exit!=0)System.exit(exit);
+ }
+}

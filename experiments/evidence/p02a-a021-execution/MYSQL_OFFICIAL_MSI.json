@@ -1,0 +1,10 @@
+{
+  "uri": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.msi",
+  "name": "mysql-8.4.13.1-winx64.msi",
+  "size": 136339456,
+  "sha256": "D226C769FBC9E2FDB3DA05ECDA1409C6E44B58A3404E01EF2F524EEFF2DB627C",
+  "authenticode": "Valid",
+  "signer": "CN=\"Oracle America, Inc.\", O=\"Oracle America, Inc.\", L=Redwood City, S=California, C=US, SERIALNUMBER=2101822, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.2=Delaware, OID.1.3.6.1.4.1.311.60.2.1.3=US",
+  "certificateThumbprint": "E8A8C17382A6DE62A3B443565E4A96843F834656",
+  "installed": false
+}

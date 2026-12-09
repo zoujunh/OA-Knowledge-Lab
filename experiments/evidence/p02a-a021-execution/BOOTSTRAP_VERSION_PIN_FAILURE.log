@@ -1,0 +1,4 @@
+STOP phase=same-session-identity assertion=version-edition
+
+exit=4
+stderrPresent=False
