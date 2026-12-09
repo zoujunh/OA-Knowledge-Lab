@@ -2,7 +2,7 @@
 
 - **项目**：OA Knowledge Lab（`https://github.com/zoujunh/OA-Knowledge-Lab`）
 - **任务与阶段**：P02c / C-01（依据 L-025、L-027、WP-07 V0.3-R2 §7.3 & §8.1、WP-06 V0.4 §6 & §12）
-- **基线来源**：`bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181`（已含 A-01 PR #12 验收代码与 A-02.1 L-027 验收基线）
+- **基线来源**：`bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181`（继承 A-01 核心后端 Web/Bootstrap 源码；注：PR #12 最终 HEAD `8e2b529f1bc4c8ef022fef86dc336dcddbf53c1e` 的独有提交仅为文档与证据归档，并非本分支直接祖先，详见 [P02C_C01_REVIEW_CLOSURE_DELIVERY.md](P02C_C01_REVIEW_CLOSURE_DELIVERY.md)）
 - **实施分支**：`p02/c01-frontend-shell`
 - **执行方**：Antigravity Pro
 - **独立审查**：待 ChatGPT（03）独立审查

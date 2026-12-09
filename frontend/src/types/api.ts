@@ -26,6 +26,7 @@ export interface HealthData {
 export type LabErrorKind =
   | 'http_error'
   | 'network_unavailable'
+  | 'timeout'
   | 'invalid_response'
   | 'unapproved_route';
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { blockUnopenedFeature } from '../api/client';
 import { useLabSession } from '../session/labSession';
 
@@ -12,6 +12,13 @@ const props = defineProps<{
 
 const { recordFailure } = useLabSession();
 const blockedMessage = ref<string | null>(null);
+
+watch(
+  () => props.plannedRoute,
+  () => {
+    blockedMessage.value = null;
+  }
+);
 
 function testGuard() {
   const err = blockUnopenedFeature(props.moduleTitle, props.plannedRoute);

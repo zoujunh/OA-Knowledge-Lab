@@ -79,17 +79,22 @@ export function useLabSession() {
     message: string;
     unavailable?: boolean;
     blocked?: boolean;
+    expectedDiagnostic?: boolean;
   }) {
     if (params.unavailable) {
       state.backendState = 'unavailable';
-    } else if (!params.blocked) {
+    } else if (!params.blocked && !params.expectedDiagnostic) {
       state.backendState = 'error';
     }
     if (params.traceId) {
       state.lastTraceId = params.traceId;
+    } else if (!params.expectedDiagnostic && !params.blocked) {
+      state.lastTraceId = null;
     }
-    state.lastErrorCode = params.code;
-    state.lastErrorMessage = params.message;
+    if (!params.expectedDiagnostic) {
+      state.lastErrorCode = params.code;
+      state.lastErrorMessage = params.message;
+    }
     pushDiagnostic({
       method: params.method,
       path: params.path,

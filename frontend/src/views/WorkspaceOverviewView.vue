@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { labApiClient } from '../api/client';
+import { LAB_DIAGNOSTIC_NOT_FOUND_PATH, labApiClient } from '../api/client';
 import { useLabSession } from '../session/labSession';
 import { LabApiError } from '../types/api';
 
 const { state, setLoading, recordHealthSuccess, recordFailure } = useLabSession();
 const probeInFlight = ref(false);
+const lastDiagProbeResult = ref<{ code: string; httpStatus: number | null; traceId: string | null; message: string } | null>(null);
 
 async function probeHealth() {
   probeInFlight.value = true;
@@ -23,7 +24,7 @@ async function probeHealth() {
         headerTraceId: err.headerTraceId,
         code: err.code,
         message: err.message,
-        unavailable: err.kind === 'network_unavailable',
+        unavailable: err.kind === 'network_unavailable' || err.kind === 'timeout',
       });
     }
   } finally {
@@ -31,21 +32,29 @@ async function probeHealth() {
   }
 }
 
-async function probeUnopenedRoute() {
+async function probeDiagnostic404() {
   probeInFlight.value = true;
   try {
-    await labApiClient.requestJson('GET', '/api/lab/v1/documents');
+    await labApiClient.probeDiagnosticNotFound();
   } catch (err) {
     if (err instanceof LabApiError) {
+      const isExpected404 = err.kind === 'http_error' && err.httpStatus === 404;
+      lastDiagProbeResult.value = {
+        code: err.code,
+        httpStatus: err.httpStatus,
+        traceId: err.traceId,
+        message: err.message,
+      };
       recordFailure({
         method: 'GET',
-        path: '/api/lab/v1/documents',
+        path: LAB_DIAGNOSTIC_NOT_FOUND_PATH,
         httpStatus: err.httpStatus,
         traceId: err.traceId,
         headerTraceId: err.headerTraceId,
         code: err.code,
         message: err.message,
-        unavailable: err.kind === 'network_unavailable',
+        unavailable: err.kind === 'network_unavailable' || err.kind === 'timeout',
+        expectedDiagnostic: isExpected404,
       });
     }
   } finally {
@@ -103,9 +112,14 @@ onMounted(() => {
         <button class="btn primary" type="button" :disabled="probeInFlight" @click="probeHealth" data-testid="btn-probe-health">
           探测 /api/lab/v1/health
         </button>
-        <button class="btn" type="button" :disabled="probeInFlight" @click="probeUnopenedRoute" data-testid="btn-probe-404">
-          验证未开放路由拒绝 (404)
+        <button class="btn" type="button" :disabled="probeInFlight" @click="probeDiagnostic404" data-testid="btn-probe-404">
+          验证诊断路径 404 响应
         </button>
+      </div>
+      <div v-if="lastDiagProbeResult" class="alert info" style="margin-top: 12px" data-testid="diag-404-result">
+        <strong>诊断探测完成（HTTP {{ lastDiagProbeResult.httpStatus ?? '—' }} · {{ lastDiagProbeResult.code }}）</strong>：
+        {{ lastDiagProbeResult.message }}
+        <span class="mono" v-if="lastDiagProbeResult.traceId">（traceId: {{ lastDiagProbeResult.traceId }}）</span>
       </div>
     </section>
   </div>
