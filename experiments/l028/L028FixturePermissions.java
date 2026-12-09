@@ -10,7 +10,7 @@ final class L028FixturePermissions {
     private static final List<String> INSERT_TABLES = List.of(
             "experiment_principal", "policy_version", "policy_definition", "policy_guard", "access_scope",
             "topic_generation", "wiki_page", "wiki_build", "search_index_generation", "publication_event",
-            "transactional_outbox", "idempotency_record", "idempotency_attempt", "audit_event");
+            "transactional_outbox", "transactional_inbox", "idempotency_record", "idempotency_attempt", "audit_event");
     private static final List<String> RECEIVER_READ_TABLES = List.of(
             "policy_guard", "topic_generation", "search_index_generation", "publication_event");
 

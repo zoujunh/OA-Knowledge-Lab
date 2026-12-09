@@ -24,13 +24,16 @@
     "idempotency_attempt",
     "audit_event",
     "transactional_outbox",
-    "transactional_inbox"
+    "transactional_inbox",
+    "build_snapshot_source_version",
+    "source_mapping_manifest_snapshot"
   ],
   "tables": [
     "access_scope",
     "access_scope_member",
     "acl_version",
     "audit_event",
+    "build_snapshot_source_version",
     "build_source_ref",
     "build_source_snapshot",
     "build_source_snapshot_entry",
@@ -52,6 +55,7 @@
     "principal_membership",
     "publication_event",
     "search_index_generation",
+    "source_mapping_manifest_snapshot",
     "source_topic_mapping",
     "source_topic_mapping_version",
     "topic_generation",
@@ -741,6 +745,47 @@
         [
           "attempt_id",
           "attempt_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_59_1",
+      "child": "build_snapshot_source_version",
+      "parent": "build_source_snapshot",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_59_2",
+      "child": "build_snapshot_source_version",
+      "parent": "source_mapping_manifest_snapshot",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ],
+        [
+          "source_mapping_version",
+          "source_mapping_version"
+        ],
+        [
+          "source_mapping_hash",
+          "source_mapping_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_21_1",
+      "child": "source_mapping_manifest_snapshot",
+      "parent": "logical_document",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
         ]
       ]
     },

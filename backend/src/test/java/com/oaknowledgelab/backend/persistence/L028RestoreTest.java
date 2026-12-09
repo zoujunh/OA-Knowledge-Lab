@@ -11,9 +11,45 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named = "OA_L028_RUN_RESTORE", matches = "true")
 class L028RestoreTest {
     @Test
+    void restoredReceiverReopensInIndependentJvm() throws Exception {
+        String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
+        var worker = new ProcessBuilder(executable, "-cp", classpath, L028RestoreTest.class.getName())
+                .redirectErrorStream(true).start();
+        try {
+            assertTrue(worker.waitFor(20, java.util.concurrent.TimeUnit.SECONDS), "Receiver JVM timed out");
+            String output = new String(worker.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            assertEquals(0, worker.exitValue(), output);
+            assertTrue(output.contains("RESTORE receipt=applied"), output);
+            assertTrue(output.contains("RESTORE receipt=stale"), output);
+            System.out.printf("INBOX-15 independent JVM pid=%d parent=%d%n%s", worker.pid(),
+                    ProcessHandle.current().pid(), output);
+        } finally {
+            if (worker.isAlive()) worker.destroyForcibly();
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        verifyRecoveredEffects();
+    }
+
+    @Test
     void restoredReceiptsAndEffectsRemainAuthoritative() throws Exception {
-        var read = L028DictionaryTest.verified("oa_knowledge_lab_a022_l028_restore",
+        verifyRecoveredEffects();
+        var read = restoreReader();
+        try (var connection = read.open(); var sql = connection.createStatement()) {
+            A022DictionaryTest.exportDictionary(sql,
+                    Path.of(System.getenv("OA_L028_EVIDENCE_DIR"), "PHYSICAL_DICTIONARY.json"));
+        }
+    }
+
+    private static LabVerifiedConnections restoreReader() throws java.sql.SQLException {
+        return L028DictionaryTest.verified("oa_knowledge_lab_a022_l028_restore",
                 "oa_l028_restore_reader", "OA_L028_RESTORE_SECRET");
+    }
+
+    private static void verifyRecoveredEffects() throws Exception {
+        var read = restoreReader();
         var receiver = new JdbcTransactionalInbox(read, read, JdbcTransactionalInbox.SYNTHETIC_SCOPE,
                 L028ReceiverMysqlTest.TYPE, L028ReceiverMysqlTest.ADMISSION, new JdbcTransactionalInbox.Domain() {
             @Override public long lockAuthority(Connection tx, OutboxEvent.PersistedPayload event) {
@@ -47,10 +83,6 @@ class L028RestoreTest {
             assertEquals(disposition.equals("applied") ? OutboxDelivery.Acknowledgement.DUPLICATE
                     : OutboxDelivery.Acknowledgement.STALE, receiver.receiveOnce(event));
             System.out.printf("RESTORE receipt=%s same_resource_effect_readback=PASS%n", disposition);
-        }
-        try (var connection = read.open(); var sql = connection.createStatement()) {
-            A022DictionaryTest.exportDictionary(sql,
-                    Path.of(System.getenv("OA_L028_EVIDENCE_DIR"), "PHYSICAL_DICTIONARY.json"));
         }
     }
 }

@@ -373,6 +373,129 @@ class L028ReceiverMysqlTest {
         return query(c, sql, row -> row.getLong(1), value);
     }
 
+    @Test
+    void insertReceiptFailureRollsBackTheActualReceiptAndEffect() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var inserts = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections failAfterInsert = () -> {
+            var physical = receiver.open();
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        Object result = invokeJdbc(physical, method, args);
+                        if ("prepareStatement".equals(method.getName()) && args[0] instanceof String sql
+                                && sql.startsWith("INSERT INTO transactional_inbox")) {
+                            return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                    new Class<?>[]{java.sql.PreparedStatement.class}, (statement, operation, parameters) -> {
+                                        Object value = invokeJdbc(result, operation, parameters);
+                                        if ("executeUpdate".equals(operation.getName())) {
+                                            assertEquals(1, value);
+                                            inserts.incrementAndGet();
+                                            throw new SQLException("Synthetic SQL failure after actual receipt INSERT", "45000");
+                                        }
+                                        return value;
+                                    });
+                        }
+                        return result;
+                    });
+        };
+        assertEquals("45000", assertThrows(SQLException.class,
+                () -> fixture.inbox(false, failAfterInsert, receiver).receiveOnce(event)).getSQLState());
+        assertEquals(1, inserts.get());
+        fixture.assertState(event, null, "ready", "ready");
+        assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
+        fixture.assertState(event, "applied", "stale", "ready");
+        System.out.println("INBOX-11 DB receipt and effect rolled back after insert: " + fixture.id);
+    }
+
+    @Test
+    void realReceiverLockTimeoutExhaustsTheBoundedTransactionBudget() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var timeouts = new java.util.concurrent.atomic.AtomicInteger();
+        var attempts = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections shortWait = () -> {
+            var physical = receiver.open();
+            try (var session = physical.createStatement()) {
+                session.execute("SET SESSION innodb_lock_wait_timeout=1");
+            }
+            attempts.incrementAndGet();
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        Object result = invokeJdbc(physical, method, args);
+                        if ("prepareStatement".equals(method.getName())) {
+                            return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                    new Class<?>[]{java.sql.PreparedStatement.class}, (statement, operation, parameters) -> {
+                                        try {
+                                            return invokeJdbc(result, operation, parameters);
+                                        } catch (SQLException failure) {
+                                            if (failure.getErrorCode() == 1205) timeouts.incrementAndGet();
+                                            throw failure;
+                                        }
+                                    });
+                        }
+                        return result;
+                    });
+        };
+        try (var holder = receiver.open()) {
+            holder.setAutoCommit(false);
+            try {
+                assertEquals(fixture.oldIndex, query(holder,
+                        "SELECT index_generation_id FROM search_index_generation WHERE index_generation_id=? FOR UPDATE",
+                        row -> row.getString(1), fixture.oldIndex));
+                assertEquals(RETRY, fixture.inbox(false, shortWait, receiver).receiveOnce(event));
+                assertEquals(3, timeouts.get());
+                assertEquals(3, attempts.get());
+                fixture.assertState(event, null, "ready", "ready");
+            } finally {
+                holder.rollback();
+            }
+        }
+        assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
+        fixture.assertState(event, "applied", "stale", "ready");
+        System.out.println("INBOX-1205 real errno=1205, 3 transactions, no partial effect: " + fixture.id);
+    }
+
+    @Test
+    void validIncomingEventWithConflictingPersistedReceiptDeadLettersUnderCurrentFence() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var fixtureWriter = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        var identity = event.verifiedPayload().identity();
+        try (var connection = fixtureWriter.open()) {
+            write(connection, """
+                    INSERT INTO transactional_inbox (inbox_entry_id,consumer_scope,event_key,event_type,aggregate_ref,
+                      immutable_event_ref,aggregate_generation,payload_hash,envelope_schema,disposition,effect_ref,
+                      received_at,completed_at)
+                    VALUES (?,?,?,?,?,?,?,?,'oa-outbox-event/v1','stale',NULL,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                    """, fixture.id + "-conflict-receipt", JdbcTransactionalInbox.SYNTHETIC_SCOPE, event.key(),
+                    identity.type(), identity.aggregateRef(), identity.immutableEventRef(), identity.generation(), HASH);
+        }
+        var sender = new JdbcControlStore(fixtureWriter);
+        var pump = new OutboxDelivery(sender, fixture.inbox(false), new OutboxDelivery.Policy(
+                java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 2),
+                java.time.Clock.fixed(Instant.now().plusSeconds(1), java.time.ZoneOffset.UTC));
+        assertTrue(pump.deliver(event.id()));
+        fixture.assertState(event, "stale", "ready", "ready");
+        var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
+        try (var c = observer.open()) {
+            assertEquals("dead_letter/INBOX_CONFLICT", query(c,
+                    "SELECT CONCAT(delivery_status,'/',last_error_code) FROM transactional_outbox WHERE outbox_event_id=?",
+                    row -> row.getString(1), event.id()));
+        }
+        System.out.println("INBOX-03 valid Outbox event versus seeded same-key persisted hash conflict: " + fixture.id);
+    }
+
+    private static Object invokeJdbc(Object jdbc, java.lang.reflect.Method method, Object[] args) throws Throwable {
+        try {
+            return method.invoke(jdbc, args);
+        } catch (java.lang.reflect.InvocationTargetException failure) {
+            throw failure.getCause();
+        }
+    }
+
     private static final class Fixture {
         final String id = "l028-" + UUID.randomUUID().toString().replace("-", "");
         final String topic = id + "-topic";
