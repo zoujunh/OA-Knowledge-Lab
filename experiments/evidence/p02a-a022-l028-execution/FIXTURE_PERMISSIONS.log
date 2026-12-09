@@ -55,3 +55,17 @@ temporary_domain_grants_revoked=true
 
 
 revoke exit=0
+verified-session=395 role=installation-delegate schema=null
+temporary_fixture_and_receiver_domain_grants=true
+
+
+grant exit=0
+verified-session=484 role=installation-delegate schema=null
+GRANT USAGE ON *.* TO `oa_l028_fixture`@`127.0.0.1`
+GRANT USAGE ON *.* TO `oa_l028_receiver`@`127.0.0.1`
+GRANT SELECT, INSERT ON `oa_knowledge_lab_a022_l028`.`transactional_inbox` TO `oa_l028_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a022_l028`.`transactional_outbox` TO `oa_l028_receiver`@`127.0.0.1`
+temporary_domain_grants_revoked=true
+
+
+revoke exit=0
