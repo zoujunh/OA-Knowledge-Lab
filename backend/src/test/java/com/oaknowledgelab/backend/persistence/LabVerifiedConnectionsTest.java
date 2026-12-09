@@ -23,7 +23,7 @@ class LabVerifiedConnectionsTest {
         var source = mock(LabVerifiedConnections.PhysicalSource.class);
         var origin = mock(LabVerifiedConnections.OriginEvidence.class);
         when(source.open()).thenReturn(first, replacement);
-        when(origin.matches(expected.get("server_uuid"), 10L, expected.get("login_identity"))).thenReturn(true);
+        when(origin.matches(any(Connection.class), eq(10L), eq(expected.get("login_identity")))).thenReturn(true);
         var provider = new LabVerifiedConnections(source, expected, origin);
 
         assertSame(first, provider.open());
@@ -31,7 +31,7 @@ class LabVerifiedConnectionsTest {
 
         verify(first, never()).close();
         verify(replacement).close();
-        verify(origin, times(1)).matches(expected.get("server_uuid"), 10L, expected.get("login_identity"));
+        verify(origin, times(1)).matches(any(Connection.class), eq(10L), eq(expected.get("login_identity")));
         verify(source, times(2)).open();
     }
 
@@ -43,10 +43,10 @@ class LabVerifiedConnectionsTest {
         when(source.open()).thenReturn(connection);
 
         assertThrows(SQLException.class, () -> new LabVerifiedConnections(source, expected,
-                (uuid, id, identity) -> false).open());
+                (physical, id, identity) -> false).open());
         verify(connection).close();
         assertThrows(IllegalArgumentException.class, () -> new LabVerifiedConnections(source, Map.of(),
-                (uuid, id, identity) -> true));
+                (physical, id, identity) -> true));
         verify(source, times(1)).open();
     }
 

@@ -1,0 +1,20 @@
+health=200
+write_route=404
+loopback_only=true
+process_id=23788
+2026-12-10T01:27:02.630+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 23788 (<redacted>\backend\target\lab-backend-0.1.0.jar started by <redacted> in <redacted>)
+2026-12-10T01:27:02.637+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-10T01:27:05.232+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18028 (http)
+2026-12-10T01:27:05.252+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T01:27:05.253+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T01:27:05.338+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T01:27:05.339+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2592 ms
+2026-12-10T01:27:05.474+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] com.zaxxer.hikari.HikariDataSource       : OA-A022-Verified - Starting...
+2026-12-10T01:27:06.399+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] com.zaxxer.hikari.HikariDataSource       : OA-A022-Verified - Start completed.
+2026-12-10T01:27:06.987+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18028 (http) with context path ''
+2026-12-10T01:27:07.016+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 5.316 seconds (process running for 6.207)
+2026-12-10T01:27:07.340+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [.1-18028-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T01:27:07.340+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [.1-18028-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T01:27:07.341+08:00  INFO [traceId:] 23788 --- [oa-knowledge-lab-backend] [.1-18028-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T01:27:07.965+08:00  WARN [traceId:350703fc-0ed9-4e55-99a7-a6b5c25e9b0a] 23788 --- [oa-knowledge-lab-backend] [.1-18028-exec-4] o.s.web.servlet.PageNotFound             : No mapping for POST /api/lab/v1/documents
+2026-12-10T01:27:07.969+08:00  WARN [traceId:350703fc-0ed9-4e55-99a7-a6b5c25e9b0a] 23788 --- [oa-knowledge-lab-backend] [.1-18028-exec-4] o.s.web.servlet.PageNotFound             : No endpoint POST /api/lab/v1/documents.

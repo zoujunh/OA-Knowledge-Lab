@@ -1,0 +1,89 @@
+{
+  "source_baseline": "bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181",
+  "accepted_a021": "579b272dea6a3c40b688025c2495d5fe86b9234e",
+  "delivery_status": "BLOCKED",
+  "time_zone": "Asia/Shanghai",
+  "provisioning": [
+    "executed_utc=2026-12-09T17:15:07.0658258+00:00",
+    "verified-session=76 role=installation-delegate schema=null",
+    "verified-session=77 role=oa_a022_migrator schema=oa_knowledge_lab_a022",
+    "verified-session=78 role=oa_a022_observer schema=oa_knowledge_lab_a022",
+    "verified-session=79 role=oa_a022_runtime schema=oa_knowledge_lab_a022",
+    "provision-and-migrate=PASS; admin-closed=true"
+  ],
+  "schema": "oa_knowledge_lab_a022",
+  "frozen_migrations": [
+    "migration=DB-00__stable_roots.sql statements=16 fk_checks=1",
+    "migration=DB-01__raw_document.sql statements=8 fk_checks=1",
+    "migration=DB-02__mapping_and_scope.sql statements=12 fk_checks=1",
+    "migration=DB-03__wiki.sql statements=13 fk_checks=1",
+    "migration=DB-04__retrieval_and_run.sql statements=11 fk_checks=1",
+    "migration=DB-05__outcome_and_outbox.sql statements=3 fk_checks=1",
+    "migration=FK-01__acyclic.sql statements=102 fk_checks=1",
+    "migration=FK-02__cycle_base.sql statements=15 fk_checks=1",
+    "migration=FK-03__cycle_pointers.sql statements=12 fk_checks=1"
+  ],
+  "build": [
+    "[INFO] Tests run: 143, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS",
+    "[INFO] Finished at: 2026-12-10T01:26:59+08:00"
+  ],
+  "toolchain": {
+    "maven": "Apache Maven 3.9.9",
+    "jdk": "java 17.0.12 2024-07-16 LTS",
+    "bundled_dependencies": [
+      "BOOT-INF/lib/HikariCP-5.0.1.jar",
+      "BOOT-INF/lib/mysql-connector-j-26.10.0.jar",
+      "BOOT-INF/lib/spring-boot-3.2.5.jar"
+    ],
+    "jar_sha256": "40d0177066306eb8c5d6bed7438fd72d9efdd22dba254ec2f4ce6d71206d936d"
+  },
+  "application_smoke": [
+    "health=200",
+    "write_route=404",
+    "loopback_only=true",
+    "process_id=23788"
+  ],
+  "test_traces": [
+    "gate=drift field=connection_collation rejected_session=168 business_sql=0",
+    "gate=drift field=results_charset rejected_session=169 business_sql=0",
+    "gate=drift field=sql_mode rejected_session=170 business_sql=0",
+    "gate=drift field=time_zone rejected_session=171 business_sql=0",
+    "gate=drift field=sql_mode reason=extra rejected_session=172 business_sql=0",
+    "gate=disconnect evicted_session=173 replacement=174 result=PASS",
+    "gate=physical-identity field=server_uuid rejected=true business_sql=0",
+    "gate=physical-identity field=schema_name rejected=true business_sql=0",
+    "gate=physical-identity field=effective_account rejected=true business_sql=0",
+    "gate=untrusted-store rejected_before_connection=true driver_handshake_sqlstate=08000 business_sql=0",
+    "runtime_grant=GRANT USAGE ON *.* TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`audit_event` TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`experiment_principal` TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_attempt` TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_record` TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`logical_document` TO `oa_a022_runtime`@`127.0.0.1`",
+    "runtime_grant=GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`transactional_outbox` TO `oa_a022_runtime`@`127.0.0.1`",
+    "scope=a022-229b48e4-f15d-4dc8-b64b-c50394fc933f record=a022-96e1e00f-15e8-44e6-aa81-986dd4b16418 attempts=1 outcome=1 business=1 outbox=1 replay=PASS sender_fence=PASS",
+    "key_conflict=1062 record=a022-8659e1fb-7d5e-4d64-95d3-02b0438665a8 initial_rollback=PASS failure_control=PASS retry=PASS",
+    "concurrent=PASS independent_record=1 recovery_winners=1 replay_clients=2 outbox_winners=1",
+    "lock_wait_timeout errno=1205 sqlstate=40001 holder=174 waiter=179",
+    "race=rollback phase=old_writes_uncommitted session=174",
+    "race=rollback phase=observed_recovery_select_waiting business=0 outbox=0 outcome=0",
+    "race=rollback record=a022-51d2b9e5-a603-4585-b372-e30cb8d18d2d old=a022-0e76019b-2163-428d-8e72-a7e0bef002f3 successor=a022-b824275e-b80f-4c42-bdc8-e30c8ef26fad old_rollback=true stale_owner_rejected=true outcomes=2 business=1 outbox=1 replay=true",
+    "fault=jdbc_proxy kind=commit_ack real_commit=true original_session=179 readback_session=183 outcomes=1 business=1 outbox=1 executions=1",
+    "fault=jdbc_proxy kind=close real_commit=true original_session=181 readback_session=186 outcomes=1 business=1 outbox=1 executions=1",
+    "deadlock_victim=right session=180 sqlstate=40001 errno=1213",
+    "deadlock=observed errno=1213 sqlstate=40001 surviving_updates=2 victim_updates=0 ordered_retry=PASS",
+    "process=forced_exit pid=13712 session=189 exit=1 record=a022-69e256e5-359e-40cf-8bae-fdc3633ff06a attempt=a022-0d8b0745-651b-4312-a384-294a7b6f6722",
+    "process=recovery pid=27920 A022_RECOVERY_DONE rollback_readback=true old=a022-0d8b0745-651b-4312-a384-294a7b6f6722 new=a022-42fef461-f5ac-490f-bf09-1da11a4ae50d attempts=2 outcomes=2 business=1 outbox=1 replay=true"
+  ],
+  "final_synthetic_inventory": {
+    "logical_document": 33,
+    "experiment_principal": 29,
+    "idempotency_record": 29,
+    "idempotency_attempt": 41,
+    "audit_event": 40,
+    "transactional_outbox": 25
+  },
+  "p1_02": "BLOCKED",
+  "race_15_d_full": "BLOCKED"
+}
