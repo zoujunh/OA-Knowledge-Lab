@@ -14,10 +14,11 @@
 - `341e7674acc42c1231712ad2b97353157e2530444801d966cbc2b5f9ccc66e88` `experiments/evidence/p02c-c01-l029-final/post-upgrade-package-lock.json`
 - `f278ea0de863427ca4575eccb4e2e2dfe461a058887543c8090ff2e21213971d` `experiments/evidence/p02c-c01-l029-final/post-upgrade-npm-audit.json`
 - `7d9e738a66033e1750960bef6b091f9123065b6cffd147e3a644d240cb2e15ce` `experiments/evidence/p02c-c01-l029-final/post-upgrade-dependency-tree.json`
-- `ac1f3e788e1358427452acb1572cef789933ede4b2543f721e7ecf7330b96886` `experiments/evidence/p02c-c01-l029-final/FINAL_BUILD_AND_TEST.log`
+- `7d12288c58f94ae41b0e6e07fe3e4eb7993c0d474258d2d136941a584fff80e4` `experiments/evidence/p02c-c01-l029-final/FINAL_BUILD_AND_TEST.log`
 - `ca80470f6bb717ec44a0889e15b119241d54c65500899ea7ed2c4ab4cfe54569` `experiments/evidence/p02c-c01-l029-final/preview-isolation-check.txt`
 - `3a080bd2e94a6fcae27f9b3ff2919e3513809a069ac586cda6f0c1e92d946a85` `experiments/evidence/p02c-c01-l029-final/live-proxy-allowlist-evidence.json`
 - `7cce740298c311b0b7e3cf2826dd964f5030c05025d5f65c74efde444bfa12eb` `experiments/evidence/p02c-c01-l029-final/browser-network-and-console-evidence.json`
 - `c4f11d6110565cf99051aca399e0dc3f24156ca2eb3e94b2e165d4ce20011a8a` `experiments/evidence/p02c-c01-l029-final/browser_healthy_and_navigation.png`
 - `a29a7c6b6c5f9b9a25aded4dbdcfd9f193af7d7ccb06a99d3e8edaf9a3fd5d35` `experiments/evidence/p02c-c01-l029-final/browser_backend_unavailable.png`
 - `463b883800c31ace35bd08f9e11361b18e0ba347270ffb1640b2a2debe6b2f4a` `experiments/evidence/p02c-c01-l029-final/browser_recovery_diagnostics.png`
+

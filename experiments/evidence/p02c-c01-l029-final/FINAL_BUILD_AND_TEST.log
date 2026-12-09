@@ -20,7 +20,7 @@ added 78 packages in 3s
 > vitest run
 
 
-[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mC:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktree/frontend[39m
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<WORKTREE_ROOT>/frontend[39m
 
  [32m✓[39m tests/proxy.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 13[2mms[22m[39m
  [32m✓[39m tests/apiClient.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 120[2mms[22m[39m
@@ -60,23 +60,24 @@ At line:1 char:1
 [31merror during build:
 Error: Rejected unapproved OA_LAB_API_PROXY_TARGET (credentials_present, port=11434). Only exact "h
 ttp://127.0.0.1:18080" is allowed.
-    at resolveApprovedProxyTarget (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-workt
+    at resolveApprovedProxyTarget (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-workt
 ree/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1796848839029-ba3b80b11b722.mjs:47:11
 )
-    at file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktree/frontend/node_modules/.v
+    at file:///<WORKTREE_ROOT>/frontend/node_modules/.v
 ite-temp/vite.config.ts.timestamp-1796848839029-ba3b80b11b722.mjs:70:22
     at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
     at async node:internal/modules/esm/loader:639:26
-    at async loadConfigFromBundledFile (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-
+    at async loadConfigFromBundledFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-
 worktree/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49784:15)
-    at async bundleAndLoadConfigFile (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-wo
+    at async bundleAndLoadConfigFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-wo
 rktree/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49627:22)
-    at async loadConfigFromFile (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktre
+    at async loadConfigFromFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-worktre
 e/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49590:44)
-    at async resolveConfig (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktree/fro
+    at async resolveConfig (file:///<WORKTREE_ROOT>/fro
 ntend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49085:24)
-    at async createBuilder (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktree/fro
+    at async createBuilder (file:///<WORKTREE_ROOT>/fro
 ntend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:47060:18)
-    at async CAC.<anonymous> (file:///C:/Users/sakura/AppData/Local/Temp/oa-c01-frontend-worktree/f
+    at async CAC.<anonymous> (file:///<WORKTREE_ROOT>/f
 rontend/node_modules/vite/dist/node/cli.js:862:23)[39m
+
 
