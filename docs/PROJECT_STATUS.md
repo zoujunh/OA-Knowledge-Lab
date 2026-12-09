@@ -245,3 +245,10 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - L-025 有效。PR #10 接手 HEAD 为 `794155352f46c487a7a401e57792f37bd5d9f393`。负责人已安装并启动 MySQL84Lab，服务注册阻塞解除。
 - 新 Lab Classic/X 仍通配，防火墙配置文件停用，新旧服务共用 NetworkService，专用主体、目录 ACL 和独立 UUID 尚未核验。当前会话写配置被拒绝。真实数据库连接、迁移、字典对账、约束拒绝、真实漂移、备份恢复均为 Not Run。
 - JDBC 候选离线 Maven 测试 141 项通过。厂商驱动和池版本待正式选型，尚未接入应用。A-02.1 未具备独立验收条件，A-02.2 未启动。[最新交付](deliveries/P02A_A021_FINAL_DELIVERY.md)
+
+### P02a / A-02.1 Windows 升级后专项复核（2026-12-09）
+
+- 实际运行版本仍为 Windows 11 Enterprise 21H2 22000.2176，已超支持期；功能版本切换未证实。MySQL81 与 MySQL84Lab 均停止。未操作旧实例。
+- Lab 主机门禁继续阻断。Lab 配置未限制回环或禁用 X，防火墙配置文件停用，服务主体仍共用，SID 类型均 NONE，独立 UUID 与 ACL 不齐。
+- 离线 clean verify 退出 0，141/141。真实 MySQL 连接、迁移、约束/事务和备份恢复均 Not Run。A-02.1 未恢复实库实施，A-02.2 未启动，L-025 保持适用。
+- 原生隔离 Lab 是满足门禁后的优先候选。精确 Connector/J/Hikari 选型待确认。等 GitHub 独立复审与负责人决定。[专项报告](deliveries/P02A_POST_OS_UPGRADE_ENVIRONMENT_REASSESSMENT.md) · [门禁矩阵](reviews/P02A_POST_OS_UPGRADE_GATE_MATRIX.md)
