@@ -1,0 +1,33 @@
+﻿
+> oa-knowledge-lab-frontend@0.1.0 typecheck
+> vue-tsc -b --noEmit
+
+
+> oa-knowledge-lab-frontend@0.1.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.7 [39m[90m<WORKTREE_ROOT>/frontend[39m
+
+ [32m✓[39m tests/apiClient.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m tests/router.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 02:01:46
+[2m   Duration [22m 977ms[2m (transform 216ms, setup 0ms, collect 424ms, tests 21ms, environment 0ms, prepare 438ms)[22m
+
+
+> oa-knowledge-lab-frontend@0.1.0 build
+> vue-tsc -b && vite build
+
+[36mvite v6.1.0 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 37 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m 0.41 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mdist/[22m[35massets/index-C930mgx6.css  [39m[1m[2m 3.36 kB[22m[1m[22m[2m │ gzip:  1.23 kB[22m
+[2mdist/[22m[36massets/index-CKe-dZ74.js   [39m[1m[2m98.42 kB[22m[1m[22m[2m │ gzip: 39.54 kB[22m
+[32m✓ built in 785ms[39m
+
