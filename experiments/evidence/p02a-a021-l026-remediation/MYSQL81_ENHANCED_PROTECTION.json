@@ -1,0 +1,44 @@
+﻿{
+    "timestampUtc":  "2026-12-09T16:44:17Z",
+    "host":  "\u003cHOST\u003e",
+    "publicFirewall":  {
+                           "defaultInbound":  4,
+                           "defaultOutbound":  2,
+                           "enabled":  1
+                       },
+    "mysql81":  {
+                    "binaryPath":  null,
+                    "sqlConnected":  false,
+                    "datadirSha256":  "992F4321BFD6083E1997AC5693855C799DF9E6C6155EDF04D81D8D02E9F0446E",
+                    "configSha256":  "2274E2C7D83342B2052D77DBA82EAB30693FD5DC6D4C24E548E4C01791667DFF",
+                    "startName":  "NT AUTHORITY\\NetworkService",
+                    "state":  "Running",
+                    "pid":  7652,
+                    "startMode":  "Auto",
+                    "sockets":  [
+                                    {
+                                        "LocalAddress":  "::",
+                                        "LocalPort":  33060,
+                                        "OwningProcess":  9112
+                                    },
+                                    {
+                                        "LocalAddress":  "::",
+                                        "LocalPort":  3306,
+                                        "OwningProcess":  9112
+                                    }
+                                ]
+                },
+    "mysql84Lab":  {
+                       "pid":  11376,
+                       "sockets":  [
+                                       {
+                                           "LocalAddress":  "127.0.0.1",
+                                           "LocalPort":  3307,
+                                           "OwningProcess":  29348
+                                       }
+                                   ],
+                       "startMode":  "Manual",
+                       "startName":  "NT SERVICE\\MySQL84Lab",
+                       "state":  "Running"
+                   }
+}

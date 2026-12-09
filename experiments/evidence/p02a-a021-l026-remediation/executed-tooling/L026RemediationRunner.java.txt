@@ -1,0 +1,239 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.MysqlDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+public class L026RemediationRunner {
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+
+    static String esc(String s) {
+        if (s == null) return "null";
+        var sb = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.append("\"").toString();
+    }
+
+    static List<Map<String, String>> query(Statement st, String sql) throws SQLException {
+        var list = new ArrayList<Map<String, String>>();
+        try (var rs = st.executeQuery(sql)) {
+            var md = rs.getMetaData();
+            int n = md.getColumnCount();
+            while (rs.next()) {
+                var row = new LinkedHashMap<String, String>();
+                for (int i = 1; i <= n; i++) row.put(md.getColumnLabel(i), rs.getString(i));
+                list.add(row);
+            }
+        }
+        return list;
+    }
+
+    static String toJsonArray(List<Map<String, String>> rows) {
+        var sb = new StringBuilder("[\n");
+        for (int i = 0; i < rows.size(); i++) {
+            sb.append("  {");
+            int j = 0;
+            for (var e : rows.get(i).entrySet()) {
+                if (j++ > 0) sb.append(", ");
+                sb.append(esc(e.getKey())).append(": ").append(esc(e.getValue()));
+            }
+            sb.append("}").append(i + 1 < rows.size() ? "," : "").append("\n");
+        }
+        return sb.append("]").toString();
+    }
+
+    static void exportDictionary(Path trust, String tp, String obsPw, String schema, Path outFile) throws Exception {
+        try (var c = LabIdentityGuard.openVerified(trust, tp, "oa_a021_observer", obsPw, schema); var st = c.createStatement()) {
+            var fp = query(st, "SELECT @@version AS version, @@version_comment AS version_comment, @@server_uuid AS server_uuid, @@port AS port, @@hostname AS hostname, @@datadir AS datadir, @@innodb_page_size AS innodb_page_size, DATABASE() AS db, CURRENT_USER() AS current_user_val, @@sql_mode AS sql_mode, @@time_zone AS time_zone, @@transaction_isolation AS transaction_isolation, @@max_allowed_packet AS max_allowed_packet, @@character_set_server AS charset_server, @@collation_server AS collation_server, @@character_set_connection AS charset_connection, @@collation_connection AS collation_connection, @@GLOBAL.foreign_key_checks AS fk_global, @@SESSION.foreign_key_checks AS fk_session");
+            var f = fp.get(0);
+            f.put("server_uuid_sha256", LabIdentityGuard.EXPECTED_UUID_SHA);
+            f.remove("server_uuid");
+            f.put("datadir_sha256", LabIdentityGuard.EXPECTED_DATADIR_SHA);
+            f.remove("datadir");
+            f.put("hostname", "<HOST>"); // R-11 sanitization
+
+            var tables = query(st, "SELECT TABLE_NAME, ENGINE, ROW_FORMAT, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME");
+            var columns = query(st, "SELECT TABLE_NAME, ORDINAL_POSITION, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, CHARACTER_SET_NAME, COLLATION_NAME, EXTRA, GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION");
+            var indexes = query(st, "SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART, INDEX_TYPE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX");
+            var fks = query(st,
+                "SELECT rc.CONSTRAINT_NAME, rc.CONSTRAINT_SCHEMA, rc.TABLE_NAME, kcu.COLUMN_NAME, kcu.ORDINAL_POSITION, kcu.REFERENCED_TABLE_SCHEMA, rc.REFERENCED_TABLE_NAME, kcu.REFERENCED_COLUMN_NAME, rc.UPDATE_RULE, rc.DELETE_RULE, rc.UNIQUE_CONSTRAINT_SCHEMA, rc.UNIQUE_CONSTRAINT_NAME " +
+                "FROM information_schema.REFERENTIAL_CONSTRAINTS rc " +
+                "JOIN information_schema.KEY_COLUMN_USAGE kcu ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA AND rc.TABLE_NAME = kcu.TABLE_NAME AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME " +
+                "WHERE rc.CONSTRAINT_SCHEMA = DATABASE() ORDER BY rc.TABLE_NAME, rc.CONSTRAINT_NAME, kcu.ORDINAL_POSITION");
+            var checks = query(st,
+                "SELECT tc.TABLE_NAME, tc.CONSTRAINT_NAME, tc.ENFORCED, cc.CHECK_CLAUSE " +
+                "FROM information_schema.TABLE_CONSTRAINTS tc " +
+                "JOIN information_schema.CHECK_CONSTRAINTS cc ON tc.CONSTRAINT_SCHEMA = cc.CONSTRAINT_SCHEMA AND tc.CONSTRAINT_NAME = cc.CONSTRAINT_NAME " +
+                "WHERE tc.TABLE_SCHEMA = DATABASE() AND tc.CONSTRAINT_TYPE = 'CHECK' ORDER BY tc.TABLE_NAME, tc.CONSTRAINT_NAME");
+            var keywords = query(st, "SELECT WORD FROM information_schema.KEYWORDS WHERE RESERVED = 1 ORDER BY WORD");
+
+            var json = "{\n" +
+                "  \"fingerprint\": " + toJsonArray(fp) + ",\n" +
+                "  \"tables\": " + toJsonArray(tables) + ",\n" +
+                "  \"columns\": " + toJsonArray(columns) + ",\n" +
+                "  \"indexes\": " + toJsonArray(indexes) + ",\n" +
+                "  \"foreignKeys\": " + toJsonArray(fks) + ",\n" +
+                "  \"checks\": " + toJsonArray(checks) + ",\n" +
+                "  \"reservedKeywords\": " + toJsonArray(keywords) + "\n" +
+                "}\n";
+            Files.writeString(outFile, json, StandardCharsets.UTF_8);
+            System.out.println("dictionary_export=PASS schema=" + schema + " tables=" + tables.size());
+        }
+    }
+
+    static List<String> getGrants(Path trust, String tp, String user, String pw, String schema) throws Exception {
+        var list = new ArrayList<String>();
+        try (var c = LabIdentityGuard.openVerified(trust, tp, user, pw, schema); var st = c.createStatement(); var rs = st.executeQuery("SHOW GRANTS FOR CURRENT_USER()")) {
+            while (rs.next()) list.add(rs.getString(1));
+        }
+        return list;
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String bootPw = read(in), provPw = read(in), migPw = read(in), appPw = read(in), obsPw = read(in);
+            Path ca = Path.of(read(in)), evDir = Path.of(read(in));
+
+            String tp = UUID.randomUUID().toString();
+            trust = LabIdentityGuard.createVerifiedTrustStore(ca, tp);
+
+            // R-08 Negative identity check: wrong expected schema must fail closed before any SQL
+            try (var bad = LabIdentityGuard.openVerified(trust, tp, "oa_a021_observer", obsPw, "nonexistent_schema_fail_closed")) {
+                throw new IllegalStateException("Expected fail-closed rejection on wrong schema");
+            } catch (Exception expected) {
+                System.out.println("identity_guard_negative=PASS err=" + expected.getMessage().replace('\n', ' '));
+            }
+
+            // R-07 + R-08: Re-export complete physical dictionaries via LabIdentityGuard
+            exportDictionary(trust, tp, obsPw, "oa_knowledge_lab_a021", evDir.resolve("PHYSICAL_DICTIONARY.json"));
+            exportDictionary(trust, tp, obsPw, "oa_knowledge_lab_a021_restore", evDir.resolve("PHYSICAL_DICTIONARY_RESTORE.json"));
+
+            // R-08: HikariCP regression with LabIdentityGuard
+            var source = new MysqlDataSource();
+            LabIdentityGuard.configureDataSource(source, trust, tp, "oa_a021_app", appPw, "oa_knowledge_lab_a021");
+            var config = new HikariConfig();
+            config.setDataSource(source);
+            config.setPoolName("OA-A021-L026-R08-Guard");
+            config.setMaximumPoolSize(1);
+            config.setMinimumIdle(0);
+            config.setConnectionTimeout(5000);
+            config.setConnectionInitSql("SET SESSION time_zone = '+00:00'");
+            try (var pool = new HikariDataSource(config)) {
+                long first;
+                try (var c = pool.getConnection(); var st = c.createStatement()) {
+                    first = LabIdentityGuard.verifyConnection(c, "oa_knowledge_lab_a021", "oa_a021_app");
+                    st.execute("SET SESSION time_zone = '+01:00'");
+                }
+                try (var drift = pool.getConnection(); var st = drift.createStatement()) {
+                    LabIdentityGuard.verifyConnection(drift, "oa_knowledge_lab_a021", "oa_a021_app");
+                    try (var rs = st.executeQuery("SELECT @@SESSION.time_zone")) {
+                        rs.next();
+                        LabIdentityGuard.need(!"+00:00".equals(rs.getString(1)), "drift-fixture");
+                    }
+                    pool.evictConnection(drift);
+                    System.out.println("hikari_r08_drift_evicted=PASS session=" + first);
+                }
+                try (var c = pool.getConnection(); var st = c.createStatement()) {
+                    long rep = LabIdentityGuard.verifyConnection(c, "oa_knowledge_lab_a021", "oa_a021_app");
+                    LabIdentityGuard.need(rep != first, "hikari-replacement-session");
+                    System.out.println("hikari_r08_replacement=PASS session=" + rep);
+                }
+            }
+
+            // R-10 + R-11: Full 63-table zero-residual count across primary & restore schemas + old 58-table preservation check
+            var zeroResidual = new LinkedHashMap<String, Object>();
+            for (String schema : new String[]{"oa_knowledge_lab_a021", "oa_knowledge_lab_a021_restore"}) {
+                try (var c = LabIdentityGuard.openVerified(trust, tp, "oa_a021_observer", obsPw, schema); var st = c.createStatement()) {
+                    var tableNames = new ArrayList<String>();
+                    try (var rs = st.executeQuery("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME")) {
+                        while (rs.next()) tableNames.add(rs.getString(1));
+                    }
+                    LabIdentityGuard.need(tableNames.size() == 63, "table-count-" + schema);
+                    int nonEmpty = 0;
+                    for (String t : tableNames) {
+                        LabIdentityGuard.need(!t.contains("__l026_perm_probe"), "residual-probe-table");
+                        try (var rs = st.executeQuery("SELECT COUNT(*) FROM `" + t + "`")) {
+                            rs.next();
+                            if (rs.getLong(1) != 0) nonEmpty++;
+                        }
+                    }
+                    LabIdentityGuard.need(nonEmpty == 0, "non-empty-tables-" + schema);
+                    zeroResidual.put(schema, Map.of("tablesChecked", 63, "nonEmptyTables", 0, "probeObjectsFound", 0));
+                    System.out.println("zero_residual_all_63=PASS schema=" + schema + " tables=63 non_empty=0");
+                }
+            }
+
+            // Old 58-table failed schema preservation check
+            try (var c = LabIdentityGuard.openVerified(trust, tp, "oa_a021_observer", obsPw, "oa_knowledge_lab"); var st = c.createStatement()) {
+                var rs1 = st.executeQuery("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()");
+                rs1.next();
+                long oldTables = rs1.getLong(1);
+                rs1.close();
+                var rs2 = st.executeQuery("SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE='FOREIGN KEY'");
+                rs2.next();
+                long oldFks = rs2.getLong(1);
+                rs2.close();
+                LabIdentityGuard.need(oldTables == 58 && oldFks == 0, "old-failed-schema-drifted");
+                zeroResidual.put("oa_knowledge_lab_preserved", Map.of("tables", oldTables, "fks", oldFks));
+                System.out.println("old_failed_schema_preserved=PASS tables=58 fks=0");
+            }
+
+            // R-10: SHOW GRANTS for all 5 roles via LabIdentityGuard
+            var grantsMap = new LinkedHashMap<String, List<String>>();
+            grantsMap.put("oa_a021_bootstrap", getGrants(trust, tp, "oa_a021_bootstrap", bootPw, null));
+            grantsMap.put("oa_a021_provisioner", getGrants(trust, tp, "oa_a021_provisioner", provPw, null));
+            grantsMap.put("oa_a021_migrator", getGrants(trust, tp, "oa_a021_migrator", migPw, "oa_knowledge_lab_a021"));
+            grantsMap.put("oa_a021_app", getGrants(trust, tp, "oa_a021_app", appPw, "oa_knowledge_lab_a021"));
+            grantsMap.put("oa_a021_observer", getGrants(trust, tp, "oa_a021_observer", obsPw, "oa_knowledge_lab_a021"));
+
+            var outSb = new StringBuilder("{\n  \"zeroResidual\": {\n");
+            int zi = 0;
+            for (var e : zeroResidual.entrySet()) {
+                if (zi++ > 0) outSb.append(",\n");
+                outSb.append("    ").append(esc(e.getKey())).append(": {");
+                var m = (Map<?, ?>) e.getValue();
+                int mi = 0;
+                for (var me : m.entrySet()) {
+                    if (mi++ > 0) outSb.append(", ");
+                    outSb.append(esc(me.getKey().toString())).append(": ").append(me.getValue());
+                }
+                outSb.append("}");
+            }
+            outSb.append("\n  },\n  \"grants\": {\n");
+            int gi = 0;
+            for (var e : grantsMap.entrySet()) {
+                if (gi++ > 0) outSb.append(",\n");
+                outSb.append("    ").append(esc(e.getKey())).append(": [");
+                for (int i = 0; i < e.getValue().size(); i++) {
+                    if (i > 0) outSb.append(", ");
+                    outSb.append(esc(e.getValue().get(i)));
+                }
+                outSb.append("]");
+            }
+            outSb.append("\n  }\n}\n");
+            Files.writeString(evDir.resolve("ROLE_GRANTS_AND_ZERO_RESIDUAL.json"), outSb.toString(), StandardCharsets.UTF_8);
+            System.out.println("grants_and_zero_residual_saved=PASS");
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

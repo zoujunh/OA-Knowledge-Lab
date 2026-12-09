@@ -1,0 +1,144 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+import com.mysql.cj.jdbc.MysqlDataSource;
+
+public final class LabIdentityGuard {
+    public static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    public static final String EXPECTED_UUID_SHA = "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b";
+    public static final String EXPECTED_DATADIR_SHA = "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27";
+    public static final String EXPECTED_VERSION = "8.4.13";
+    public static final String EXPECTED_COMMENT = "MySQL Community Server - GPL";
+    public static final int EXPECTED_PORT = 3307;
+    public static final int EXPECTED_PAGE_SIZE = 16384;
+
+    private LabIdentityGuard() {}
+
+    public static String sha256(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+
+    public static String sha256(String input) throws Exception {
+        return sha256(input.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static void need(boolean check, String id) {
+        if (!check) throw new IllegalStateException("IDENTITY_GUARD_FAIL:" + id);
+    }
+
+    public static Path buildPinnedTrustStore(Path caPem) throws Exception {
+        byte[] caBytes = Files.readAllBytes(caPem);
+        need(sha256(caBytes).equals(EXPECTED_CA_SHA), "ca-sha256-mismatch");
+        var ks = KeyStore.getInstance("PKCS12");
+        ks.load(null, null);
+        ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+        Path trust = Files.createTempFile("a021-guard-trust-", ".p12");
+        return trust;
+    }
+
+    public static void storeTrust(KeyStore ks, Path trust, String tp) throws Exception {
+        try (var out = Files.newOutputStream(trust)) {
+            ks.store(out, tp.toCharArray());
+        }
+    }
+
+    public static Path createVerifiedTrustStore(Path caPem, String trustPassword) throws Exception {
+        byte[] caBytes = Files.readAllBytes(caPem);
+        need(sha256(caBytes).equals(EXPECTED_CA_SHA), "ca-sha256-mismatch");
+        var ks = KeyStore.getInstance("PKCS12");
+        ks.load(null, null);
+        ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+        Path trust = Files.createTempFile("a021-guard-trust-", ".p12");
+        try (var out = Files.newOutputStream(trust)) {
+            ks.store(out, trustPassword.toCharArray());
+        }
+        return trust;
+    }
+
+    public static Properties tlsProperties(Path trust, String trustPassword, String user, String password) {
+        var p = new Properties();
+        p.setProperty("user", user);
+        p.setProperty("password", password);
+        p.setProperty("sslMode", "VERIFY_IDENTITY");
+        p.setProperty("fallbackToSystemTrustStore", "false");
+        p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+        p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+        p.setProperty("trustCertificateKeyStorePassword", trustPassword);
+        p.setProperty("allowPublicKeyRetrieval", "false");
+        p.setProperty("allowLoadLocalInfile", "false");
+        p.setProperty("autoReconnect", "false");
+        p.setProperty("allowMultiQueries", "false");
+        p.setProperty("connectTimeout", "5000");
+        p.setProperty("socketTimeout", "60000");
+        return p;
+    }
+
+    public static void configureDataSource(MysqlDataSource ds, Path trust, String trustPassword, String user, String password, String schema) throws SQLException {
+        ds.setUrl("jdbc:mysql://127.0.0.1:" + EXPECTED_PORT + "/" + (schema == null ? "" : schema));
+        ds.setUser(user);
+        ds.setPassword(password);
+        ds.setSslMode("VERIFY_IDENTITY");
+        ds.setFallbackToSystemTrustStore(false);
+        ds.setTrustCertificateKeyStoreUrl(trust.toUri().toASCIIString());
+        ds.setTrustCertificateKeyStoreType("PKCS12");
+        ds.setTrustCertificateKeyStorePassword(trustPassword);
+        ds.setAllowPublicKeyRetrieval(false);
+        ds.setAllowLoadLocalInfile(false);
+        ds.setAutoReconnect(false);
+        ds.setAllowMultiQueries(false);
+    }
+
+    public static Connection openVerified(Path trust, String trustPassword, String user, String password, String expectedSchema) throws Exception {
+        String url = "jdbc:mysql://127.0.0.1:" + EXPECTED_PORT + "/" + (expectedSchema == null ? "" : expectedSchema);
+        Connection c = new Driver().connect(url, tlsProperties(trust, trustPassword, user, password));
+        try {
+            verifyConnection(c, expectedSchema, user);
+            return c;
+        } catch (Exception failure) {
+            try { c.close(); } catch (Exception ignored) {}
+            throw failure;
+        }
+    }
+
+    public static long verifyConnection(Connection c, String expectedSchema, String expectedUser) throws Exception {
+        String cipher;
+        try (var st = c.createStatement(); var r = st.executeQuery("SHOW SESSION STATUS LIKE 'Ssl_cipher'")) {
+            need(r.next() && !r.getString(2).isBlank(), "tls-cipher-missing");
+            cipher = r.getString(2);
+        }
+        try (var st = c.createStatement(); var rs = st.executeQuery(
+            "SELECT @@version,@@version_comment,@@server_uuid,@@port,@@hostname,@@datadir,@@innodb_page_size,DATABASE(),CURRENT_USER(),@@sql_mode,@@time_zone,@@transaction_isolation,@@character_set_connection,@@collation_connection,@@GLOBAL.foreign_key_checks,@@SESSION.foreign_key_checks,CONNECTION_ID()")) {
+            need(rs.next(), "missing-fingerprint-row");
+            need(EXPECTED_VERSION.equals(rs.getString(1)), "version-mismatch");
+            need(EXPECTED_COMMENT.equals(rs.getString(2)), "distribution-mismatch");
+            need(sha256(UUID.fromString(rs.getString(3)).toString()).equals(EXPECTED_UUID_SHA), "server-uuid-mismatch");
+            need(rs.getInt(4) == EXPECTED_PORT, "port-mismatch");
+            String expectedHost = System.getenv("COMPUTERNAME");
+            need(expectedHost != null && rs.getString(5).equalsIgnoreCase(expectedHost), "hostname-mismatch");
+            need(sha256(Path.of(rs.getString(6)).normalize().toString()).equals(EXPECTED_DATADIR_SHA), "datadir-mismatch");
+            need(rs.getInt(7) == EXPECTED_PAGE_SIZE, "page-size-mismatch");
+            need(Objects.equals(rs.getString(8), expectedSchema), "schema-mismatch: expected=" + expectedSchema + " actual=" + rs.getString(8));
+            need((expectedUser + "@127.0.0.1").equals(rs.getString(9)), "account-mismatch: " + rs.getString(9));
+            List<String> modes = Arrays.asList(rs.getString(10).split(","));
+            need(modes.contains("STRICT_TRANS_TABLES") && modes.contains("ONLY_FULL_GROUP_BY"), "sql-mode-mismatch");
+            need(!rs.getString(11).isBlank(), "timezone-blank");
+            need("REPEATABLE-READ".equals(rs.getString(12)), "isolation-mismatch");
+            need(!rs.getString(13).isBlank() && !rs.getString(14).isBlank(), "charset-collation-blank");
+            need(rs.getInt(15) == 1 && rs.getInt(16) == 1, "fk-checks-disabled");
+            long connId = rs.getLong(17);
+            need(connId > 0, "connection-id-invalid");
+            System.out.println("identity_guard=PASS role=" + expectedUser +
+                " schema=" + (expectedSchema == null ? "<none>" : expectedSchema) +
+                " session=" + connId + " cipher=" + cipher +
+                " timezone=" + rs.getString(11) + " isolation=" + rs.getString(12) +
+                " charset=" + rs.getString(13) + " collation=" + rs.getString(14) +
+                " fk_global=1 fk_session=1");
+            return connId;
+        }
+    }
+}

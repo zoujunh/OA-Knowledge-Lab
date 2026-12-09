@@ -1,0 +1,23 @@
+﻿identity_guard_negative=PASS err=Access denied for user 'oa_a021_observer'@'127.0.0.1' to database 'nonexistent_schema_fail_closed'
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021 session=45 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+dictionary_export=PASS schema=oa_knowledge_lab_a021 tables=63
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021_restore session=46 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+dictionary_export=PASS schema=oa_knowledge_lab_a021_restore tables=63
+identity_guard=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=48 cipher=TLS_AES_256_GCM_SHA384 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+identity_guard=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=48 cipher=TLS_AES_256_GCM_SHA384 timezone=+01:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari_r08_drift_evicted=PASS session=48
+identity_guard=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=49 cipher=TLS_AES_256_GCM_SHA384 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari_r08_replacement=PASS session=49
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021 session=50 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+zero_residual_all_63=PASS schema=oa_knowledge_lab_a021 tables=63 non_empty=0
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021_restore session=51 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+zero_residual_all_63=PASS schema=oa_knowledge_lab_a021_restore tables=63 non_empty=0
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab session=52 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+old_failed_schema_preserved=PASS tables=58 fks=0
+identity_guard=PASS role=oa_a021_bootstrap schema=<none> session=53 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+identity_guard=PASS role=oa_a021_provisioner schema=<none> session=54 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+identity_guard=PASS role=oa_a021_migrator schema=oa_knowledge_lab_a021 session=55 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+identity_guard=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=56 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+identity_guard=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021 session=57 cipher=TLS_AES_256_GCM_SHA384 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+grants_and_zero_residual_saved=PASS
+
