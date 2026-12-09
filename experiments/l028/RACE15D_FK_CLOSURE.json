@@ -1,0 +1,1009 @@
+{
+  "scope": "Physical FK closure from verified 64-table dictionary. Nullable and alternate edges are included for review.",
+  "roots": [
+    "experiment_principal",
+    "principal_membership",
+    "access_scope",
+    "access_scope_member",
+    "acl_version",
+    "policy_guard",
+    "policy_version",
+    "principal_mapping_guard",
+    "principal_mapping_dependency",
+    "wiki_page",
+    "wiki_build",
+    "build_source_snapshot",
+    "build_source_snapshot_entry",
+    "build_source_ref",
+    "wiki_build_validation_event",
+    "wiki_build_review_event",
+    "topic_generation",
+    "search_index_generation",
+    "publication_event",
+    "idempotency_record",
+    "idempotency_attempt",
+    "audit_event",
+    "transactional_outbox",
+    "transactional_inbox"
+  ],
+  "tables": [
+    "access_scope",
+    "access_scope_member",
+    "acl_version",
+    "audit_event",
+    "build_source_ref",
+    "build_source_snapshot",
+    "build_source_snapshot_entry",
+    "claim_inventory",
+    "claim_inventory_attestation",
+    "document_review",
+    "document_version",
+    "experiment_principal",
+    "idempotency_attempt",
+    "idempotency_record",
+    "logical_document",
+    "model_artifact",
+    "policy_definition",
+    "policy_guard",
+    "policy_version",
+    "principal_mapping_dependency",
+    "principal_mapping_domain",
+    "principal_mapping_guard",
+    "principal_membership",
+    "publication_event",
+    "search_index_generation",
+    "source_topic_mapping",
+    "source_topic_mapping_version",
+    "topic_generation",
+    "topic_mapping_manifest",
+    "topic_mapping_manifest_snapshot",
+    "transactional_inbox",
+    "transactional_outbox",
+    "wiki_build",
+    "wiki_build_review_event",
+    "wiki_build_validation_event",
+    "wiki_page"
+  ],
+  "edges": [
+    {
+      "constraint": "fk_19_1",
+      "child": "principal_membership",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_19_2",
+      "child": "principal_membership",
+      "parent": "principal_mapping_domain",
+      "join": [
+        [
+          "domain_key",
+          "principal_mapping_domain_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_8_1",
+      "child": "access_scope",
+      "parent": "policy_version",
+      "join": [
+        [
+          "policy_domain_key",
+          "policy_domain_key"
+        ],
+        [
+          "policy_version",
+          "policy_version"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_9_1",
+      "child": "access_scope_member",
+      "parent": "access_scope",
+      "join": [
+        [
+          "access_scope_id",
+          "access_scope_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_11_1",
+      "child": "acl_version",
+      "parent": "logical_document",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_11_2",
+      "child": "acl_version",
+      "parent": "access_scope",
+      "join": [
+        [
+          "policy_domain_key",
+          "policy_domain_key"
+        ],
+        [
+          "access_scope_id",
+          "access_scope_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_11_3",
+      "child": "acl_version",
+      "parent": "policy_version",
+      "join": [
+        [
+          "policy_domain_key",
+          "policy_domain_key"
+        ],
+        [
+          "policy_version",
+          "policy_version"
+        ],
+        [
+          "policy_hash",
+          "policy_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_12_1",
+      "child": "policy_guard",
+      "parent": "policy_definition",
+      "join": [
+        [
+          "policy_domain_key",
+          "policy_domain_key"
+        ],
+        [
+          "policy_version",
+          "policy_version"
+        ],
+        [
+          "policy_hash",
+          "policy_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_13_1",
+      "child": "policy_version",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "created_by",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_16_1",
+      "child": "principal_mapping_guard",
+      "parent": "principal_mapping_domain",
+      "join": [
+        [
+          "principal_mapping_domain_key",
+          "principal_mapping_domain_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_20_1",
+      "child": "principal_mapping_dependency",
+      "parent": "principal_mapping_domain",
+      "join": [
+        [
+          "principal_mapping_domain_key",
+          "principal_mapping_domain_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_20_2",
+      "child": "principal_mapping_dependency",
+      "parent": "logical_document",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_33_1",
+      "child": "wiki_page",
+      "parent": "topic_generation",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_33_2",
+      "child": "wiki_page",
+      "parent": "access_scope",
+      "join": [
+        [
+          "access_scope_id",
+          "access_scope_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_1",
+      "child": "wiki_build",
+      "parent": "wiki_page",
+      "join": [
+        [
+          "wiki_page_id",
+          "wiki_page_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_2",
+      "child": "wiki_build",
+      "parent": "topic_generation",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_3",
+      "child": "wiki_build",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "created_by",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_4",
+      "child": "wiki_build",
+      "parent": "model_artifact",
+      "join": [
+        [
+          "model_ref",
+          "model_ref"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_5",
+      "child": "wiki_build",
+      "parent": "wiki_build_validation_event",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "output_hash",
+          "output_hash"
+        ],
+        [
+          "build_source_snapshot_hash",
+          "build_source_snapshot_hash"
+        ],
+        [
+          "current_validation_event_id",
+          "validation_event_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_6",
+      "child": "wiki_build",
+      "parent": "wiki_build_review_event",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "output_hash",
+          "output_hash"
+        ],
+        [
+          "current_validation_event_id",
+          "validation_event_id"
+        ],
+        [
+          "current_review_event_id",
+          "review_event_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_34_7",
+      "child": "wiki_build",
+      "parent": "search_index_generation",
+      "join": [
+        [
+          "candidate_index_generation_id",
+          "index_generation_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "candidate_index_hash",
+          "index_content_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_35_1",
+      "child": "build_source_snapshot",
+      "parent": "wiki_build",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "build_source_snapshot_hash",
+          "build_source_snapshot_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_35_2",
+      "child": "build_source_snapshot",
+      "parent": "topic_mapping_manifest_snapshot",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "topic_mapping_version",
+          "topic_mapping_version"
+        ],
+        [
+          "topic_mapping_hash",
+          "topic_mapping_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_36_1",
+      "child": "build_source_snapshot_entry",
+      "parent": "build_source_snapshot",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_36_2",
+      "child": "build_source_snapshot_entry",
+      "parent": "source_topic_mapping_version",
+      "join": [
+        [
+          "mapping_id",
+          "mapping_id"
+        ],
+        [
+          "mapping_version",
+          "mapping_version"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ],
+        [
+          "document_version_id",
+          "document_version_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_36_3",
+      "child": "build_source_snapshot_entry",
+      "parent": "access_scope",
+      "join": [
+        [
+          "access_scope_id",
+          "access_scope_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_37_1",
+      "child": "build_source_ref",
+      "parent": "build_source_snapshot_entry",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "mapping_id",
+          "mapping_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_60_1",
+      "child": "wiki_build_validation_event",
+      "parent": "wiki_build",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "output_hash",
+          "output_hash"
+        ],
+        [
+          "build_source_snapshot_hash",
+          "build_source_snapshot_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_60_2",
+      "child": "wiki_build_validation_event",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "validator_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_60_3",
+      "child": "wiki_build_validation_event",
+      "parent": "build_source_snapshot",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "build_source_snapshot_hash",
+          "build_source_snapshot_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_61_1",
+      "child": "wiki_build_review_event",
+      "parent": "wiki_build_validation_event",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "output_hash",
+          "output_hash"
+        ],
+        [
+          "validation_event_id",
+          "validation_event_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_61_2",
+      "child": "wiki_build_review_event",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "reviewer_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_39_1",
+      "child": "topic_generation",
+      "parent": "wiki_build",
+      "join": [
+        [
+          "active_build_id",
+          "build_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_39_2",
+      "child": "topic_generation",
+      "parent": "search_index_generation",
+      "join": [
+        [
+          "active_index_generation_id",
+          "index_generation_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "active_build_id",
+          "build_id"
+        ],
+        [
+          "source_epoch",
+          "source_epoch"
+        ],
+        [
+          "publication_generation",
+          "target_publication_generation"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_40_1",
+      "child": "search_index_generation",
+      "parent": "wiki_build",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_40_2",
+      "child": "search_index_generation",
+      "parent": "model_artifact",
+      "join": [
+        [
+          "model_ref",
+          "model_ref"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_54_1",
+      "child": "publication_event",
+      "parent": "wiki_build",
+      "join": [
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_54_2",
+      "child": "publication_event",
+      "parent": "search_index_generation",
+      "join": [
+        [
+          "index_generation_id",
+          "index_generation_id"
+        ],
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "build_id",
+          "build_id"
+        ],
+        [
+          "source_epoch",
+          "source_epoch"
+        ],
+        [
+          "publication_generation",
+          "target_publication_generation"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_54_3",
+      "child": "publication_event",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "actor_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_52_1",
+      "child": "idempotency_record",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_52_2",
+      "child": "idempotency_record",
+      "parent": "idempotency_attempt",
+      "join": [
+        [
+          "idempotency_record_id",
+          "idempotency_record_id"
+        ],
+        [
+          "current_attempt_id",
+          "attempt_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_53_1",
+      "child": "idempotency_attempt",
+      "parent": "idempotency_record",
+      "join": [
+        [
+          "idempotency_record_id",
+          "idempotency_record_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_53_2",
+      "child": "idempotency_attempt",
+      "parent": "audit_event",
+      "join": [
+        [
+          "outcome_audit_event_id",
+          "event_id"
+        ],
+        [
+          "idempotency_record_id",
+          "outcome_record_id"
+        ],
+        [
+          "attempt_id",
+          "outcome_attempt_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_55_1",
+      "child": "audit_event",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "actor_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_55_2",
+      "child": "audit_event",
+      "parent": "idempotency_attempt",
+      "join": [
+        [
+          "idempotency_record_id",
+          "idempotency_record_id"
+        ],
+        [
+          "attempt_id",
+          "attempt_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_14_1",
+      "child": "policy_definition",
+      "parent": "policy_version",
+      "join": [
+        [
+          "policy_domain_key",
+          "policy_domain_key"
+        ],
+        [
+          "policy_version",
+          "policy_version"
+        ],
+        [
+          "policy_hash",
+          "policy_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_24_1",
+      "child": "topic_mapping_manifest_snapshot",
+      "parent": "topic_mapping_manifest",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_58_1",
+      "child": "source_topic_mapping_version",
+      "parent": "source_topic_mapping",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ],
+        [
+          "mapping_id",
+          "mapping_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_58_2",
+      "child": "source_topic_mapping_version",
+      "parent": "document_version",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ],
+        [
+          "document_version_id",
+          "document_version_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_23_1",
+      "child": "source_topic_mapping",
+      "parent": "topic_mapping_manifest",
+      "join": [
+        [
+          "topic_key",
+          "topic_key"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_23_2",
+      "child": "source_topic_mapping",
+      "parent": "document_version",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ],
+        [
+          "document_version_id",
+          "document_version_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_3_1",
+      "child": "document_version",
+      "parent": "logical_document",
+      "join": [
+        [
+          "logical_document_id",
+          "logical_document_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_3_2",
+      "child": "document_version",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "creator_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_3_3",
+      "child": "document_version",
+      "parent": "access_scope",
+      "join": [
+        [
+          "access_scope_id",
+          "access_scope_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_3_4",
+      "child": "document_version",
+      "parent": "claim_inventory",
+      "join": [
+        [
+          "document_version_id",
+          "document_version_id"
+        ],
+        [
+          "current_inventory_id",
+          "inventory_id"
+        ],
+        [
+          "current_inventory_version",
+          "inventory_version"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_3_5",
+      "child": "document_version",
+      "parent": "document_review",
+      "join": [
+        [
+          "document_version_id",
+          "document_version_id"
+        ],
+        [
+          "current_review_id",
+          "review_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_25_1",
+      "child": "claim_inventory",
+      "parent": "document_version",
+      "join": [
+        [
+          "document_version_id",
+          "document_version_id"
+        ],
+        [
+          "canonical_text_sha256",
+          "canonical_text_sha256"
+        ],
+        [
+          "normalization_version",
+          "normalization_version"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_25_2",
+      "child": "claim_inventory",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "inventory_creator_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_25_3",
+      "child": "claim_inventory",
+      "parent": "claim_inventory_attestation",
+      "join": [
+        [
+          "inventory_id",
+          "inventory_id"
+        ],
+        [
+          "current_attestation_id",
+          "attestation_id"
+        ],
+        [
+          "attestation_version",
+          "attestation_version"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_5_1",
+      "child": "document_review",
+      "parent": "document_version",
+      "join": [
+        [
+          "document_version_id",
+          "document_version_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_5_2",
+      "child": "document_review",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "reviewer_principal_id",
+          "principal_id"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_28_1",
+      "child": "claim_inventory_attestation",
+      "parent": "claim_inventory",
+      "join": [
+        [
+          "inventory_id",
+          "inventory_id"
+        ],
+        [
+          "inventory_version",
+          "inventory_version"
+        ],
+        [
+          "inventory_manifest_hash",
+          "inventory_manifest_hash"
+        ]
+      ]
+    },
+    {
+      "constraint": "fk_28_2",
+      "child": "claim_inventory_attestation",
+      "parent": "experiment_principal",
+      "join": [
+        [
+          "reviewer_principal_id",
+          "principal_id"
+        ]
+      ]
+    }
+  ],
+  "stagedPointers": [
+    "Initialize topic_generation unavailable and leave both active pointers NULL",
+    "Insert validated fixture parents before child rows, including immutable snapshot history and source entries",
+    "Bind validation and review pointers only after referenced event rows exist",
+    "Update available, active build and active index together with matching topic, epoch and generation"
+  ],
+  "fixtureStatus": "NOT_RUN_FULL"
+}

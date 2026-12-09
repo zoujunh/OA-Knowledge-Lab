@@ -53,7 +53,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     }
 
     @FunctionalInterface
-    private interface ReadRow<T> {
+    interface ReadRow<T> {
         T read(ResultSet rows) throws SQLException;
     }
 
@@ -545,7 +545,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
         return value == null ? null : value.toInstant(ZoneOffset.UTC);
     }
 
-    private static <T> T query(Connection connection, String sql, ReadRow<T> mapper, Object... args) throws SQLException {
+    static <T> T query(Connection connection, String sql, ReadRow<T> mapper, Object... args) throws SQLException {
         try (PreparedStatement stmt = prepare(connection, sql, args); ResultSet rows = stmt.executeQuery()) {
             if (!rows.next()) {
                 return null;
@@ -564,7 +564,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
         }
     }
 
-    private static int update(Connection connection, String sql, Object... args) throws SQLException {
+    static int update(Connection connection, String sql, Object... args) throws SQLException {
         try (PreparedStatement stmt = prepare(connection, sql, args)) {
             return stmt.executeUpdate();
         }

@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { migrationVersion } from './migration-version.mjs';
+
 const defaultMigrationsDir = fileURLToPath(new URL('migrations', import.meta.url));
 
 function parseExpectedColumn(cName, def) {
@@ -216,9 +218,8 @@ function canonicalizeExpr(expr) {
   return ast;
 }
 
-export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrationsDir) {
-  const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
-  assert.equal(files.length, 9, 'Expected 9 migration SQL files');
+export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrationsDir, version = 'history63') {
+  const { files, tables, checks } = migrationVersion(migrationsDir, version);
 
   const expectedTables = new Map();
   const expectedExplicitKeys = new Map();
@@ -288,7 +289,7 @@ export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrati
   if (!fp.collation_server || !fp.collation_connection) diffs.push('Missing server/connection collation in fingerprint');
 
   // 2. 63 tables
-  if (dict.tables.length !== 63) diffs.push(`Table count mismatch: ${dict.tables.length} != 63`);
+  if (dict.tables.length !== tables) diffs.push(`Table count mismatch: ${dict.tables.length} != ${tables}`);
   for (const t of dict.tables) {
     if (!expectedTables.has(t.TABLE_NAME)) diffs.push(`Unexpected table: ${t.TABLE_NAME}`);
     if (t.ENGINE !== 'InnoDB') diffs.push(`Non-InnoDB table: ${t.TABLE_NAME} (${t.ENGINE})`);
@@ -432,7 +433,7 @@ export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrati
   if (compositeFkCount !== 59) diffs.push(`Composite FK count mismatch: ${compositeFkCount} != 59`);
 
   // 6. 220 CHECKs + expressions + ENFORCED='YES'
-  if (dict.checks.length !== 220) diffs.push(`CHECK count mismatch: ${dict.checks.length} != 220`);
+  if (dict.checks.length !== checks) diffs.push(`CHECK count mismatch: ${dict.checks.length} != ${checks}`);
   const actualCheckKeys = new Set();
   for (const ck of dict.checks) {
     const k = `${ck.TABLE_NAME}.${ck.CONSTRAINT_NAME}`;
@@ -470,11 +471,12 @@ export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrati
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const dictPath = process.argv[2];
-  const outPath = process.argv[3];
-  assert(dictPath, 'Usage: node reconcile-physical-dictionary.mjs <PHYSICAL_DICTIONARY.json> [OUT.json]');
+  const args = process.argv.slice(2);
+  const version = args[0]?.startsWith('--') ? args.shift().slice(2) : 'history63';
+  const [dictPath, outPath] = args;
+  assert(dictPath, 'Usage: node reconcile-physical-dictionary.mjs [--history63|--inbox64] <PHYSICAL_DICTIONARY.json> [OUT.json]');
   const dict = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
-  const result = reconcilePhysicalDictionary(dict);
+  const result = reconcilePhysicalDictionary(dict, undefined, version);
   if (outPath) fs.writeFileSync(outPath, JSON.stringify(result, null, 2), 'utf8');
   console.log(JSON.stringify(result, null, 2));
   assert.equal(result.diffs.length, 0, `Dictionary reconciliation failed with ${result.diffs.length} diff(s)`);

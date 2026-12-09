@@ -11,7 +11,13 @@ import java.util.Objects;
 
 /** Explicit pump entry point, with no scheduling, receiver binding, or default retry policy. */
 public final class OutboxDelivery {
-    public enum Acknowledgement { APPLIED, DUPLICATE, STALE, RETRY }
+    public enum Acknowledgement { APPLIED, DUPLICATE, STALE, RETRY, CONFLICT }
+    static final class PayloadIntegrityFailure extends SQLException {
+        PayloadIntegrityFailure(Throwable cause) {
+            super("Outbox payload does not match receiver admission", cause);
+        }
+    }
+
     public enum DeliveryState { PENDING, LEASED, DELIVERED, DEAD_LETTER }
 
     public record Lease(String id, String key, String type, String aggregateRef, Long generation,
@@ -105,11 +111,17 @@ public final class OutboxDelivery {
         }
         // No database transaction surrounds the receiver call. On an uncertain send, leave the lease
         // for recovery and reuse event_key; the receiver must make replay harmless.
-        Acknowledgement ack = Objects.requireNonNull(receiver.receiveOnce(lease));
+        Acknowledgement ack;
+        try {
+            ack = Objects.requireNonNull(receiver.receiveOnce(lease));
+        } catch (PayloadIntegrityFailure invalid) {
+            return store.finish(lease, clock.instant(), DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+        }
         Instant completed = clock.instant();
         return switch (ack) {
             case APPLIED, DUPLICATE -> store.finish(lease, completed, DeliveryState.DELIVERED, null, null);
             case STALE -> store.finish(lease, completed, DeliveryState.DELIVERED, null, "STALE_GENERATION");
+            case CONFLICT -> store.finish(lease, completed, DeliveryState.DEAD_LETTER, null, "INBOX_CONFLICT");
             case RETRY -> lease.attempts() >= policy.maximumAttempts()
                     ? store.finish(lease, completed, DeliveryState.DEAD_LETTER, null, "DELIVERY_BUDGET")
                     : store.finish(lease, completed, DeliveryState.PENDING,

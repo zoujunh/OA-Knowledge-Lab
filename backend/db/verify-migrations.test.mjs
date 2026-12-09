@@ -17,12 +17,12 @@ const EIGHT_OTHERS_SHA256 = {
   'FK-03__cycle_pointers.sql': '8058C0867F1C7EAF34D781EB47ACB47D6D32ACAF582FCA454FDBC1843C2E9834',
 };
 
-function withTempMigrations(mutator) {
+function withTempMigrations(mutator, version = 'history63') {
   const dir = mkdtempSync(join(tmpdir(), 'oa-verify-mig-'));
   try {
     cpSync(officialDir, dir, { recursive: true });
     if (mutator) mutator(dir);
-    verifyMigrations(dir);
+    verifyMigrations(dir, version);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -67,3 +67,14 @@ for (const [name, expectedHash] of Object.entries(EIGHT_OTHERS_SHA256)) {
   assert.equal(actual, expectedHash, name + ' SHA-256 must remain unchanged');
 }
 console.log('PASS: 10. All other 8 SQL files SHA-256 unchanged.');
+
+const inboxFile = 'DB-06__receiver_inbox.sql';
+verifyMigrations(officialDir, 'inbox64');
+assert.throws(() => withTempMigrations(dir => rmSync(join(dir, inboxFile)), 'inbox64'), /ENOENT/);
+assert.throws(() => withTempMigrations(dir => {
+  const path = join(dir, inboxFile);
+  const contents = readFileSync(path, 'utf8');
+  writeFileSync(path, contents.replace('9007199254740991', '9007199254740990'));
+}, 'inbox64'), /differs from L-028/);
+assert.throws(() => withTempMigrations(dir => writeFileSync(join(dir, 'DB-07__unknown.sql'), '')), /nine historical/);
+console.log('PASS: DB-06 present only in inbox64 and mutations/missing files/unknown SQL are rejected');

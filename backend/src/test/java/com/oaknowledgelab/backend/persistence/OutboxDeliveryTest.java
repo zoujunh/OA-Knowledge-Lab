@@ -20,6 +20,38 @@ class OutboxDeliveryTest {
     private static final Policy POLICY = new Policy(Duration.ofSeconds(5), Duration.ofSeconds(1), 3);
 
     @Test
+    void conflictUsesTheLeaseThatReceivedIt() throws Exception {
+        var event = event("conflict-row", "conflict-ref");
+        var expiredFence = lease(event, 1);
+        var currentFence = lease(event, 2);
+        var store = mock(Store.class);
+        when(store.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(expiredFence, currentFence);
+        when(store.finish(currentFence, NOW, DeliveryState.DEAD_LETTER, null, "INBOX_CONFLICT")).thenReturn(true);
+        var delivery = new OutboxDelivery(store, ignored -> Acknowledgement.CONFLICT,
+                POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertFalse(delivery.deliver(event.id()));
+        assertTrue(delivery.deliver(event.id()));
+        verify(store).finish(expiredFence, NOW, DeliveryState.DEAD_LETTER, null, "INBOX_CONFLICT");
+        verify(store).finish(currentFence, NOW, DeliveryState.DEAD_LETTER, null, "INBOX_CONFLICT");
+    }
+
+    @Test
+    void receiverAdmissionFailureUsesThePayloadIntegrityReason() throws Exception {
+        var event = event("bad-admission", "admission-ref");
+        var lease = lease(event, 1);
+        var store = mock(Store.class);
+        when(store.claim(event.id(), NOW, NOW.plusSeconds(5), 3)).thenReturn(lease);
+        when(store.finish(lease, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY")).thenReturn(true);
+        var delivery = new OutboxDelivery(store, ignored -> {
+            throw new PayloadIntegrityFailure(new IllegalArgumentException("Invalid stable key"));
+        }, POLICY, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        assertTrue(delivery.deliver(event.id()));
+        verify(store).finish(lease, NOW, DeliveryState.DEAD_LETTER, null, "PAYLOAD_INTEGRITY");
+    }
+
+    @Test
     void retryKeepsThePersistedProjectionAndUsesTheNewFence() throws Exception {
         var event = event("row-a", "ref-a");
         var first = lease(event, 1);

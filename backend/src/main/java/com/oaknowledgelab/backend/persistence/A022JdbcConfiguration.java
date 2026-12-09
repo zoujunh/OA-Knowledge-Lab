@@ -74,6 +74,11 @@ public class A022JdbcConfiguration {
 
     static boolean verifyOriginAndTls(Connection connection, long id, String login, String expectedUser)
             throws SQLException {
+        return verifyOriginAndTls(connection, id, login, expectedUser, SCHEMA);
+    }
+
+    static boolean verifyOriginAndTls(Connection connection, long id, String login, String expectedUser,
+                                      String expectedSchema) throws SQLException {
         if (!(expectedUser + "@localhost").equals(login)) return false;
         try (var query = connection.prepareStatement("""
                 SELECT HOST, USER, DB FROM information_schema.PROCESSLIST WHERE ID=?
@@ -82,7 +87,7 @@ public class A022JdbcConfiguration {
             try (var result = query.executeQuery()) {
                 if (!result.next() || result.getString(1) == null
                         || !result.getString(1).matches("localhost:[0-9]{1,5}")
-                        || !expectedUser.equals(result.getString(2)) || !SCHEMA.equals(result.getString(3))
+                        || !expectedUser.equals(result.getString(2)) || !expectedSchema.equals(result.getString(3))
                         || result.next()) return false;
             }
         }
