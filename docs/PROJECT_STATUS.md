@@ -2,7 +2,7 @@
 
 - **更新时间**：2026-12-10
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（私有）
-- **当前阶段**：**P02a / A-02.2 共享事务控制面与真实 MySQL 验证已获实施授权（L-025、L-027），尚未执行；A-02.1 已按固定基线正式验收，历史状态以下方最新记录为准。**
+- **当前阶段**：**P02a / A-02.2：真实事务底座已交付，P1-02 与完整 RACE-15-D 待闭环；L-028 已批准 Transactional Inbox 增量实施，尚未验收。历史状态以下方最新记录为准。**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -278,3 +278,11 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - A-02.1 正式验收通过（限定范围及残余风险），固定实施 SHA `579b272dea6a3c40b688025c2495d5fe86b9234e`；独立复审 [6265190873](https://github.com/zoujunh/OA-Knowledge-Lab/pull/10#pullrequestreview-6265190873)。
 - L-027 决策归档 `ced3685a42711a5791e696f15cc107f4add34d07`；RR-01～05 按决策保留。PR #10 Draft/Open，不合并；Antigravity 临时接管结束。
 - A-02.2 按 WP-07 §5.3/5.4/8.1 获准推进，Codex 主责；真实事务、并发、死锁、未知提交、跨进程恢复、RACE-15-D、接收端持久化去重仍待实施或验证。首个权威写入口及外部副作用继续关闭；未决门禁不因验收而解除。新任务须独立后继分支及独立测试目标，保护 A-02.1 三个 schema。
+
+
+### 2026-12-10｜A-02.2 第一轮实库交付与 L-028 正式批准
+
+- PR #13 原实施固定 SHA `3b3b794bbd9f1d398dff1f9d2efe9332422f486a`：独立63表、192 DDL、143/143 JUnit、真实 JDBC/锁等待1205/死锁1213/回滚/提交后代理异常/独立JVM恢复已有证据；P1-02与完整RACE-15-D仍BLOCKED。独立审查 [6266015205](https://github.com/zoujunh/OA-Knowledge-Lab/pull/13#pullrequestreview-6266015205)。
+- 专项研究固定SHA `80106b3f778a7bf06558bd4314947dc7659b5860`，五份候选设计，20项新测试NOT RUN；独立审查 [7560607394](https://github.com/zoujunh/OA-Knowledge-Lab/pull/13#issuecomment-7560607394)。
+- L-028 决策提交 `9c63841150de34211a585faf93ac246b1043de24`：负责人正式批准D01～D12与D-R01～D-R08，新增DB-06及第64张技术辅助表，版本化规格、真实接收端原子去重、完整合成领域夹具。历史63表验收保持不变。Codex集中实施；尚未执行新DDL、接收端测试或最终验收。
+- A-03.1、A-04、C-01按各自正式依赖及门禁可并行；实际完成状态待各自交付核验。外部副作用、未批准权威写API继续关闭，PR #13 Draft/Open，不合并。
