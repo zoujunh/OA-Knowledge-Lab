@@ -26,3 +26,12 @@
 - 核验 PR #10 固定输入与九份 SQL；仅在干净隔离工作树运行离线 clean verify，141 项通过。
 - 本机当前仍为 Enterprise 21H2 22000.2176。两套 MySQL 均停止，Lab 配置、主体和防火墙未达到门禁，未进入实库流程。
 - 输出 ENV-01～15 证据及原生/WSL/VM 路线比较；P1-02、D-17、相关 G0 和 API-10 保持现有状态。等待独立复审。[交付](deliveries/P02A_POST_OS_UPGRADE_ENVIRONMENT_REASSESSMENT.md)
+
+## 2026-12-10｜P02a / A-02.1 L-026 集中整改与实库验收交付
+
+[Antigravity Pro/临时接管执行] [P02a / A-02.1] [L-026]
+
+- 接续 Phase A（`826ef3a1de591872732620ad5bc2eff41a35b016`），完成 R-05（反引号内部空白严格校验 + 12/12 正反向回归）与 R-06（未知列类型拒绝对 0 字节静默放行 + 实库 262 保留字 100% 对齐）。
+- 完成一次性 UAC 提权暂存公共 CA/空恢复点及受控 `root` 安全输入窗口建库授权（采用 D3 备选方案 A：`oa_knowledge_lab_a021`、`oa_knowledge_lab_a021_restore`，完整保留 `oa_knowledge_lab` 58 表失败现场）。
+- 完成 9/9 迁移（192/192 DDL，`FOREIGN_KEY_CHECKS=1`）、63/129/59/173/220/4 物理字典零差异对账（含 85 FK 自动支撑索引）、HikariCP 漂移淘汰、RANK 边界与物理约束/权限负向测试、`mysqldump` 备份及 `FOREIGN_KEY_CHECKS=1` 独立恢复对账、最终 `mvn clean verify`（141/141 PASS）及 `MySQL81` 保护核验。
+- 等待 ChatGPT（03）独立审查及项目负责人最终验收，PR #10 保持 Draft。[最终集中交付报告](deliveries/P02A_A021_L026_FINAL_CONSOLIDATED_DELIVERY.md)

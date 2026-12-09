@@ -30,27 +30,33 @@ function withTempMigrations(mutator) {
 
 function editDb04(dir, fn) {
   const p = join(dir, 'DB-04__retrieval_and_run.sql');
-  writeFileSync(p, fn(readFileSync(p, 'utf8').replaceAll('\r\n', '\n')), 'utf8');
+  const prev = readFileSync(p, 'utf8').replaceAll('\r\n', '\n');
+  const next = fn(prev);
+  assert.notEqual(next, prev, 'Test mutation did not modify DB-04 SQL');
+  writeFileSync(p, next, 'utf8');
 }
 
 const cases = [
-  ['1. Positive: approved backtick-quoted rank passes', () => verifyMigrations(officialDir), true],
-  ['2. Negative: unquoted rank is rejected', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (rank <= 9007199254740991)'))), false],
-  ['3. Negative: changing rank to another column fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (`generation` <= 9007199254740991)'))), false],
-  ['4. Negative: changing comparison operator fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank`>0)', 'CHECK (`rank`>=0)'))), false],
-  ['5. Negative: changing max boundary value fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (`rank` <= 9007199254740990)'))), false],
-  ['6. Negative: deleting ck_50_2 fails', () => withTempMigrations(d => editDb04(d, s => s.replace('  CONSTRAINT ck_50_2 CHECK (`rank`>0),\n', ''))), false],
-  ['7. Negative: adding unapproved CHECK fails', () => withTempMigrations(d => editDb04(d, s => s.replace('  CONSTRAINT ck_50_4 CHECK (selected IN (0,1))', '  CONSTRAINT ck_50_4 CHECK (selected IN (0,1)),\n  CONSTRAINT ck_50_5 CHECK (`rank`<100)'))), false],
-  ['8. Negative: renaming constraint fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CONSTRAINT ck_50_1', 'CONSTRAINT ck_50_99'))), false],
-  ['9. Negative: modifying another table CHECK fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CONSTRAINT ck_49_9 CHECK (principal_mapping_version>0)', 'CONSTRAINT ck_49_9 CHECK (`principal_mapping_version`>0)'))), false],
+  ['1. Positive: approved backtick-quoted rank passes', () => verifyMigrations(officialDir), true, null],
+  ['2. Negative: unquoted rank is rejected', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (rank <= 9007199254740991)'))), false, /must use approved backtick-quoted rank/],
+  ['3. Negative: leading space inside backticks is rejected', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (` rank` <= 9007199254740991)'))), false, /must use approved backtick-quoted rank/],
+  ['4. Negative: trailing space inside backticks is rejected', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank`>0)', 'CHECK (`rank `>0)'))), false, /must use approved backtick-quoted rank/],
+  ['5. Negative: internal space inside backticks is rejected', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank`>0)', 'CHECK (`r ank`>0)'))), false, /must use approved backtick-quoted rank/],
+  ['6. Negative: changing rank to another column fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (`generation` <= 9007199254740991)'))), false, /must use approved backtick-quoted rank/],
+  ['7. Negative: changing comparison operator fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank`>0)', 'CHECK (`rank`>=0)'))), false, /must use approved backtick-quoted rank/],
+  ['8. Negative: changing max boundary value fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CHECK (`rank` <= 9007199254740991)', 'CHECK (`rank` <= 9007199254740990)'))), false, /must use approved backtick-quoted rank/],
+  ['9. Negative: deleting ck_50_2 fails', () => withTempMigrations(d => editDb04(d, s => s.replace('  CONSTRAINT ck_50_2 CHECK (`rank`>0),\n', ''))), false, /retrieval_candidate checks/],
+  ['10. Negative: adding unapproved CHECK fails', () => withTempMigrations(d => editDb04(d, s => s.replace('  CONSTRAINT ck_50_4 CHECK (selected IN (0,1))', '  CONSTRAINT ck_50_4 CHECK (selected IN (0,1)),\n  CONSTRAINT ck_50_5 CHECK (`rank`<100)'))), false, /retrieval_candidate checks/],
+  ['11. Negative: renaming constraint fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CONSTRAINT ck_50_1', 'CONSTRAINT ck_50_99'))), false, /must use approved backtick-quoted rank|retrieval_candidate checks/],
+  ['12. Negative: modifying another table CHECK fails', () => withTempMigrations(d => editDb04(d, s => s.replace('CONSTRAINT ck_49_9 CHECK (principal_mapping_version>0)', 'CONSTRAINT ck_49_9 CHECK (`principal_mapping_version`>0)'))), false, /query_run checks/],
 ];
 
-for (const [label, fn, expectPass] of cases) {
+for (const [label, fn, expectPass, errPattern] of cases) {
   if (expectPass) {
     fn();
     console.log('PASS:', label);
   } else {
-    assert.throws(fn, label + ' should fail');
+    assert.throws(fn, errPattern, label + ' should fail with expected error');
     console.log('PASS (rejected as expected):', label);
   }
 }

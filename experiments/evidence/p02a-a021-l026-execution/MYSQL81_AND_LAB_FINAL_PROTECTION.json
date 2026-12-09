@@ -1,0 +1,30 @@
+﻿{
+    "timestampUtc":  "2026-12-09T16:34:15Z",
+    "mysql81":  {
+                    "sockets":  [
+                                    {
+                                        "LocalAddress":  "::",
+                                        "LocalPort":  33060,
+                                        "OwningProcess":  9112
+                                    },
+                                    {
+                                        "LocalAddress":  "::",
+                                        "LocalPort":  3306,
+                                        "OwningProcess":  9112
+                                    }
+                                ],
+                    "startName":  "NT AUTHORITY\\NetworkService",
+                    "state":  "Running"
+                },
+    "mysql84Lab":  {
+                       "sockets":  [
+                                       {
+                                           "LocalAddress":  "127.0.0.1",
+                                           "LocalPort":  3307,
+                                           "OwningProcess":  29348
+                                       }
+                                   ],
+                       "startName":  "NT SERVICE\\MySQL84Lab",
+                       "state":  "Running"
+                   }
+}

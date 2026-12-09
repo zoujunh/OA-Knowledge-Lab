@@ -1,0 +1,105 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import java.util.regex.*;
+import com.mysql.cj.jdbc.Driver;
+
+public class L026PhaseHRestore {
+    static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    static final String RESTORE_SCHEMA = "oa_knowledge_lab_a021_restore";
+
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static void need(boolean check, String id) { if (!check) throw new IllegalStateException(id); }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String migratorPw = read(in);
+            Path ca = Path.of(read(in));
+            Path dumpPath = Path.of(read(in));
+
+            byte[] caBytes = Files.readAllBytes(ca);
+            need(sha(caBytes).equals(EXPECTED_CA_SHA), "ca-sha");
+            var ks = KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust = Files.createTempFile("a021-h-trust-", ".p12");
+            String tp = UUID.randomUUID().toString();
+            try (var out = Files.newOutputStream(trust)) { ks.store(out, tp.toCharArray()); }
+
+            String dump = Files.readString(dumpPath, StandardCharsets.UTF_8).replace("\r\n", "\n");
+            boolean hasFkZero = dump.contains("FOREIGN_KEY_CHECKS=0");
+            System.out.println("backup_sha256=" + sha(Files.readAllBytes(dumpPath)));
+            System.out.println("mysqldump_contains_fk_checks_zero=" + hasFkZero);
+
+            // Parse CREATE TABLE blocks from mysqldump output; split inline CONSTRAINT fk_... into staged ALTER TABLE statements
+            Pattern createPat = Pattern.compile("^CREATE TABLE `([^`]+)` \\(\\n([\\s\\S]*?)^\\) ENGINE=InnoDB[^;]*;", Pattern.MULTILINE);
+            Matcher m = createPat.matcher(dump);
+            var createStmts = new ArrayList<String>();
+            var alterFkStmts = new ArrayList<String>();
+            while (m.find()) {
+                String tName = m.group(1);
+                String full = m.group(0);
+                var lines = full.split("\n");
+                var kept = new ArrayList<String>();
+                for (String line : lines) {
+                    String trimmed = line.trim();
+                    if (trimmed.startsWith("CONSTRAINT `fk_") || trimmed.startsWith("CONSTRAINT fk_")) {
+                        String fkDef = trimmed.endsWith(",") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+                        alterFkStmts.add("ALTER TABLE `" + tName + "` ADD " + fkDef);
+                    } else {
+                        kept.add(line);
+                    }
+                }
+                // Fix trailing comma before closing paren if last kept body line ends with ','
+                for (int i = 0; i < kept.size() - 1; i++) {
+                    if (kept.get(i + 1).startsWith(") ENGINE=")) {
+                        String prev = kept.get(i);
+                        if (prev.endsWith(",")) kept.set(i, prev.substring(0, prev.length() - 1));
+                    }
+                }
+                String stmt = String.join("\n", kept);
+                if (stmt.endsWith(";")) stmt = stmt.substring(0, stmt.length() - 1);
+                createStmts.add(stmt);
+            }
+            System.out.println("parsed_from_backup tables=" + createStmts.size() + " fks=" + alterFkStmts.size());
+            need(createStmts.size() == 63 && alterFkStmts.size() == 129, "backup-parse-count-mismatch");
+
+            var p = new Properties();
+            p.setProperty("user", "oa_a021_migrator");
+            p.setProperty("password", migratorPw);
+            p.setProperty("sslMode", "VERIFY_IDENTITY");
+            p.setProperty("fallbackToSystemTrustStore", "false");
+            p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+            p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+            p.setProperty("trustCertificateKeyStorePassword", tp);
+            p.setProperty("allowPublicKeyRetrieval", "false");
+            p.setProperty("allowLoadLocalInfile", "false");
+            p.setProperty("autoReconnect", "false");
+            p.setProperty("allowMultiQueries", "false");
+
+            try (var c = new Driver().connect("jdbc:mysql://127.0.0.1:3307/" + RESTORE_SCHEMA, p); var st = c.createStatement()) {
+                try (var rs = st.executeQuery("SELECT @@SESSION.foreign_key_checks, (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE())")) {
+                    rs.next();
+                    need(rs.getInt(1) == 1 && rs.getLong(2) == 0, "restore-target-precondition-failed");
+                    System.out.println("restore_precondition=PASS schema=" + RESTORE_SCHEMA + " fk_checks=1 existing_tables=0");
+                }
+                for (String sql : createStmts) st.execute(sql);
+                System.out.println("restore_stage1_create_tables=PASS count=" + createStmts.size() + " fk_checks=1");
+                for (String sql : alterFkStmts) st.execute(sql);
+                System.out.println("restore_stage2_add_fks=PASS count=" + alterFkStmts.size() + " fk_checks=1");
+            }
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

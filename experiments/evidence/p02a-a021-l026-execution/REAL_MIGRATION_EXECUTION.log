@@ -1,0 +1,221 @@
+﻿fingerprint=PASS role=oa_a021_observer schema=oa_knowledge_lab session=24 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+tls_cipher=TLS_AES_256_GCM_SHA384 role=oa_a021_observer
+old_failed_schema_preserved=PASS schema=oa_knowledge_lab tables=58 fks=0
+fingerprint=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021 session=25 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+tls_cipher=TLS_AES_256_GCM_SHA384 role=oa_a021_observer
+new_schema_empty=PASS schema=oa_knowledge_lab_a021
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=27 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=27 timezone=+01:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari_drift_rejected=true;evicted_session=27;business_sql=0
+fingerprint=PASS role=oa_a021_app schema=oa_knowledge_lab_a021 session=28 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+hikari=PASS first=27 replacement=28 utc=true tls=true
+fingerprint=PASS role=oa_a021_migrator schema=oa_knowledge_lab_a021 session=29 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+tls_cipher=TLS_AES_256_GCM_SHA384 role=oa_a021_migrator
+fingerprint=PASS role=oa_a021_migrator schema=oa_knowledge_lab_a021 session=29 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=1/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=2/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=3/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=4/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=5/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=6/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=7/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=8/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=9/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=10/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=11/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=12/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=13/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=14/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=15/16 session=29
+ddl_exec=PASS file=DB-00__stable_roots.sql stmt=16/16 session=29
+file_exec=PASS file=DB-00__stable_roots.sql sha256=54974c2291f7c245b87950567d4b7ab2b2f356890231b400e27f9f6c6b0363c2 count=16 start=2026-12-09T16:28:45.651267500Z end=2026-12-09T16:28:46.272149600Z session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=1/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=2/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=3/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=4/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=5/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=6/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=7/8 session=29
+ddl_exec=PASS file=DB-01__raw_document.sql stmt=8/8 session=29
+file_exec=PASS file=DB-01__raw_document.sql sha256=1ce6d7e902a7420eaad1a5d4a2d0d475963aa21942295d336e5e794665942ec0 count=8 start=2026-12-09T16:28:46.279666600Z end=2026-12-09T16:28:46.616712700Z session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=1/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=2/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=3/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=4/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=5/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=6/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=7/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=8/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=9/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=10/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=11/12 session=29
+ddl_exec=PASS file=DB-02__mapping_and_scope.sql stmt=12/12 session=29
+file_exec=PASS file=DB-02__mapping_and_scope.sql sha256=b1e5a6f4aab729227f148af04e8dcf4bd46e365b585e9d322c504d20d729c49e count=12 start=2026-12-09T16:28:46.616712700Z end=2026-12-09T16:28:47.105373300Z session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=1/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=2/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=3/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=4/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=5/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=6/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=7/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=8/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=9/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=10/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=11/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=12/13 session=29
+ddl_exec=PASS file=DB-03__wiki.sql stmt=13/13 session=29
+file_exec=PASS file=DB-03__wiki.sql sha256=fd4b3279b264bf955a9014b4f14070245e11ba4c18d56f38d85feb9b76b66b14 count=13 start=2026-12-09T16:28:47.105373300Z end=2026-12-09T16:28:47.698683600Z session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=1/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=2/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=3/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=4/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=5/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=6/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=7/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=8/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=9/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=10/11 session=29
+ddl_exec=PASS file=DB-04__retrieval_and_run.sql stmt=11/11 session=29
+file_exec=PASS file=DB-04__retrieval_and_run.sql sha256=c7c36331dfbccbf7b9cd3638d52a37a98ed4ec05656a28af6985a7cef0bf73c0 count=11 start=2026-12-09T16:28:47.698683600Z end=2026-12-09T16:28:48.099081600Z session=29
+ddl_exec=PASS file=DB-05__outcome_and_outbox.sql stmt=1/3 session=29
+ddl_exec=PASS file=DB-05__outcome_and_outbox.sql stmt=2/3 session=29
+ddl_exec=PASS file=DB-05__outcome_and_outbox.sql stmt=3/3 session=29
+file_exec=PASS file=DB-05__outcome_and_outbox.sql sha256=1f4065b012aa7211ef79a04cf3eabad50e7e83f7d7ce1088b0ee0c9dfc55a161 count=3 start=2026-12-09T16:28:48.099081600Z end=2026-12-09T16:28:48.251803200Z session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=1/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=2/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=3/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=4/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=5/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=6/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=7/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=8/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=9/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=10/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=11/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=12/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=13/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=14/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=15/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=16/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=17/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=18/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=19/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=20/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=21/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=22/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=23/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=24/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=25/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=26/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=27/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=28/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=29/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=30/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=31/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=32/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=33/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=34/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=35/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=36/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=37/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=38/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=39/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=40/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=41/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=42/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=43/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=44/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=45/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=46/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=47/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=48/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=49/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=50/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=51/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=52/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=53/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=54/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=55/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=56/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=57/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=58/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=59/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=60/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=61/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=62/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=63/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=64/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=65/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=66/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=67/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=68/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=69/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=70/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=71/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=72/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=73/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=74/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=75/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=76/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=77/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=78/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=79/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=80/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=81/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=82/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=83/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=84/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=85/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=86/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=87/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=88/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=89/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=90/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=91/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=92/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=93/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=94/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=95/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=96/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=97/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=98/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=99/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=100/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=101/102 session=29
+ddl_exec=PASS file=FK-01__acyclic.sql stmt=102/102 session=29
+file_exec=PASS file=FK-01__acyclic.sql sha256=512cef42e03554c3a48dc229b48e82bb95197b97c4bc2580c4b73c96e145b04b count=102 start=2026-12-09T16:28:48.252805900Z end=2026-12-09T16:28:59.204312300Z session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=1/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=2/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=3/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=4/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=5/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=6/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=7/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=8/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=9/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=10/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=11/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=12/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=13/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=14/15 session=29
+ddl_exec=PASS file=FK-02__cycle_base.sql stmt=15/15 session=29
+file_exec=PASS file=FK-02__cycle_base.sql sha256=a27d0d430c05d8d1eea61a8f9bd47ed7e9b5c9a2b7f1e2e8aea7d521a732ecbc count=15 start=2026-12-09T16:28:59.204312300Z end=2026-12-09T16:29:00.999958600Z session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=1/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=2/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=3/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=4/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=5/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=6/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=7/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=8/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=9/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=10/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=11/12 session=29
+ddl_exec=PASS file=FK-03__cycle_pointers.sql stmt=12/12 session=29
+file_exec=PASS file=FK-03__cycle_pointers.sql sha256=8058c0867f1c7eaf34d781eb47acb47d6d32acaf582fca454fdbc1843c2e9834 count=12 start=2026-12-09T16:29:01.000958100Z end=2026-12-09T16:29:02.615863200Z session=29
+fingerprint=PASS role=oa_a021_observer schema=oa_knowledge_lab_a021 session=30 timezone=SYSTEM isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+tls_cipher=TLS_AES_256_GCM_SHA384 role=oa_a021_observer
+post_migration_summary=PASS tables=63 fks=129 checks=220 generated=4
+
+exit=0
+stderrPresent=True

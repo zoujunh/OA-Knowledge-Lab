@@ -1,0 +1,24 @@
+﻿fixture_setup=PASS
+rank_positive=PASS rank=1
+rank_positive=PASS rank=9007199254740991
+negative_test=PASS name=rank_zero_ck_50_2 sqlstate=HY000 errno=3819 msg=Check constraint 'ck_50_2' is violated.
+negative_test=PASS name=rank_overflow_ck_50_1 sqlstate=HY000 errno=3819 msg=Check constraint 'ck_50_1' is violated.
+negative_test=PASS name=pk_duplicate sqlstate=23000 errno=1062 msg=Duplicate entry 'p1' for key 'experiment_principal.PRIMARY'
+negative_test=PASS name=uk_duplicate sqlstate=23000 errno=1062 msg=Duplicate entry 'pk_1' for key 'experiment_principal.uk_1'
+negative_test=PASS name=fk_missing_parent sqlstate=23000 errno=1452 msg=Cannot add or update a child row: a foreign key constraint fails (`oa_knowledge_lab_a021`.`experiment_run`, CONSTRAINT `fk_48_1` FOREIGN KEY (`dataset_release_id`) REFERENCES `dataset_release` (`release_id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+negative_test=PASS name=composite_fk_mismatch sqlstate=23000 errno=1452 msg=Cannot add or update a child row: a foreign key constraint fails (`oa_knowledge_lab_a021`.`wiki_build`, CONSTRAINT `fk_34_1` FOREIGN KEY (`wiki_page_id`, `topic_key`) REFERENCES `wiki_page` (`wiki_page_id`, `topic_key`) ON DELETE RESTRICT ON UPDATE RESTRIC
+negative_test=PASS name=fk_restrict_parent_delete sqlstate=23000 errno=1451 msg=Cannot delete or update a parent row: a foreign key constraint fails (`oa_knowledge_lab_a021`.`policy_version`, CONSTRAINT `fk_13_1` FOREIGN KEY (`created_by`) REFERENCES `experiment_principal` (`principal_id`) ON DELETE RESTRICT ON UPDATE RESTRICT)
+negative_test=PASS name=stored_generated_col_direct_write sqlstate=HY000 errno=3105 msg=The value specified for generated column 'outcome_record_id' in table 'audit_event' is not allowed.
+collation_no_pad=PASS distinct_trailing_space_keys_accepted=true
+test_transaction_rolled_back=PASS
+permission_negative=PASS name=app_create_table_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=app_alter_table_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=app_drop_table_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=app_mysql_user_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=observer_insert_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=observer_create_table_denied sqlstate=42000 errno=1142
+permission_negative=PASS name=observer_drop_table_denied sqlstate=42000 errno=1142
+zero_residual_rows_verified=PASS
+
+exit=0
+stderrPresent=False

@@ -68,7 +68,7 @@ const actualTables = new Map();
 const ddlNames = readdirSync(migrationsDir).filter((p) => p.endsWith('.sql')).sort();
 assert.equal(ddlNames.length, 9);
 const ckNames = new Set();
-const norm = (s) => s.replaceAll(/\s+/g, '');
+const norm = (s) => s.replaceAll(/(`[^`]*`)|\s+/g, (m, q) => q ?? '');
 for (const [i, ids] of batches.entries()) {
   const batch = ddlNames[i];
   assert(batch.startsWith('DB-0' + i + '__'), batch);

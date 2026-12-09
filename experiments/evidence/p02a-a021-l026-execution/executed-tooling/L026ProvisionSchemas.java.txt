@@ -1,0 +1,82 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+
+public class L026ProvisionSchemas {
+    static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    static final String EXPECTED_UUID_SHA = "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b";
+    static final String EXPECTED_DATADIR_SHA = "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27";
+
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static String sha(String input) throws Exception { return sha(input.getBytes(StandardCharsets.UTF_8)); }
+    static void need(boolean check, String id) { if (!check) throw new IllegalStateException(id); }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String rootPw = read(in);
+            Path ca = Path.of(read(in));
+
+            byte[] caBytes = Files.readAllBytes(ca);
+            need(sha(caBytes).equals(EXPECTED_CA_SHA), "ca-sha");
+            var ks = KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust = Files.createTempFile("a021-prov-trust-", ".p12");
+            String tp = UUID.randomUUID().toString();
+            try (var out = Files.newOutputStream(trust)) { ks.store(out, tp.toCharArray()); }
+
+            var p = new Properties();
+            p.setProperty("user", "root");
+            p.setProperty("password", rootPw);
+            p.setProperty("sslMode", "VERIFY_IDENTITY");
+            p.setProperty("fallbackToSystemTrustStore", "false");
+            p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+            p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+            p.setProperty("trustCertificateKeyStorePassword", tp);
+            p.setProperty("allowPublicKeyRetrieval", "false");
+            p.setProperty("allowLoadLocalInfile", "false");
+            p.setProperty("autoReconnect", "false");
+            p.setProperty("allowMultiQueries", "false");
+
+            try (var c = new Driver().connect("jdbc:mysql://127.0.0.1:3307/", p); var s = c.createStatement()) {
+                try (var rs = s.executeQuery("SELECT @@version,@@server_uuid,@@port,@@datadir,@@innodb_page_size,CURRENT_USER()")) {
+                    need(rs.next(), "missing-fingerprint");
+                    need(rs.getString(1).equals("8.4.13"), "version");
+                    need(sha(UUID.fromString(rs.getString(2)).toString()).equals(EXPECTED_UUID_SHA), "uuid");
+                    need(rs.getInt(3) == 3307, "port");
+                    need(sha(Path.of(rs.getString(4)).normalize().toString()).equals(EXPECTED_DATADIR_SHA), "datadir");
+                    need(rs.getInt(5) == 16384, "page-size");
+                    System.out.println("root_identity=PASS user=" + rs.getString(6));
+                }
+                try (var rs = s.executeQuery("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='oa_knowledge_lab'")) {
+                    need(rs.next() && rs.getLong(1) == 58, "old-failed-schema-count-check");
+                    System.out.println("old_failed_schema_check=PASS tables=58");
+                }
+                for (String schema : new String[]{"oa_knowledge_lab_a021", "oa_knowledge_lab_a021_restore"}) {
+                    try (var rs = s.executeQuery("SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='" + schema + "'")) {
+                        need(rs.next() && rs.getLong(1) == 0, "schema-already-exists-" + schema);
+                    }
+                    s.executeUpdate("CREATE DATABASE `" + schema + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin");
+                    s.executeUpdate("GRANT CREATE,ALTER,INDEX,REFERENCES,SELECT ON `" + schema + "`.* TO 'oa_a021_migrator'@'127.0.0.1'");
+                    s.executeUpdate("GRANT SELECT,INSERT,UPDATE,DELETE ON `" + schema + "`.* TO 'oa_a021_app'@'127.0.0.1'");
+                    s.executeUpdate("GRANT SELECT ON `" + schema + "`.* TO 'oa_a021_observer'@'127.0.0.1'");
+                    System.out.println("provisioned_schema=PASS schema=" + schema);
+                }
+            }
+            System.out.println("root_connection_closed=true");
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

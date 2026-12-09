@@ -1,0 +1,150 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+
+public class L026PhaseF {
+    static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    static final String EXPECTED_UUID_SHA = "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b";
+    static final String EXPECTED_DATADIR_SHA = "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27";
+
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static String sha(String input) throws Exception { return sha(input.getBytes(StandardCharsets.UTF_8)); }
+    static void need(boolean check, String id) { if (!check) throw new IllegalStateException(id); }
+
+    static String esc(String s) {
+        if (s == null) return "null";
+        var sb = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.append("\"").toString();
+    }
+
+    static List<Map<String, String>> query(Statement st, String sql) throws SQLException {
+        var list = new ArrayList<Map<String, String>>();
+        try (var rs = st.executeQuery(sql)) {
+            var md = rs.getMetaData();
+            int n = md.getColumnCount();
+            while (rs.next()) {
+                var row = new LinkedHashMap<String, String>();
+                for (int i = 1; i <= n; i++) {
+                    row.put(md.getColumnLabel(i), rs.getString(i));
+                }
+                list.add(row);
+            }
+        }
+        return list;
+    }
+
+    static String toJsonArray(List<Map<String, String>> rows) {
+        var sb = new StringBuilder("[\n");
+        for (int i = 0; i < rows.size(); i++) {
+            sb.append("  {");
+            int j = 0;
+            for (var e : rows.get(i).entrySet()) {
+                if (j++ > 0) sb.append(", ");
+                sb.append(esc(e.getKey())).append(": ").append(esc(e.getValue()));
+            }
+            sb.append("}").append(i + 1 < rows.size() ? "," : "").append("\n");
+        }
+        return sb.append("]").toString();
+    }
+
+    public static void main(String[] args) throws Exception {
+        String schema = args.length > 0 ? args[0] : "oa_knowledge_lab_a021";
+        Path outFile = Path.of(args.length > 1 ? args[1] : "PHYSICAL_DICTIONARY.json");
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String observerPw = read(in);
+            Path ca = Path.of(read(in));
+
+            byte[] caBytes = Files.readAllBytes(ca);
+            need(sha(caBytes).equals(EXPECTED_CA_SHA), "ca-sha");
+            var ks = KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust = Files.createTempFile("a021-f-trust-", ".p12");
+            String tp = UUID.randomUUID().toString();
+            try (var out = Files.newOutputStream(trust)) { ks.store(out, tp.toCharArray()); }
+
+            var p = new Properties();
+            p.setProperty("user", "oa_a021_observer");
+            p.setProperty("password", observerPw);
+            p.setProperty("sslMode", "VERIFY_IDENTITY");
+            p.setProperty("fallbackToSystemTrustStore", "false");
+            p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+            p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+            p.setProperty("trustCertificateKeyStorePassword", tp);
+            p.setProperty("allowPublicKeyRetrieval", "false");
+            p.setProperty("allowLoadLocalInfile", "false");
+            p.setProperty("autoReconnect", "false");
+            p.setProperty("allowMultiQueries", "false");
+
+            try (var c = new Driver().connect("jdbc:mysql://127.0.0.1:3307/" + schema, p); var st = c.createStatement()) {
+                var fp = query(st, "SELECT @@version AS version, @@version_comment AS version_comment, @@server_uuid AS server_uuid, @@port AS port, @@hostname AS hostname, @@datadir AS datadir, @@innodb_page_size AS innodb_page_size, DATABASE() AS db, CURRENT_USER() AS current_user_val, @@sql_mode AS sql_mode, @@time_zone AS time_zone, @@transaction_isolation AS transaction_isolation, @@max_allowed_packet AS max_allowed_packet, @@character_set_server AS charset_server, @@collation_server AS collation_server, @@GLOBAL.foreign_key_checks AS fk_global, @@SESSION.foreign_key_checks AS fk_session");
+                need(fp.size() == 1, "fp");
+                var f = fp.get(0);
+                need("8.4.13".equals(f.get("version")), "version");
+                need(sha(UUID.fromString(f.get("server_uuid")).toString()).equals(EXPECTED_UUID_SHA), "uuid");
+                need(sha(Path.of(f.get("datadir")).normalize().toString()).equals(EXPECTED_DATADIR_SHA), "datadir");
+                need("16384".equals(f.get("innodb_page_size")) && schema.equals(f.get("db")), "page-schema");
+
+                var tables = query(st, "SELECT TABLE_NAME, ENGINE, ROW_FORMAT, TABLE_COLLATION FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME");
+                var columns = query(st, "SELECT TABLE_NAME, ORDINAL_POSITION, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, CHARACTER_SET_NAME, COLLATION_NAME, EXTRA, GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME, ORDINAL_POSITION");
+                var indexes = query(st, "SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART, INDEX_TYPE FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX");
+                var fks = query(st,
+                    "SELECT rc.CONSTRAINT_NAME, rc.TABLE_NAME, kcu.COLUMN_NAME, kcu.ORDINAL_POSITION, rc.REFERENCED_TABLE_NAME, kcu.REFERENCED_COLUMN_NAME, rc.UPDATE_RULE, rc.DELETE_RULE, rc.UNIQUE_CONSTRAINT_NAME " +
+                    "FROM information_schema.REFERENTIAL_CONSTRAINTS rc " +
+                    "JOIN information_schema.KEY_COLUMN_USAGE kcu ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA AND rc.TABLE_NAME = kcu.TABLE_NAME AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME " +
+                    "WHERE rc.CONSTRAINT_SCHEMA = DATABASE() ORDER BY rc.TABLE_NAME, rc.CONSTRAINT_NAME, kcu.ORDINAL_POSITION");
+                var checks = query(st,
+                    "SELECT tc.TABLE_NAME, tc.CONSTRAINT_NAME, tc.ENFORCED, cc.CHECK_CLAUSE " +
+                    "FROM information_schema.TABLE_CONSTRAINTS tc " +
+                    "JOIN information_schema.CHECK_CONSTRAINTS cc ON tc.CONSTRAINT_SCHEMA = cc.CONSTRAINT_SCHEMA AND tc.CONSTRAINT_NAME = cc.CONSTRAINT_NAME " +
+                    "WHERE tc.TABLE_SCHEMA = DATABASE() AND tc.CONSTRAINT_TYPE = 'CHECK' ORDER BY tc.TABLE_NAME, tc.CONSTRAINT_NAME");
+                var keywords = query(st, "SELECT WORD FROM information_schema.KEYWORDS WHERE RESERVED = 1 ORDER BY WORD");
+
+                // Redact raw datadir and server_uuid from saved JSON (replace with sha256)
+                f.put("server_uuid_sha256", EXPECTED_UUID_SHA);
+                f.remove("server_uuid");
+                f.put("datadir_sha256", EXPECTED_DATADIR_SHA);
+                f.remove("datadir");
+
+                var json = "{\n" +
+                    "  \"fingerprint\": " + toJsonArray(fp) + ",\n" +
+                    "  \"tables\": " + toJsonArray(tables) + ",\n" +
+                    "  \"columns\": " + toJsonArray(columns) + ",\n" +
+                    "  \"indexes\": " + toJsonArray(indexes) + ",\n" +
+                    "  \"foreignKeys\": " + toJsonArray(fks) + ",\n" +
+                    "  \"checks\": " + toJsonArray(checks) + ",\n" +
+                    "  \"reservedKeywords\": " + toJsonArray(keywords) + "\n" +
+                    "}\n";
+                Files.writeString(outFile, json, StandardCharsets.UTF_8);
+                System.out.println("dictionary_export=PASS schema=" + schema + " tables=" + tables.size() + " columns=" + columns.size() + " indexes=" + indexes.size() + " fk_cols=" + fks.size() + " checks=" + checks.size() + " reserved_keywords=" + keywords.size());
+            }
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

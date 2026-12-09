@@ -252,3 +252,11 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - Lab 主机门禁继续阻断。Lab 配置未限制回环或禁用 X，防火墙配置文件停用，服务主体仍共用，SID 类型均 NONE，独立 UUID 与 ACL 不齐。
 - 离线 clean verify 退出 0，141/141。真实 MySQL 连接、迁移、约束/事务和备份恢复均 Not Run。A-02.1 未恢复实库实施，A-02.2 未启动，L-025 保持适用。
 - 原生隔离 Lab 是满足门禁后的优先候选。精确 Connector/J/Hikari 选型待确认。等 GitHub 独立复审与负责人决定。[专项报告](deliveries/P02A_POST_OS_UPGRADE_ENVIRONMENT_REASSESSMENT.md) · [门禁矩阵](reviews/P02A_POST_OS_UPGRADE_GATE_MATRIX.md)
+
+### P02a / A-02.1 L-026 集中修订、隔离恢复与实库验收交付（2026-12-10，Antigravity Pro 临时接管）
+
+- **授权与范围**：依据 L-025、L-026（D1～D4）及 Phase A 审查意见（R-05、R-06），在 Codex Plus 额度耗尽后由 Antigravity Pro 接续完成全部剩余实施与实库验证。
+- **静态补强（R-05 / R-06）**：`verify-migrations.mjs` 保留反引号内部空白并完成 12/12 正反向回归；`audit-mysql84-compat.mjs` 消除未知列类型静默 0 字节放行缺陷并与实库 `MySQL 8.4.13` `INFORMATION_SCHEMA.KEYWORDS`（262 保留字）100% 对齐。
+- **权限解阻与隔离恢复**：通过一次性 UAC 提权暂存 `ca-cert.pem`（`B519B8D4...`）与空恢复点（`07DF34AB...`），未复制私钥、未放宽源 ACL；因原空恢复点硬编码 `oa_knowledge_lab` 且 58 表失败现场须保留，按 D3 备选方案 A 经受控 `root` 安全窗口新建隔离 schema `oa_knowledge_lab_a021` 与独立恢复目标 `oa_knowledge_lab_a021_restore` 并最小权限授权。
+- **实库迁移与验收证据**：9/9 迁移（192/192 DDL，`FOREIGN_KEY_CHECKS=1`）全部执行通过；`oa_knowledge_lab_a021` 物理字典逐项对账 `63` 表 / `604` 列 / `173` 显式键 / `85` FK 自动支撑索引 / `129` FK（`59` 复合） / `220` CHECK / `4` STORED 生成列零差异；RANK 上下边界及 PK/UK/FK/复合FK/RESTRICT/生成列/NO PAD 约束拒绝与 `app`/`observer` 权限负向测试全部通过；HikariCP 5.0.1 漂移淘汰测试通过；`mysqldump` 迁移后备份（`8F1B05CE...`）并在 `FOREIGN_KEY_CHECKS=1` 下分阶段恢复至 `oa_knowledge_lab_a021_restore` 且对账零差异；最终 `mvn clean verify` `141/141` 通过；`oa_knowledge_lab`（58 表）与 `MySQL81`（PID 9112）保持受保护未变更。
+- **待决状态**：**待 ChatGPT（03）独立审查及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 尚未启动。[最终集中交付报告](deliveries/P02A_A021_L026_FINAL_CONSOLIDATED_DELIVERY.md) · [SHA256SUMS](../experiments/evidence/p02a-a021-l026-execution/SHA256SUMS.txt)

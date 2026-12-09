@@ -1,0 +1,168 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.security.cert.CertificateFactory;
+import java.sql.*;
+import java.util.*;
+import com.mysql.cj.jdbc.Driver;
+
+public class L026PhaseG {
+    static final String EXPECTED_CA_SHA = "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31";
+    static final String SCHEMA = "oa_knowledge_lab_a021";
+
+    static String read(BufferedReader in) throws Exception {
+        return new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
+    }
+    static String sha(byte[] input) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(input));
+    }
+    static void need(boolean check, String id) { if (!check) throw new IllegalStateException(id); }
+
+    static Connection open(Path trust, String tp, String user, String pw, String schema) throws Exception {
+        var p = new Properties();
+        p.setProperty("user", user);
+        p.setProperty("password", pw);
+        p.setProperty("sslMode", "VERIFY_IDENTITY");
+        p.setProperty("fallbackToSystemTrustStore", "false");
+        p.setProperty("trustCertificateKeyStoreUrl", trust.toUri().toASCIIString());
+        p.setProperty("trustCertificateKeyStoreType", "PKCS12");
+        p.setProperty("trustCertificateKeyStorePassword", tp);
+        p.setProperty("allowPublicKeyRetrieval", "false");
+        p.setProperty("allowLoadLocalInfile", "false");
+        p.setProperty("autoReconnect", "false");
+        p.setProperty("allowMultiQueries", "false");
+        return new Driver().connect("jdbc:mysql://127.0.0.1:3307/" + schema, p);
+    }
+
+    static void expectSqlError(String label, Connection c, String sql, int expectedErrno, String expectedMsgSubstr) throws SQLException {
+        Savepoint sp = c.setSavepoint("sp_" + Math.abs(label.hashCode()));
+        try (var st = c.createStatement()) {
+            st.executeUpdate(sql);
+            throw new IllegalStateException("Expected SQL failure but succeeded: " + label);
+        } catch (SQLException e) {
+            c.rollback(sp);
+            need(e.getErrorCode() == expectedErrno, label + " errno mismatch: got " + e.getErrorCode() + " (" + e.getSQLState() + ") msg=" + e.getMessage());
+            if (expectedMsgSubstr != null) {
+                need(e.getMessage().contains(expectedMsgSubstr), label + " msg mismatch: " + e.getMessage());
+            }
+            System.out.println("negative_test=PASS name=" + label + " sqlstate=" + e.getSQLState() + " errno=" + e.getErrorCode() + " msg=" + e.getMessage().replace('\n', ' '));
+        }
+    }
+
+    static void expectDenied(String label, Statement st, String sql, int expectedErrno) throws SQLException {
+        try {
+            st.execute(sql);
+            throw new IllegalStateException("Expected permission denial but succeeded: " + label);
+        } catch (SQLException e) {
+            need(e.getErrorCode() == expectedErrno, label + " errno mismatch: got " + e.getErrorCode() + " (" + e.getSQLState() + ") msg=" + e.getMessage());
+            System.out.println("permission_negative=PASS name=" + label + " sqlstate=" + e.getSQLState() + " errno=" + e.getErrorCode());
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path trust = null;
+        try (var in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            String appPw = read(in), obsPw = read(in);
+            Path ca = Path.of(read(in));
+
+            byte[] caBytes = Files.readAllBytes(ca);
+            need(sha(caBytes).equals(EXPECTED_CA_SHA), "ca-sha");
+            var ks = KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            ks.setCertificateEntry("oa-a021", CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(caBytes)));
+            trust = Files.createTempFile("a021-g-trust-", ".p12");
+            String tp = UUID.randomUUID().toString();
+            try (var out = Files.newOutputStream(trust)) { ks.store(out, tp.toCharArray()); }
+
+            String h64 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+            String ts = "2026-12-09 16:30:00.000000";
+
+            try (var c = open(trust, tp, "oa_a021_app", appPw, SCHEMA)) {
+                c.setAutoCommit(false);
+                try (var st = c.createStatement()) {
+                    // Setup minimal valid parent fixtures inside rolled-back transaction
+                    st.executeUpdate("INSERT INTO experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p1', 'pk_1', 1, '" + ts + "', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO policy_version (policy_domain_key, policy_version, policy_hash, created_at, created_by) VALUES ('default', 1, '" + h64 + "', '" + ts + "', 'p1')");
+                    st.executeUpdate("INSERT INTO access_scope (access_scope_id, policy_domain_key, role_mode, department_mode, metadata_visibility, body_visibility, policy_version) VALUES ('as1', 'default', 'UNRESTRICTED', 'UNRESTRICTED', 'ALLOW', 'ALLOW', 1)");
+                    st.executeUpdate("INSERT INTO dataset_release (release_id, release_name, source_commit, manifest_hash, status, created_at) VALUES ('dr1', 'rel1', 'abc123', '" + h64 + "', 'active', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO experiment_config_version (config_version_id, config_key, version, experiment_as_of, config_hash, config_jcs_bytes, created_at) VALUES ('cfg1', 'ck1', 1, '" + ts + "', '" + h64 + "', X'7B7D', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO query_input_reference (query_input_ref_id, input_domain, payload_sha256, query_canonicalization_version, access_policy_ref, external_opaque_ref, created_at) VALUES ('qir1', 'restricted_external_vault', '" + h64 + "', 'exact-utf8-v1', 'pol1', 'ext1', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO experiment_run (run_id, experiment_group, dataset_release_id, code_commit, config_version_id, config_hash, as_of, principal_id, principal_mapping_version, started_at, status) VALUES ('run1', 'g1', 'dr1', 'abc123', 'cfg1', '" + h64 + "', '" + ts + "', 'p1', 1, '" + ts + "', 'running')");
+                    st.executeUpdate("INSERT INTO query_run (query_run_id, run_id, query_input_ref_id, config_version_id, query_mode, as_of, as_of_source, principal_id, principal_mapping_version, generation_snapshots_jcs, query_canonicalization_version, replayability, started_at) VALUES ('qr1', 'run1', 'qir1', 'cfg1', 'hybrid', '" + ts + "', 'explicit', 'p1', 1, X'7B7D', 'exact-utf8-v1', 'replayable', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO topic_generation (topic_key, updated_at) VALUES ('top1', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO wiki_page (wiki_page_id, topic_key, title, access_scope_id, lifecycle_status) VALUES ('wp1', 'top1', 'Title', 'as1', 'published')");
+                    st.executeUpdate("INSERT INTO model_artifact (model_ref, provider, model_name, digest, dimension, tokenizer, query_prefix, document_prefix, pooling, normalization) VALUES ('m1', 'prov', 'model', '" + h64 + "', 1024, 'tok', '', '', 'mean', 'l2')");
+                    st.executeUpdate("INSERT INTO wiki_build (build_id, wiki_page_id, topic_key, captured_source_epoch, expected_publication_generation, schema_version, as_of, build_source_snapshot_hash, policy_version, policy_hash, source_acl_snapshot_hashes_jcs, final_access_scope_snapshot_jcs, principal_mapping_version, workflow_status, created_by, created_at) VALUES ('wb1', 'wp1', 'top1', 1, 1, 'v1', '" + ts + "', '" + h64 + "', 1, '" + h64 + "', X'7B7D', X'7B7D', 1, 'building', 'p1', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO chunk_record (chunk_id, source_type, source_version_ref, wiki_build_id, start_cp, end_cp, canonical_text_sha256, chunker_version, token_count, chunk_content_hash) VALUES ('ch1', 'wiki', 'wb1', 'wb1', 0, 10, '" + h64 + "', 'c1', 5, '" + h64 + "')");
+                    System.out.println("fixture_setup=PASS");
+
+                    // G-02: RANK boundary tests on retrieval_candidate
+                    st.executeUpdate("INSERT INTO retrieval_candidate (candidate_id, query_run_id, chunk_id, `rank`, source_type, score, selected) VALUES ('rc_min', 'qr1', 'ch1', 1, 'wiki', 0.9, 1)");
+                    System.out.println("rank_positive=PASS rank=1");
+                    st.executeUpdate("INSERT INTO retrieval_candidate (candidate_id, query_run_id, chunk_id, `rank`, source_type, score, selected) VALUES ('rc_max', 'qr1', 'ch1', 9007199254740991, 'wiki', 0.5, 0)");
+                    System.out.println("rank_positive=PASS rank=9007199254740991");
+
+                    expectSqlError("rank_zero_ck_50_2", c,
+                        "INSERT INTO retrieval_candidate (candidate_id, query_run_id, chunk_id, `rank`, source_type, score, selected) VALUES ('rc_zero', 'qr1', 'ch1', 0, 'wiki', 0.1, 0)",
+                        3819, "ck_50_2");
+                    expectSqlError("rank_overflow_ck_50_1", c,
+                        "INSERT INTO retrieval_candidate (candidate_id, query_run_id, chunk_id, `rank`, source_type, score, selected) VALUES ('rc_over', 'qr1', 'ch1', 9007199254740992, 'wiki', 0.1, 0)",
+                        3819, "ck_50_1");
+
+                    // G-03: PK, UK, FK, Composite FK, RESTRICT, STORED generated col, NO PAD
+                    expectSqlError("pk_duplicate", c,
+                        "INSERT INTO experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p1', 'pk_dup', 1, '" + ts + "', '" + ts + "')",
+                        1062, "PRIMARY");
+                    expectSqlError("uk_duplicate", c,
+                        "INSERT INTO experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p2', 'pk_1', 1, '" + ts + "', '" + ts + "')",
+                        1062, null);
+                    expectSqlError("fk_missing_parent", c,
+                        "INSERT INTO experiment_run (run_id, experiment_group, dataset_release_id, code_commit, config_version_id, config_hash, as_of, principal_id, principal_mapping_version, started_at, status) VALUES ('run_bad', 'g1', 'dr_missing', 'abc', 'cfg1', '" + h64 + "', '" + ts + "', 'p1', 1, '" + ts + "', 'running')",
+                        1452, "fk_48_1");
+                    st.executeUpdate("INSERT INTO topic_generation (topic_key, updated_at) VALUES ('top2', '" + ts + "')");
+                    expectSqlError("composite_fk_mismatch", c,
+                        "INSERT INTO wiki_build (build_id, wiki_page_id, topic_key, captured_source_epoch, expected_publication_generation, schema_version, as_of, build_source_snapshot_hash, policy_version, policy_hash, source_acl_snapshot_hashes_jcs, final_access_scope_snapshot_jcs, principal_mapping_version, workflow_status, created_by, created_at) VALUES ('wb_bad', 'wp1', 'top2', 1, 1, 'v1', '" + ts + "', '" + h64 + "', 1, '" + h64 + "', X'7B7D', X'7B7D', 1, 'building', 'p1', '" + ts + "')",
+                        1452, "fk_34_1");
+                    expectSqlError("fk_restrict_parent_delete", c,
+                        "DELETE FROM experiment_principal WHERE principal_id = 'p1'",
+                        1451, null);
+                    expectSqlError("stored_generated_col_direct_write", c,
+                        "INSERT INTO audit_event (event_id, event_kind, actor_principal_id, action, target_type, target_id, request_id, result, occurred_at, trace_id, outcome_record_id) VALUES ('ev1', 'query', 'p1', 'read', 'doc', 'd1', 'req1', 'ok', '" + ts + "', 'tr1', 'illegal')",
+                        3105, null);
+
+                    // utf8mb4_0900_bin NO PAD trailing space semantics: 'nopad' and 'nopad ' must be distinct!
+                    st.executeUpdate("INSERT INTO experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p_np1', 'nopad', 1, '" + ts + "', '" + ts + "')");
+                    st.executeUpdate("INSERT INTO experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('p_np2', 'nopad ', 1, '" + ts + "', '" + ts + "')");
+                    System.out.println("collation_no_pad=PASS distinct_trailing_space_keys_accepted=true");
+                } finally {
+                    c.rollback();
+                    System.out.println("test_transaction_rolled_back=PASS");
+                }
+
+                // G-04: Permission negative tests for oa_a021_app (dedicated probe objects only)
+                try (var st = c.createStatement()) {
+                    expectDenied("app_create_table_denied", st, "CREATE TABLE `" + SCHEMA + "`.__l026_perm_probe (id INT)", 1142);
+                    expectDenied("app_alter_table_denied", st, "ALTER TABLE `" + SCHEMA + "`.__l026_perm_probe ADD COLUMN x INT", 1142);
+                    expectDenied("app_drop_table_denied", st, "DROP TABLE `" + SCHEMA + "`.__l026_perm_probe", 1142);
+                    expectDenied("app_mysql_user_denied", st, "SELECT 1 FROM mysql.user LIMIT 0", 1142);
+                }
+            }
+
+            // G-04: Permission negative tests for oa_a021_observer
+            try (var c = open(trust, tp, "oa_a021_observer", obsPw, SCHEMA); var st = c.createStatement()) {
+                expectDenied("observer_insert_denied", st, "INSERT INTO `" + SCHEMA + "`.experiment_principal (principal_id, principal_key, enabled, created_at, updated_at) VALUES ('obs_bad', 'obs_bad', 1, '" + ts + "', '" + ts + "')", 1142);
+                expectDenied("observer_create_table_denied", st, "CREATE TABLE `" + SCHEMA + "`.__l026_perm_probe (id INT)", 1142);
+                expectDenied("observer_drop_table_denied", st, "DROP TABLE `" + SCHEMA + "`.__l026_perm_probe", 1142);
+
+                try (var rs = st.executeQuery("SELECT COUNT(*) FROM experiment_principal")) {
+                    rs.next();
+                    need(rs.getLong(1) == 0, "residual-test-rows-found");
+                    System.out.println("zero_residual_rows_verified=PASS");
+                }
+            }
+        } finally {
+            if (trust != null) Files.deleteIfExists(trust);
+        }
+    }
+}

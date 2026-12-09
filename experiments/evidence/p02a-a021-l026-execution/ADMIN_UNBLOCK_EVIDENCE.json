@@ -1,0 +1,15 @@
+﻿{
+    "timestampUtc":  "2026-12-09T16:25:29Z",
+    "windowsUser":  "LAPTOP-A0AJ41O9\\sakura",
+    "isAdministrator":  true,
+    "serviceName":  "MySQL84Lab",
+    "serviceState":  "Running",
+    "serviceStartName":  "NT SERVICE\\MySQL84Lab",
+    "sourceCaSha256":  "B519B8D48F291EF335E7EF770A6B0D80C73A91BB26D46C81F037DE72C2552E31",
+    "stagedCaSha256":  "B519B8D48F291EF335E7EF770A6B0D80C73A91BB26D46C81F037DE72C2552E31",
+    "sourceBackupSha256":  "07DF34AB57A82399AEE12F1DD90637D56052F2FA8066E6736DF3F7A8FC54DE7F",
+    "stagedBackupSha256":  "07DF34AB57A82399AEE12F1DD90637D56052F2FA8066E6736DF3F7A8FC54DE7F",
+    "privateKeysCopied":  false,
+    "sourceAclsModified":  false,
+    "stagingDir":  "C:\\Users\\sakura\\AppData\\Local\\OA-A021-Local-Authorization\\lab-staging"
+}
