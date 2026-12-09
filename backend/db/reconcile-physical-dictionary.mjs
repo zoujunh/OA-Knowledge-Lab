@@ -89,7 +89,12 @@ function canonicalizeExpr(expr) {
   let s = String(expr).replaceAll("\\'", "'");
   const tokens = [];
   const re = /\s+|('(?:[^'\\]|\\.)*')|(`[^`]*`)|(<>|<=|>=|!=|[()=,<>+\-*\/])|([A-Za-z_][A-Za-z0-9_]*)|([0-9]+)/g;
+  let lastIndex = 0;
   for (const m of s.matchAll(re)) {
+    if (m.index !== lastIndex) {
+      throw new Error(`Unexpected character(s) in SQL expression at pos ${lastIndex}: ${s.slice(lastIndex, m.index)}`);
+    }
+    lastIndex = m.index + m[0].length;
     if (m[0].trim() === '') continue;
     if (m[1]) {
       // Strip preceding MySQL charset introducer (_ascii / _utf8mb4) if immediately before string literal
@@ -112,6 +117,9 @@ function canonicalizeExpr(expr) {
     } else if (m[5]) {
       tokens.push({ t: 'num', v: m[5] });
     }
+  }
+  if (lastIndex !== s.length) {
+    throw new Error(`Unexpected trailing character(s) in SQL expression at pos ${lastIndex}: ${s.slice(lastIndex)}`);
   }
 
   let pos = 0;
@@ -274,6 +282,10 @@ export function reconcilePhysicalDictionary(dict, migrationsDir = defaultMigrati
     if (!String(fp.sql_mode || '').split(',').includes(reqMode)) diffs.push(`Missing SQL mode: ${reqMode}`);
   }
   if (Number(fp.max_allowed_packet) < 67108864) diffs.push(`max_allowed_packet < 64MiB: ${fp.max_allowed_packet}`);
+  if (!fp.time_zone) diffs.push('Missing time_zone in fingerprint');
+  if (fp.charset_server !== 'utf8mb4') diffs.push(`charset_server mismatch: ${fp.charset_server}`);
+  if (fp.charset_connection !== 'utf8mb4') diffs.push(`charset_connection mismatch: ${fp.charset_connection}`);
+  if (!fp.collation_server || !fp.collation_connection) diffs.push('Missing server/connection collation in fingerprint');
 
   // 2. 63 tables
   if (dict.tables.length !== 63) diffs.push(`Table count mismatch: ${dict.tables.length} != 63`);

@@ -144,3 +144,16 @@ runMutated((d) => {
   });
   return true;
 }, 'Unexpected non-FK index: retrieval_candidate.ix_unexpected', '17. Negative: unexpected extra index');
+
+// 17. Unknown character in SQL expression must throw instead of silently skipping
+{
+  const clone = structuredClone(primaryDict);
+  const ck = clone.checks.find((c) => c.TABLE_NAME === 'retrieval_candidate' && c.CONSTRAINT_NAME === 'ck_50_1');
+  ck.CHECK_CLAUSE = '(`rank` <= 9007199254740991 @)';
+  assert.throws(
+    () => reconcilePhysicalDictionary(clone),
+    /Unexpected character\(s\) in SQL expression/,
+    'Tokenizer must reject unknown characters'
+  );
+  console.log('PASS (rejected as expected): 18. Negative: unknown character in CHECK_CLAUSE throws');
+}

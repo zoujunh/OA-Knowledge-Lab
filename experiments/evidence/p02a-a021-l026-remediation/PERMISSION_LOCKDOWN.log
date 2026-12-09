@@ -1,0 +1,7 @@
+﻿identity_guard=PASS role=root schema=<none> session=58 cipher=TLS_AES_256_GCM_SHA384 timezone=+00:00 isolation=REPEATABLE-READ charset=utf8mb4 collation=utf8mb4_0900_ai_ci fk_global=1 fk_session=1
+revoke_provisioner_old_schema=PASS
+revoke_app_non_target_schemas=PASS
+close_migration_window_and_lock_migrator=PASS
+
+exit=0
+stderrPresent=False

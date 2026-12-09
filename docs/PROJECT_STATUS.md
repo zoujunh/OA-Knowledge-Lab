@@ -265,3 +265,9 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 
 - **补强范围**：依据 ChatGPT（03）审查意见 `pullrequestreview-6264861041`（`PASS WITH CONDITIONS`），完成 R-07（`backend/db/reconcile-physical-dictionary.mjs` 全物理属性逐项对账 + 17/17 变异测试）、R-08（统一 `LabIdentityGuard` fail-closed 逐物理连接核验与 HikariCP 回归）、R-09（`EMPTY-SCHEMA BACKUP AND STRUCTURAL RESTORE` 明确边界 + `L026PhaseHRestoreHardened` 5/5 安全护栏测试）、R-10（主目标与恢复目标全部 63 表 `COUNT(*)=0` 零残留 + 五角色 `SHOW GRANTS`）、R-11（脱敏占位符、Group A/B 分组 `SHA256SUMS.txt`、`MySQL81` 配置/datadir 摘要保护性核验）。
 - **待决状态**：**待 ChatGPT（03）最终独立复审及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 未启动。[R-07～R-11 补强交付报告](deliveries/P02A_A021_L026_R07_R11_REMEDIATION_DELIVERY.md) · [Group A/B SHA256SUMS](../experiments/evidence/p02a-a021-l026-remediation/SHA256SUMS.txt)
+
+### P02a / A-02.1 R-08 与 R-10 最终定向整改闭环（2026-12-10）
+
+- **R-08 统一门禁**：`LabIdentityGuard` 建立精确 `SessionContract`（时区 `+00:00`、字符集 `utf8mb4`、排序规则 `utf8mb4_0900_ai_ci`、完整 `sql_mode`、`REPEATABLE-READ`、`FOREIGN_KEY_CHECKS=1`、`DATABASE()`），全部通过后才输出 `PASS`；已建立连接上的错误 schema、字符集、排序规则、SQL mode、FK checks 与 HikariCP `+01:00` 漂移均由 Guard 自身拒绝；`reconcile-physical-dictionary.mjs` tokenizer 拒绝未知字符（18/18 PASS）。
+- **R-10 最小权限收口**：已回收 `provisioner` 对 `oa_knowledge_lab.*` 权限，回收 `app` 对 `oa_knowledge_lab.*` 与 `oa_knowledge_lab_a021_restore.*` 权限（仅留 `oa_knowledge_lab_a021.*` DML），回收 `migrator` 全部三库权限并 `ACCOUNT LOCK`（登录拒绝 `3118`），保留 `observer` 三库只读 `SELECT` 及三库结构/零残留完好。
+- **待决状态**：**待 ChatGPT（03）最终独立复审及项目负责人最终验收**；PR #10 保持 Draft，A-02.2 未启动。[R-08/R-10 最终闭环报告](deliveries/P02A_A021_L026_R08_R10_FINAL_CLOSURE.md)

@@ -1,0 +1,15 @@
+{
+  "postLockdownGrants": {
+    "oa_a021_bootstrap": ["GRANT USAGE ON *.* TO `oa_a021_bootstrap`@`127.0.0.1`"],
+    "oa_a021_provisioner": ["GRANT CREATE USER ON *.* TO `oa_a021_provisioner`@`127.0.0.1`"],
+    "oa_a021_app": ["GRANT USAGE ON *.* TO `oa_a021_app`@`127.0.0.1`", "GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a021`.* TO `oa_a021_app`@`127.0.0.1`"],
+    "oa_a021_observer": ["GRANT USAGE ON *.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab`.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab_a021`.* TO `oa_a021_observer`@`127.0.0.1`", "GRANT SELECT ON `oa_knowledge_lab_a021_restore`.* TO `oa_a021_observer`@`127.0.0.1`"],
+    "oa_a021_migrator": ["ACCOUNT LOCKED (login rejected errno=3118; migration window closed)"]
+  },
+  "verified": {
+    "oa_knowledge_lab": {"tables": 58, "fks": 0, "appAccess": "DENIED_1142"},
+    "oa_knowledge_lab_a021": {"tables": 63, "fks": 129, "rows": 0, "appAccess": "DML_ONLY_DDL_DENIED_1142"},
+    "oa_knowledge_lab_a021_restore": {"tables": 63, "fks": 129, "rows": 0, "appAccess": "DENIED_1142"},
+    "oa_a021_migrator": "ACCOUNT_LOCKED_3118"
+  }
+}

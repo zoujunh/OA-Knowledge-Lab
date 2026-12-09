@@ -42,3 +42,11 @@
 
 - 基于 `672627f4d5c49cc3a463c268816787d548ad0347` 完成 R-07（全物理属性逐项对账脚本与 17/17 变异测试）、R-08（`LabIdentityGuard` 统一连接门禁与 HikariCP 回归）、R-09（`EMPTY-SCHEMA BACKUP AND STRUCTURAL RESTORE` 边界确认与恢复护栏 5/5 测试）、R-10（全 63 表零残留与五角色 `SHOW GRANTS`）、R-11（脱敏占位符、Group A/B `SHA256SUMS.txt` 与 `MySQL81` 增强保护核验）。
 - 提交 ChatGPT（03）最终独立复审及项目负责人最终验收；PR #10 保持 Draft，A-02.2 未启动。[R-07～R-11 补强交付报告](deliveries/P02A_A021_L026_R07_R11_REMEDIATION_DELIVERY.md)
+
+## 2026-12-10｜P02a / A-02.1 R-08 与 R-10 最终定向整改
+
+[Antigravity Pro/执行记录] [P02a / A-02.1] [L-026 R-08/R-10]
+
+- 完成 `LabIdentityGuard` 精确会话契约与 fail-closed 负向验证（错误 schema、latin1 字符集、排序规则、SQL mode、FK checks 禁用及 HikariCP `+01:00` 漂移均直接拒绝），并补强 `reconcile-physical-dictionary.mjs` tokenizer 未知字符拒绝（18/18 PASS）。
+- 完成 R-10 最小权限收口（`provisioner` 回收旧库、`app` 仅留 `oa_knowledge_lab_a021.*` DML、`migrator` 回收三库并 `ACCOUNT LOCK`），三库结构与全表零残留完整保持。
+- 提交 ChatGPT（03）最终独立复审及项目负责人最终验收；PR #10 保持 Draft，A-02.2 未启动。[R-08/R-10 最终闭环报告](deliveries/P02A_A021_L026_R08_R10_FINAL_CLOSURE.md)
