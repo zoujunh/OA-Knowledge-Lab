@@ -1,0 +1,50 @@
+﻿[
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/health",
+        "status":  200,
+        "expected":  200,
+        "proxyErr":  null,
+        "body":  "{\"data\":{\"status\":\"UP\",\"scope\":\"bootstrap\"},\"traceId\":\"d2d827a0-c6da-4e03-a67b-abcbbf4ee75d\",\"success\":true}"
+    },
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/_diag/nonexistent",
+        "status":  404,
+        "expected":  404,
+        "proxyErr":  null,
+        "body":  "{\"error\":{\"code\":\"NOT_FOUND_OR_NOT_VISIBLE\",\"message\":\"Resource not found\",\"details\":{}},\"traceId\":\"1cfbfd86-8139-4b93-8c95-76a8ca4d72db\",\"success\":false}"
+    },
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/documents",
+        "status":  403,
+        "expected":  403,
+        "proxyErr":  "UNAPPROVED_PROXY_REQUEST",
+        "body":  "{\"success\":false,\"error\":{\"code\":\"UNAPPROVED_PROXY_REQUEST\",\"message\":\"Vite proxy rejected unapproved HTTP method or path.\",\"details\":{}},\"traceId\":null}"
+    },
+    {
+        "method":  "GET",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/health?debug=1",
+        "status":  403,
+        "expected":  403,
+        "proxyErr":  "UNAPPROVED_PROXY_REQUEST",
+        "body":  "{\"success\":false,\"error\":{\"code\":\"UNAPPROVED_PROXY_REQUEST\",\"message\":\"Vite proxy rejected unapproved HTTP method or path.\",\"details\":{}},\"traceId\":null}"
+    },
+    {
+        "method":  "POST",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/health",
+        "status":  403,
+        "expected":  403,
+        "proxyErr":  "UNAPPROVED_PROXY_REQUEST",
+        "body":  "{\"success\":false,\"error\":{\"code\":\"UNAPPROVED_PROXY_REQUEST\",\"message\":\"Vite proxy rejected unapproved HTTP method or path.\",\"details\":{}},\"traceId\":null}"
+    },
+    {
+        "method":  "DELETE",
+        "url":  "http://127.0.0.1:15173/api/lab/v1/health",
+        "status":  403,
+        "expected":  403,
+        "proxyErr":  "UNAPPROVED_PROXY_REQUEST",
+        "body":  "{\"success\":false,\"error\":{\"code\":\"UNAPPROVED_PROXY_REQUEST\",\"message\":\"Vite proxy rejected unapproved HTTP method or path.\",\"details\":{}},\"traceId\":null}"
+    }
+]

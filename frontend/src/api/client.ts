@@ -10,6 +10,7 @@ export const LAB_API_PREFIX = '/api/lab/v1/';
 export const LAB_HEALTH_PATH = '/api/lab/v1/health';
 export const LAB_DIAGNOSTIC_NOT_FOUND_PATH = '/api/lab/v1/_diag/nonexistent';
 export const DEFAULT_REQUEST_TIMEOUT_MS = 5000;
+export const MAX_RESPONSE_BYTES = 1024 * 1024;
 
 export type ApprovedHttpMethod = 'GET';
 
@@ -18,7 +19,8 @@ const APPROVED_GET_PATHS = new Set<string>([
   LAB_DIAGNOSTIC_NOT_FOUND_PATH,
 ]);
 
-const ALLOWED_HEALTH_STATUSES = new Set<string>(['UP', 'DOWN']);
+// A-01 HealthController contract: only HTTP 200 with status=UP and scope=bootstrap is valid.
+const ALLOWED_HEALTH_STATUSES = new Set<string>(['UP']);
 const ALLOWED_HEALTH_SCOPES = new Set<string>(['bootstrap']);
 
 const STATUS_MAP = new Map<number, MappedHttpStatusInfo>([
@@ -153,6 +155,14 @@ export interface LabApiClientOptions {
   timeoutMs?: number;
 }
 
+export interface DiagnosticNotFoundResult {
+  httpStatus: 404;
+  code: 'NOT_FOUND_OR_NOT_VISIBLE';
+  message: string;
+  traceId: string;
+  headerTraceId: string | null;
+}
+
 export class LabApiClient {
   private readonly fetchImpl: FetchLike;
   private readonly timeoutMs: number;
@@ -164,201 +174,291 @@ export class LabApiClient {
 
   async getHealth(): Promise<{ data: HealthData; traceId: string; headerTraceId: string | null }> {
     const res = await this.requestJson<unknown>('GET', LAB_HEALTH_PATH);
-    const health = assertValidHealthData(res.data, 200, res.traceId, res.headerTraceId);
+    if (res.httpStatus !== 200) {
+      throw new LabApiError({
+        kind: 'invalid_response',
+        httpStatus: res.httpStatus,
+        code: 'HTTP_SUCCESS_MISMATCH',
+        message: `健康检查接口预期 HTTP 200，实际返回 HTTP ${res.httpStatus}。`,
+        traceId: res.traceId,
+        headerTraceId: res.headerTraceId,
+        retryable: false,
+      });
+    }
+    const health = assertValidHealthData(res.data, res.httpStatus, res.traceId, res.headerTraceId);
     return { data: health, traceId: res.traceId, headerTraceId: res.headerTraceId };
   }
 
-  async probeDiagnosticNotFound(): Promise<never> {
-    await this.requestJson<unknown>('GET', LAB_DIAGNOSTIC_NOT_FOUND_PATH);
-    throw new LabApiError({
-      kind: 'invalid_response',
-      httpStatus: null,
-      code: 'UNEXPECTED_DIAGNOSTIC_SUCCESS',
-      message: '诊断探测路径预期返回 404，但服务端返回了成功响应。',
-      retryable: false,
-    });
+  async probeDiagnosticNotFound(): Promise<DiagnosticNotFoundResult> {
+    try {
+      const ok = await this.requestJson<unknown>('GET', LAB_DIAGNOSTIC_NOT_FOUND_PATH);
+      throw new LabApiError({
+        kind: 'invalid_response',
+        httpStatus: ok.httpStatus,
+        code: 'UNEXPECTED_DIAGNOSTIC_SUCCESS',
+        message: '诊断探测路径预期返回 404，但服务端返回了成功响应。',
+        traceId: ok.traceId,
+        headerTraceId: ok.headerTraceId,
+        retryable: false,
+      });
+    } catch (err) {
+      if (
+        err instanceof LabApiError &&
+        err.kind === 'http_error' &&
+        err.httpStatus === 404 &&
+        err.code === 'NOT_FOUND_OR_NOT_VISIBLE' &&
+        err.traceId !== null
+      ) {
+        return {
+          httpStatus: 404,
+          code: 'NOT_FOUND_OR_NOT_VISIBLE',
+          message: err.message,
+          traceId: err.traceId,
+          headerTraceId: err.headerTraceId,
+        };
+      }
+      throw err;
+    }
   }
 
   async requestJson<T>(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
     body?: unknown
-  ): Promise<{ data: T; traceId: string; headerTraceId: string | null }> {
+  ): Promise<{ httpStatus: number; data: T; traceId: string; headerTraceId: string | null }> {
     assertApprovedLabRequest(method, path);
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
-    let response: Response;
     try {
-      response = await this.fetchImpl(path, {
-        method,
-        credentials: 'omit',
-        redirect: 'error',
-        cache: 'no-store',
-        signal: controller.signal,
-        headers: {
-          Accept: 'application/json',
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-        },
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-      });
-    } catch (networkErr) {
-      const isTimeout =
-        controller.signal.aborted ||
-        (networkErr instanceof Error && networkErr.name === 'AbortError');
-      if (isTimeout) {
+      let response: Response;
+      try {
+        response = await this.fetchImpl(path, {
+          method,
+          credentials: 'omit',
+          redirect: 'error',
+          cache: 'no-store',
+          signal: controller.signal,
+          headers: {
+            Accept: 'application/json',
+            ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          },
+          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        });
+      } catch (networkErr) {
+        const isTimeout =
+          controller.signal.aborted ||
+          (networkErr instanceof Error && networkErr.name === 'AbortError');
+        if (isTimeout) {
+          throw new LabApiError({
+            kind: 'timeout',
+            httpStatus: null,
+            code: 'REQUEST_TIMEOUT',
+            message: `请求 Lab 后端超时（>${this.timeoutMs}ms）。`,
+            details: { timeoutMs: this.timeoutMs },
+            traceId: null,
+            headerTraceId: null,
+            retryable: false,
+          });
+        }
         throw new LabApiError({
-          kind: 'timeout',
+          kind: 'network_unavailable',
           httpStatus: null,
-          code: 'REQUEST_TIMEOUT',
-          message: `请求 Lab 后端超时（>${this.timeoutMs}ms）。`,
-          details: { timeoutMs: this.timeoutMs },
+          code: 'BACKEND_UNAVAILABLE',
+          message: '无法连接独立 Lab 后端服务，请确认受控后端进程已启动。',
+          details: { reason: networkErr instanceof Error ? networkErr.message : 'network error' },
           traceId: null,
           headerTraceId: null,
           retryable: false,
         });
       }
-      throw new LabApiError({
-        kind: 'network_unavailable',
-        httpStatus: null,
-        code: 'BACKEND_UNAVAILABLE',
-        message: '无法连接独立 Lab 后端服务，请确认受控后端进程已启动。',
-        details: { reason: networkErr instanceof Error ? networkErr.message : 'network error' },
-        traceId: null,
-        headerTraceId: null,
-        retryable: false,
-      });
-    } finally {
-      clearTimeout(timer);
-    }
 
-    const rawHeaderTrace = response.headers.get('X-Trace-Id');
-    const headerTraceId = rawHeaderTrace && rawHeaderTrace.trim().length > 0 ? rawHeaderTrace.trim() : null;
+      const rawHeaderTrace = response.headers.get('X-Trace-Id');
+      const headerTraceId = rawHeaderTrace && rawHeaderTrace.trim().length > 0 ? rawHeaderTrace.trim() : null;
 
-    if (response.headers.get('X-Lab-Proxy-Error') === 'BACKEND_UNAVAILABLE') {
-      throw new LabApiError({
-        kind: 'network_unavailable',
-        httpStatus: null,
-        code: 'BACKEND_UNAVAILABLE',
-        message: '无法连接独立 Lab 后端服务，请确认受控后端进程已启动。',
-        details: { proxyStatus: response.status },
-        traceId: null,
-        headerTraceId: null,
-        retryable: false,
-      });
-    }
+      if (response.headers.get('X-Lab-Proxy-Error') === 'BACKEND_UNAVAILABLE') {
+        throw new LabApiError({
+          kind: 'network_unavailable',
+          httpStatus: null,
+          code: 'BACKEND_UNAVAILABLE',
+          message: '无法连接独立 Lab 后端服务，请确认受控后端进程已启动。',
+          details: { proxyStatus: response.status },
+          traceId: null,
+          headerTraceId: null,
+          retryable: false,
+        });
+      }
 
-    let parsed: unknown;
-    try {
-      parsed = await response.json();
-    } catch {
-      throw new LabApiError({
-        kind: 'invalid_response',
-        httpStatus: response.status,
-        code: 'INVALID_JSON',
-        message: `服务端响应不是合法 JSON（HTTP ${response.status}）。`,
-        traceId: headerTraceId,
-        headerTraceId,
-        retryable: false,
-      });
-    }
+      let rawBodyText: string;
+      try {
+        rawBodyText = await response.text();
+      } catch (bodyErr) {
+        const isTimeout =
+          controller.signal.aborted ||
+          (bodyErr instanceof Error && bodyErr.name === 'AbortError');
+        if (isTimeout) {
+          throw new LabApiError({
+            kind: 'timeout',
+            httpStatus: null,
+            code: 'REQUEST_TIMEOUT',
+            message: `读取 Lab 后端响应体超时（>${this.timeoutMs}ms）。`,
+            details: { timeoutMs: this.timeoutMs, stage: 'body' },
+            traceId: headerTraceId,
+            headerTraceId,
+            retryable: false,
+          });
+        }
+        throw new LabApiError({
+          kind: 'network_unavailable',
+          httpStatus: null,
+          code: 'BACKEND_UNAVAILABLE',
+          message: '读取 Lab 后端响应体时连接中断。',
+          details: { reason: bodyErr instanceof Error ? bodyErr.message : 'body read error' },
+          traceId: headerTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
 
-    if (!isObject(parsed) || typeof parsed.success !== 'boolean') {
-      throw new LabApiError({
-        kind: 'invalid_response',
-        httpStatus: response.status,
-        code: 'INVALID_ENVELOPE',
-        message: '服务端响应不符合统一 ApiResponse 信封格式。',
-        traceId: headerTraceId,
-        headerTraceId,
-        retryable: false,
-      });
-    }
+      if (controller.signal.aborted) {
+        throw new LabApiError({
+          kind: 'timeout',
+          httpStatus: null,
+          code: 'REQUEST_TIMEOUT',
+          message: `读取 Lab 后端响应体超时（>${this.timeoutMs}ms）。`,
+          details: { timeoutMs: this.timeoutMs, stage: 'body' },
+          traceId: headerTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
 
-    const bodyTraceId = typeof parsed.traceId === 'string' && parsed.traceId.trim().length > 0 ? parsed.traceId.trim() : null;
-    if (!bodyTraceId) {
-      throw new LabApiError({
-        kind: 'invalid_response',
-        httpStatus: response.status,
-        code: 'MISSING_TRACE_ID',
-        message: '服务端响应缺少必需的 traceId 字段。',
-        traceId: null,
-        headerTraceId,
-        retryable: false,
-      });
-    }
-
-    if (headerTraceId !== null && headerTraceId !== bodyTraceId) {
-      throw new LabApiError({
-        kind: 'invalid_response',
-        httpStatus: response.status,
-        code: 'TRACE_ID_MISMATCH',
-        message: `响应体 traceId (${bodyTraceId}) 与响应头 X-Trace-Id (${headerTraceId}) 不一致。`,
-        traceId: bodyTraceId,
-        headerTraceId,
-        retryable: false,
-      });
-    }
-
-    if (response.ok && parsed.success === true) {
-      if (!('data' in parsed) || parsed.data === undefined) {
+      if (rawBodyText.length > MAX_RESPONSE_BYTES) {
         throw new LabApiError({
           kind: 'invalid_response',
           httpStatus: response.status,
-          code: 'MISSING_DATA',
-          message: '服务端成功响应缺少必需的 data 字段。',
+          code: 'PAYLOAD_TOO_LARGE',
+          message: `服务端响应体超过允许上限（${MAX_RESPONSE_BYTES} bytes）。`,
+          traceId: headerTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(rawBodyText);
+      } catch {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'INVALID_JSON',
+          message: `服务端响应不是合法 JSON（HTTP ${response.status}）。`,
+          traceId: headerTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
+      if (!isObject(parsed) || typeof parsed.success !== 'boolean') {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'INVALID_ENVELOPE',
+          message: '服务端响应不符合统一 ApiResponse 信封格式。',
+          traceId: headerTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
+      const bodyTraceId = typeof parsed.traceId === 'string' && parsed.traceId.trim().length > 0 ? parsed.traceId.trim() : null;
+      if (!bodyTraceId) {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'MISSING_TRACE_ID',
+          message: '服务端响应缺少必需的 traceId 字段。',
+          traceId: null,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
+      if (headerTraceId !== null && headerTraceId !== bodyTraceId) {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'TRACE_ID_MISMATCH',
+          message: `响应体 traceId (${bodyTraceId}) 与响应头 X-Trace-Id (${headerTraceId}) 不一致。`,
           traceId: bodyTraceId,
           headerTraceId,
           retryable: false,
         });
       }
-      const ok = parsed as unknown as ApiSuccess<T>;
-      return { data: ok.data, traceId: bodyTraceId, headerTraceId };
-    }
 
-    if ((response.ok && parsed.success === false) || (!response.ok && parsed.success === true)) {
+      if (response.ok && parsed.success === true) {
+        if (!('data' in parsed) || parsed.data === undefined) {
+          throw new LabApiError({
+            kind: 'invalid_response',
+            httpStatus: response.status,
+            code: 'MISSING_DATA',
+            message: '服务端成功响应缺少必需的 data 字段。',
+            traceId: bodyTraceId,
+            headerTraceId,
+            retryable: false,
+          });
+        }
+        const ok = parsed as unknown as ApiSuccess<T>;
+        return { httpStatus: response.status, data: ok.data, traceId: bodyTraceId, headerTraceId };
+      }
+
+      if ((response.ok && parsed.success === false) || (!response.ok && parsed.success === true)) {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'HTTP_SUCCESS_MISMATCH',
+          message: `HTTP 状态 (${response.status}) 与响应体 success=${parsed.success} 矛盾。`,
+          traceId: bodyTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
+      const fail = parsed as Partial<ApiFailure>;
+      if (
+        !isObject(fail.error) ||
+        typeof fail.error.code !== 'string' ||
+        fail.error.code.trim().length === 0 ||
+        typeof fail.error.message !== 'string' ||
+        fail.error.message.trim().length === 0 ||
+        !isObject(fail.error.details)
+      ) {
+        throw new LabApiError({
+          kind: 'invalid_response',
+          httpStatus: response.status,
+          code: 'INVALID_ERROR_PAYLOAD',
+          message: '服务端失败响应缺少有效的 error.code、error.message 或 error.details。',
+          traceId: bodyTraceId,
+          headerTraceId,
+          retryable: false,
+        });
+      }
+
       throw new LabApiError({
-        kind: 'invalid_response',
+        kind: 'http_error',
         httpStatus: response.status,
-        code: 'HTTP_SUCCESS_MISMATCH',
-        message: `HTTP 状态 (${response.status}) 与响应体 success=${parsed.success} 矛盾。`,
+        code: fail.error.code,
+        message: fail.error.message,
+        details: fail.error.details,
         traceId: bodyTraceId,
         headerTraceId,
         retryable: false,
       });
+    } finally {
+      clearTimeout(timer);
     }
-
-    const fail = parsed as Partial<ApiFailure>;
-    if (
-      !isObject(fail.error) ||
-      typeof fail.error.code !== 'string' ||
-      fail.error.code.trim().length === 0 ||
-      typeof fail.error.message !== 'string' ||
-      fail.error.message.trim().length === 0 ||
-      !isObject(fail.error.details)
-    ) {
-      throw new LabApiError({
-        kind: 'invalid_response',
-        httpStatus: response.status,
-        code: 'INVALID_ERROR_PAYLOAD',
-        message: '服务端失败响应缺少有效的 error.code、error.message 或 error.details。',
-        traceId: bodyTraceId,
-        headerTraceId,
-        retryable: false,
-      });
-    }
-
-    throw new LabApiError({
-      kind: 'http_error',
-      httpStatus: response.status,
-      code: fail.error.code,
-      message: fail.error.message,
-      details: fail.error.details,
-      traceId: bodyTraceId,
-      headerTraceId,
-      retryable: false,
-    });
   }
 }
 

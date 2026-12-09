@@ -143,39 +143,88 @@ describe('LabApiClient security gate & protocol', () => {
     });
   });
 
-  it.each([
-    [400, 'VALIDATION_ERROR'],
-    [401, 'UNAUTHORIZED'],
-    [403, 'FORBIDDEN'],
-    [404, 'NOT_FOUND_OR_NOT_VISIBLE'],
-    [405, 'METHOD_NOT_ALLOWED'],
-    [406, 'NOT_ACCEPTABLE'],
-    [409, 'CONFLICT'],
-    [413, 'PAYLOAD_TOO_LARGE'],
-    [415, 'UNSUPPORTED_MEDIA_TYPE'],
-    [500, 'INTERNAL_ERROR'],
-    [503, 'SERVICE_UNAVAILABLE'],
-  ])('RESPONSE-02: maps valid server failure HTTP %i (%s) on diagnostic path', async (status, expectedCode) => {
-    const fetchMock = vi.fn().mockResolvedValue(
+  it('L029-DIAG-01 & L029-DIAG-02 & RESPONSE-02: resolves only 404 NOT_FOUND_OR_NOT_VISIBLE on diagnostic path and rejects other statuses/codes', async () => {
+    const ok404Fetch = vi.fn().mockResolvedValue(
       jsonResponse(
-        status,
+        404,
         {
           success: false,
-          error: { code: expectedCode, message: `msg-${status}`, details: {} },
-          traceId: `trace-${status}`,
+          error: { code: 'NOT_FOUND_OR_NOT_VISIBLE', message: 'Resource not found', details: {} },
+          traceId: 'trace-404-ok',
         },
-        { 'X-Trace-Id': `trace-${status}` }
+        { 'X-Trace-Id': 'trace-404-ok' }
       )
     );
-    const client = new LabApiClient(fetchMock);
-    await expect(client.probeDiagnosticNotFound()).rejects.toMatchObject({
-      kind: 'http_error',
-      httpStatus: status,
-      code: expectedCode,
-      traceId: `trace-${status}`,
-      headerTraceId: `trace-${status}`,
+    const diagRes = await new LabApiClient(ok404Fetch).probeDiagnosticNotFound();
+    expect(diagRes).toEqual({
+      httpStatus: 404,
+      code: 'NOT_FOUND_OR_NOT_VISIBLE',
+      message: 'Resource not found',
+      traceId: 'trace-404-ok',
+      headerTraceId: 'trace-404-ok',
     });
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(LAB_DIAGNOSTIC_NOT_FOUND_PATH);
+    expect(ok404Fetch.mock.calls[0]?.[0]).toBe(LAB_DIAGNOSTIC_NOT_FOUND_PATH);
+
+    // L029-DIAG-02: 404 with wrong error code must NOT be treated as expected diagnostic completion
+    const bad404CodeFetch = vi.fn().mockResolvedValue(
+      jsonResponse(
+        404,
+        {
+          success: false,
+          error: { code: 'INTERNAL_ERROR', message: 'wrong code', details: {} },
+          traceId: 'trace-404-wrong',
+        },
+        { 'X-Trace-Id': 'trace-404-wrong' }
+      )
+    );
+    await expect(new LabApiClient(bad404CodeFetch).probeDiagnosticNotFound()).rejects.toMatchObject({
+      kind: 'http_error',
+      httpStatus: 404,
+      code: 'INTERNAL_ERROR',
+    });
+
+    // L029-DIAG-03: unexpected 200 success on diagnostic path
+    const unexpected200Fetch = vi.fn().mockResolvedValue(
+      jsonResponse(200, { success: true, data: { ok: true }, traceId: 'trace-200-diag' }, { 'X-Trace-Id': 'trace-200-diag' })
+    );
+    await expect(new LabApiClient(unexpected200Fetch).probeDiagnosticNotFound()).rejects.toMatchObject({
+      kind: 'invalid_response',
+      httpStatus: 200,
+      code: 'UNEXPECTED_DIAGNOSTIC_SUCCESS',
+    });
+
+    for (const [status, expectedCode] of [
+      [400, 'VALIDATION_ERROR'],
+      [401, 'UNAUTHORIZED'],
+      [403, 'FORBIDDEN'],
+      [405, 'METHOD_NOT_ALLOWED'],
+      [406, 'NOT_ACCEPTABLE'],
+      [409, 'CONFLICT'],
+      [413, 'PAYLOAD_TOO_LARGE'],
+      [415, 'UNSUPPORTED_MEDIA_TYPE'],
+      [500, 'INTERNAL_ERROR'],
+      [503, 'SERVICE_UNAVAILABLE'],
+    ] as const) {
+      const fetchMock = vi.fn().mockResolvedValue(
+        jsonResponse(
+          status,
+          {
+            success: false,
+            error: { code: expectedCode, message: `msg-${status}`, details: {} },
+            traceId: `trace-${status}`,
+          },
+          { 'X-Trace-Id': `trace-${status}` }
+        )
+      );
+      const client = new LabApiClient(fetchMock);
+      await expect(client.requestJson('GET', LAB_DIAGNOSTIC_NOT_FOUND_PATH)).rejects.toMatchObject({
+        kind: 'http_error',
+        httpStatus: status,
+        code: expectedCode,
+        traceId: `trace-${status}`,
+        headerTraceId: `trace-${status}`,
+      });
+    }
   });
 
   it('RESPONSE-03: rejects HTTP status / success boolean contradiction', async () => {
@@ -244,8 +293,13 @@ describe('LabApiClient security gate & protocol', () => {
     });
   });
 
-  it('RESPONSE-08: rejects invalid HealthData DTO values', async () => {
-    for (const badHealth of [{ status: 'UNKNOWN', scope: 'bootstrap' }, { status: 'UP', scope: 'prod' }, {}]) {
+  it('L029-HEALTH-02 & RESPONSE-08: rejects invalid HealthData DTO values including DOWN', async () => {
+    for (const badHealth of [
+      { status: 'DOWN', scope: 'bootstrap' },
+      { status: 'UNKNOWN', scope: 'bootstrap' },
+      { status: 'UP', scope: 'prod' },
+      {},
+    ]) {
       const fetchMock = vi.fn().mockResolvedValue(
         jsonResponse(200, { success: true, data: badHealth, traceId: 't-dto' })
       );
@@ -254,6 +308,17 @@ describe('LabApiClient security gate & protocol', () => {
         code: 'INVALID_HEALTH_DTO',
       });
     }
+  });
+
+  it('L029-HEALTH-03: rejects non-200 success envelope on health endpoint', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(201, { success: true, data: { status: 'UP', scope: 'bootstrap' }, traceId: 't-201' })
+    );
+    await expect(new LabApiClient(fetchMock).getHealth()).rejects.toMatchObject({
+      kind: 'invalid_response',
+      httpStatus: 201,
+      code: 'HTTP_SUCCESS_MISMATCH',
+    });
   });
 
   it('NETWORK-01: maps unreachable backend to BACKEND_UNAVAILABLE with httpStatus=null', async () => {
@@ -266,7 +331,7 @@ describe('LabApiClient security gate & protocol', () => {
     });
   });
 
-  it('NETWORK-02: aborts slow request and maps to REQUEST_TIMEOUT', async () => {
+  it('L029-TIMEOUT-01 (NETWORK-02): aborts slow headers and maps to REQUEST_TIMEOUT', async () => {
     const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
       return new Promise<Response>((_resolve, reject) => {
         init?.signal?.addEventListener('abort', () => {
@@ -283,7 +348,44 @@ describe('LabApiClient security gate & protocol', () => {
     });
   });
 
-  it('SESSION-01: omits credentials, disables redirects, and keeps isolated unauthenticated session', async () => {
+  it('L029-TIMEOUT-02 & L029-TIMEOUT-03: aborts slow streaming body read after headers arrive and maps AbortError to REQUEST_TIMEOUT (not INVALID_JSON)', async () => {
+    const fetchMock = vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+      const stream = new ReadableStream({
+        start(controller) {
+          init?.signal?.addEventListener('abort', () => {
+            controller.error(new DOMException('Body read aborted', 'AbortError'));
+          });
+        },
+      });
+      return Promise.resolve(
+        new Response(stream, {
+          status: 200,
+          headers: { 'Content-Type': 'application/json', 'X-Trace-Id': 'hdr-slow-body' },
+        })
+      );
+    });
+    const client = new LabApiClient(fetchMock as unknown as typeof fetch, { timeoutMs: 30 });
+    await expect(client.getHealth()).rejects.toMatchObject({
+      kind: 'timeout',
+      httpStatus: null,
+      code: 'REQUEST_TIMEOUT',
+      traceId: 'hdr-slow-body',
+      retryable: false,
+    });
+  });
+
+  it('L029-TIMEOUT-04: clears timeout timer upon normal completion', async () => {
+    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(200, { success: true, data: { status: 'UP', scope: 'bootstrap' }, traceId: 't-timer' }, { 'X-Trace-Id': 't-timer' })
+    );
+    const res = await new LabApiClient(fetchMock, { timeoutMs: 5000 }).getHealth();
+    expect(res.traceId).toBe('t-timer');
+    expect(clearSpy).toHaveBeenCalled();
+    clearSpy.mockRestore();
+  });
+
+  it('L029-SESSION-01 (SESSION-01): omits credentials, disables redirects, and keeps isolated unauthenticated session', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(200, { success: true, data: { status: 'UP', scope: 'bootstrap' }, traceId: 't-sess' })
     );
@@ -301,23 +403,41 @@ describe('LabApiClient security gate & protocol', () => {
     expect(state.authStatus).toBe('UNAUTHENTICATED_SHELL_ONLY');
   });
 
-  it('FEATURE-01: unopened feature guard produces zero network calls and preserves backend connected state on expected 404', () => {
+  it('L029-TRACE-03 & L029-SESSION-02 & L029-SESSION-03 & FEATURE-01: keeps health and diagnostic traceIds separate, clears stale UP on failure, and blocks unopened features', () => {
     const { state, recordHealthSuccess, recordFailure, resetDiagnostics } = useLabSession();
     resetDiagnostics();
-    recordHealthSuccess({ status: 'UP', scope: 'bootstrap' }, 't-h', 't-h');
+    recordHealthSuccess({ status: 'UP', scope: 'bootstrap' }, 't-health-1', 't-health-1');
     expect(state.backendState).toBe('connected');
+    expect(state.lastHealthTraceId).toBe('t-health-1');
 
     recordFailure({
       method: 'GET',
       path: LAB_DIAGNOSTIC_NOT_FOUND_PATH,
       httpStatus: 404,
-      traceId: 't-404',
-      headerTraceId: 't-404',
+      traceId: 't-diag-404',
+      headerTraceId: 't-diag-404',
       code: 'NOT_FOUND_OR_NOT_VISIBLE',
       message: 'Resource not found',
       expectedDiagnostic: true,
     });
     expect(state.backendState).toBe('connected');
+    expect(state.lastHealthTraceId).toBe('t-health-1');
+    expect(state.lastDiagnosticTraceId).toBe('t-diag-404');
+
+    // L029-SESSION-03: disconnect clears stale UP & lastHealthTraceId
+    recordFailure({
+      method: 'GET',
+      path: LAB_HEALTH_PATH,
+      httpStatus: null,
+      traceId: null,
+      headerTraceId: null,
+      code: 'BACKEND_UNAVAILABLE',
+      message: 'down',
+      unavailable: true,
+    });
+    expect(state.backendState).toBe('unavailable');
+    expect(state.lastHealth).toBeNull();
+    expect(state.lastHealthTraceId).toBeNull();
 
     const err = blockUnopenedFeature('Raw 文档', '/api/lab/v1/documents');
     expect(err.kind).toBe('unapproved_route');

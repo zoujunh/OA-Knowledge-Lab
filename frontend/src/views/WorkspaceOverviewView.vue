@@ -4,16 +4,16 @@ import { LAB_DIAGNOSTIC_NOT_FOUND_PATH, labApiClient } from '../api/client';
 import { useLabSession } from '../session/labSession';
 import { LabApiError } from '../types/api';
 
-const { state, setLoading, recordHealthSuccess, recordFailure } = useLabSession();
+const { state, beginHealthProbe, recordHealthSuccess, recordDiagnosticExpected404, recordFailure } = useLabSession();
 const probeInFlight = ref(false);
-const lastDiagProbeResult = ref<{ code: string; httpStatus: number | null; traceId: string | null; message: string } | null>(null);
+const lastDiagProbeResult = ref<{ code: string; httpStatus: number | null; traceId: string | null; message: string; ok: boolean } | null>(null);
 
 async function probeHealth() {
   probeInFlight.value = true;
-  setLoading();
+  const seq = beginHealthProbe();
   try {
     const res = await labApiClient.getHealth();
-    recordHealthSuccess(res.data, res.traceId, res.headerTraceId);
+    recordHealthSuccess(res.data, res.traceId, res.headerTraceId, seq);
   } catch (err) {
     if (err instanceof LabApiError) {
       recordFailure({
@@ -25,6 +25,7 @@ async function probeHealth() {
         code: err.code,
         message: err.message,
         unavailable: err.kind === 'network_unavailable' || err.kind === 'timeout',
+        seq,
       });
     }
   } finally {
@@ -35,15 +36,28 @@ async function probeHealth() {
 async function probeDiagnostic404() {
   probeInFlight.value = true;
   try {
-    await labApiClient.probeDiagnosticNotFound();
+    const res = await labApiClient.probeDiagnosticNotFound();
+    lastDiagProbeResult.value = {
+      code: res.code,
+      httpStatus: res.httpStatus,
+      traceId: res.traceId,
+      message: res.message,
+      ok: true,
+    };
+    recordDiagnosticExpected404({
+      path: LAB_DIAGNOSTIC_NOT_FOUND_PATH,
+      traceId: res.traceId,
+      headerTraceId: res.headerTraceId,
+      message: res.message,
+    });
   } catch (err) {
     if (err instanceof LabApiError) {
-      const isExpected404 = err.kind === 'http_error' && err.httpStatus === 404;
       lastDiagProbeResult.value = {
         code: err.code,
         httpStatus: err.httpStatus,
         traceId: err.traceId,
         message: err.message,
+        ok: false,
       };
       recordFailure({
         method: 'GET',
@@ -54,7 +68,6 @@ async function probeDiagnostic404() {
         code: err.code,
         message: err.message,
         unavailable: err.kind === 'network_unavailable' || err.kind === 'timeout',
-        expectedDiagnostic: isExpected404,
       });
     }
   } finally {
@@ -96,8 +109,10 @@ onMounted(() => {
         <div data-testid="health-status">{{ state.lastHealth.status }}</div>
         <div class="kv-label">作用域</div>
         <div class="mono" data-testid="health-scope">{{ state.lastHealth.scope }}</div>
-        <div class="kv-label">服务端 TraceId</div>
-        <div class="mono" data-testid="overview-trace-id">{{ state.lastTraceId }}</div>
+        <div class="kv-label">健康探测 TraceId</div>
+        <div class="mono" data-testid="overview-trace-id">{{ state.lastHealthTraceId }}</div>
+        <div class="kv-label">诊断探测 TraceId</div>
+        <div class="mono" data-testid="overview-diag-trace-id">{{ state.lastDiagnosticTraceId ?? '—' }}</div>
       </div>
       <div v-else-if="state.backendState === 'unavailable'" class="alert err" data-testid="backend-unavailable-alert">
         <strong>后端不可用（{{ state.lastErrorCode }}）</strong>：{{ state.lastErrorMessage }}
@@ -116,7 +131,7 @@ onMounted(() => {
           验证诊断路径 404 响应
         </button>
       </div>
-      <div v-if="lastDiagProbeResult" class="alert info" style="margin-top: 12px" data-testid="diag-404-result">
+      <div v-if="lastDiagProbeResult" :class="['alert', lastDiagProbeResult.ok ? 'info' : 'err']" style="margin-top: 12px" data-testid="diag-404-result">
         <strong>诊断探测完成（HTTP {{ lastDiagProbeResult.httpStatus ?? '—' }} · {{ lastDiagProbeResult.code }}）</strong>：
         {{ lastDiagProbeResult.message }}
         <span class="mono" v-if="lastDiagProbeResult.traceId">（traceId: {{ lastDiagProbeResult.traceId }}）</span>

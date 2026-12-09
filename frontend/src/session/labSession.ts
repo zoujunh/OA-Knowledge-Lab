@@ -23,6 +23,8 @@ interface LabSessionState {
   authStatus: 'UNAUTHENTICATED_SHELL_ONLY';
   backendState: BackendConnectionState;
   lastHealth: HealthData | null;
+  lastHealthTraceId: string | null;
+  lastDiagnosticTraceId: string | null;
   lastTraceId: string | null;
   lastErrorCode: string | null;
   lastErrorMessage: string | null;
@@ -30,6 +32,7 @@ interface LabSessionState {
 }
 
 let nextDiagnosticId = 1;
+let healthProbeSeq = 0;
 
 const state = reactive<LabSessionState>({
   environment: 'OA_KNOWLEDGE_LAB_ISOLATED',
@@ -38,6 +41,8 @@ const state = reactive<LabSessionState>({
   authStatus: 'UNAUTHENTICATED_SHELL_ONLY',
   backendState: 'idle',
   lastHealth: null,
+  lastHealthTraceId: null,
+  lastDiagnosticTraceId: null,
   lastTraceId: null,
   lastErrorCode: null,
   lastErrorMessage: null,
@@ -45,15 +50,25 @@ const state = reactive<LabSessionState>({
 });
 
 export function useLabSession() {
-  function setLoading() {
+  function beginHealthProbe(): number {
+    healthProbeSeq += 1;
     state.backendState = 'loading';
     state.lastErrorCode = null;
     state.lastErrorMessage = null;
+    return healthProbeSeq;
   }
 
-  function recordHealthSuccess(health: HealthData, traceId: string, headerTraceId: string | null) {
+  function setLoading() {
+    beginHealthProbe();
+  }
+
+  function recordHealthSuccess(health: HealthData, traceId: string, headerTraceId: string | null, seq?: number) {
+    if (seq !== undefined && seq !== healthProbeSeq) {
+      return;
+    }
     state.backendState = 'connected';
     state.lastHealth = health;
+    state.lastHealthTraceId = traceId;
     state.lastTraceId = traceId;
     state.lastErrorCode = null;
     state.lastErrorMessage = null;
@@ -69,6 +84,26 @@ export function useLabSession() {
     });
   }
 
+  function recordDiagnosticExpected404(params: {
+    path: string;
+    traceId: string;
+    headerTraceId: string | null;
+    message: string;
+  }) {
+    state.lastDiagnosticTraceId = params.traceId;
+    state.lastTraceId = params.traceId;
+    pushDiagnostic({
+      method: 'GET',
+      path: params.path,
+      httpStatus: 404,
+      traceId: params.traceId,
+      headerTraceId: params.headerTraceId,
+      code: 'NOT_FOUND_OR_NOT_VISIBLE',
+      message: params.message,
+      outcome: 'ok',
+    });
+  }
+
   function recordFailure(params: {
     method: string;
     path: string;
@@ -80,21 +115,38 @@ export function useLabSession() {
     unavailable?: boolean;
     blocked?: boolean;
     expectedDiagnostic?: boolean;
+    seq?: number;
   }) {
+    if (params.seq !== undefined && params.seq !== healthProbeSeq) {
+      return;
+    }
+
+    if (params.expectedDiagnostic && params.traceId) {
+      recordDiagnosticExpected404({
+        path: params.path,
+        traceId: params.traceId,
+        headerTraceId: params.headerTraceId,
+        message: params.message,
+      });
+      return;
+    }
+
     if (params.unavailable) {
       state.backendState = 'unavailable';
-    } else if (!params.blocked && !params.expectedDiagnostic) {
+      state.lastHealth = null;
+      state.lastHealthTraceId = null;
+    } else if (!params.blocked) {
       state.backendState = 'error';
+      state.lastHealth = null;
+      state.lastHealthTraceId = null;
     }
-    if (params.traceId) {
-      state.lastTraceId = params.traceId;
-    } else if (!params.expectedDiagnostic && !params.blocked) {
-      state.lastTraceId = null;
-    }
-    if (!params.expectedDiagnostic) {
+
+    if (!params.blocked) {
+      state.lastTraceId = params.traceId ?? null;
       state.lastErrorCode = params.code;
       state.lastErrorMessage = params.message;
     }
+
     pushDiagnostic({
       method: params.method,
       path: params.path,
@@ -124,8 +176,10 @@ export function useLabSession() {
 
   return {
     state: readonly(state),
+    beginHealthProbe,
     setLoading,
     recordHealthSuccess,
+    recordDiagnosticExpected404,
     recordFailure,
     resetDiagnostics,
   };
