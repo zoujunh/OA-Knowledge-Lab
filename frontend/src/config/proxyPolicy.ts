@@ -5,9 +5,20 @@ export const APPROVED_PROXY_GET_PATHS = new Set<string>([
   '/api/lab/v1/_diag/nonexistent',
 ]);
 
+export type ProxyRejectionCode =
+  | 'INVALID_PROXY_URL'
+  | 'CREDENTIALS_PRESENT'
+  | 'UNAPPROVED_PROTOCOL'
+  | 'UNAPPROVED_HOST'
+  | 'UNAPPROVED_PORT'
+  | 'UNAPPROVED_PATH'
+  | 'QUERY_PRESENT'
+  | 'FRAGMENT_PRESENT'
+  | 'NON_CANONICAL_TARGET';
+
 /**
  * Validates OA_LAB_API_PROXY_TARGET before Vite starts.
- * Throws immediately without echoing raw credentials, userinfo, queries, or secrets.
+ * Throws fixed reason codes only; never echoes raw input or user-input-derived values.
  */
 export function resolveApprovedProxyTarget(rawTarget?: string): string {
   if (rawTarget === undefined || rawTarget === '') {
@@ -18,38 +29,38 @@ export function resolveApprovedProxyTarget(rawTarget?: string): string {
   try {
     parsed = new URL(rawTarget);
   } catch {
-    throw new Error('Invalid OA_LAB_API_PROXY_TARGET: malformed URL (value redacted).');
+    throw new Error('Rejected OA_LAB_API_PROXY_TARGET: INVALID_PROXY_URL.');
   }
 
-  const reasons: string[] = [];
+  const reasons: ProxyRejectionCode[] = [];
   if (parsed.username !== '' || parsed.password !== '') {
-    reasons.push('credentials_present');
+    reasons.push('CREDENTIALS_PRESENT');
   }
   if (parsed.protocol !== 'http:') {
-    reasons.push(`protocol=${parsed.protocol}`);
+    reasons.push('UNAPPROVED_PROTOCOL');
   }
   if (parsed.hostname !== '127.0.0.1') {
-    reasons.push(`host=${parsed.hostname}`);
+    reasons.push('UNAPPROVED_HOST');
   }
   if (parsed.port !== '18080') {
-    reasons.push(`port=${parsed.port || '(default)'}`);
+    reasons.push('UNAPPROVED_PORT');
   }
   if (parsed.pathname !== '/') {
-    reasons.push('non_root_path');
+    reasons.push('UNAPPROVED_PATH');
   }
   if (parsed.search !== '') {
-    reasons.push('query_present');
+    reasons.push('QUERY_PRESENT');
   }
   if (parsed.hash !== '') {
-    reasons.push('fragment_present');
+    reasons.push('FRAGMENT_PRESENT');
   }
   if (reasons.length === 0 && rawTarget !== APPROVED_PROXY_TARGET) {
-    reasons.push('non_canonical_format');
+    reasons.push('NON_CANONICAL_TARGET');
   }
 
   if (reasons.length > 0) {
     throw new Error(
-      `Rejected unapproved OA_LAB_API_PROXY_TARGET (${reasons.join(', ')}). Only exact "${APPROVED_PROXY_TARGET}" is allowed.`
+      `Rejected unapproved OA_LAB_API_PROXY_TARGET (${reasons.join(', ')}). Only exact approved loopback target is allowed.`
     );
   }
 

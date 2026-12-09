@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { LAB_DIAGNOSTIC_NOT_FOUND_PATH, labApiClient } from '../api/client';
 import { useLabSession } from '../session/labSession';
 import { LabApiError } from '../types/api';
 
-const { state, beginHealthProbe, recordHealthSuccess, recordDiagnosticExpected404, recordFailure } = useLabSession();
+const {
+  state,
+  beginHealthProbe,
+  beginDiagnosticProbe,
+  invalidatePendingProbes,
+  recordHealthSuccess,
+  recordDiagnosticExpected404,
+  recordFailure,
+} = useLabSession();
 const probeInFlight = ref(false);
 const lastDiagProbeResult = ref<{ code: string; httpStatus: number | null; traceId: string | null; message: string; ok: boolean } | null>(null);
 
@@ -35,6 +43,7 @@ async function probeHealth() {
 
 async function probeDiagnostic404() {
   probeInFlight.value = true;
+  const diagSeq = beginDiagnosticProbe();
   try {
     const res = await labApiClient.probeDiagnosticNotFound();
     lastDiagProbeResult.value = {
@@ -49,6 +58,7 @@ async function probeDiagnostic404() {
       traceId: res.traceId,
       headerTraceId: res.headerTraceId,
       message: res.message,
+      seq: diagSeq,
     });
   } catch (err) {
     if (err instanceof LabApiError) {
@@ -68,6 +78,8 @@ async function probeDiagnostic404() {
         code: err.code,
         message: err.message,
         unavailable: err.kind === 'network_unavailable' || err.kind === 'timeout',
+        isDiagnostic: true,
+        seq: diagSeq,
       });
     }
   } finally {
@@ -77,6 +89,10 @@ async function probeDiagnostic404() {
 
 onMounted(() => {
   void probeHealth();
+});
+
+onUnmounted(() => {
+  invalidatePendingProbes();
 });
 </script>
 

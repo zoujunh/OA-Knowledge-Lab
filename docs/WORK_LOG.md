@@ -96,3 +96,5 @@
 - 回读 PR #14 最终源码、lockfile、前后审计JSON、38项测试与构建日志、代理/浏览器摘要；主要整改认可，运行时安全、最新公告适用性、真实字节限制、异步状态、代理及证据仍待收口。[复审6268989034](https://github.com/zoujunh/OA-Knowledge-Lab/pull/14#pullrequestreview-6268989034)；未独立本机复跑或重算全部24项摘要。
 - 负责人正式批准 L-030 D01～D04，允许独立 Node 24.24.0 Windows x64 替代候选及必要最小npm安全兼容调整，定向收口及最终回归；不替换全局、不扩大功能。最终精确版本、P02-D16/WP06-D07/C-01 待确认。
 - A-02.2 PR #13 固定 f45f823e 阶段复审6268810481，仍BLOCKED；后端继续L-028。此次仅更新三个管理文件，无生产源码、数据库、环境操作或其他分支修改。
+
+- 完成 P02c / C-01（L-030 D01～D04）最终定向收口：在独立便携式 `Node.js v24.24.0`（`npm 11.21.3`）下完成官方 ZIP/exe SHA-256 核验、Vite `GHSA-p4f5-76q4-ffq7` / `GHSA-qppr-rxr4-jjq2` 公告核验、流式 1 MiB 真实字节上限与跨导航异步时序整改、代理固定原因码与实际零转发证明、L-029 报告 UTF-8 恢复、`41/41` Vitest / `typecheck` / `vite build` / `npm audit`（0 漏洞）及真实 A-01 JAR（`579b272`, `WEB_DIFF=0`）浏览器联调，交付 `docs/deliveries/P02C_C01_L030_FINAL_CLOSURE_DELIVERY.md` 与 `experiments/evidence/p02c-c01-l030-final-closure/`，状态 `READY FOR FINAL INDEPENDENT REVIEW`（未合并 `main`，未修改 PR #13 或后端/数据库）。

@@ -33,6 +33,9 @@ interface LabSessionState {
 
 let nextDiagnosticId = 1;
 let healthProbeSeq = 0;
+let diagProbeSeq = 0;
+let healthEpoch = 0;
+let activeDiagEpoch = 0;
 
 const state = reactive<LabSessionState>({
   environment: 'OA_KNOWLEDGE_LAB_ISOLATED',
@@ -58,6 +61,17 @@ export function useLabSession() {
     return healthProbeSeq;
   }
 
+  function beginDiagnosticProbe(): number {
+    diagProbeSeq += 1;
+    activeDiagEpoch = healthEpoch;
+    return diagProbeSeq;
+  }
+
+  function invalidatePendingProbes(): void {
+    healthProbeSeq += 1;
+    diagProbeSeq += 1;
+  }
+
   function setLoading() {
     beginHealthProbe();
   }
@@ -66,6 +80,7 @@ export function useLabSession() {
     if (seq !== undefined && seq !== healthProbeSeq) {
       return;
     }
+    healthEpoch += 1;
     state.backendState = 'connected';
     state.lastHealth = health;
     state.lastHealthTraceId = traceId;
@@ -89,7 +104,11 @@ export function useLabSession() {
     traceId: string;
     headerTraceId: string | null;
     message: string;
+    seq?: number;
   }) {
+    if (params.seq !== undefined && params.seq !== diagProbeSeq) {
+      return;
+    }
     state.lastDiagnosticTraceId = params.traceId;
     state.lastTraceId = params.traceId;
     pushDiagnostic({
@@ -115,10 +134,17 @@ export function useLabSession() {
     unavailable?: boolean;
     blocked?: boolean;
     expectedDiagnostic?: boolean;
+    isDiagnostic?: boolean;
     seq?: number;
   }) {
-    if (params.seq !== undefined && params.seq !== healthProbeSeq) {
-      return;
+    if (params.isDiagnostic) {
+      if (params.seq !== undefined && (params.seq !== diagProbeSeq || activeDiagEpoch !== healthEpoch)) {
+        return;
+      }
+    } else if (!params.expectedDiagnostic && !params.blocked) {
+      if (params.seq !== undefined && params.seq !== healthProbeSeq) {
+        return;
+      }
     }
 
     if (params.expectedDiagnostic && params.traceId) {
@@ -127,6 +153,7 @@ export function useLabSession() {
         traceId: params.traceId,
         headerTraceId: params.headerTraceId,
         message: params.message,
+        seq: params.seq,
       });
       return;
     }
@@ -135,7 +162,7 @@ export function useLabSession() {
       state.backendState = 'unavailable';
       state.lastHealth = null;
       state.lastHealthTraceId = null;
-    } else if (!params.blocked) {
+    } else if (!params.blocked && !params.isDiagnostic) {
       state.backendState = 'error';
       state.lastHealth = null;
       state.lastHealthTraceId = null;
@@ -177,6 +204,8 @@ export function useLabSession() {
   return {
     state: readonly(state),
     beginHealthProbe,
+    beginDiagnosticProbe,
+    invalidatePendingProbes,
     setLoading,
     recordHealthSuccess,
     recordDiagnosticExpected404,

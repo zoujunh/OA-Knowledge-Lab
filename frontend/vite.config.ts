@@ -100,5 +100,6 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 15173,
     strictPort: true,
+    proxy: {},
   },
 });

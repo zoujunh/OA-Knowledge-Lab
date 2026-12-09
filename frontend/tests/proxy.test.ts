@@ -28,17 +28,26 @@ describe('Vite proxy target & route isolation policy', () => {
     expect(() => resolveApprovedProxyTarget(badTarget)).toThrow();
   });
 
-  it('L029-PROXY-05: error messages never echo raw credentials or secret URLs', () => {
-    const secretTarget = 'http://admin:SuperSecretPass123!@127.0.0.1:18080?token=abc';
+  it('L029-PROXY-05 & L030-E02: error messages use fixed reason codes and never echo credentials or user-input-derived values', () => {
+    const secretTarget = 'https://admin:SuperSecretPass123!@secret-host.invalid:11434/bad?token=abc#frag';
     let caught = '';
     try {
       resolveApprovedProxyTarget(secretTarget);
     } catch (err) {
       caught = err instanceof Error ? err.message : String(err);
     }
-    expect(caught).toContain('credentials_present');
+    expect(caught).toContain('CREDENTIALS_PRESENT');
+    expect(caught).toContain('UNAPPROVED_PROTOCOL');
+    expect(caught).toContain('UNAPPROVED_HOST');
+    expect(caught).toContain('UNAPPROVED_PORT');
+    expect(caught).toContain('UNAPPROVED_PATH');
+    expect(caught).toContain('QUERY_PRESENT');
+    expect(caught).toContain('FRAGMENT_PRESENT');
     expect(caught).not.toContain('SuperSecretPass123!');
     expect(caught).not.toContain('admin');
+    expect(caught).not.toContain('secret-host.invalid');
+    expect(caught).not.toContain('11434');
+    expect(caught).not.toContain('https:');
     expect(caught).not.toContain('token=abc');
 
     let malformed = '';
@@ -47,7 +56,7 @@ describe('Vite proxy target & route isolation policy', () => {
     } catch (err) {
       malformed = err instanceof Error ? err.message : String(err);
     }
-    expect(malformed).toContain('redacted');
+    expect(malformed).toContain('INVALID_PROXY_URL');
     expect(malformed).not.toContain('secret-token-xyz');
   });
 

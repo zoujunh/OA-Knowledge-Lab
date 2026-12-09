@@ -403,6 +403,124 @@ describe('LabApiClient security gate & protocol', () => {
     expect(state.authStatus).toBe('UNAUTHENTICATED_SHELL_ONLY');
   });
 
+  it('L030-BODY-01 & L030-BODY-02 & L030-BODY-04: accepts small response, exact 1 MiB UTF-8 boundary, and multi-byte UTF-8', async () => {
+    const prefix = '{"success":true,"data":{"status":"UP","scope":"bootstrap"},"traceId":"';
+    const suffix = '"}';
+    const encoder = new TextEncoder();
+    // Exact 1 MiB = 1048576 UTF-8 bytes
+    const exactTraceLen = 1024 * 1024 - encoder.encode(prefix).byteLength - encoder.encode(suffix).byteLength;
+    const exactJson = prefix + 'a'.repeat(exactTraceLen) + suffix;
+    expect(encoder.encode(exactJson).byteLength).toBe(1024 * 1024);
+
+    const exactFetch = vi.fn().mockResolvedValue(
+      new Response(exactJson, { status: 200, headers: { 'Content-Type': 'application/json' } })
+    );
+    const exactRes = await new LabApiClient(exactFetch).getHealth();
+    expect(exactRes.data).toEqual({ status: 'UP', scope: 'bootstrap' });
+    expect(exactRes.traceId.length).toBe(exactTraceLen);
+
+    // Multi-byte UTF-8 where string.length < 1 MiB but UTF-8 byteLength > 1 MiB (each '中' is 3 UTF-8 bytes, 1 UTF-16 code unit)
+    const multiByteTrace = '中'.repeat(350000); // 350,000 chars < 1,048,576, but 1,050,000 bytes > 1 MiB!
+    const multiBytePayload = new TextEncoder().encode(prefix + multiByteTrace + suffix);
+    expect(multiBytePayload.byteLength).toBeGreaterThan(1024 * 1024);
+    const mbFetch = vi.fn().mockResolvedValue(
+      new Response(multiBytePayload, { status: 200, headers: { 'Content-Type': 'application/json' } })
+    );
+    await expect(new LabApiClient(mbFetch).getHealth()).rejects.toMatchObject({
+      kind: 'invalid_response',
+      httpStatus: 200,
+      code: 'PAYLOAD_TOO_LARGE',
+    });
+  });
+
+  it('L030-BODY-03 & L030-BODY-05 & L030-BODY-06 & L030-BODY-08: cancels stream mid-read when multi-chunk UTF-8 bytes exceed 1 MiB and releases reader/timer', async () => {
+    let cancelCalled = false;
+    let pulledChunks = 0;
+    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulledChunks += 1;
+        controller.enqueue(new Uint8Array(512 * 1024).fill(97)); // 512 KiB per chunk; 3rd chunk hits 1.5 MiB > 1 MiB
+      },
+      cancel() {
+        cancelCalled = true;
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(stream, { status: 200, headers: { 'Content-Type': 'application/json', 'X-Trace-Id': 't-big' } })
+    );
+    await expect(new LabApiClient(fetchMock).getHealth()).rejects.toMatchObject({
+      kind: 'invalid_response',
+      httpStatus: 200,
+      code: 'PAYLOAD_TOO_LARGE',
+      traceId: 't-big',
+    });
+    expect(cancelCalled).toBe(true);
+    expect(pulledChunks).toBeLessThanOrEqual(4);
+    expect(clearSpy).toHaveBeenCalled();
+    clearSpy.mockRestore();
+  });
+
+  it('L030-D02: stale health/diagnostic probes and unmounted view results never overwrite newer health state', () => {
+    const {
+      state,
+      beginHealthProbe,
+      beginDiagnosticProbe,
+      invalidatePendingProbes,
+      recordHealthSuccess,
+      recordFailure,
+      resetDiagnostics,
+    } = useLabSession();
+    resetDiagnostics();
+
+    const oldHealthSeq = beginHealthProbe();
+    const newHealthSeq = beginHealthProbe();
+    recordHealthSuccess({ status: 'UP', scope: 'bootstrap' }, 't-new-up', 't-new-up', newHealthSeq);
+    expect(state.backendState).toBe('connected');
+    expect(state.lastHealthTraceId).toBe('t-new-up');
+
+    // Old health failure must not overwrite new health success
+    recordFailure({
+      method: 'GET',
+      path: LAB_HEALTH_PATH,
+      httpStatus: null,
+      traceId: null,
+      headerTraceId: null,
+      code: 'BACKEND_UNAVAILABLE',
+      message: 'stale fail',
+      unavailable: true,
+      seq: oldHealthSeq,
+    });
+    expect(state.backendState).toBe('connected');
+    expect(state.lastHealthTraceId).toBe('t-new-up');
+
+    // Start diagnostic probe, then navigate away & return with a fresh health success -> old diagnostic failure must not overwrite
+    const staleDiagSeq = beginDiagnosticProbe();
+    const freshHealthSeq = beginHealthProbe();
+    recordHealthSuccess({ status: 'UP', scope: 'bootstrap' }, 't-fresh-up', 't-fresh-up', freshHealthSeq);
+
+    recordFailure({
+      method: 'GET',
+      path: LAB_DIAGNOSTIC_NOT_FOUND_PATH,
+      httpStatus: null,
+      traceId: null,
+      headerTraceId: null,
+      code: 'REQUEST_TIMEOUT',
+      message: 'late diag timeout',
+      unavailable: true,
+      isDiagnostic: true,
+      seq: staleDiagSeq,
+    });
+    expect(state.backendState).toBe('connected');
+    expect(state.lastHealthTraceId).toBe('t-fresh-up');
+
+    // Unmount invalidates pending probes
+    const preUnmountSeq = beginHealthProbe();
+    invalidatePendingProbes();
+    recordHealthSuccess({ status: 'UP', scope: 'bootstrap' }, 't-ghost', 't-ghost', preUnmountSeq);
+    expect(state.lastHealthTraceId).toBe('t-fresh-up');
+  });
+
   it('L029-TRACE-03 & L029-SESSION-02 & L029-SESSION-03 & FEATURE-01: keeps health and diagnostic traceIds separate, clears stale UP on failure, and blocks unopened features', () => {
     const { state, recordHealthSuccess, recordFailure, resetDiagnostics } = useLabSession();
     resetDiagnostics();

@@ -1,0 +1,86 @@
+{
+  "verifiedAt": "2026-12-10T05:37:00+08:00",
+  "frontendRuntime": "Node.js v24.24.0 (isolated portable win32 x64)",
+  "backendJar": {
+    "sourceHead": "579b272dea6a3c40b688025c2495d5fe86b9234e",
+    "sha256": "90083b7400d6f55d56eb9ff99279a944bbb6b833fe6a5a893256c67c3befe7f7",
+    "webDiffAgainstBd6d1e5": 0,
+    "startup": "SPRING_PROFILES_ACTIVE=lab OA_LAB_RUNTIME_IDENTITY=isolated-lab --server.address=127.0.0.1 --server.port=18080"
+  },
+  "origin": "http://127.0.0.1:15173",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "postStopListeningPorts": {
+    "18080": 0,
+    "15173": 0
+  },
+  "networkEvents": [
+    {
+      "step": "1-initial-home",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "5a9e0fb8-19d9-40ea-90fc-64c6e144f31b",
+      "bodyTraceId": "5a9e0fb8-19d9-40ea-90fc-64c6e144f31b",
+      "responseSummary": { "success": true, "status": "UP", "scope": "bootstrap" }
+    },
+    {
+      "step": "2-diagnostic-404",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/_diag/nonexistent",
+      "status": 404,
+      "headerTraceId": "85b8d4a5-c2f6-4ea3-8014-1b9e55b07147",
+      "bodyTraceId": "85b8d4a5-c2f6-4ea3-8014-1b9e55b07147",
+      "uiObservedCode": "NOT_FOUND_OR_NOT_VISIBLE",
+      "healthTraceIdPreserved": "5a9e0fb8-19d9-40ea-90fc-64c6e144f31b"
+    },
+    {
+      "step": "3-unopened-modules",
+      "routesVisited": ["/raw", "/wiki", "/retrieval", "/experiments"],
+      "rawGuardButtonClicked": true,
+      "uiGuardCode": "FEATURE_NOT_OPENED",
+      "apiNetworkCallsCount": 0
+    },
+    {
+      "step": "4-diagnostics-and-spa-refresh",
+      "url": "http://127.0.0.1:15173/diagnostics",
+      "reloadHttpStatus": 200,
+      "preReloadRows": 3
+    },
+    {
+      "step": "5-unknown-route",
+      "url": "http://127.0.0.1:15173/unknown-route-test",
+      "httpStatus": 200,
+      "notFoundViewRendered": true
+    },
+    {
+      "step": "6-return-home",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "5901cd7c-dce7-442f-9a06-4fb0930809e3",
+      "bodyTraceId": "5901cd7c-dce7-442f-9a06-4fb0930809e3",
+      "screenshot": "browser_healthy_home_l030.png"
+    },
+    {
+      "step": "7-backend-stopped-disconnect",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 503,
+      "headerLabProxyError": "BACKEND_UNAVAILABLE",
+      "body": { "proxyError": "BACKEND_UNAVAILABLE" },
+      "staleUpCleared": true,
+      "screenshot": "browser_backend_unavailable_l030.png"
+    },
+    {
+      "step": "8-backend-restarted-recovery-replacement-tab",
+      "note": "Original tab (agent-tab-1) wedged in AUIT webview during recovery; replacement tab (agent-tab-4) verified live 200 OK recovery and /diagnostics table rendering.",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "579764ef-b3e8-465e-ad96-fa1029b28fc0",
+      "bodyTraceId": "579764ef-b3e8-465e-ad96-fa1029b28fc0",
+      "diagnosticsRowsObserved": 2
+    }
+  ]
+}

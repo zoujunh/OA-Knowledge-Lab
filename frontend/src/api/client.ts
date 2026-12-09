@@ -290,61 +290,13 @@ export class LabApiClient {
         });
       }
 
-      let rawBodyText: string;
-      try {
-        rawBodyText = await response.text();
-      } catch (bodyErr) {
-        const isTimeout =
-          controller.signal.aborted ||
-          (bodyErr instanceof Error && bodyErr.name === 'AbortError');
-        if (isTimeout) {
-          throw new LabApiError({
-            kind: 'timeout',
-            httpStatus: null,
-            code: 'REQUEST_TIMEOUT',
-            message: `读取 Lab 后端响应体超时（>${this.timeoutMs}ms）。`,
-            details: { timeoutMs: this.timeoutMs, stage: 'body' },
-            traceId: headerTraceId,
-            headerTraceId,
-            retryable: false,
-          });
-        }
-        throw new LabApiError({
-          kind: 'network_unavailable',
-          httpStatus: null,
-          code: 'BACKEND_UNAVAILABLE',
-          message: '读取 Lab 后端响应体时连接中断。',
-          details: { reason: bodyErr instanceof Error ? bodyErr.message : 'body read error' },
-          traceId: headerTraceId,
-          headerTraceId,
-          retryable: false,
-        });
-      }
-
-      if (controller.signal.aborted) {
-        throw new LabApiError({
-          kind: 'timeout',
-          httpStatus: null,
-          code: 'REQUEST_TIMEOUT',
-          message: `读取 Lab 后端响应体超时（>${this.timeoutMs}ms）。`,
-          details: { timeoutMs: this.timeoutMs, stage: 'body' },
-          traceId: headerTraceId,
-          headerTraceId,
-          retryable: false,
-        });
-      }
-
-      if (rawBodyText.length > MAX_RESPONSE_BYTES) {
-        throw new LabApiError({
-          kind: 'invalid_response',
-          httpStatus: response.status,
-          code: 'PAYLOAD_TOO_LARGE',
-          message: `服务端响应体超过允许上限（${MAX_RESPONSE_BYTES} bytes）。`,
-          traceId: headerTraceId,
-          headerTraceId,
-          retryable: false,
-        });
-      }
+      const rawBodyText = await readBoundedUtf8Body(
+        response,
+        MAX_RESPONSE_BYTES,
+        controller,
+        this.timeoutMs,
+        headerTraceId
+      );
 
       let parsed: unknown;
       try {
@@ -460,6 +412,129 @@ export class LabApiClient {
       clearTimeout(timer);
     }
   }
+}
+
+async function readBoundedUtf8Body(
+  response: Response,
+  maxBytes: number,
+  controller: AbortController,
+  timeoutMs: number,
+  headerTraceId: string | null
+): Promise<string> {
+  const rawContentLength = response.headers.get('Content-Length');
+  if (rawContentLength !== null && /^\d+$/.test(rawContentLength.trim())) {
+    const declaredBytes = Number(rawContentLength.trim());
+    if (declaredBytes > maxBytes) {
+      await response.body?.cancel('MAX_RESPONSE_BYTES_EXCEEDED').catch(() => undefined);
+      throw new LabApiError({
+        kind: 'invalid_response',
+        httpStatus: response.status,
+        code: 'PAYLOAD_TOO_LARGE',
+        message: `服务端声明响应体大小 (${declaredBytes} bytes) 超过允许上限 (${maxBytes} bytes)。`,
+        traceId: headerTraceId,
+        headerTraceId,
+        retryable: false,
+      });
+    }
+  }
+
+  if (!response.body) {
+    if (controller.signal.aborted) {
+      throw new LabApiError({
+        kind: 'timeout',
+        httpStatus: null,
+        code: 'REQUEST_TIMEOUT',
+        message: `读取 Lab 后端响应体超时（>${timeoutMs}ms）。`,
+        details: { timeoutMs, stage: 'body' },
+        traceId: headerTraceId,
+        headerTraceId,
+        retryable: false,
+      });
+    }
+    return '';
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: false });
+  let totalBytes = 0;
+  let decoded = '';
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel('MAX_RESPONSE_BYTES_EXCEEDED').catch(() => undefined);
+          throw new LabApiError({
+            kind: 'invalid_response',
+            httpStatus: response.status,
+            code: 'PAYLOAD_TOO_LARGE',
+            message: `服务端响应体超过允许上限（${maxBytes} bytes）。`,
+            details: { maxBytes, readBytes: totalBytes },
+            traceId: headerTraceId,
+            headerTraceId,
+            retryable: false,
+          });
+        }
+        decoded += decoder.decode(value, { stream: true });
+      }
+    }
+  } catch (bodyErr) {
+    if (bodyErr instanceof LabApiError) {
+      throw bodyErr;
+    }
+    const isTimeout =
+      controller.signal.aborted ||
+      (bodyErr instanceof Error && bodyErr.name === 'AbortError');
+    if (isTimeout) {
+      throw new LabApiError({
+        kind: 'timeout',
+        httpStatus: null,
+        code: 'REQUEST_TIMEOUT',
+        message: `读取 Lab 后端响应体超时（>${timeoutMs}ms）。`,
+        details: { timeoutMs, stage: 'body' },
+        traceId: headerTraceId,
+        headerTraceId,
+        retryable: false,
+      });
+    }
+    throw new LabApiError({
+      kind: 'network_unavailable',
+      httpStatus: null,
+      code: 'BACKEND_UNAVAILABLE',
+      message: '读取 Lab 后端响应体时连接中断。',
+      details: { reason: bodyErr instanceof Error ? bodyErr.message : 'body read error' },
+      traceId: headerTraceId,
+      headerTraceId,
+      retryable: false,
+    });
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // Ignore if lock was already released by cancel/close
+    }
+  }
+
+  if (controller.signal.aborted) {
+    throw new LabApiError({
+      kind: 'timeout',
+      httpStatus: null,
+      code: 'REQUEST_TIMEOUT',
+      message: `读取 Lab 后端响应体超时（>${timeoutMs}ms）。`,
+      details: { timeoutMs, stage: 'body' },
+      traceId: headerTraceId,
+      headerTraceId,
+      retryable: false,
+    });
+  }
+
+  decoded += decoder.decode();
+  return decoded;
 }
 
 export const labApiClient = new LabApiClient();
