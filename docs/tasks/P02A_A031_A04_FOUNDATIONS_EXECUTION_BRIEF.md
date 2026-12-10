@@ -4,8 +4,8 @@
 - 仓库：`zoujunh/OA-Knowledge-Lab`
 - 执行分支：`p02/a03-1-a04-foundations-20261210`
 - 分支基线：`bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181`（A-02.1 已验收基线）
-- 上一阶段验收：A-02.2 固定 HEAD `1c2c018ba608cf16b11b6a662be9957466648656`，L-033 OWNER_ACCEPTED；PR #13 保持 Draft/Open，未合并。
-- 授权依据：持续有效的 L-025；任务顺序与 AND 依赖以 WP-07 V0.3-R2 §7.1、§8.1、§8.2 为准。
+- 上一阶段验收：A-02.2 固定 HEAD `1c2c018ba608cf16b11b6a662be9957466648656`，L-034 OWNER_ACCEPTED；PR #13 保持 Draft/Open，未合并。
+- 授权依据：持续有效的 L-025、L-033 D01～D06；任务顺序与 AND 依赖以 WP-07 V0.3-R2 §7.1、§8.1、§8.2 为准。
 - 责任：Codex Plus 唯一负责后端源码/数据库实现/自动化测试；ChatGPT（03）独立审查；负责人最终验收。
 
 ## 1. 本批目标
