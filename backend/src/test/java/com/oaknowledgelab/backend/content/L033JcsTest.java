@@ -1,14 +1,21 @@
 package com.oaknowledgelab.backend.content;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
+import java.lang.management.ManagementFactory;
 
 import org.junit.jupiter.api.Test;
 
@@ -136,10 +143,117 @@ class L033JcsTest {
     @Test
     void comparesRecordedIndependentBinary64VectorsWhenSupplied() throws Exception {
         String path = System.getProperty("l033.numericVectors");
-        org.junit.jupiter.api.Assumptions.assumeTrue(path != null, "External L-033 reference TSV was not supplied");
-        try (var vectors = Files.lines(Path.of(path))) {
-            assertTrue(vectors.peek(L033JcsTest::assertNumber).filter(line -> !line.isEmpty()).count() >= 10_000);
+        if (Boolean.getBoolean("l033.acceptance")) assertNotNull(path, "Acceptance requires the pinned TSV");
+        org.junit.jupiter.api.Assumptions.assumeTrue(path != null, "L-033 numeric acceptance was not requested");
+        byte[] original = Files.readAllBytes(Path.of(path));
+        assertEquals("755e7a7ee3e921e5a31569d4d4836d45e57fa00a478a01d645f220bfbef4da41",
+                ContentSha256.digest(original), "Unrecognized original TSV");
+        var unique = new HashSet<String>();
+        var rows = new String(original, StandardCharsets.US_ASCII).lines().toList();
+        assertEquals(41_058, rows.size());
+        for (String row : rows) {
+            assertTrue(unique.add(row.substring(0, 16)));
+            assertNumber(row);
         }
+        assertEquals(41_058, unique.size());
+        System.out.println("L033 Java compared 41058 distinct pinned finite bit patterns");
+    }
+
+    @Test
+    void acceptanceMatrixReturnsBytesOrFirstRejection() throws Exception {
+        var mapper = new ObjectMapper();
+        var results = mapper.createArrayNode();
+        var cases = mapper.createArrayNode().addAll((com.fasterxml.jackson.databind.node.ArrayNode)
+                mapper.readTree(fixture("l033-pval-vectors.json")));
+        String full = System.getProperty("l033.formalCases");
+        if (Boolean.getBoolean("l033.acceptance")) assertNotNull(full, "Acceptance requires formal cases");
+        var historical = mapper.readTree(fixture("jcs-golden-vectors.json"));
+        if (full != null) {
+            cases.addAll((com.fasterxml.jackson.databind.node.ArrayNode) mapper.readTree(Files.readAllBytes(Path.of(full))));
+            for (var catalog : List.of(historical.get("vectors"), mapper.readTree(fixture("l033-manifest-vectors.json")))) {
+                for (var vector : catalog) cases.add(((ObjectNode) vector).deepCopy().put("legacy", true));
+            }
+        }
+        for (var test : cases) {
+            String id = test.get("id").asText();
+            String profile = test.get("profile").asText();
+            byte[] raw = caseBytes(test);
+            var actual = results.addObject().put("id", id);
+            try {
+                var token = test.path("legacy").asBoolean()
+                        ? JcsContentIdentityTest.validator(profile, LAB_LIMITS, historical.get("fixtureProfiles").get(profile))
+                                .validate(raw)
+                        : validate(profile, raw);
+                String action = test.path("action").asText();
+                if ("mutate".equals(action)) raw[raw.length - 2] = '2';
+                if ("override-profile".equals(action)) {
+                    JcsCanonicalizer.requireCanonical(token, JSON.validate(bytes("null")).profile(), token.inputSha256());
+                }
+                if ("override-bytes".equals(action)) {
+                    JcsCanonicalizer.requireCanonical(token, token.profile(), ContentSha256.digest(bytes("{\"n\":2}")));
+                }
+                var canonical = JcsCanonicalizer.canonicalize(token);
+                actual.put("inputSha256", token.inputSha256()).put("canonicalHex", HexFormat.of().formatHex(canonical))
+                        .put("sha256", ContentSha256.digest(canonical));
+            } catch (Rejected rejected) {
+                actual.put("reject", rejected.category().name());
+            }
+        }
+        String output = System.getProperty("l033.javaCases");
+        if (Boolean.getBoolean("l033.acceptance")) assertNotNull(output, "Acceptance requires a Java results path");
+        if (output != null) mapper.writeValue(Path.of(output).toFile(), results);
+        for (int index = 0; index < cases.size(); index++) {
+            var test = cases.get(index);
+            var actual = results.get(index);
+            String id = test.get("id").asText();
+            if (test.has("reject")) {
+                assertEquals(test.get("reject").asText(), actual.path("reject").asText(), id);
+                assertEquals(2, actual.size(), id);
+            } else {
+                String expectedHex = test.has("canonical") ? HexFormat.of().formatHex(bytes(test.get("canonical").asText()))
+                        : test.path("canonicalHex").asText();
+                if (!expectedHex.isEmpty()) assertEquals(expectedHex, actual.path("canonicalHex").asText(), id);
+                if (test.has("sha256")) assertEquals(test.get("sha256").asText(), actual.path("sha256").asText(), id);
+            }
+        }
+        System.out.printf("L033 Java Profile and first-error matrix executed %d rows%n", results.size());
+    }
+
+    private static byte[] caseBytes(JsonNode test) {
+        if (test.has("inputHex")) return HexFormat.of().parseHex(test.get("inputHex").asText());
+        if (test.has("input")) return bytes(test.get("input").asText());
+        var fill = test.get("fill");
+        return bytes(fill.get("before").asText() + fill.get("unit").asText().repeat(fill.get("count").asInt())
+                + fill.get("after").asText());
+    }
+
+    private static ValidatedJson validate(String profile, byte[] bytes) {
+        return switch (profile) {
+            case "claim-inventory-jcs-v2" -> ManifestIdentity.validate(ManifestIdentity.Kind.CLAIM_INVENTORY, bytes);
+            case "amendment-scope-manifest-jcs-v2" -> ManifestIdentity.validate(ManifestIdentity.Kind.AMENDMENT_SCOPE, bytes);
+            case "source-mapping-manifest-jcs-v3" -> ManifestIdentity.validate(ManifestIdentity.Kind.SOURCE_MAPPING, bytes);
+            case "topic-mapping-manifest-jcs-v1" -> ManifestIdentity.validate(ManifestIdentity.Kind.TOPIC_MAPPING, bytes);
+            case "build-source-snapshot-jcs-v3" -> ManifestIdentity.validate(ManifestIdentity.Kind.BUILD_SOURCE, bytes);
+            case "model-runtime-identity-jcs-v2" -> ModelRuntimeIdentity.validate(bytes);
+            case "generic" -> JSON.validate(bytes);
+            default -> new StrictJsonPrevalidator(new Profile() {
+                @Override public ProfileIdentity identity() { return new ProfileIdentity(profile, "1", "0".repeat(64)); }
+                @Override public void validate(Value value) {
+                    if ("nonzero".equals(profile) && value instanceof NumberValue number) {
+                        if (number.binary64() == 0) throw new Rejected(Category.NUMBER_PROFILE_RANGE);
+                    } else if (value instanceof ObjectValue object && object.members().size() == 1) {
+                        if ("integer".equals(profile) && object.members().get("n") instanceof NumberValue number) {
+                            number.safeInteger(0, 9_007_199_254_740_991L);
+                        } else if ("pval-t".equals(profile) && (object.members().get("t") instanceof TextValue
+                                || object.members().get("t") instanceof ArrayValue
+                                || object.members().get("t") instanceof ObjectValue
+                                || object.members().get("t") == Literal.NULL)) {
+                            return;
+                        } else throw new Rejected(Category.SCHEMA_INVALID);
+                    } else throw new Rejected(Category.SCHEMA_INVALID);
+                }
+            }, LAB_LIMITS).validate(bytes);
+        };
     }
 
     @Test
@@ -168,6 +282,79 @@ class L033JcsTest {
             }
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void acceptancePressureMeasuresHeapDuringConcurrentLegalInputs() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Boolean.getBoolean("l033.acceptance"),
+                "Run the L-033 acceptance entry to execute near-budget pressure");
+        int concurrent = 3;
+        StringBuilder wide = new StringBuilder("{");
+        for (int index = 0; index < 350_000; index++) {
+            if (index > 0) wide.append(',');
+            wide.append('"').append(index).append("\":0");
+        }
+        wide.append('}');
+        var shapes = List.of(
+                new Pressure("dense-array", '[' + "0,".repeat((LAB_LIMITS.bytes() - 2) / 2) + ']'),
+                new Pressure("wide-object", wide.toString()),
+                new Pressure("repeat-subnormal", '[' + "4.9406564584124654e-324,".repeat(200_000) + "0]"),
+                new Pressure("long-key", "{\"" + "a".repeat(LAB_LIMITS.stringScalars()) + "\":0}"),
+                new Pressure("expanded-output", '[' + "1e20,".repeat(500_000) + "0]"));
+        // Match the first array to the exact byte limit by replacing its last comma with whitespace.
+        for (var shape : shapes) {
+            String input = shape.json();
+            if ("dense-array".equals(shape.name())) input = input.substring(0, input.length() - 2) + " ]";
+            measure(shape.name(), bytes(input), concurrent);
+        }
+    }
+
+    private record Pressure(String name, String json) {}
+    private record Output(int bytes, String hash) {}
+
+    private static void measure(String name, byte[] input, int concurrent) throws Exception {
+        assertTrue(input.length <= LAB_LIMITS.bytes());
+        var heap = ManagementFactory.getMemoryMXBean();
+        long before = heap.getHeapMemoryUsage().getUsed();
+        var peak = new AtomicLong(before);
+        var samples = new AtomicLong();
+        var monitor = Executors.newSingleThreadScheduledExecutor();
+        var executor = Executors.newFixedThreadPool(concurrent);
+        var ready = new CountDownLatch(concurrent);
+        var start = new CountDownLatch(1);
+        var results = new java.util.ArrayList<java.util.concurrent.Future<Output>>();
+        monitor.scheduleAtFixedRate(() -> {
+            peak.accumulateAndGet(heap.getHeapMemoryUsage().getUsed(), Math::max);
+            samples.incrementAndGet();
+        }, 0, 1, TimeUnit.MILLISECONDS);
+        try {
+            for (int i = 0; i < concurrent; i++) {
+                results.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    byte[] canonical = JcsCanonicalizer.canonicalize(JSON.validate(input));
+                    return new Output(canonical.length, ContentSha256.digest(canonical));
+                }));
+            }
+            assertTrue(ready.await(20, TimeUnit.SECONDS));
+            long began = System.nanoTime();
+            start.countDown();
+            Output first = results.get(0).get(90, TimeUnit.SECONDS);
+            for (var result : results) assertEquals(first, result.get(90, TimeUnit.SECONDS));
+            assertTrue(samples.get() > 0, "Heap monitor did not sample");
+            System.out.printf("L033 acceptance pressure %s in=%d out=%d parallel=%d ms=%d heap_before=%d"
+                            + " sampled_heap_peak=%d samples=%d status=PASS sha256=%s%n", name, input.length,
+                    first.bytes(), concurrent, (System.nanoTime() - began) / 1_000_000, before, peak.get(),
+                    samples.get(), first.hash());
+        } catch (Exception | AssertionError failure) {
+            System.out.printf("L033 acceptance pressure %s in=%d parallel=%d sampled_heap_peak=%d status=FAIL%n",
+                    name, input.length, concurrent, peak.get());
+            throw failure;
+        } finally {
+            start.countDown();
+            monitor.shutdownNow();
+            executor.shutdownNow();
         }
     }
 

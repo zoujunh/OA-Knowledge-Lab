@@ -177,7 +177,7 @@ class JcsContentIdentityTest {
         return validator(kind, limits, null);
     }
 
-    private static StrictJsonPrevalidator validator(String kind, Limits limits, JsonNode schema) {
+    static StrictJsonPrevalidator validator(String kind, Limits limits, JsonNode schema) {
         return new StrictJsonPrevalidator(new Profile() {
             @Override
             public ProfileIdentity identity() {

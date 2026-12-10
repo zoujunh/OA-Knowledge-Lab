@@ -3,11 +3,9 @@ package com.oaknowledgelab.backend.content;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import static com.oaknowledgelab.backend.content.StrictJsonPrevalidator.*;
@@ -49,45 +47,53 @@ public final class JcsCanonicalizer {
 
     private static byte[] render(Value root) {
         StringBuilder output = new StringBuilder();
-        var pending = new ArrayDeque<Object>();
-        pending.push(root);
-        while (!pending.isEmpty()) {
-            Object next = pending.pop();
-            if (next instanceof ObjectValue object) {
-                output.append('{');
-                var entries = new ArrayList<>(object.members().entrySet());
-                entries.sort(Map.Entry.comparingByKey());
-                pending.push("}");
-                for (int i = entries.size() - 1; i >= 0; i--) {
-                    var entry = entries.get(i);
-                    pending.push(entry.getValue());
-                    pending.push(":");
-                    pending.push(new TextValue(entry.getKey()));
-                    if (i != 0) pending.push(",");
-                }
-            } else if (next instanceof ArrayValue array) {
-                output.append('[');
-                pending.push("]");
-                List<Value> elements = array.elements();
-                for (int i = elements.size() - 1; i >= 0; i--) {
-                    pending.push(elements.get(i));
-                    if (i != 0) pending.push(",");
-                }
-            } else if (next instanceof TextValue text) {
-                quote(output, text.text());
-            } else if (next instanceof NumberValue number) {
-                output.append(format(number.binary64()));
-            } else if (next instanceof Literal literal) {
-                output.append(switch (literal) {
-                    case TRUE -> "true";
-                    case FALSE -> "false";
-                    case NULL -> "null";
-                });
-            } else {
-                output.append((String) next);
-            }
-        }
+        append(root, output, new HashMap<>());
         return output.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    // All inputs are sealed at at most 64 container levels.
+    private static void append(Value value, StringBuilder output, Map<String, String> numbers) {
+        if (value instanceof ObjectValue object) {
+            output.append('{');
+            var keys = new ArrayList<>(object.members().keySet());
+            keys.sort(String::compareTo);
+            for (int i = 0; i < keys.size(); i++) {
+                if (i != 0) output.append(',');
+                String key = keys.get(i);
+                quote(output, key);
+                output.append(':');
+                append(object.members().get(key), output, numbers);
+            }
+            output.append('}');
+        } else if (value instanceof ArrayValue array) {
+            output.append('[');
+            var elements = array.elements();
+            for (int i = 0; i < elements.size(); i++) {
+                if (i != 0) output.append(',');
+                append(elements.get(i), output, numbers);
+            }
+            output.append(']');
+        } else if (value instanceof TextValue text) {
+            quote(output, text.text());
+        } else if (value instanceof NumberValue number) {
+            String lexical = number.lexical();
+            if (lexical.length() == 1) {
+                output.append(lexical);
+            } else {
+                String canonical = numbers.get(lexical);
+                if (canonical == null) {
+                    canonical = format(number.binary64());
+                    if (numbers.size() < 1024) numbers.put(lexical, canonical);
+                }
+                output.append(canonical);
+            }
+        } else if (value instanceof Literal literal) {
+            output.append(switch (literal) {
+                case TRUE -> "true";
+                case FALSE -> "false";
+                case NULL -> "null";
+            });
+        }
     }
 
     private static void quote(StringBuilder output, String text) {

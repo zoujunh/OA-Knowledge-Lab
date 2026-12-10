@@ -1,0 +1,319 @@
+{
+  "claim-inventory-jcs-v2": {
+    "schema_version": "=claim-inventory-jcs-v2",
+    "inventory_id": "s",
+    "inventory_version": "i",
+    "document_version_id": "s",
+    "inventory_creator_principal_id": "s",
+    "canonical_text_sha256": "h",
+    "normalization_version": "s",
+    "section_inventory": [
+      {
+        "section_version_id": "s",
+        "canonical_text_sha256": "h",
+        "start_cp": "n",
+        "end_cp": "n",
+        "claim_count": "n"
+      },
+      [
+        "section_version_id"
+      ]
+    ],
+    "claims": [
+      {
+        "section_version_id": "s",
+        "claim_key": "s",
+        "start_cp": "n",
+        "end_cp": "n",
+        "claim_text_sha256": "h",
+        "evidence_anchor_id": "s"
+      },
+      [
+        "section_version_id",
+        "claim_key"
+      ]
+    ],
+    "section_count": "n",
+    "claim_count": "n"
+  },
+  "amendment-scope-manifest-jcs-v2": {
+    "schema_version": "=amendment-scope-manifest-jcs-v2",
+    "relation_id": "s",
+    "source_claim_inventory_id": "s",
+    "source_claim_inventory_hash": "h",
+    "source_inventory_attestation_id": "s",
+    "target_claim_inventory_id": "s",
+    "target_claim_inventory_hash": "h",
+    "target_inventory_attestation_id": "s",
+    "source_claim_count": "n",
+    "target_claim_count": "n",
+    "entries": [
+      {
+        "scope_entry_id": "s",
+        "relation_id": "s",
+        "disposition": "enum:mapped carried_forward unchanged removed added",
+        "source_document_version_id": "?s",
+        "source_section_version_id": "?s",
+        "source_claim_key": "?s",
+        "source_claim_text_sha256": "?h",
+        "target_document_version_id": "?s",
+        "target_section_version_id": "?s",
+        "target_claim_key": "?s",
+        "target_claim_text_sha256": "?h",
+        "evidence_anchor_refs": [
+          {
+            "evidence_id": "s"
+          },
+          [
+            "evidence_id"
+          ]
+        ],
+        "reason_code": "s",
+        "validation_status": "enum:validated unresolved rejected"
+      },
+      [
+        "scope_entry_id"
+      ]
+    ]
+  },
+  "source-mapping-manifest-jcs-v3": {
+    "schema_version": "=source-mapping-manifest-jcs-v3",
+    "logical_document_id": "s",
+    "source_mapping_version": "i",
+    "document_versions": [
+      {
+        "document_version_id": "s",
+        "logical_document_id": "s",
+        "lifecycle_state": "enum:draft pending_review published withdrawn",
+        "published_at": "?t",
+        "effective_from": "?t",
+        "valid_until_exclusive": "?t",
+        "withdrawal_event_at": "?t",
+        "raw_bytes_sha256": "h",
+        "canonical_text_sha256": "h",
+        "normalization_version": "s"
+      },
+      [
+        "document_version_id"
+      ]
+    ],
+    "relations": [
+      {
+        "relation_id": "s",
+        "source_document_version_id": "s",
+        "target_document_version_id": "s",
+        "relation_type": "enum:full_supersedes partial_amends related",
+        "effective_at": "?t",
+        "validation_status": "enum:validated unresolved rejected",
+        "scope_manifest_hash": "?h"
+      },
+      [
+        "relation_id"
+      ]
+    ],
+    "access_scope_bindings": [
+      {
+        "binding_id": "s",
+        "logical_document_id": "s",
+        "access_scope_id": "s",
+        "policy_domain_key": "s",
+        "binding_version": "i",
+        "status": "enum:active removed"
+      },
+      [
+        "binding_id"
+      ]
+    ],
+    "document_reviews": [
+      {
+        "review_id": "s",
+        "document_version_id": "s",
+        "reviewed_content_hash": "h",
+        "decision": "enum:approved rejected",
+        "reviewer_principal_id": "s",
+        "reviewed_at": "t"
+      },
+      [
+        "review_id"
+      ]
+    ],
+    "claim_inventory_attestations": [
+      {
+        "attestation_id": "s",
+        "inventory_id": "s",
+        "inventory_version": "i",
+        "inventory_manifest_hash": "h",
+        "reviewer_principal_id": "s",
+        "attested_at": "t",
+        "result": "enum:complete incomplete rejected",
+        "review_note_hash": "?h"
+      },
+      [
+        "attestation_id"
+      ]
+    ],
+    "amendment_scope_refs": [
+      {
+        "relation_id": "s",
+        "source_claim_inventory_hash": "?h",
+        "target_claim_inventory_hash": "?h",
+        "source_inventory_attestation_id": "?s",
+        "target_inventory_attestation_id": "?s",
+        "scope_manifest_hash": "?h",
+        "scope_review_event_id": "?s",
+        "scope_validation_status": "enum:validated unresolved rejected"
+      },
+      [
+        "relation_id"
+      ]
+    ],
+    "policy_bindings": [
+      {
+        "binding_id": "s",
+        "logical_document_id": "s",
+        "access_scope_id": "s",
+        "policy_domain_key": "s",
+        "policy_version": "i",
+        "status": "enum:active removed",
+        "policy_hash": "h",
+        "acl_hash": "h"
+      },
+      [
+        "binding_id"
+      ]
+    ],
+    "principal_mapping_snapshots": [
+      {
+        "principal_mapping_domain_key": "s",
+        "mapping_version": "i",
+        "mapping_hash": "h"
+      },
+      [
+        "principal_mapping_domain_key"
+      ]
+    ]
+  },
+  "topic-mapping-manifest-jcs-v1": {
+    "schema_version": "=topic-mapping-manifest-jcs-v1",
+    "topic_key": "s",
+    "topic_mapping_version": "n",
+    "source_topic_mappings": [
+      {
+        "mapping_id": "s",
+        "logical_document_id": "s",
+        "document_version_id": "s",
+        "mapping_version": "i"
+      },
+      [
+        "mapping_id"
+      ]
+    ]
+  },
+  "build-source-snapshot-jcs-v3": {
+    "schema_version": "=build-source-snapshot-jcs-v3",
+    "build_id": "s",
+    "topic_key": "s",
+    "topic_mapping_snapshot": {
+      "topic_key": "s",
+      "topic_mapping_version": "n",
+      "topic_mapping_hash": "h"
+    },
+    "source_mapping_snapshots": [
+      {
+        "logical_document_id": "s",
+        "source_mapping_version": "i",
+        "source_mapping_hash": "h"
+      },
+      [
+        "logical_document_id"
+      ]
+    ],
+    "sources": [
+      {
+        "document_version_id": "s",
+        "source_entry_key": "s",
+        "mapping_id": "s",
+        "mapping_version": "i",
+        "logical_document_id": "s",
+        "normalization_version": "s",
+        "access_scope_id": "s",
+        "captured_source_epoch": "n",
+        "policy_version": "i",
+        "raw_bytes_sha256": "h",
+        "canonical_text_sha256": "h",
+        "policy_hash": "h",
+        "acl_hash": "h",
+        "snapshot_entry_hash": "h",
+        "published_at": "t",
+        "effective_from": "t",
+        "valid_until_exclusive": "?t",
+        "withdrawal_event_at": "null",
+        "relation_scope_refs": [
+          {
+            "relation_id": "s",
+            "scope_manifest_hash": "h"
+          },
+          [
+            "relation_id"
+          ]
+        ]
+      },
+      [
+        "document_version_id"
+      ]
+    ]
+  },
+  "model-runtime-identity-jcs-v2": {
+    "schema_version": "=model-runtime-identity-jcs-v2",
+    "provider": "limited191",
+    "runtime_name": "s",
+    "runtime_version": "s",
+    "model_repository": "s",
+    "model_revision": "s",
+    "artifact_kind": "enum:single-file file-set-jcs-v1",
+    "artifact_digest": "h",
+    "weights_digest": "?h",
+    "quantization": "?ascii64",
+    "tokenizer_identity": {
+      "name": "s",
+      "revision": "s",
+      "files_sha256": "h",
+      "implementation": "s",
+      "implementation_version": "s",
+      "normalizer": "s",
+      "special_tokens": "s",
+      "padding": "s",
+      "truncation": "s"
+    },
+    "input_templates": {
+      "query": {
+        "id": "s",
+        "version": "s",
+        "content_sha256": "h"
+      },
+      "document": {
+        "id": "s",
+        "version": "s",
+        "content_sha256": "h"
+      }
+    },
+    "runtime_input_transform": {
+      "text_wrapper_sha256": "h",
+      "token_wrapper_sha256": "h",
+      "mask_and_position_rules_sha256": "h",
+      "max_input_tokens": "i"
+    },
+    "dimension": "i",
+    "query_prefix": "string",
+    "document_prefix": "string",
+    "pooling": "ascii64",
+    "backend_normalization": {
+      "mode": "enum:none l2",
+      "algorithm": "?s",
+      "precision": "?precision",
+      "implementation": "?s",
+      "implementation_version": "?s"
+    },
+    "normalization": "=l2-f32-java-v2"
+  }
+}

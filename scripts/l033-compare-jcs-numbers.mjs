@@ -1,5 +1,6 @@
 // Run with the approved Node runtime. Arguments identify the verified reference artifacts.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -41,6 +42,7 @@ for (let index = 0; index < 25_000; index++) {
 }
 
 const bits = Array.from(samples, sample => sample.toString(16).padStart(16, '0'));
+if (bits.length !== 41_058 || new Set(bits).size !== 41_058) throw new Error('Pinned binary64 set drift');
 const commands = [
   'import re, struct, sys',
   'sys.path.insert(0, sys.argv[1])',
@@ -70,5 +72,10 @@ const results = bits.map((hex, index) => {
   }
   return `${hex} ${expected}`;
 });
-writeFileSync(output, results.join('\n') + '\n', { flag: 'wx' });
-console.log(`Numeric references agreed for ${bits.length} finite binary64 bit patterns`);
+const bytes = Buffer.from(results.join('\n') + '\n', 'ascii');
+const digest = createHash('sha256').update(bytes).digest('hex');
+if (digest !== '755e7a7ee3e921e5a31569d4d4836d45e57fa00a478a01d645f220bfbef4da41') {
+  throw new Error('Pinned binary64 TSV SHA-256 mismatch: ' + digest);
+}
+writeFileSync(output, bytes, { flag: 'wx' });
+console.log('Numeric references agreed for ' + bits.length + ' finite binary64 bit patterns, SHA-256 ' + digest);
