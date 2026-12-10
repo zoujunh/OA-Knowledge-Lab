@@ -39,7 +39,7 @@ class L028RestoreTest {
         var read = restoreReader();
         try (var connection = read.open(); var sql = connection.createStatement()) {
             A022DictionaryTest.exportDictionary(sql,
-                    Path.of(System.getenv("OA_L028_EVIDENCE_DIR"), "PHYSICAL_DICTIONARY.json"));
+                    Path.of(System.getenv("OA_L028_EVIDENCE_DIR"), "RESTORE_PHYSICAL_DICTIONARY.json"));
         }
     }
 

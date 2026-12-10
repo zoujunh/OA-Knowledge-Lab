@@ -32,12 +32,16 @@ try {
         } | Tee-Object -FilePath (Join-Path $Output 'REAL_MYSQL_TEST.log')
     $buildCode = $LASTEXITCODE
     if ($buildCode -ne 0) { exit $buildCode }
-    if ($Tests -match 'L028DictionaryTest|L028RestoreTest' -and -not $Verify) {
-        $dictionary = Join-Path $Output 'PHYSICAL_DICTIONARY.json'
-        $reconciliation = Join-Path $Output 'DICTIONARY_RECONCILIATION.json'
+    $dictionaries = @()
+    if ($Verify -or $Tests -match 'L028DictionaryTest') { $dictionaries += 'PHYSICAL_DICTIONARY' }
+    if ($Verify -or $Tests -match 'L028RestoreTest') { $dictionaries += 'RESTORE_PHYSICAL_DICTIONARY' }
+    foreach ($name in $dictionaries) {
+        $dictionary = Join-Path $Output "$name.json"
+        $reconciliation = Join-Path $Output ($name + '_RECONCILIATION.json')
         & node (Join-Path $root 'backend/db/reconcile-physical-dictionary.mjs') --inbox64 $dictionary $reconciliation
-        exit $LASTEXITCODE
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
+    exit 0
 } finally {
     Remove-Item Env:OA_A022_TRUST_SECRET,Env:OA_L028_OBSERVER_SECRET,Env:OA_L028_RECEIVER_SECRET,Env:OA_L028_RESTORE_SECRET -ErrorAction SilentlyContinue
 }

@@ -41,6 +41,7 @@ final class L028FixturePermissions {
                             SELECT COUNT(*) FROM information_schema.tables
                             WHERE table_schema='oa_knowledge_lab_a022_l028'
                             """) == 64, "expanded schema");
+                    verifyBaseline(control, "before");
                     activate(connection, FIXTURE, fixturePassword);
                     activate(connection, DIAGNOSTIC, diagnosticPassword);
                     control.executeUpdate("GRANT SELECT ON " + DB + ".idempotency_record TO " + diagnostic);
@@ -96,11 +97,7 @@ final class L028FixturePermissions {
                         control.executeUpdate("REVOKE IF EXISTS SELECT ON " + DB + "." + table + " FROM " + receiver);
                     }
                     control.executeUpdate("REVOKE IF EXISTS UPDATE (status) ON " + DB + ".search_index_generation FROM " + receiver);
-                    for (String principal : List.of(fixture, receiver, diagnostic)) {
-                        try (var rows = control.executeQuery("SHOW GRANTS FOR " + principal)) {
-                            while (rows.next()) System.out.println(rows.getString(1));
-                        }
-                    }
+                    verifyBaseline(control, "after");
                     System.out.println("temporary_domain_grants_revoked=true");
                 }
             }
@@ -109,6 +106,35 @@ final class L028FixturePermissions {
             System.exit(1);
         }
     }
+    private static void verifyBaseline(java.sql.Statement sql, String phase) throws Exception {
+        String usage = "GRANT USAGE ON *.* TO ";
+        for (String role : List.of(FIXTURE, DIAGNOSTIC, L028Provision.RECEIVER, L028Provision.OBSERVER,
+                L028Restore.WRITER, L028Restore.READER, "oa_a022_runtime")) {
+            var grants = new java.util.ArrayList<String>();
+            try (var rows = sql.executeQuery("SHOW GRANTS FOR " + A022Provision.account(role))) {
+                while (rows.next()) grants.add(rows.getString(1));
+            }
+            A022Provision.need(grants.stream().anyMatch(grant -> grant.startsWith(usage)), "missing baseline usage");
+            if (List.of(FIXTURE, DIAGNOSTIC, L028Restore.WRITER).contains(role)) {
+                A022Provision.need(grants.size() == 1, "unexpected temporary permissions for " + role);
+                A022Provision.need(A022Provision.count(sql, "SELECT COUNT(*) FROM mysql.user WHERE User='" + role
+                        + "' AND Host='127.0.0.1' AND account_locked='Y'") == 1, "expected locked role " + role);
+                System.out.printf("phase=%s role=%s account_locked=Y%n", phase, role);
+            }
+            if (L028Provision.RECEIVER.equals(role)) {
+                A022Provision.need(grants.size() == 3 && grants.stream().anyMatch(g ->
+                        g.startsWith("GRANT SELECT, INSERT ON ") && g.contains(".`transactional_inbox`"))
+                        && grants.stream().anyMatch(g -> g.startsWith("GRANT SELECT ON ") && g.contains(".`transactional_outbox`")),
+                        "receiver permissions differ from approved baseline");
+            }
+            if (role.equals(L028Provision.OBSERVER) || role.equals(L028Restore.READER)) {
+                A022Provision.need(grants.size() == 2 && grants.stream().anyMatch(g -> g.startsWith("GRANT SELECT ON ")),
+                        "observer permissions differ from approved baseline");
+            }
+            for (String grant : grants) System.out.printf("phase=%s role=%s %s%n", phase, role, grant);
+        }
+    }
+
     private static void activate(java.sql.Connection connection, String name, String password) throws Exception {
         String subject = A022Provision.account(name);
         try (var control = connection.createStatement()) {

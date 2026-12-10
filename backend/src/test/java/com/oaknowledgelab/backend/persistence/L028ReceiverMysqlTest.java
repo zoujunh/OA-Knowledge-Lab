@@ -309,10 +309,17 @@ class L028ReceiverMysqlTest {
                         "SELECT COUNT(*) FROM performance_schema.data_locks WHERE ENGINE_TRANSACTION_ID=?", oldTransaction));
             }
             verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 2, 1, false);
+            assertEquals(Result.IN_PROGRESS, recovery.recover(request, recoveryStore, audit).result());
+            verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 2, 1, false);
             assertThrows(IllegalStateException.class,
                     () -> owner.succeed(claim, oldEvent.id(), "OK", audit, java.util.List.of(oldEvent), publish(fixture, oldEvent)));
             recovery.succeed(next.claim(), nextEvent.id(), "OK", audit, java.util.List.of(nextEvent), publish(fixture, nextEvent));
             verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 2, 2, true);
+            try (var read = observer.open()) {
+                assertEquals(next.claim().attemptId(), query(read, "SELECT current_attempt_id FROM idempotency_record WHERE idempotency_record_id=?", row -> row.getString(1), claim.recordId()));
+                assertEquals("abandoned", query(read, "SELECT attempt_status FROM idempotency_attempt WHERE attempt_id=?", row -> row.getString(1), claim.attemptId()));
+                assertEquals("succeeded", query(read, "SELECT attempt_status FROM idempotency_attempt WHERE attempt_id=?", row -> row.getString(1), next.claim().attemptId()));
+            }
             var receiver = fixture.inbox(false);
             var deliveryPolicy = new OutboxDelivery.Policy(
                     java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 2);
@@ -530,6 +537,12 @@ class L028ReceiverMysqlTest {
         try (var c = observer.open()) {
             System.out.printf("RACE-15-D synthetic readback=%d attempts=%d outcomes=%d completed=%s%n",
                     query(c, "SELECT CONNECTION_ID()", row -> row.getLong(1)), attempts, outcomes, completed);
+            assertEquals(completed ? 2L : 1L, scalar(c,
+                    "SELECT publication_generation FROM topic_generation WHERE topic_key=?", fixture.topic));
+            assertEquals(0L, scalar(c, """
+                    SELECT COUNT(*) FROM publication_event e INNER JOIN topic_generation t ON t.topic_key=e.topic_key
+                    WHERE e.topic_key=? AND e.publication_generation>t.publication_generation
+                    """, fixture.topic));
             assertEquals(attempts, scalar(c, "SELECT COUNT(*) FROM idempotency_attempt WHERE idempotency_record_id=?", oldClaim.recordId()));
             assertEquals(outcomes, scalar(c, "SELECT COUNT(*) FROM audit_event WHERE idempotency_record_id=?", oldClaim.recordId()));
             assertEquals(0, scalar(c, "SELECT COUNT(*) FROM audit_event WHERE event_id=?", fixture.id + "-rolled-back-audit"));
@@ -844,7 +857,7 @@ class L028ReceiverMysqlTest {
         var fixture = new Fixture();
         var other = new Fixture();
         fixture.load(2L, false);
-        other.load(2L, false);
+        other.load(1L, false);
         var crossTopic = OutboxEvent.prepare(fixture.id + "-wrong-pub-origin",
                 new OutboxEvent.Identity(TYPE, fixture.topic, 2L, other.id + "-new-pub"),
                 Map.of("target", fixture.oldIndex), ADMISSION);
@@ -897,6 +910,153 @@ class L028ReceiverMysqlTest {
         }
         System.out.printf("INBOX-06 and stable applied/stale after generation advancement: %s,%s%n",
                 appliedFixture.id, staleFixture.id);
+    }
+
+    @Test
+    void futureClaimWithCommittedOutboxButWrongAuthorityIsRejected() throws Exception {
+        var fixture = new Fixture();
+        fixture.load(2L, false);
+        var event = OutboxEvent.prepare(fixture.id + "-future-wrong-authority",
+                new OutboxEvent.Identity(TYPE, fixture.topic, 3L, fixture.id + "-new-pub"),
+                Map.of("target", fixture.oldIndex), ADMISSION);
+        var writer = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        try (var c = writer.open()) {
+            write(c, """
+                    INSERT INTO transactional_outbox (outbox_event_id,event_key,event_type,aggregate_ref,
+                        aggregate_generation,payload_bytes,payload_hash,created_at,next_attempt_at)
+                    VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                    """, event.id(), event.key(), TYPE, fixture.topic, 3L, event.payload(), event.payloadHash());
+        }
+        var lease = new OutboxDelivery.Lease(event.id(), event.key(), TYPE, fixture.topic, 3L,
+                event.payload(), event.payloadHash(), 1, 1, Instant.now().plusSeconds(5));
+        assertEquals("Committed publication or index identity mismatch",
+                assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(lease)).getMessage());
+        fixture.assertState(lease, null, "stale", "ready");
+        System.out.println("INBOX-09B persisted Outbox with false future generation rejected: " + fixture.id);
+    }
+
+    @Test
+    void injectedLowerAuthorityTriggersOneRollbackAndRetry() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var rollbacks = new java.util.concurrent.atomic.AtomicInteger();
+        var checks = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections tracing = () -> {
+            var c = receiver.open();
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        Object result = invokeJdbc(c, method, args);
+                        if ("rollback".equals(method.getName())) rollbacks.incrementAndGet();
+                        return result;
+                    });
+        };
+        var inbox = new JdbcTransactionalInbox(tracing, receiver, JdbcTransactionalInbox.SYNTHETIC_SCOPE, TYPE,
+                ADMISSION, new JdbcTransactionalInbox.Domain() {
+                    @Override public long lockAuthority(Connection c, OutboxEvent.PersistedPayload payload) {
+                        checks.incrementAndGet();
+                        return 1L;
+                    }
+                    @Override public String apply(Connection c, OutboxEvent.PersistedPayload payload) {
+                        throw new AssertionError("Future branch must not apply");
+                    }
+                }, 3);
+        assertEquals(RETRY, inbox.receiveOnce(event));
+        assertEquals(1, rollbacks.get());
+        assertEquals(1, checks.get());
+        fixture.assertState(event, null, "stale", "ready");
+        System.out.println("INBOX-09C injected Domain generation=1 event=2 real rollback: " + fixture.id);
+    }
+
+    @Test
+    void realOutboxBackoffAndBudgetRejectExpiredFence() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var writer = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        var reader = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
+        var store = new JdbcControlStore(writer);
+        var policy = new OutboxDelivery.Policy(java.time.Duration.ofSeconds(5), java.time.Duration.ofSeconds(8), 2);
+        Instant firstAt = Instant.now().plusSeconds(1).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+        var first = new java.util.concurrent.atomic.AtomicReference<OutboxDelivery.Lease>();
+        var attempts = new java.util.concurrent.atomic.AtomicInteger();
+        var sender = new OutboxDelivery(store, lease -> {
+            assertEquals(1, attempts.incrementAndGet());
+            first.set(lease);
+            return RETRY;
+        }, policy, java.time.Clock.fixed(firstAt, java.time.ZoneOffset.UTC));
+        assertTrue(sender.deliver(event.id()));
+        try (var c = reader.open()) {
+            assertEquals("pending", query(c, "SELECT delivery_status FROM transactional_outbox WHERE outbox_event_id=?",
+                    row -> row.getString(1), event.id()));
+            assertEquals(java.time.LocalDateTime.ofInstant(firstAt.plusSeconds(8), java.time.ZoneOffset.UTC),
+                    query(c, "SELECT next_attempt_at FROM transactional_outbox WHERE outbox_event_id=?",
+                            row -> row.getObject(1, java.time.LocalDateTime.class), event.id()));
+        }
+        var early = new OutboxDelivery(store, lease -> { throw new AssertionError("Before backoff"); },
+                policy, java.time.Clock.fixed(firstAt.plusSeconds(7), java.time.ZoneOffset.UTC));
+        assertFalse(early.deliver(event.id()));
+        Instant retryAt = firstAt.plusSeconds(8);
+        var retry = new OutboxDelivery(store, lease -> {
+            assertEquals(2, attempts.incrementAndGet());
+            assertEquals(first.get().key(), lease.key());
+            assertEquals(first.get().payloadHash(), lease.payloadHash());
+            assertEquals(first.get().fence() + 1, lease.fence());
+            assertFalse(store.finish(first.get(), retryAt, OutboxDelivery.DeliveryState.DELIVERED, null, null));
+            return RETRY;
+        }, policy, java.time.Clock.fixed(retryAt, java.time.ZoneOffset.UTC));
+        assertTrue(retry.deliver(event.id()));
+        assertFalse(retry.deliver(event.id()));
+        assertEquals(2, attempts.get());
+        try (var c = reader.open()) {
+            assertEquals("dead_letter/DELIVERY_BUDGET/2", query(c, """
+                    SELECT CONCAT(delivery_status,'/',last_error_code,'/',attempt_count)
+                    FROM transactional_outbox WHERE outbox_event_id=?
+                    """, row -> row.getString(1), event.id()));
+        }
+        fixture.assertState(event, null, "stale", "ready");
+        System.out.println("INBOX-09D actual backoff, fence and DELIVERY_BUDGET: " + fixture.id);
+    }
+
+    @Test
+    void failedAbortDoesNotReturnSuccessOrStartReadback() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var opens = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections unconfirmed = () -> {
+            var c = receiver.open();
+            opens.incrementAndGet();
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        if (java.util.Set.of("commit", "abort").contains(method.getName())) {
+                            throw new SQLException("Injected " + method.getName() + " failure", "08006");
+                        }
+                        return invokeJdbc(c, method, args);
+                    });
+        };
+        JdbcControlStore.VerifiedConnections forbidden = () -> {
+            throw new AssertionError("Readback must not run without confirmed isolation");
+        };
+        var unknown = assertThrows(JdbcControlStore.TransactionOutcomeUnknown.class,
+                () -> fixture.inbox(false, unconfirmed, forbidden).receiveOnce(event));
+        assertFalse(unknown.isolated());
+        assertEquals(1, opens.get());
+        assertTrue(java.util.Arrays.stream(unknown.getSuppressed()).anyMatch(x -> x.getMessage().contains("abort")));
+        fixture.assertState(event, null, "stale", "ready");
+        System.out.println("INBOX-UNKNOWN-ABORT-FAILED fail closed fixture=" + fixture.id);
+    }
+
+    @Test
+    void receiverCannotUpdateOrDeleteInboxDuringFixtureWindow() throws SQLException {
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        try (var c = receiver.open(); var sql = c.createStatement()) {
+            for (String statement : java.util.List.of(
+                    "UPDATE transactional_inbox SET disposition='stale' WHERE 1=0",
+                    "DELETE FROM transactional_inbox WHERE 1=0")) {
+                assertEquals(1142, assertThrows(SQLException.class, () -> sql.executeUpdate(statement)).getErrorCode());
+            }
+            System.out.println("INBOX-PERMISSION actual UPDATE and DELETE denied");
+        }
     }
 
     @FunctionalInterface
