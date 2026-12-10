@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oa-knowledge-lab.local/candidates/acl-snapshot-jcs-v1.candidate.schema.json",
+  "title": "CANDIDATE ONLY: Single-Document ACL Snapshot (acl-snapshot-jcs-v1)",
+  "description": "CANDIDATE SPECIFICATION — PENDING INDEPENDENT REVIEW AND OWNER APPROVAL. Not a frozen production contract. Scope is strictly single-document acl_version.acl_snapshot_jcs_bytes and does NOT extend to multi-source Wiki final_access_scope_snapshot_jcs. Additional semantic invariants (strict UTF-8, no BOM, no duplicate keys, UTF-8 unsigned byte array ordering, strict RFC 8785 canonical byte equality, SHA-256 match against acl_hash, and 100% reconciliation against acl_version/policy_binding/access_scope/access_scope_member/policy_guard) are enforced by StrictJsonPrevalidator and PolicyAclSnapshotDecoder.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "acl_version_id",
+    "logical_document_id",
+    "access_scope_id",
+    "policy_domain_key",
+    "acl_version",
+    "policy_version",
+    "policy_hash",
+    "metadata_visibility",
+    "body_visibility",
+    "role_mode",
+    "role_allow_set",
+    "department_mode",
+    "department_allow_set"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "acl-snapshot-jcs-v1",
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 64
+    },
+    "acl_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "logical_document_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "access_scope_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "policy_domain_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "acl_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "policy_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "metadata_visibility": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "body_visibility": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "role_mode": {
+      "type": "string",
+      "enum": [
+        "ALLOW_SET",
+        "UNRESTRICTED"
+      ]
+    },
+    "role_allow_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Ordered strictly ascending by UTF-8 unsigned bytes. Must be empty [] when role_mode is UNRESTRICTED. Must equal access_scope_member(dimension='ROLE').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "department_mode": {
+      "type": "string",
+      "enum": [
+        "ALLOW_SET",
+        "UNRESTRICTED"
+      ]
+    },
+    "department_allow_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Ordered strictly ascending by UTF-8 unsigned bytes. Must be empty [] when department_mode is UNRESTRICTED. Must equal access_scope_member(dimension='DEPARTMENT').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role_mode": {
+            "const": "UNRESTRICTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_allow_set": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "department_mode": {
+            "const": "UNRESTRICTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "department_allow_set": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}
