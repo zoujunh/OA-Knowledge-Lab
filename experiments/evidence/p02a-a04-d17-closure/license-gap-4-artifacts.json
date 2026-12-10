@@ -1,0 +1,80 @@
+{
+  "schema": "a04-d17-license-gap-4-artifacts-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "verification_date": "2026-12-10",
+  "summary": "All 4 coordinates with empty licenses[] in resolved-licenses.json are transitive dependencies of org.apache.maven.plugins:maven-site-plugin:3.12.1 ONLY. None enter compile, runtime, test, or packaged lab-backend-0.1.0.jar, and maven-site-plugin is never executed during mvn clean verify.",
+  "artifacts": [
+    {
+      "coordinate": "commons-beanutils:commons-beanutils:1.7.0",
+      "actual_version": "1.7.0",
+      "source": "Maven Central (local verified .m2 cache artifact)",
+      "jar_size_bytes": 188671,
+      "jar_sha256": "24bcaa20ccbdc7c856ce0c0aea144566943403e2e9f27bd9779cda1d76823ef4",
+      "license": "Apache-2.0 (Apache License, Version 2.0, January 2004)",
+      "verification_strength": "PRIMARY_JAR_EMBEDDED_LICENSE",
+      "evidence_detail": "Local JAR directly embeds META-INF/LICENSE.txt (11,358 bytes, full Apache-2.0 text) and META-INF/NOTICE.txt (101 bytes, Apache Software Foundation). POM omitted <licenses> tag.",
+      "evidence_urls": [
+        "https://repo1.maven.org/maven2/commons-beanutils/commons-beanutils/1.7.0/commons-beanutils-1.7.0.jar",
+        "https://archive.apache.org/dist/commons/beanutils/binaries/"
+      ],
+      "transitive_path": "org.apache.maven.plugins:maven-site-plugin:3.12.1 -> doxia-site-renderer:1.11.1 -> velocity-tools:2.0 -> commons-beanutils:1.7.0 (dependencies.log L698, L800, L805-806)",
+      "scope": "build-plugin-only (maven-site-plugin, unused in mvn clean verify)",
+      "packaged_in_uber_jar": false,
+      "compliance_requirement": "Permissive Apache-2.0; no redistribution occurs because artifact is not packaged. Retain attribution only if site plugin output ever redistributes JAR (not applicable)."
+    },
+    {
+      "coordinate": "oro:oro:2.0.8",
+      "actual_version": "2.0.8",
+      "source": "Maven Central (local verified .m2 cache artifact)",
+      "jar_size_bytes": 65261,
+      "jar_sha256": "e00ccdad5df7eb43fdee44232ef64602bf63807c2d133a7be83ba09fd49af26e",
+      "license": "Apache-1.1 (The Apache Software License, Version 1.1)",
+      "verification_strength": "PRIMARY_JAR_EMBEDDED_LICENSE",
+      "evidence_detail": "Local JAR directly embeds META-INF/LICENSE (2,690 bytes, full Apache Software License Version 1.1, Copyright (c) 2000-2002 The Apache Software Foundation). POM omitted <licenses> tag.",
+      "evidence_urls": [
+        "https://repo1.maven.org/maven2/oro/oro/2.0.8/oro-2.0.8.jar",
+        "https://archive.apache.org/dist/jakarta/oro/"
+      ],
+      "transitive_path": "org.apache.maven.plugins:maven-site-plugin:3.12.1 -> doxia-site-renderer:1.11.1 -> velocity-tools:2.0 -> oro:2.0.8 (dependencies.log L698, L800, L805, L810)",
+      "scope": "build-plugin-only (maven-site-plugin, unused in mvn clean verify)",
+      "packaged_in_uber_jar": false,
+      "compliance_requirement": "Permissive Apache-1.1 (note: Clause 3 acknowledgment applies only on redistribution; artifact is NOT packaged or redistributed)."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-i18n:1.0-beta-10",
+      "actual_version": "1.0-beta-10",
+      "source": "Maven Central (local verified .m2 cache artifact)",
+      "jar_size_bytes": 11931,
+      "jar_sha256": "b87f25b512ffafcafbf4a05ab943812e9c6915291370c6b46016eb3836886c41",
+      "license": "Apache-2.0 (verified via upstream Codehaus Plexus project & Maven Central; parent POM plexus:1.0.10 omitted <licenses>, added in plexus:1.0.11)",
+      "verification_strength": "SECONDARY_UPSTREAM_METADATA (JAR lacks META-INF/LICENSE; parent POM 1.0.10 lacks <licenses>)",
+      "evidence_detail": "Local JAR embeds META-INF/maven/org.codehaus.plexus/plexus-i18n/pom.xml -> parent plexus-components:1.1.12 -> parent plexus:1.0.10 (no <licenses> block; sibling plexus:1.0.11 in local .m2 declares Apache-2.0). Exact target-version source header verification via plexus-i18n-1.0-beta-10-sources.jar is NOT VERIFIED locally.",
+      "evidence_urls": [
+        "https://repo1.maven.org/maven2/org/codehaus/plexus/plexus-i18n/1.0-beta-10/plexus-i18n-1.0-beta-10.jar",
+        "https://github.com/codehaus-plexus/plexus-i18n"
+      ],
+      "transitive_path": "org.apache.maven.plugins:maven-site-plugin:3.12.1 -> plexus-i18n:1.0-beta-10 (dependencies.log L698, L735)",
+      "scope": "build-plugin-only (maven-site-plugin, unused in mvn clean verify)",
+      "packaged_in_uber_jar": false,
+      "compliance_requirement": "Not packaged or executed in mvn clean verify. If strict primary-source proof for 1.0-beta-10 is required, inspect plexus-i18n-1.0-beta-10-sources.jar or accept non-packaged unused-plugin boundary."
+    },
+    {
+      "coordinate": "dom4j:dom4j:1.1",
+      "actual_version": "1.1",
+      "source": "Maven Central (local verified .m2 cache artifact)",
+      "jar_size_bytes": 456913,
+      "jar_sha256": "50bd5c21b5fbd27b8bbb5f8050544b53f49a4480fd347ce9c46d55c706015156",
+      "license": "MetaStuff BSD-style 5-clause license (Plexus/dom4j historical license; SPDX: Plexus / BSD-style)",
+      "verification_strength": "SECONDARY_UPSTREAM_METADATA (JAR lacks META-INF/LICENSE; dom4j-1.1.pom is minimal 5-line stub)",
+      "evidence_detail": "Local JAR META-INF/MANIFEST.MF confirms Specification-Vendor: MetaStuff Ltd. (note: MANIFEST reports Specification-Version 1.2 inside 1.1 artifact, a known historical dom4j packaging quirk). Local JAR contains no LICENSE file and dom4j-1.1.pom has no <licenses> block. Target-version 1.1 upstream source tarball LICENSE text is NOT VERIFIED directly from Maven Central (no -sources.jar published for dom4j 1.1).",
+      "evidence_urls": [
+        "https://repo1.maven.org/maven2/dom4j/dom4j/1.1/dom4j-1.1.jar",
+        "https://dom4j.github.io/"
+      ],
+      "transitive_path": "org.apache.maven.plugins:maven-site-plugin:3.12.1 -> doxia-site-renderer:1.11.1 -> velocity-tools:2.0 -> dom4j:1.1 (dependencies.log L698, L800, L805, L809)",
+      "scope": "build-plugin-only (maven-site-plugin, unused in mvn clean verify)",
+      "packaged_in_uber_jar": false,
+      "compliance_requirement": "Not packaged or executed in mvn clean verify. Permissive BSD-style historical license; zero redistribution occurs."
+    }
+  ]
+}
