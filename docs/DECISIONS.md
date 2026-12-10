@@ -444,3 +444,28 @@
 - **继续关闭**：A-03.2 权威写路径、角色/capability 实际映射、Policy/ACL/PrincipalMapping 写入、A-05.1 之前的依赖未满足部分、Release/InputReference、正式 B-07/B-08、API-10、外部副作用、Gold/Vault 和所有未满足 AND 依赖的后继任务。
 - **执行分支**：`p02/a03-1-a04-foundations-20261210`，从已验收 A-02.1 基线 `bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181` 创建；不包含未合并 PR #13 的 A-02.2 代码。Codex Plus 主责后端实施，ChatGPT（03）独立审查，负责人最终验收；Antigravity 不接管后端文件。
 - **依据**：WP-07 V0.3-R2 §7.1、§8.1、§8.2；L-025 持续授权；L-032 分层验收决策；L-033 A-04/A-03.1 技术决策。正式 OA、MySQL81、Gold/Vault 及 main 的保护约束不变。
+
+
+### L-035｜A-03.1 剩余契约冻结与隔离实库专项实施授权
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-10
+- **原始负责人决定**：
+  > 我作为项目负责人，正式批准以下 A-03.1 决策及对应独立审查附加条件：
+  > D-A031-01：PolicyDefinition 契约。22项正式能力名、4项隔离测试能力名、闭合 Schema。
+  > D-A031-02：ACL Snapshot 契约。14个闭合字段、完整复合身份、历史不可变性。
+  > D-A031-03：单映射域阶段范围。仅限制 A-03.1 当前实现，不永久修改多域模型。
+  > D-A031-04：F-01 缺陷整改确认。正文不可见返回404，属于已冻结契约必改缺陷。
+  > D-A031-05：隔离数据库专项授权。明确授权 MySQL84Lab 新库、冻结迁移、5账号、合成数据测试及权限收口。
+  > D-A031-06：M1 集成方案方向。独立集成分支，实际合并仍须满足前置门禁并另行授权。
+- **适用范围**：仅独立私有实验仓库 `zoujunh/OA-Knowledge-Lab` P02a / A-03.1 剩余补充契约（`policy-definition-jcs-v1`、`acl-snapshot-jcs-v1`）与 `MySQL84Lab` (`127.0.0.1:3307`) 下唯一隔离库 `oa_knowledge_lab_a031` 专项只读/并发验证。
+- **独立审查附加条件（强制纳入）**：
+  1. `D-01`：严格首错顺序继承 WP-05 §7.4；外层权威校验（原始 SHA-256、规范字节重比、关系身份对账）与 WP-05 16 项预验证失败类别分离，不扩张 WP-05 通用 Category 枚举。
+  2. `D-02`：精确整数语义区分 `1`（合法且规范）、`1.0`/`1e0`（数学整数合法，外层规范字节重比拒绝 `NON_CANONICAL_JCS`）、`1.5`（WP-05 `INTEGER_NOT_EXACT`）；保留 V1.1 原 20 条候选向量不动，正式证据新增独立 `1.0`/`1e0` 向量。
+  3. `D-03`：保留 `Node.js v24.15.0` 研究参考算值，不登记为正式三语言验收通过；正式三语言验收须由 Codex 在 L-033 批准环境（Java 17、Node.js `24.24.0` / npm `11.21.3` / `canonicalize@5.1.0`、Python 3 @ `32a48195b9b20fe67b1795e39e4509f14d860b45`）独立执行。
+  4. `D-04`：严格按冻结 API、WP-03、WP-04 区分元数据层与正文层所需可见层，不擅自新增“所有正文操作必须同时具备元数据权限”门禁。
+- **专项授权与边界**：
+  - `D-A031-05` 仅限 `MySQL84Lab` (`127.0.0.1:3307`) 新建唯一测试库 `oa_knowledge_lab_a031`、执行既有 9 份冻结迁移（已授权的限定 DDL，零新增/修改迁移脚本）、设立 5 个上限明确账号（`oa_a031_migrator`、`oa_a031_readonly` [仅 14 表 `SELECT`]、`oa_a031_fixture_writer` [不可变历史表物理禁 `UPDATE`，`DELETE` 仅限测试清理]、`oa_a031_observer`、`oa_a031_diagnostic`）、100% 合成数据测试及清理撤权锁定；绝不扩张为 `MySQL84Lab` 任意操作授权。
+  - `D-A031-06` 仅批准 `integration/p02a-m1-joint-regression` 作为后续方向，不授权立即执行 Git merge 或创建集成分支。
+- **正式交付与依据**：`docs/acceptance/P02A_A031_L035_OWNER_APPROVAL.md`、`docs/contracts/P02A_A031_POLICY_ACL_CONTRACT_V1.0.md`、`docs/tasks/P02A_A031_L035_IMPLEMENTATION_AUTHORIZATION.md`、`docs/reviews/P02A_A031_L035_CONTRACT_CLOSURE.md`、`experiments/evidence/p02a-a031-l035-contract-freeze/`；研究基线 `df891ca` / `31950df`。
+- **状态分离声明**：负责人已批准、正式归档已完成；**独立归档核验待完成、A-04 核心整改待核验、A-03.1 生产实施未完成、A-03.1 实库测试未执行、M1 实际合并未授权、`P02-D07` 仍为 OPEN、P02 顶层已验收任务计数维持 `4/29` 不变**。WP-04 待决角色映射、正式认证、A-03.2、A-05.2、Release、InputReference、`P02-D18`、B-01 写路径、B-07/B-08、API-10、模型、Gold/Vault 及外部服务继续关闭。

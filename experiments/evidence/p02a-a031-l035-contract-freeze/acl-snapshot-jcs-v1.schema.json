@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oa-knowledge-lab.local/contracts/l035/acl-snapshot-jcs-v1.schema.json",
+  "title": "OA Knowledge Lab L-035 Frozen Supplemental Contract: Single-Document ACL Snapshot (acl-snapshot-jcs-v1)",
+  "description": "Approved by Project Owner under L-035 (D-A031-02, 2026-12-10) with ChatGPT(03) independent review conditions D-01..D-04. Supplemental contract strictly for single-document acl_version.acl_snapshot_jcs_bytes; does NOT extend to multi-source Wiki final_access_scope_snapshot_jcs, does NOT modify DB-00 migrations, and preserves historical immutability of acl_version rows. Strict prevalidation first-error order inherits WP-05 §7.4 verbatim; outer authoritative checks (raw SHA-256 == acl_hash, canonical byte equality, full composite DB identity & AccessScopeMember set reconciliation) remain distinct from the 16 WP-05 prevalidator categories.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "acl_version_id",
+    "logical_document_id",
+    "access_scope_id",
+    "policy_domain_key",
+    "acl_version",
+    "policy_version",
+    "policy_hash",
+    "metadata_visibility",
+    "body_visibility",
+    "role_mode",
+    "role_allow_set",
+    "department_mode",
+    "department_allow_set"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "acl-snapshot-jcs-v1",
+      "type": "string",
+      "minLength": 19,
+      "maxLength": 64
+    },
+    "acl_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "logical_document_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "access_scope_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "policy_domain_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "acl_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "policy_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "metadata_visibility": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "body_visibility": {
+      "type": "string",
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "role_mode": {
+      "type": "string",
+      "enum": [
+        "ALLOW_SET",
+        "UNRESTRICTED"
+      ]
+    },
+    "role_allow_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Strictly ascending UTF-8 unsigned bytes. Must be [] when role_mode is UNRESTRICTED. Must equal access_scope_member(dimension='ROLE').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "department_mode": {
+      "type": "string",
+      "enum": [
+        "ALLOW_SET",
+        "UNRESTRICTED"
+      ]
+    },
+    "department_allow_set": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Strictly ascending UTF-8 unsigned bytes. Must be [] when department_mode is UNRESTRICTED. Must equal access_scope_member(dimension='DEPARTMENT').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role_mode": {
+            "const": "UNRESTRICTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "role_allow_set": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "department_mode": {
+            "const": "UNRESTRICTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "department_allow_set": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

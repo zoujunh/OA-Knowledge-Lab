@@ -289,3 +289,13 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **A-04 范围**：严格 JSON 输入校验、原始字节身份、SHA-256 与 JCS 候选验证。JCS 库/版本、预算和生产集成仍须按 WP-05 候选门禁核验，不能自行冻结；持久化分项依赖 A-02.1。
 - **后继门禁**：A-03.2 依赖 A-02.2、A-03.1、B-01；A-05.1 依赖 A-02.1、A-03.1、A-04；B-01 依赖 A-02.2、A-03.1、A-04、A-05.1。未满足前不得跳级。
 - **仍关闭**：Policy/ACL/PrincipalMapping 权威写、未批准角色/capability、Release/InputReference、正式 B-07/B-08、API-10、外部副作用、Gold/Vault。PR #13 和 PR #14 均不合并；正式 OA 与 MySQL81 未触及。
+
+
+## 最新阶段状态｜2026-12-10（L-035 归档）
+
+- **L-035 负责人批准与契约归档**：负责人已正式批准 `D-A031-01`～`D-A031-06` 及 ChatGPT（03）附加条件 `D-01`～`D-04`；Antigravity Pro 已在独立研究分支 `research/p02a-a031-remaining-contract-db` 完成正式批准记录、版本化补充契约（`policy-definition-jcs-v1` / `acl-snapshot-jcs-v1`）、24 条正式向量、数据库 5 账号授权上限及实施授权书归档。**当前状态：`A-03.1 L-035 CONTRACT ARCHIVE: READY FOR INDEPENDENT REVIEW`**（待 ChatGPT 03 独立核验）。
+- **状态严格分离**：
+  - 已完成：负责人批准、L-035 文档与正式补充契约归档；
+  - 待完成 / 未执行：ChatGPT（03）独立归档核验、Codex A-04 核心整改独立核验（观测 PR #15 已由 Codex 独立推进至 `365bdd1af4e782b2f4a35db38426cda98d59a027`）、A-03.1 生产源码实施与 F-01～F-06 整改、三语言正式验证、A-03.1 隔离实库建库/迁移/并发/权限实测、`P02-D07`（仍 OPEN）、M1 实际 Git 合并（未授权）。
+- **P02 顶层已验收计数**：维持 **`4/29`** 不变（不因 L-035 批准或归档增加已验收任务数）。
+- **继续关闭**：`WP04-D01A`～`D08` 正式角色映射、正式认证、A-03.2 权威写路径、A-05.2、Release、InputReference、`P02-D18`、B-01 写路径、B-07/B-08、API-10、模型运行、Gold/Vault、未批准外部服务与 M1 实际合并。正式 OA、`MySQL81`、既有 6 个历史 Lab schema、`main` 及 PR #13/#14/#15 均受保护未触及。

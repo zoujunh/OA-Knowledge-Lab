@@ -78,3 +78,12 @@
 - A-04 提交候选实现和证据。Maven 159 项通过，三语言参考对账覆盖 45 条样例和 41,058 个有限 binary64 位型。完整三端 Profile 与首错对账、D-17 签收及 P02-D07 裁定仍待完成。
 - A-03.1 提交只读 Guard 协调、错误映射与模拟 JDBC 验证。完整权威加载、正式 Policy/ACL 解码、真实锁竞争及权限验收为 BLOCKED。本轮数据库权限改动为零。
 - 顶层正式验收计数维持 4/29。 [联合交付](deliveries/P02A_A04_A031_INTEGRATION_ACCEPTANCE.md).
+
+## 2026-12-10｜L-035 A-03.1 剩余契约冻结与隔离实库专项授权归档
+
+[Antigravity Pro / 契约与决策归档] [P02a / L-035] [研究基线 31950dfa8d080234c2bb6a77e0b78735fe0e60ed]
+
+- 归档负责人对 `D-A031-01`～`D-A031-06` 及独立审查附加条件 `D-01`～`D-04` 的正式批准（`docs/DECISIONS.md` L-035、`docs/acceptance/P02A_A031_L035_OWNER_APPROVAL.md`）。
+- 冻结版本化补充契约 `docs/contracts/P02A_A031_POLICY_ACL_CONTRACT_V1.0.md`（`policy-definition-jcs-v1` / `acl-snapshot-jcs-v1`、22/4 白名单隔离、WP-05 §7.4 严格首错顺序与外层权威验证分层、`1`/`1.0`/`1e0`/`1.5` 精确整数语义、三语言正式验收门禁、所需可见层独立对账、14 表读写一致锁序协议）及实施授权书 `docs/tasks/P02A_A031_L035_IMPLEMENTATION_AUTHORIZATION.md`。
+- 在 `experiments/evidence/p02a-a031-l035-contract-freeze/` 归档两份正式 Schema、24 条正式 Golden Vectors（保留原 20 条 V1.1 候选原件不动，新增 `1.0`/`1e0` 四条独立向量）、白名单与 5 账号数据库授权上限矩阵及 `SHA256SUMS.txt`。
+- 观测到 PR #15 已由 Codex 独立推进至 `365bdd1af4e782b2f4a35db38426cda98d59a027`（无 L-035 编号冲突），本轮未触碰 PR #15、PR #13、PR #14、`main`、生产源码或任何数据库。P02 顶层验收计数维持 `4/29`，`P02-D07` 仍 OPEN；移交 ChatGPT（03）独立核验。
