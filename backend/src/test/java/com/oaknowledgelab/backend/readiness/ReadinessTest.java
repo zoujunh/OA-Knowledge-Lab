@@ -49,6 +49,26 @@ class ReadinessTest {
     }
 
     @Test
+    void projectsFrozenErrorsAndHonorsScopeDenyEvenWhenAllDimensionsMatch() {
+        assertEquals(new Failure(401, "PRINCIPAL_REQUIRED"), failure(Decision.PRINCIPAL_REQUIRED));
+        assertEquals(new Failure(403, "ACCESS_DENIED"), failure(Decision.DENIED));
+        assertEquals(new Failure(404, "NOT_FOUND_OR_NOT_VISIBLE"), failure(Decision.NOT_VISIBLE));
+        assertEquals(new Failure(503, "DEPENDENCY_UNAVAILABLE"), failure(Decision.AUTHORITY_UNAVAILABLE));
+        assertThrows(IllegalArgumentException.class, () -> failure(Decision.ALLOW));
+        var member = new Membership("p-a", DOMAIN_A, Set.of("fixture-reader"), Set.of("dept-a"));
+        var empty = new Rule(Set.of(), false, Set.of(), true);
+        assertFalse(empty.matches(member));
+        var operations = Map.of("fixture-read", APPROVED_FIXTURE);
+        var metadataDenied = new Snapshot("p-a", true, "doc-a", POLICY, POLICY, DOMAIN_A, member,
+                visibleRule(Visibility.DENY, APPROVED_FIXTURE), APPROVED_FIXTURE, operations);
+        var bodyDenied = new Snapshot("p-a", true, "doc-a", POLICY, POLICY, DOMAIN_A, member,
+                visibleRule(Visibility.ALLOW, APPROVED_FIXTURE), visibleRule(Visibility.DENY, APPROVED_FIXTURE),
+                operations);
+        assertEquals(Decision.NOT_VISIBLE, evaluate(BODY, metadataDenied));
+        assertEquals(Decision.DENIED, evaluate(BODY, bodyDenied));
+    }
+
+    @Test
     void rawReaderDoesNotTouchByteStoreWithoutBodyAuthorization() {
         var denied = selection(authority("p-a", true, DOMAIN_A, "p-a", Set.of("dept-a"), false));
         var reader = new AuthorizedRawReader((request, expected) -> denied,

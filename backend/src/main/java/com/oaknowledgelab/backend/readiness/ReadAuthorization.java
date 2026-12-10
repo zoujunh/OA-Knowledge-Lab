@@ -9,10 +9,23 @@ public final class ReadAuthorization {
 
     public enum Decision { ALLOW, PRINCIPAL_REQUIRED, NOT_VISIBLE, DENIED, AUTHORITY_UNAVAILABLE }
 
+    public record Failure(int status, String code) {}
+
+    /** WP-03 projection for internal callers. No HTTP entry point is installed. */
+    public static Failure failure(Decision decision) {
+        return switch (decision) {
+            case PRINCIPAL_REQUIRED -> new Failure(401, "PRINCIPAL_REQUIRED");
+            case DENIED -> new Failure(403, "ACCESS_DENIED");
+            case NOT_VISIBLE -> new Failure(404, "NOT_FOUND_OR_NOT_VISIBLE");
+            case AUTHORITY_UNAVAILABLE -> new Failure(503, "DEPENDENCY_UNAVAILABLE");
+            case ALLOW -> throw new IllegalArgumentException("An allowed decision has no error projection");
+        };
+    }
+
     public record Request(String serverPrincipalId, String resourceId, String operation, boolean readsBody) {}
 
     public record Revision(String domain, long version, String hash) {
-        private boolean valid() {
+        boolean valid() {
             return present(domain) && version > 0 && version <= 9_007_199_254_740_991L
                     && hash != null && hash.matches("[0-9a-f]{64}");
         }
@@ -44,6 +57,13 @@ public final class ReadAuthorization {
         public Snapshot {
             operations = Map.copyOf(operations);
         }
+    }
+
+    public enum Visibility { ALLOW, DENY }
+
+    /** Applies explicit scope visibility before membership and capability checks. */
+    static Rule visibleRule(Visibility visibility, Rule scope) {
+        return visibility == Visibility.ALLOW ? scope : null;
     }
 
     /** The caller must authenticate serverPrincipalId and obtain both current shared Guard reads in frozen order. */

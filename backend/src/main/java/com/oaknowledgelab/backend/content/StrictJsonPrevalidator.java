@@ -20,6 +20,9 @@ import java.util.Objects;
 
 /** Offline A-04 candidate. Budgets and profiles are explicit trusted inputs, with no production defaults. */
 public final class StrictJsonPrevalidator {
+    /** L-033 Lab candidate limits from WP-05 §7.4. */
+    public static final Limits LAB_LIMITS = new Limits(8_388_608, 64, 128, 1_048_576);
+
     public enum Category {
         MAX_BYTES, BOM, UTF8_INVALID, JSON_GRAMMAR, DEPTH_LIMIT, NUMBER_TOKEN_LIMIT, STRING_LIMIT,
         UNPAIRED_SURROGATE, NONCHARACTER, DUPLICATE_KEY, SCHEMA_INVALID, INTEGER_NOT_EXACT,
@@ -159,12 +162,15 @@ public final class StrictJsonPrevalidator {
     private final Limits limits;
     private final JsonFactory factory;
 
-    public StrictJsonPrevalidator(Profile profile, Limits limits) {
+    StrictJsonPrevalidator(Profile profile, Limits limits) {
         this.profile = Objects.requireNonNull(profile);
         this.identity = Objects.requireNonNull(profile.identity());
         this.limits = Objects.requireNonNull(limits);
         // Token buffers remain bounded by the input snapshot. Apply profile budgets to logical tokens below.
-        this.factory = JsonFactory.builder().streamReadConstraints(StreamReadConstraints.builder()
+        this.factory = JsonFactory.builder()
+                .disable(JsonFactory.Feature.INTERN_FIELD_NAMES)
+                .disable(JsonFactory.Feature.CANONICALIZE_FIELD_NAMES)
+                .streamReadConstraints(StreamReadConstraints.builder()
                 .maxNestingDepth(Integer.MAX_VALUE)
                 .maxNumberLength(limits.bytes()).maxStringLength(limits.bytes()).build()).build();
     }

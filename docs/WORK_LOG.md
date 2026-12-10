@@ -70,3 +70,11 @@
 - 依 WP-07 §8.1，启动 A-03.1（只读 Principal/Guard/Capability 基础）与 A-04（严格输入校验、SHA-256/字节身份及 JCS 候选验证准备）的依赖满足分项。A-03.1 不得实施实际角色映射、CapabilityGrant 或 Policy/ACL/PrincipalMapping 权威写入；A-04 不得自行冻结 JCS 库、版本或候选预算。
 - 新任务分支 `p02/a03-1-a04-foundations-20261210` 从 A-02.1 已验收基线 `bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181` 创建，刻意不包含未合并 PR #13 的 A-02.2 代码。Codex 主责；ChatGPT 独立审查；负责人最终验收。
 - B-01、A-03.2、A-05.1 及其他后继任务仍按 WP-07 AND 依赖推进；正式 Release/B-07/B-08、API-10、外部副作用、Gold/Vault 继续关闭。本次仅归档验收与启动范围，不合并 PR、不触及正式 OA/MySQL81。
+
+## 2026-12-10｜L-033 开发交付
+
+[Codex / 实施与自测] [A-04、A-03.1] [起始 HEAD ffad9529c95fc9eb2ae5afc6dceb828eff12d506]
+
+- A-04 提交候选实现和证据。Maven 159 项通过，三语言参考对账覆盖 45 条样例和 41,058 个有限 binary64 位型。完整三端 Profile 与首错对账、D-17 签收及 P02-D07 裁定仍待完成。
+- A-03.1 提交只读 Guard 协调、错误映射与模拟 JDBC 验证。完整权威加载、正式 Policy/ACL 解码、真实锁竞争及权限验收为 BLOCKED。本轮数据库权限改动为零。
+- 顶层正式验收计数维持 4/29。 [联合交付](deliveries/P02A_A04_A031_INTEGRATION_ACCEPTANCE.md).

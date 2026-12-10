@@ -5,6 +5,8 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -16,11 +18,39 @@ public final class JcsCanonicalizer {
 
     private JcsCanonicalizer() {}
 
+    /** Verify an already validated authority payload against its pinned profile and stored byte hash. */
+    public static void requireCanonical(ValidatedJson json, ProfileIdentity expectedProfile, String storedHash) {
+        if (json == null || !json.profile().equals(expectedProfile) || !json.inputSha256().equals(storedHash)
+                || !Arrays.equals(json.inputBytes(), canonicalize(json))) {
+            throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
+        }
+    }
+
     public static byte[] canonicalize(ValidatedJson json) {
         if (json == null) throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
+        return render(json.root());
+    }
+
+    /** The frozen BuildSourceSnapshot projects each entry without its own hash. */
+    static void verifyBuildSourceEntries(ValidatedJson json) {
+        if (!"build-source-snapshot-jcs-v3".equals(json.profile().id())) {
+            throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
+        }
+        var root = (ObjectValue) json.root();
+        var sources = (ArrayValue) root.members().get("sources");
+        for (var source : sources.elements()) {
+            var fields = new HashMap<>(((ObjectValue) source).members());
+            var expected = (TextValue) fields.remove("snapshot_entry_hash");
+            if (!ContentSha256.digest(render(new ObjectValue(fields))).equals(expected.text())) {
+                throw new Rejected(Category.SCHEMA_INVALID);
+            }
+        }
+    }
+
+    private static byte[] render(Value root) {
         StringBuilder output = new StringBuilder();
         var pending = new ArrayDeque<Object>();
-        pending.push(json.root());
+        pending.push(root);
         while (!pending.isEmpty()) {
             Object next = pending.pop();
             if (next instanceof ObjectValue object) {
