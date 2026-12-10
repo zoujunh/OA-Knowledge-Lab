@@ -1,0 +1,5 @@
+# Retain the byte identity of machine evidence covered by SHA256SUMS.txt.
+*.json -text
+*.jsonl -text
+*.log -text
+*.txt -text

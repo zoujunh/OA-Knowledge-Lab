@@ -1,0 +1,18 @@
+[
+  {
+    "artifact": "lab-backend-0.1.0.jar",
+    "a_sha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+    "b_sha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+    "identical": true,
+    "size": 22748419,
+    "expected_source": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24"
+  },
+  {
+    "artifact": "lab-backend-0.1.0.jar.original",
+    "a_sha256": "14445383df99b79a6d111cbcd2fc88fb60ad00d5c343f30af8bf22e01b6af176",
+    "b_sha256": "14445383df99b79a6d111cbcd2fc88fb60ad00d5c343f30af8bf22e01b6af176",
+    "identical": true,
+    "size": 200027,
+    "expected_source": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24"
+  }
+]

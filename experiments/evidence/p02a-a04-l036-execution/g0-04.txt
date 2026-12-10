@@ -1,0 +1,28 @@
+repo=https://github.com/zoujunh/OA-Knowledge-Lab.git
+branch=p02/a03-1-a04-foundations-20261210
+local isolated worktree initially clean
+PR15 metadata on startup: Draft/Open; git ls-remote matched the requested HEAD
+L-036 independent archive acceptance: owner continuation instruction confirmed and pinned archive independently read back
+PR13 is not an ancestor of the Stage A source
+P01-02=0bc14643f50d946971715ecdc9349a59d7d65605
+A-02.1=579b272dea6a3c40b688025c2495d5fe86b9234e
+A-02.2=1c2c018ba608cf16b11b6a662be9957466648656
+C-01-accepted=b737186a156695448ea5a66372fcac67a62aea1d
+C-01-archive=c032405c2256405d02344f6eb6a9d56340816772
+A04-previous-tested=a9f5d35400b58437cf750461536bbf744c4f456d
+PR15-start=365bdd1af4e782b2f4a35db38426cda98d59a027
+A031-V1.1=31950dfa8d080234c2bb6a77e0b78735fe0e60ed
+L035=dabf6ad632089ddd0a9d443e12ed8774bf3a595a
+D17-research=9e45b919c2d4af8058164520edc32c6ab324895a
+L036=7bec88f75cd86e25f9655bf43108c0ea0bfae371
+stage-a-tested=5df9cc0cf77a98327d98d0c5590d7d1f27eddc24
+WP-02 bfa8df926049c0146d8f0604d67476902b39224f docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md
+WP-03 f42f5145b060c39a04414992c9c740335014b8e8 docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md
+WP-04 bbafcf5e64c6c45d4ece727654c5b4642edc8db5 docs/design/P01_CAPABILITY_ROLE_MAPPING_CANDIDATE_V0.2-R1.md
+WP-05 73684ebb3f42ad41f61a7e831f8c85b3cbfedfaa docs/design/P01_MODEL_RUNTIME_JCS_SPEC_V0.2.md
+WP-06 3a050117f79326ad4d261147c3bd8176ca152125 docs/design/P01_WINDOWS_ENVIRONMENT_PREPARATION_RUNBOOK_V0.4.md
+WP-07 d54794c97ce5a046177bc6f4935b43ba41e987b1 docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md
+WP-08 9b32ef5c3ab412569bd2ff558aa3a74099b9f0fd docs/acceptance/P01_IMPLEMENTATION_TEST_MATRIX_V0.2.md
+WP-09 339baedc6e41b15f5f88a7f90f295680cb3b5222 docs/design/P01_EVALUATION_DATASET_GOLD_ISOLATION_SPEC_V0.2.md
+Locked migrations, existing application/test code and prior evidence preserved; no database connection.
+Read-only source verification confirmed all 32 imported approval/study blobs byte-for-byte.

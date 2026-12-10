@@ -1,0 +1,63 @@
+[
+  {
+    "coordinate": "commons-beanutils:commons-beanutils:1.7.0",
+    "jar_sha256": "24bcaa20ccbdc7c856ce0c0aea144566943403e2e9f27bd9779cda1d76823ef4",
+    "license_entries": [
+      {
+        "entry": "META-INF/LICENSE.txt",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "entry": "META-INF/NOTICE.txt",
+        "bytes": 101,
+        "sha256": "c53634c960163f00ba0b0147cc3dee5caf0e6a47bc9909a2fe94b7adcf5d983e"
+      }
+    ],
+    "primary_license_status": "EVIDENCE RECHECKED",
+    "plugin_scope": [
+      "org.apache.maven.plugins:maven-site-plugin"
+    ],
+    "site_goal_executed": false,
+    "packaged": false
+  },
+  {
+    "coordinate": "oro:oro:2.0.8",
+    "jar_sha256": "e00ccdad5df7eb43fdee44232ef64602bf63807c2d133a7be83ba09fd49af26e",
+    "license_entries": [
+      {
+        "entry": "META-INF/LICENSE",
+        "bytes": 2690,
+        "sha256": "632072c545bc4a542196d2baac36842a108f39c991c4b6b2d0fb01fd645b9365"
+      }
+    ],
+    "primary_license_status": "EVIDENCE RECHECKED",
+    "plugin_scope": [
+      "org.apache.maven.plugins:maven-site-plugin"
+    ],
+    "site_goal_executed": false,
+    "packaged": false
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-i18n:1.0-beta-10",
+    "jar_sha256": "b87f25b512ffafcafbf4a05ab943812e9c6915291370c6b46016eb3836886c41",
+    "license_entries": [],
+    "primary_license_status": "NOT VERIFIED",
+    "plugin_scope": [
+      "org.apache.maven.plugins:maven-site-plugin"
+    ],
+    "site_goal_executed": false,
+    "packaged": false
+  },
+  {
+    "coordinate": "dom4j:dom4j:1.1",
+    "jar_sha256": "50bd5c21b5fbd27b8bbb5f8050544b53f49a4480fd347ce9c46d55c706015156",
+    "license_entries": [],
+    "primary_license_status": "NOT VERIFIED",
+    "plugin_scope": [
+      "org.apache.maven.plugins:maven-site-plugin"
+    ],
+    "site_goal_executed": false,
+    "packaged": false
+  }
+]
