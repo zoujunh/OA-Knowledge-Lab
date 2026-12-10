@@ -26,7 +26,7 @@ class LabPooledConnectionsTest {
         var source = mock(LabVerifiedConnections.PhysicalSource.class);
         when(source.open()).thenReturn(physicalA, physicalB);
         var origin = mock(LabVerifiedConnections.OriginEvidence.class);
-        when(origin.matches(anyString(), anyLong(), anyString())).thenReturn(true);
+        when(origin.matches(any(Connection.class), anyLong(), anyString())).thenReturn(true);
         var vendor = mock(LabPooledConnections.Pool.class);
         var dataSource = new AtomicReference<DataSource>();
         try (var candidate = new LabPooledConnections(new LabVerifiedConnections(source, expected, origin),
@@ -40,8 +40,8 @@ class LabPooledConnectionsTest {
             when(vendor.borrow()).thenReturn(replacement);
             assertSame(replacement, candidate.open());
             verify(source, times(2)).open();
-            verify(origin, times(3)).matches(expected.get("server_uuid"), 10L, expected.get("login_identity"));
-            verify(origin, times(2)).matches(expected.get("server_uuid"), 11L, expected.get("login_identity"));
+            verify(origin, times(3)).matches(any(Connection.class), eq(10L), eq(expected.get("login_identity")));
+            verify(origin, times(2)).matches(any(Connection.class), eq(11L), eq(expected.get("login_identity")));
             verify(vendor, never()).evict(any());
         }
         verify(vendor).close();
@@ -55,7 +55,7 @@ class LabPooledConnectionsTest {
         var vendor = mock(LabPooledConnections.Pool.class);
         var dataSource = new AtomicReference<DataSource>();
         try (var candidate = new LabPooledConnections(
-                new LabVerifiedConnections(() -> physical, expected, (uuid, session, user) -> true),
+                new LabVerifiedConnections(() -> physical, expected, (connection, session, user) -> true),
                 ds -> { dataSource.set(ds); return vendor; })) {
             Connection tagged = dataSource.get().getConnection();
             when(vendor.borrow()).thenReturn(tagged);
@@ -74,7 +74,7 @@ class LabPooledConnectionsTest {
 
         var candidate = new LabPooledConnections(new LabVerifiedConnections(
                 () -> fail("Borrowing a foreign proxy must not open a replacement"),
-                fingerprint(), (uuid, session, user) -> fail("No verified physical token")), ds -> vendor);
+                fingerprint(), (connection, session, user) -> fail("No verified physical token")), ds -> vendor);
 
         var rejected = assertThrows(SQLException.class, candidate::open);
         assertEquals(1, rejected.getSuppressed().length);
@@ -93,7 +93,7 @@ class LabPooledConnectionsTest {
         var dataSource = new AtomicReference<DataSource>();
         var vendor = mock(LabPooledConnections.Pool.class);
         try (var candidate = new LabPooledConnections(
-                new LabVerifiedConnections(() -> physical, expected, (uuid, session, user) -> true),
+                new LabVerifiedConnections(() -> physical, expected, (connection, session, user) -> true),
                 ds -> { dataSource.set(ds); return vendor; })) {
             assertThrows(SQLException.class, () -> dataSource.get().getConnection());
             verify(physical).close();

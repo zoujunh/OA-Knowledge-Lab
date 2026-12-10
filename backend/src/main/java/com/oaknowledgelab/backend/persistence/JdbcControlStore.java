@@ -32,6 +32,10 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     }
 
     public static final class TransactionOutcomeUnknown extends SQLException {
+        private boolean isolated;
+
+        boolean isolated() { return isolated; }
+
         TransactionOutcomeUnknown(Throwable cause) {
             super("Transaction outcome is unknown; authoritative readback is required", cause);
         }
@@ -53,7 +57,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     }
 
     @FunctionalInterface
-    private interface ReadRow<T> {
+    interface ReadRow<T> {
         T read(ResultSet rows) throws SQLException;
     }
 
@@ -68,14 +72,22 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
 
     @Override
     public <T> T transaction(Work<T> work) throws SQLException {
-        return inTransaction(connection -> {
+        return transaction(work, false);
+    }
+
+    <T> T transactionWithIsolation(Work<T> work) throws SQLException {
+        return transaction(work, true);
+    }
+
+    private <T> T transaction(Work<T> work, boolean isolateUnknown) throws SQLException {
+        return executeTransaction(connection -> {
             var session = new Session(connection);
             try {
                 return work.run(session);
             } finally {
                 session.active = false;
             }
-        });
+        }, true, isolateUnknown);
     }
 
     /**
@@ -118,14 +130,15 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
     }
 
     private <T> T inTransaction(SqlWork<T> work) throws SQLException {
-        return executeTransaction(work, true);
+        return executeTransaction(work, true, false);
     }
 
     private <T> T inReadTransaction(SqlWork<T> work) throws SQLException {
-        return executeTransaction(work, false);
+        return executeTransaction(work, false, false);
     }
 
-    private <T> T executeTransaction(SqlWork<T> work, boolean classifyCloseAfterCommit) throws SQLException {
+    private <T> T executeTransaction(SqlWork<T> work, boolean classifyCloseAfterCommit,
+                                     boolean isolateUnknown) throws SQLException {
         Connection connection = Objects.requireNonNull(connections.open(), "Verified connection");
         boolean committed = false;
         Throwable primaryFailure = null;
@@ -156,6 +169,14 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
             return result;
         } catch (SQLException | RuntimeException | Error failure) {
             primaryFailure = failure;
+            if (isolateUnknown && failure instanceof TransactionOutcomeUnknown uncertain) {
+                try {
+                    connection.abort(Runnable::run);
+                    uncertain.isolated = true;
+                } catch (SQLException | RuntimeException isolationFailure) {
+                    uncertain.addSuppressed(isolationFailure);
+                }
+            }
             throw failure;
         } finally {
             try {
@@ -545,7 +566,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
         return value == null ? null : value.toInstant(ZoneOffset.UTC);
     }
 
-    private static <T> T query(Connection connection, String sql, ReadRow<T> mapper, Object... args) throws SQLException {
+    static <T> T query(Connection connection, String sql, ReadRow<T> mapper, Object... args) throws SQLException {
         try (PreparedStatement stmt = prepare(connection, sql, args); ResultSet rows = stmt.executeQuery()) {
             if (!rows.next()) {
                 return null;
@@ -564,7 +585,7 @@ public final class JdbcControlStore implements ControlPlane.Store, ControlPlane.
         }
     }
 
-    private static int update(Connection connection, String sql, Object... args) throws SQLException {
+    static int update(Connection connection, String sql, Object... args) throws SQLException {
         try (PreparedStatement stmt = prepare(connection, sql, args)) {
             return stmt.executeUpdate();
         }

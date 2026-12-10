@@ -1,0 +1,211 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< com.oaknowledgelab:lab-backend >-------------------
+[INFO] Building OA Knowledge Lab Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ lab-backend ---
+[INFO] Deleting <repo>\backend\target
+[INFO]
+[INFO] --- enforcer:3.4.1:enforce (require-reproducible-toolchain) @ lab-backend ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ lab-backend ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.11.0:compile (default-compile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 24 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ lab-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 18 source files with javac [debug release 17] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.1.2:test (default-test) @ lab-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.oaknowledgelab.backend.config.LabConfigurationGuardTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.567 s -- in com.oaknowledgelab.backend.config.LabConfigurationGuardTest
+[INFO] Running com.oaknowledgelab.backend.content.JcsContentIdentityTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.933 s -- in com.oaknowledgelab.backend.content.JcsContentIdentityTest
+[INFO] Running com.oaknowledgelab.backend.content.RawContentIdentityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.oaknowledgelab.backend.content.RawContentIdentityTest
+[INFO] Running com.oaknowledgelab.backend.persistence.A022DictionaryTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.002 s -- in com.oaknowledgelab.backend.persistence.A022DictionaryTest
+[INFO] Running com.oaknowledgelab.backend.persistence.A022MysqlRuntimeTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.oaknowledgelab.backend.persistence.A022MysqlRuntimeTest
+[INFO] Running com.oaknowledgelab.backend.persistence.ControlPlaneTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.oaknowledgelab.backend.persistence.ControlPlaneTest
+[INFO] Running com.oaknowledgelab.backend.persistence.JdbcControlStoreTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.569 s -- in com.oaknowledgelab.backend.persistence.JdbcControlStoreTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028DictionaryTest
+observer tables=64 columns=617 enforceable_checks=229
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.536 s -- in com.oaknowledgelab.backend.persistence.L028DictionaryTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028InboxPhysicalTest
+INBOX-UK physical duplicate = 1062 transactional_inbox.uk_1
+INBOX-PK physical duplicate = 1062 transactional_inbox.PRIMARY
+INBOX-PHYSICAL rollback readback = 0
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_6 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_5 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_1 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_9 errno=3819 sqlstate=HY000
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.430 s -- in com.oaknowledgelab.backend.persistence.L028InboxPhysicalTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest
+INBOX-01/02 durable applied and duplicate; active stays ready: l028-46b98c2afaf74488ba67117e322cb2a1
+INBOX-10/12 effect fault rollback and retry: l028-633cda9212e842e2a432598964a10159
+INBOX-07 first delivery physical race: l028-df7724464ccb445882e5419f5936867c
+INBOX-03 valid Outbox event versus seeded same-key persisted hash conflict: l028-def19b89f4d04f9891ab080ac8bd069c
+INBOX-08 durable stale and duplicate stale: l028-cb2ac4f7be134bb6aa2e6d8e0b1d0d5c
+INBOX-1205 real errno=1205, 3 transactions, no partial effect: l028-4e8db6ca96a549aeaa9c86a59a90222d
+RACE-15-D synthetic holder=436 waiter=437 observer=438
+RACE-15-D synthetic readback=439 attempts=1 outcomes=0 completed=false
+RACE-15-D synthetic readback=442 attempts=2 outcomes=1 completed=false
+RACE-15-D synthetic readback=445 attempts=2 outcomes=2 completed=true
+RACE-15-D synthetic publication/control/Inbox subscenario: l028-5877f47d097e407b81eb5cbe211740a9
+INBOX-11 DB receipt and effect rolled back after insert: l028-7a96f0d488ca480e9698ff9c33fb7c91
+INBOX-14 real lease redelivery and stale CONFLICT fence rejected: l028-828a90d268ea41cca78cc5af8c4f1289
+INBOX-13/16 real commit then proxy exception, authoritative readback: l028-71d83cc5b8b1431c98422975ed74e375
+INBOX-ACTIVE protected current index: l028-5e8012328eb54c1f81e06f897e77ec19
+INBOX-ORIGIN bound to committed Outbox row: l028-974787489b2a45d9a29ba0e51ef30b1f
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.502 s -- in com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028RestoreTest
+RESTORE receipt=applied same_resource_effect_readback=PASS
+RESTORE receipt=stale same_resource_effect_readback=PASS
+observer tables=64 columns=617 enforceable_checks=229
+INBOX-15 independent JVM pid=16056 parent=15128
+RESTORE receipt=applied same_resource_effect_readback=PASS
+RESTORE receipt=stale same_resource_effect_readback=PASS
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.484 s -- in com.oaknowledgelab.backend.persistence.L028RestoreTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.420 s -- in com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LockPlanTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in com.oaknowledgelab.backend.persistence.LockPlanTest
+[INFO] Running com.oaknowledgelab.backend.persistence.OutboxDeliveryTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.223 s -- in com.oaknowledgelab.backend.persistence.OutboxDeliveryTest
+[INFO] Running com.oaknowledgelab.backend.readiness.ReadinessTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in com.oaknowledgelab.backend.readiness.ReadinessTest
+[INFO] Running com.oaknowledgelab.backend.web.LabRouteRegistrationTest
+2026-12-10T02:40:47.885+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.1.2 using Java 17.0.12 with PID 15128 (started by <local-user> in <repo>\backend)
+2026-12-10T02:40:47.893+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "lab"
+2026-12-10T02:40:50.105+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 53765 (http)
+2026-12-10T02:40:50.143+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T02:40:50.145+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T02:40:50.314+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T02:40:50.316+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2259 ms
+2026-12-10T02:40:51.198+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 53765 (http) with context path ''
+2026-12-10T02:40:51.212+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 4.795 seconds (process running for 25.188)
+2026-12-10T02:40:51.556+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T02:40:51.557+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T02:40:51.560+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-10T02:40:51.640+08:00  WARN [traceId:3842a888-e2f8-4391-90d1-0c7f7ec407b1] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-10T02:40:51.816+08:00  WARN [traceId:2484e034-7549-4f28-81b4-80341b8c8d7a] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-10T02:40:51.821+08:00  WARN [traceId:8cbd02d7-979e-47e0-ab64-50193f66e298] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PATCH' is not supported]
+2026-12-10T02:40:51.827+08:00  WARN [traceId:0fca70bc-3be1-474c-ab0c-21094ae1207d] 15128 --- [oa-knowledge-lab-backend] [.1-53765-exec-4] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+REGISTERED_MVC_ROUTES [/api/lab/v1/health, /error]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.642 s -- in com.oaknowledgelab.backend.web.LabRouteRegistrationTest
+[INFO] Running com.oaknowledgelab.backend.web.LabWebTest
+2026-12-10T02:40:51.901+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:51.902+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:51.902+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.075+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.075+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.075+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.100+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.100+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.100+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.155+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.155+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.155+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.198+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.198+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.198+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.216+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.216+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.216+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.229+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.230+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.230+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.245+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.245+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.245+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.258+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.259+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.259+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.272+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.272+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.272+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.286+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.286+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.287+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.301+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.301+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.302+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.314+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.315+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.315+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.329+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.329+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.330+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.345+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.345+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.346+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.359+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.359+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.360+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.380+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.380+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.381+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.400+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.400+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.401+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.418+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.418+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.418+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.431+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.431+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.431+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.447+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.447+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.447+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T02:40:52.463+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T02:40:52.463+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T02:40:52.464+08:00  INFO [traceId:] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T02:40:52.466+08:00  WARN [traceId:6ce28073-62e7-4740-8c07-e451bc480d71] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/health
+2026-12-10T02:40:52.471+08:00  WARN [traceId:6ce28073-62e7-4740-8c07-e451bc480d71] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No endpoint GET /api/v1/health.
+2026-12-10T02:40:52.475+08:00  WARN [traceId:f72c474c-2c16-46b4-bcc8-5cc301489e7f] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/lab/v1/documents
+2026-12-10T02:40:52.475+08:00  WARN [traceId:f72c474c-2c16-46b4-bcc8-5cc301489e7f] 15128 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No endpoint GET /api/lab/v1/documents.
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.624 s -- in com.oaknowledgelab.backend.web.LabWebTest
+[INFO]
+[INFO] Results:
+[INFO]
+[WARNING] Tests run: 163, Failures: 0, Errors: 0, Skipped: 2
+[INFO]
+[INFO]
+[INFO] --- jar:3.3.0:jar (default-jar) @ lab-backend ---
+[INFO] Building jar: <repo>\backend\target\lab-backend-0.1.0.jar
+[INFO]
+[INFO] --- spring-boot:3.2.5:repackage (repackage) @ lab-backend ---
+[INFO] Replacing main artifact <repo>\backend\target\lab-backend-0.1.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>\backend\target\lab-backend-0.1.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  42.610 s
+[INFO] Finished at: 2026-12-10T02:40:55+08:00
+[INFO] ------------------------------------------------------------------------

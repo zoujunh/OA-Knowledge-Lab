@@ -1,0 +1,27 @@
+executed_utc=2026-12-09T17:15:07.0658258+00:00
+verified-session=76 role=installation-delegate schema=null
+created=oa_a022_migrator
+created=oa_a022_runtime
+created=oa_a022_observer
+verified-session=77 role=oa_a022_migrator schema=oa_knowledge_lab_a022
+denied errno=1142 sqlstate=42000
+migration=DB-00__stable_roots.sql statements=16 fk_checks=1
+migration=DB-01__raw_document.sql statements=8 fk_checks=1
+migration=DB-02__mapping_and_scope.sql statements=12 fk_checks=1
+migration=DB-03__wiki.sql statements=13 fk_checks=1
+migration=DB-04__retrieval_and_run.sql statements=11 fk_checks=1
+migration=DB-05__outcome_and_outbox.sql statements=3 fk_checks=1
+migration=FK-01__acyclic.sql statements=102 fk_checks=1
+migration=FK-02__cycle_base.sql statements=15 fk_checks=1
+migration=FK-03__cycle_pointers.sql statements=12 fk_checks=1
+verified-session=78 role=oa_a022_observer schema=oa_knowledge_lab_a022
+tables=63 fk=129 composite_fk=59 stored_generated=4
+denied errno=1142 sqlstate=42000
+verified-session=79 role=oa_a022_runtime schema=oa_knowledge_lab_a022
+denied errno=1142 sqlstate=42000
+runtime-loopback-host=localhost
+runtime-login=oa_a022_runtime@localhost client=utf8mb4 connection=utf8mb4 results=utf8mb4 max_packet=67108864 row=dynamic
+provision-and-migrate=PASS; admin-closed=true
+
+exit=0
+stderr_present=False

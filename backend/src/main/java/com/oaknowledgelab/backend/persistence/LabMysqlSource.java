@@ -6,7 +6,7 @@ import java.sql.SQLException;
 import java.util.Objects;
 import java.util.Properties;
 
-/** Unwired, single-endpoint Connector/J source candidate. No DriverManager fallback or pooled delegate. */
+/** Single-endpoint Connector/J source. No DriverManager fallback or pooled delegate. */
 public final class LabMysqlSource implements LabVerifiedConnections.PhysicalSource {
     @FunctionalInterface
     public interface Secret {
@@ -67,6 +67,12 @@ public final class LabMysqlSource implements LabVerifiedConnections.PhysicalSour
         properties.setProperty("autoReconnect", "false");
         properties.setProperty("allowPublicKeyRetrieval", "false");
         properties.setProperty("allowMultiQueries", "false");
+        properties.setProperty("allowLoadLocalInfile", "false");
+        properties.setProperty("connectionTimeZone", "+00:00");
+        properties.setProperty("forceConnectionTimeZoneToSession", "true");
+        properties.setProperty("characterEncoding", "UTF-8");
+        properties.setProperty("characterSetResults", "UTF-8");
+        properties.setProperty("connectionCollation", "utf8mb4_0900_ai_ci");
         properties.setProperty("connectTimeout", Integer.toString(connectTimeoutMillis));
         properties.setProperty("socketTimeout", Integer.toString(socketTimeoutMillis));
         Connection result;

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { migrationVersion } from './migration-version.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const APPROVED_QUOTED_CHECKS = new Map([
@@ -9,7 +11,7 @@ const APPROVED_QUOTED_CHECKS = new Map([
   ['retrieval_candidate.ck_50_2', { actual: '`rank`>0', spec: 'rank>0' }],
 ]);
 
-export function verifyMigrations(migrationsDir = fileURLToPath(new URL('migrations', import.meta.url))) {
+export function verifyMigrations(migrationsDir = fileURLToPath(new URL('migrations', import.meta.url)), version = 'history63') {
 const ddl = read('../../docs/design/P01_PHYSICAL_DATA_MODEL_DDL_SPEC_V0.2.md');
 const wp07 = read('../../docs/tasks/P02_IMPLEMENTATION_BREAKDOWN_V0.3-R2.md');
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -65,8 +67,7 @@ for (const [i, match] of tableSpecs.entries()) {
 }
 assert.equal(tableMap.size, 63);
 const actualTables = new Map();
-const ddlNames = readdirSync(migrationsDir).filter((p) => p.endsWith('.sql')).sort();
-assert.equal(ddlNames.length, 9);
+const { files: ddlNames } = migrationVersion(migrationsDir, version);
 const ckNames = new Set();
 const norm = (s) => s.replaceAll(/(`[^`]*`)|\s+/g, (m, q) => q ?? '');
 for (const [i, ids] of batches.entries()) {
@@ -141,5 +142,6 @@ console.log('PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 A
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  verifyMigrations();
+  verifyMigrations(undefined, process.argv[2]);
+  if (process.argv[2] === 'inbox64') console.log('PASS: DB-06 matches the L-028 reference DDL (64 tables total).');
 }

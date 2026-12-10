@@ -157,3 +157,38 @@ runMutated((d) => {
   );
   console.log('PASS (rejected as expected): 18. Negative: unknown character in CHECK_CLAUSE throws');
 }
+
+const extendedPath = process.argv[2];
+if (extendedPath) {
+  const extended = JSON.parse(fs.readFileSync(extendedPath, 'utf8'));
+  const reconcile = (dict) => reconcilePhysicalDictionary(dict, undefined, 'inbox64');
+  assert.deepEqual(reconcile(extended).diffs, []);
+  const inbox = (row) => row.TABLE_NAME === 'transactional_inbox';
+  const changes = [
+    ['missing Inbox', d => d.tables = d.tables.filter(row => !inbox(row)), 'Missing table: transactional_inbox'],
+    ['extra table', d => d.tables.push({...d.tables.find(inbox), TABLE_NAME: 'unexpected_table'}), 'Unexpected table:'],
+    ['scope collation', d => d.columns.find(c => inbox(c) && c.COLUMN_NAME === 'consumer_scope').COLLATION_NAME = 'ascii_general_ci',
+      'COLLATION_NAME mismatch transactional_inbox.consumer_scope'],
+    ['unique key order', d => d.indexes.filter(i => inbox(i) && i.INDEX_NAME === 'uk_1')
+      .forEach(i => i.COLUMN_NAME = i.COLUMN_NAME === 'consumer_scope' ? 'event_key' : 'consumer_scope'),
+      'Index columns mismatch on transactional_inbox.uk_1'],
+    ['missing CHECK', d => d.checks = d.checks.filter(c => c.CONSTRAINT_NAME !== 'ck_64_9'),
+      'Missing CHECK: transactional_inbox.ck_64_9'],
+    ['generation boundary', d => d.checks.find(c => c.CONSTRAINT_NAME === 'ck_64_1').CHECK_CLAUSE = 'aggregate_generation <= 123',
+      'CHECK_CLAUSE mismatch on transactional_inbox.ck_64_1'],
+    ['disposition', d => d.checks.find(c => c.CONSTRAINT_NAME === 'ck_64_3').CHECK_CLAUSE = "disposition='applied'",
+      'CHECK_CLAUSE mismatch on transactional_inbox.ck_64_3'],
+    ['extra index', d => d.indexes.push({...d.indexes.find(inbox), INDEX_NAME:'unexpected_index'}),
+      'Unexpected non-FK index: transactional_inbox.unexpected_index'],
+  ];
+  for (const [label, change, expected] of changes) {
+    const mutated = structuredClone(extended);
+    change(mutated);
+    const { diffs } = reconcile(mutated);
+    assert(diffs.some((diff) => diff.includes(expected)), label + ': ' + diffs.join(', '));
+    console.log('PASS (rejected as expected): inbox64 ' + label);
+  }
+  assert(reconcilePhysicalDictionary(extended).diffs.some(x => x.includes('Unexpected table: transactional_inbox')));
+  assert(reconcile(primaryDict).diffs.some(x => x.includes('Missing table: transactional_inbox')));
+  console.log('PASS: history63 and inbox64 reject each other’s physical dictionaries');
+}

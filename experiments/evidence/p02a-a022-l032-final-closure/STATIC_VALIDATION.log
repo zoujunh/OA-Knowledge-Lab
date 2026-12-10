@@ -1,0 +1,78 @@
+PASS: DB-00..05 = 16/8/12/13/11/3; 63 tables, 7 auxiliary; all columns, CHECK, PK/UK/indexes and 4 generated columns match.
+PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 Appendix A, parent key, type and column order match.
+{
+  "disclaimer": "Auxiliary static regex scan only; NOT a full MySQL SQL parser.",
+  "reservedWordsSource": "MySQL 8.4.13 INFORMATION_SCHEMA.KEYWORDS (RESERVED=1, 262 words; cross-checked against MySQL84Lab)",
+  "checkCount": 220,
+  "genCount": 4,
+  "keyCount": 173,
+  "pkCount": 63,
+  "ukCount": 73,
+  "ixCount": 37,
+  "fkCount": 129,
+  "maxIndexBytes": 2184,
+  "maxIndexInfo": "DB-00__stable_roots.sql:89 acl_version (acl_version_id,logical_document_id,policy_domain_key,access_scope_id,policy_version,policy_hash,acl_hash) = 2184 bytes",
+  "unquotedReservedInExpr": []
+}
+PASS: DB-00..05 = 16/8/12/13/11/3; 63 tables, 7 auxiliary; all columns, CHECK, PK/UK/indexes and 4 generated columns match.
+PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 Appendix A, parent key, type and column order match.
+PASS: DB-06 matches the L-028 reference DDL (64 tables total).
+{
+  "disclaimer": "Auxiliary static regex scan only; NOT a full MySQL SQL parser.",
+  "reservedWordsSource": "MySQL 8.4.13 INFORMATION_SCHEMA.KEYWORDS (RESERVED=1, 262 words; cross-checked against MySQL84Lab)",
+  "checkCount": 229,
+  "genCount": 4,
+  "keyCount": 177,
+  "pkCount": 64,
+  "ukCount": 74,
+  "ixCount": 39,
+  "fkCount": 129,
+  "maxIndexBytes": 2184,
+  "maxIndexInfo": "DB-00__stable_roots.sql:89 acl_version (acl_version_id,logical_document_id,policy_domain_key,access_scope_id,policy_version,policy_hash,acl_hash) = 2184 bytes",
+  "unquotedReservedInExpr": []
+}
+PASS: DB-00..05 = 16/8/12/13/11/3; 63 tables, 7 auxiliary; all columns, CHECK, PK/UK/indexes and 4 generated columns match.
+PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 Appendix A, parent key, type and column order match.
+PASS: 1. Positive: approved backtick-quoted rank passes
+PASS (rejected as expected): 2. Negative: unquoted rank is rejected
+PASS (rejected as expected): 3. Negative: leading space inside backticks is rejected
+PASS (rejected as expected): 4. Negative: trailing space inside backticks is rejected
+PASS (rejected as expected): 5. Negative: internal space inside backticks is rejected
+PASS (rejected as expected): 6. Negative: changing rank to another column fails
+PASS (rejected as expected): 7. Negative: changing comparison operator fails
+PASS (rejected as expected): 8. Negative: changing max boundary value fails
+PASS (rejected as expected): 9. Negative: deleting ck_50_2 fails
+PASS (rejected as expected): 10. Negative: adding unapproved CHECK fails
+PASS (rejected as expected): 11. Negative: renaming constraint fails
+PASS (rejected as expected): 12. Negative: modifying another table CHECK fails
+PASS: 10. All other 8 SQL files SHA-256 unchanged.
+PASS: DB-00..05 = 16/8/12/13/11/3; 63 tables, 7 auxiliary; all columns, CHECK, PK/UK/indexes and 4 generated columns match.
+PASS: FK-01..03 = 102/15/12; 129 RESTRICT FK, 59 composite; WP-07 Appendix A, parent key, type and column order match.
+PASS: DB-06 present only in inbox64 and mutations/missing files/unknown SQL are rejected
+PASS: 1. Positive baseline (primary oa_knowledge_lab_a021)
+PASS: 2. Positive baseline (restore oa_knowledge_lab_a021_restore)
+PASS (rejected as expected): 3. Negative: column type change
+PASS (rejected as expected): 4. Negative: IS_NULLABLE change
+PASS (rejected as expected): 5. Negative: COLUMN_DEFAULT change
+PASS (rejected as expected): 6. Negative: column charset change
+PASS (rejected as expected): 7. Negative: column collation change
+PASS (rejected as expected): 8. Negative: CHECK operator change
+PASS (rejected as expected): 9. Negative: CHECK boundary value change
+PASS (rejected as expected): 10. Negative: CHECK ENFORCED=NO
+PASS (rejected as expected): 11. Negative: generated expression change
+PASS (rejected as expected): 12. Negative: index column order change
+PASS (rejected as expected): 13. Negative: index SUB_PART prefix change
+PASS (rejected as expected): 14. Negative: FK referenced schema change
+PASS (rejected as expected): 15. Negative: FK parent key non-unique
+PASS (rejected as expected): 16. Negative: missing CHECK object
+PASS (rejected as expected): 17. Negative: unexpected extra index
+PASS (rejected as expected): 18. Negative: unknown character in CHECK_CLAUSE throws
+PASS (rejected as expected): inbox64 missing Inbox
+PASS (rejected as expected): inbox64 extra table
+PASS (rejected as expected): inbox64 scope collation
+PASS (rejected as expected): inbox64 unique key order
+PASS (rejected as expected): inbox64 missing CHECK
+PASS (rejected as expected): inbox64 generation boundary
+PASS (rejected as expected): inbox64 disposition
+PASS (rejected as expected): inbox64 extra index
+PASS: history63 and inbox64 reject each other’s physical dictionaries

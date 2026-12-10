@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Logger;
 
-/** Unwired pool adapter candidate. The approved vendor, settings and direct driver source belong at composition. */
+/** Admits and rechecks each pool lease against its tagged physical session. */
 public final class LabPooledConnections implements JdbcControlStore.VerifiedConnections, AutoCloseable {
     public interface Pool extends AutoCloseable {
         Connection borrow() throws SQLException;
@@ -39,9 +39,16 @@ public final class LabPooledConnections implements JdbcControlStore.VerifiedConn
     private final AtomicBoolean closed = new AtomicBoolean();
     private final Pool pool;
     private final LabVerifiedConnections verifier;
+    private final int loginTimeoutSeconds;
 
     public LabPooledConnections(LabVerifiedConnections verifier, PoolFactory factory) throws SQLException {
+        this(verifier, factory, 0);
+    }
+
+    LabPooledConnections(LabVerifiedConnections verifier, PoolFactory factory, int loginTimeoutSeconds)
+            throws SQLException {
         this.verifier = Objects.requireNonNull(verifier);
+        this.loginTimeoutSeconds = loginTimeoutSeconds;
         this.pool = Objects.requireNonNull(factory.create(new PhysicalDataSource()));
     }
 
@@ -134,9 +141,11 @@ public final class LabPooledConnections implements JdbcControlStore.VerifiedConn
         @Override public void setLogWriter(PrintWriter out) throws SQLException {
             if (out != null) throw new SQLFeatureNotSupportedException("Lab connection logging is managed externally");
         }
-        @Override public int getLoginTimeout() { return 0; }
+        @Override public int getLoginTimeout() { return loginTimeoutSeconds; }
         @Override public void setLoginTimeout(int seconds) throws SQLException {
-            if (seconds != 0) throw new SQLFeatureNotSupportedException("Set the timeout on the Lab driver source");
+            if (seconds != loginTimeoutSeconds) {
+                throw new SQLFeatureNotSupportedException("Set the timeout on the Lab driver source");
+            }
         }
         @Override public Logger getParentLogger() throws SQLFeatureNotSupportedException {
             throw new SQLFeatureNotSupportedException();

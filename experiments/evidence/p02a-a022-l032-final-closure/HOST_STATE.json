@@ -1,0 +1,36 @@
+{
+  "services": [
+    {
+      "Name": "MySQL81",
+      "State": "Running",
+      "StartName": "NT AUTHORITY\\NetworkService",
+      "ProcessId": 7440
+    },
+    {
+      "Name": "MySQL84Lab",
+      "State": "Running",
+      "StartName": "NT SERVICE\\MySQL84Lab",
+      "ProcessId": 29564
+    }
+  ],
+  "listeners": [
+    {
+      "LocalAddress": "::",
+      "LocalPort": 33060,
+      "OwningProcess": 9160
+    },
+    {
+      "LocalAddress": "::",
+      "LocalPort": 3306,
+      "OwningProcess": 9160
+    },
+    {
+      "LocalAddress": "127.0.0.1",
+      "LocalPort": 3307,
+      "OwningProcess": 21604
+    }
+  ],
+  "labListenerParentPid": 29564,
+  "mysql81SqlConnections": 0,
+  "serviceChanges": 0
+}

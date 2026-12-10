@@ -1,0 +1,27 @@
+jdbc_enabled=false
+GET /api/lab/v1/health=200
+listener=127.0.0.1:18029
+jar_sha256=a5ab1019526fea981446e9e63b8f4b758973afa5e4c1dfde2adac1517983be51
+POST /api/lab/v1/health=405
+PUT /api/lab/v1/health=405
+PATCH /api/lab/v1/health=405
+DELETE /api/lab/v1/health=405
+2026-12-10T15:04:56.829+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 32480 (<profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab\backend\target\lab-backend-0.1.0.jar started by <local-user> in <profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab)
+2026-12-10T15:04:56.839+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-10T15:04:59.538+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18029 (http)
+2026-12-10T15:04:59.559+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T15:04:59.559+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T15:04:59.657+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T15:04:59.659+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2690 ms
+2026-12-10T15:05:00.527+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18029 (http) with context path ''
+2026-12-10T15:05:00.553+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 4.681 seconds (process running for 5.478)
+2026-12-10T15:05:01.194+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-3] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T15:05:01.195+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-3] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T15:05:01.196+08:00  INFO [traceId:] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-3] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T15:05:01.923+08:00  WARN [traceId:795b3e11-b048-4170-ab96-541d329b9a0a] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-5] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-10T15:05:01.947+08:00  WARN [traceId:74294d79-9248-409e-bb9e-8964b2e20f93] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-7] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-10T15:05:01.956+08:00  WARN [traceId:c625289e-33f8-430c-ae47-344cf927d27a] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-9] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PATCH' is not supported]
+2026-12-10T15:05:01.961+08:00  WARN [traceId:b8b83934-7619-4b4f-bc9a-4216d46e0b1d] 32480 --- [oa-knowledge-lab-backend] [.1-18029-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+
+
+process_stopped=True

@@ -1,12 +1,18 @@
 package com.oaknowledgelab.backend.persistence;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Unwired WP-06 runtime-connection verifier. Opens only through the explicitly supplied Lab source. */
+/** WP-06 runtime-connection verifier. Opens only through the explicitly supplied Lab source. */
 public final class LabVerifiedConnections implements JdbcControlStore.VerifiedConnections {
     private static final List<String> FIELDS = List.of(
             "version", "distribution", "server_uuid", "port", "hostname", "datadir", "page_size", "row_format",
@@ -31,7 +37,7 @@ public final class LabVerifiedConnections implements JdbcControlStore.VerifiedCo
     @FunctionalInterface
     public interface OriginEvidence {
         /** Checks independently approved endpoint/source evidence for this actual session; unknown is false. */
-        boolean matches(String serverUuid, long connectionId, String loginIdentity) throws SQLException;
+        boolean matches(Connection connection, long connectionId, String loginIdentity) throws SQLException;
     }
 
     private final PhysicalSource source;
@@ -83,22 +89,44 @@ public final class LabVerifiedConnections implements JdbcControlStore.VerifiedCo
         if (!connection.getAutoCommit() || connection.isReadOnly()) {
             throw new SQLException("Lab control plane requires an idle writable session");
         }
+        long connectionId;
         try (var statement = connection.prepareStatement(IDENTITY_SQL); var result = statement.executeQuery()) {
             if (!result.next()) {
                 throw new SQLException("Lab identity query returned no row");
             }
             for (int i = 0; i < FIELDS.size(); i++) {
                 String field = FIELDS.get(i);
-                if (!approvedFingerprint.get(field).equals(result.getString(i + 1))) {
+                if (!matches(field, approvedFingerprint.get(field), result.getString(i + 1))) {
                     throw new SQLException("Lab fingerprint mismatch: " + field);
                 }
             }
-            long connectionId = result.getLong(FIELDS.size() + 1);
-            if (connectionId <= 0 || result.next() || !origin.matches(
-                    approvedFingerprint.get("server_uuid"), connectionId, approvedFingerprint.get("login_identity"))) {
-                throw new SQLException("Lab session origin was not verified");
+            connectionId = result.getLong(FIELDS.size() + 1);
+            if (connectionId <= 0 || result.next()) {
+                throw new SQLException("Lab identity query returned an invalid session");
             }
-            return connectionId;
         }
+        if (!origin.matches(connection, connectionId, approvedFingerprint.get("login_identity"))) {
+            throw new SQLException("Lab session origin was not verified");
+        }
+        return connectionId;
+    }
+
+    private static boolean matches(String field, String expected, String actual) {
+        if (actual == null) return false;
+        if ("sql_mode".equals(field)) {
+            var parts = List.of(actual.split(",", -1));
+            var values = new HashSet<>(parts);
+            return parts.size() == values.size() && values.equals(new HashSet<>(List.of(expected.split(","))));
+        }
+        if (expected.startsWith("sha256:") && ("server_uuid".equals(field) || "datadir".equals(field))) {
+            String normalized = "datadir".equals(field) ? Path.of(actual).normalize().toString() : actual;
+            try {
+                var digest = MessageDigest.getInstance("SHA-256").digest(normalized.getBytes(StandardCharsets.UTF_8));
+                return expected.substring(7).equals(HexFormat.of().formatHex(digest));
+            } catch (NoSuchAlgorithmException impossible) {
+                throw new IllegalStateException(impossible);
+            }
+        }
+        return expected.equals(actual);
     }
 }

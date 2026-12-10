@@ -1,0 +1,16 @@
+{
+  "schema": "oa_knowledge_lab_a022_l028",
+  "mysqlVersion": "8.4.13",
+  "innodbPageSize": 16384,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "tableCount": 64,
+  "columnCount": 617,
+  "explicitKeyCount": 177,
+  "autoFkSupportIndexCount": 85,
+  "totalPhysicalIndexes": 262,
+  "fkCount": 129,
+  "compositeFkCount": 59,
+  "checkCount": 229,
+  "storedGeneratedCount": 4,
+  "diffs": []
+}

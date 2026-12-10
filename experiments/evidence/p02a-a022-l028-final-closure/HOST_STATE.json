@@ -1,0 +1,33 @@
+{
+  "services": [
+    {
+      "Name": "MySQL81",
+      "State": "Running",
+      "StartName": "NT AUTHORITY\\NetworkService",
+      "ProcessId": 7440,
+      "StartMode": "Auto"
+    },
+    {
+      "Name": "MySQL84Lab",
+      "State": "Stopped",
+      "StartName": "NT SERVICE\\MySQL84Lab",
+      "ProcessId": 0,
+      "StartMode": "Manual"
+    }
+  ],
+  "listeners": [
+    {
+      "LocalAddress": "::",
+      "LocalPort": 33060,
+      "OwningProcess": 9160
+    },
+    {
+      "LocalAddress": "::",
+      "LocalPort": 3306,
+      "OwningProcess": 9160
+    }
+  ],
+  "labGrantAttempt": "SQLSTATE 08S01, errno 0; no privileged session established",
+  "labRecoveryAttempt": "Start-Service MySQL84Lab from non-admin shell returned Cannot open service",
+  "mysql81SqlConnections": 0
+}

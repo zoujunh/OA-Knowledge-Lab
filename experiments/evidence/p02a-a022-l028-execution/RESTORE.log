@@ -1,0 +1,46 @@
+verified-session=262 role=oa_l028_observer schema=oa_knowledge_lab_a022_l028
+archive_table=experiment_principal rows=12
+archive_table=policy_version rows=12
+archive_table=policy_definition rows=12
+archive_table=policy_guard rows=12
+archive_table=access_scope rows=12
+archive_table=topic_generation rows=12
+archive_table=wiki_page rows=12
+archive_table=wiki_build rows=24
+archive_table=search_index_generation rows=24
+archive_table=publication_event rows=24
+archive_table=transactional_outbox rows=12
+archive_table=transactional_inbox rows=9
+backup_sha256=01a5ffd42aa838ca79457dca70176a64f7e1e01884f1398b77d39d037b8735b9 bytes=60044
+verified-session=263 role=installation-delegate schema=null
+created=oa_l028_restore_writer
+verified-session=264 role=oa_l028_restore_writer schema=oa_knowledge_lab_a022_l028_restore
+restore_migration=DB-00__stable_roots.sql statements=16
+restore_migration=DB-01__raw_document.sql statements=8
+restore_migration=DB-02__mapping_and_scope.sql statements=12
+restore_migration=DB-03__wiki.sql statements=13
+restore_migration=DB-04__retrieval_and_run.sql statements=11
+restore_migration=DB-05__outcome_and_outbox.sql statements=3
+restore_migration=FK-01__acyclic.sql statements=102
+restore_migration=FK-02__cycle_base.sql statements=15
+restore_migration=FK-03__cycle_pointers.sql statements=12
+restore_migration=DB-06__receiver_inbox.sql statements=1
+restore_writer_revoked=true
+created=oa_l028_restore_reader
+verified-session=265 role=oa_l028_restore_reader schema=oa_knowledge_lab_a022_l028_restore
+archive_table=experiment_principal rows=12
+archive_table=policy_version rows=12
+archive_table=policy_definition rows=12
+archive_table=policy_guard rows=12
+archive_table=access_scope rows=12
+archive_table=topic_generation rows=12
+archive_table=wiki_page rows=12
+archive_table=wiki_build rows=24
+archive_table=search_index_generation rows=24
+archive_table=publication_event rows=24
+archive_table=transactional_outbox rows=12
+archive_table=transactional_inbox rows=9
+restore_byte_equal=true sha256=01a5ffd42aa838ca79457dca70176a64f7e1e01884f1398b77d39d037b8735b9
+
+
+restore exit=0

@@ -1,0 +1,1048 @@
+{
+  "sourceSha": "6930d379d4a20adfec53bab3099b0d131d602fa7",
+  "suites": [
+    {
+      "class": "com.oaknowledgelab.backend.config.LabConfigurationGuardTest",
+      "total": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "rejectsNonLoopbackAndChangedApiBase",
+          "status": "PASS",
+          "seconds": "0.211"
+        },
+        {
+          "name": "rejectsDatasourceConfigurationWithoutExposingItsValue(String)[1]",
+          "status": "PASS",
+          "seconds": "0.021"
+        },
+        {
+          "name": "rejectsDatasourceConfigurationWithoutExposingItsValue(String)[2]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsImplicitProfileAndMixedProfiles",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[1]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[2]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[3]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[4]",
+          "status": "PASS",
+          "seconds": "0.0"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[5]",
+          "status": "PASS",
+          "seconds": "0.0"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[6]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsMissingRandomOrInvalidPort(String)[7]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "acceptsExplicitLabConfiguration",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsUnconfirmedIdentityWithoutExposingItsValue",
+          "status": "PASS",
+          "seconds": "0.001"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.content.JcsContentIdentityTest",
+      "total": 44,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "rejectsMissingValidationTokenAndDriftingProfileIdentity",
+          "status": "PASS",
+          "seconds": "0.061"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[1]",
+          "status": "PASS",
+          "seconds": "0.03"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[2]",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[3]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[4]",
+          "status": "PASS",
+          "seconds": "0.027"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[5]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[6]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[7]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[8]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[9]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[10]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[11]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[12]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[13]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[14]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[15]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[16]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[17]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[18]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[19]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[20]",
+          "status": "PASS",
+          "seconds": "0.0"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[21]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[22]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[23]",
+          "status": "PASS",
+          "seconds": "0.013"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[24]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[25]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[26]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[27]",
+          "status": "PASS",
+          "seconds": "0.05"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[28]",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[29]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[30]",
+          "status": "PASS",
+          "seconds": "0.006"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[31]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[32]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[33]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[34]",
+          "status": "PASS",
+          "seconds": "0.011"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[35]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[36]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[37]",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[38]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[39]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[40]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "appliesByteLevelPositiveAndNegativeVectors(Vector)[41]",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "boundsBytesDepthNumberAndDecodedScalarsIndependently",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "bindsCanonicalizationToTheOwnedBytesAndProfile",
+          "status": "PASS",
+          "seconds": "0.001"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.content.RawContentIdentityTest",
+      "total": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "verifiesTheTwoByteStreamsSeparatelyAndKeepsOwnedCopies",
+          "status": "PASS",
+          "seconds": "0.008"
+        },
+        {
+          "name": "rejectsCorruptCanonicalUtf8EvenWithAMatchingDigest",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "rejectsWrongVersionNamespaceAndByteSide",
+          "status": "PASS",
+          "seconds": "0.001"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.A022DictionaryTest",
+      "total": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "methods": [
+        {
+          "name": "exportFrozenDictionaryAndObserverBoundaries",
+          "status": "SKIPPED",
+          "seconds": "0.0"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.A022MysqlRuntimeTest",
+      "total": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "methods": [
+        {
+          "name": "applicationPoolAndAuthoritativeTransactionPaths",
+          "status": "SKIPPED",
+          "seconds": "0.0"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.ControlPlaneTest",
+      "total": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "confirmedDuplicateInsertReadsAuthoritativeScopeInAFreshTransaction",
+          "status": "PASS",
+          "seconds": "0.016"
+        },
+        {
+          "name": "recoverUsesNotReplaySafeEvenWhenRetryAllowedFalse",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "recoverTerminatesWithBudgetExhaustedWhenRetryAllowedFalseAndBudgetExhausted",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "retryableOutcomeDoesNotGetRewrittenWhenRetryIsDisabled",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "expiryIsInsufficientUntilTheOldTransactionEnds",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "recoverSucceedsWhenRetryAllowedTrueAndConditionsMet",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "overflowingLeaseIsRejectedBeforeAnyRecordOrAttemptIsPersisted",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "repeatRequestsDoNotClaimAnotherProcessingAttempt",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "recoveryEvidenceRunsOutsideTheRecordLockTransactionAndOwnershipIsRevalidated",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "evidenceCannotTransferOwnershipToAnotherRecordIdentity",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "outboxJoinsSameCommitAndIsNotWrittenOnFailure",
+          "status": "PASS",
+          "seconds": "0.008"
+        },
+        {
+          "name": "replaySafePolicyCannotDisableRetryWhileLeavingUnusedAttempts",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "replayOrBudgetDenialKeepsOldPointerInTerminalState",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "businessRollbackPrecedesSeparateFailureOutcome",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "failureEvidenceRunsBeforeOpeningTheFailureControlTransaction",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "successReplayIncludesCurrentVisibilityAndNoDuplicateEffects",
+          "status": "PASS",
+          "seconds": "0.003"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.JdbcControlStoreTest",
+      "total": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "retainedBusinessHandlesCannotExecuteAfterTransactionCallback",
+          "status": "PASS",
+          "seconds": "2.311"
+        },
+        {
+          "name": "finishBindsPersistedIdentityAndUsesNoMatchAsAStaleOrMismatchedReceipt",
+          "status": "PASS",
+          "seconds": "0.027"
+        },
+        {
+          "name": "commitsOnceAndClosesTheVerifiedConnection",
+          "status": "PASS",
+          "seconds": "0.049"
+        },
+        {
+          "name": "recoveryEvidenceUsesAuthoritativeRecordAndAttemptCurrentReads",
+          "status": "PASS",
+          "seconds": "0.022"
+        },
+        {
+          "name": "jdbcOutboxRejectsInvalidClaimAndFinishArgumentsBeforeOpeningConnections",
+          "status": "PASS",
+          "seconds": "0.017"
+        },
+        {
+          "name": "recoveryEvidenceDoesNotClassifyCommittedOrSupersededRecordAsUncommitted",
+          "status": "PASS",
+          "seconds": "0.006"
+        },
+        {
+          "name": "businessJdbcCannotSendTransactionControlThroughStatementMethods",
+          "status": "PASS",
+          "seconds": "0.017"
+        },
+        {
+          "name": "corruptHashIsDeadLetteredByTheClaimWithoutLeasing",
+          "status": "PASS",
+          "seconds": "0.026"
+        },
+        {
+          "name": "enqueueAndExpiredClaimUseTheSamePersistedIdentityProjection",
+          "status": "PASS",
+          "seconds": "0.033"
+        },
+        {
+          "name": "deadlockAndTimeoutRollBackRatherThanBeingClassifiedAsDomainFailure",
+          "status": "PASS",
+          "seconds": "0.012"
+        },
+        {
+          "name": "failedCommitAndUnconfirmedRollbackRequireReadback",
+          "status": "PASS",
+          "seconds": "0.031"
+        },
+        {
+          "name": "closeFailureAfterCommitIsClassifiedAndRollbackCloseFailureIsSuppressed",
+          "status": "PASS",
+          "seconds": "0.019"
+        },
+        {
+          "name": "statementAndResultSetCannotLeakThePhysicalConnection",
+          "status": "PASS",
+          "seconds": "0.009"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.L028DictionaryTest",
+      "total": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "exportExpandedDictionary",
+          "status": "PASS",
+          "seconds": "1.876"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.L028InboxPhysicalTest",
+      "total": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "realUniqueKeyAndPrimaryKeyConflictsAreDistinguishable",
+          "status": "PASS",
+          "seconds": "0.264"
+        },
+        {
+          "name": "checksRejectIndependentPhysicalShapeMutations",
+          "status": "PASS",
+          "seconds": "0.107"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest",
+      "total": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "physicalPrimaryCollisionDoesNotRetryOrKeepTheEffect",
+          "status": "PASS",
+          "seconds": "0.403"
+        },
+        {
+          "name": "committedReceiptGuardsTheActiveIndexAndDeduplicatesAcrossPhysicalConnections",
+          "status": "PASS",
+          "seconds": "0.352"
+        },
+        {
+          "name": "effectFaultRollsBackAndTheSameEventCanBeRetried",
+          "status": "PASS",
+          "seconds": "0.292"
+        },
+        {
+          "name": "differentTopicAuthorityCannotBeReusedThroughACommittedOutbox",
+          "status": "PASS",
+          "seconds": "0.255"
+        },
+        {
+          "name": "failedAbortDoesNotReturnSuccessOrStartReadback",
+          "status": "PASS",
+          "seconds": "0.158"
+        },
+        {
+          "name": "injectedLowerAuthorityTriggersOneRollbackAndRetry",
+          "status": "PASS",
+          "seconds": "0.135"
+        },
+        {
+          "name": "twoPhysicalConnectionsRaceForTheSameFirstReceipt",
+          "status": "PASS",
+          "seconds": "0.194"
+        },
+        {
+          "name": "validIncomingEventWithConflictingPersistedReceiptDeadLettersUnderCurrentFence",
+          "status": "PASS",
+          "seconds": "0.318"
+        },
+        {
+          "name": "generationBelowAuthorityPersistsStaleWithNoEffect",
+          "status": "PASS",
+          "seconds": "0.184"
+        },
+        {
+          "name": "wrongStableKeyOrTypeFailsBeforeOpeningReceiverConnection",
+          "status": "PASS",
+          "seconds": "0.099"
+        },
+        {
+          "name": "realReceiverLockTimeoutExhaustsTheBoundedTransactionBudget",
+          "status": "PASS",
+          "seconds": "3.338"
+        },
+        {
+          "name": "syntheticPublicationRollsBackBeforeRecoveryAndDelivery",
+          "status": "PASS",
+          "seconds": "0.899"
+        },
+        {
+          "name": "futureClaimWithCommittedOutboxButWrongAuthorityIsRejected",
+          "status": "PASS",
+          "seconds": "0.14"
+        },
+        {
+          "name": "insertReceiptFailureRollsBackTheActualReceiptAndEffect",
+          "status": "PASS",
+          "seconds": "0.184"
+        },
+        {
+          "name": "distinctKeysAndPersistentReceiptsSurviveLaterTopicAdvancement",
+          "status": "PASS",
+          "seconds": "0.285"
+        },
+        {
+          "name": "lostReceiverReplyLeasesAgainAndCommitsDeliveredOnlyOnce",
+          "status": "PASS",
+          "seconds": "0.304"
+        },
+        {
+          "name": "targetUniqueKeyUsesNewPhysicalTransactionAndExistingStaleReceipt",
+          "status": "PASS",
+          "seconds": "0.217"
+        },
+        {
+          "name": "obsoleteReadyIndexIsIneligibleWithoutCommittedInvalidation",
+          "status": "PASS",
+          "seconds": "0.143"
+        },
+        {
+          "name": "receiverCannotUpdateOrDeleteInboxDuringFixtureWindow",
+          "status": "PASS",
+          "seconds": "0.029"
+        },
+        {
+          "name": "committedWriteWithLostCommitAcknowledgementUsesFreshReadback",
+          "status": "PASS",
+          "seconds": "0.133"
+        },
+        {
+          "name": "unknownBeforeCommitAbortsOldSessionAndDoesNotReplayAbsentReceipt",
+          "status": "PASS",
+          "seconds": "0.203"
+        },
+        {
+          "name": "realOutboxBackoffAndBudgetRejectExpiredFence",
+          "status": "PASS",
+          "seconds": "0.327"
+        },
+        {
+          "name": "actualActiveIndexIsRejectedEvenWithAValidCommittedOutbox",
+          "status": "PASS",
+          "seconds": "0.091"
+        },
+        {
+          "name": "realRecoveryRejectsNonReplaySafeAndOneAttemptPolicies",
+          "status": "PASS",
+          "seconds": "0.3"
+        },
+        {
+          "name": "validEnvelopeWithDifferentOutboxProjectionCannotClaimReceipt",
+          "status": "PASS",
+          "seconds": "0.093"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.L028RestoreTest",
+      "total": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "restoredReceiptsAndEffectsRemainAuthoritative",
+          "status": "PASS",
+          "seconds": "0.253"
+        },
+        {
+          "name": "restoredReceiverReopensInIndependentJvm",
+          "status": "PASS",
+          "seconds": "1.743"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest",
+      "total": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "invalidPhysicalFingerprintStopsAdmissionBeforeThePoolCanBorrowIt",
+          "status": "PASS",
+          "seconds": "0.053"
+        },
+        {
+          "name": "sourceRejectsLegacyPortsAndCallsOnlyTheExplicitDriver",
+          "status": "PASS",
+          "seconds": "0.052"
+        },
+        {
+          "name": "replacementGoesThroughNewPhysicalAdmissionAndEveryBorrowChecksSession",
+          "status": "PASS",
+          "seconds": "0.119"
+        },
+        {
+          "name": "ordinaryProxyIsRejectedAndFailedEvictionClosesPool",
+          "status": "PASS",
+          "seconds": "0.009"
+        },
+        {
+          "name": "driftEvictsTheLeaseAndNeverReturnsIt",
+          "status": "PASS",
+          "seconds": "0.039"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest",
+      "total": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "unknownOriginClosesTheSessionAndIncompleteApprovalFailsBeforeOpen",
+          "status": "PASS",
+          "seconds": "0.01"
+        },
+        {
+          "name": "eachOpenedSessionMustMatchExpectedFingerprintAndIndependentOrigin",
+          "status": "PASS",
+          "seconds": "0.008"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.LockPlanTest",
+      "total": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "sortsByFrozenLayerRankAndUnsignedIdentity",
+          "status": "PASS",
+          "seconds": "0.009"
+        },
+        {
+          "name": "closureRejectsRecordScopeBeforeTakingAnyLocks",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "compositeKeysUseUnambiguousUtf8LengthPrefixesAndAreDeterministic",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "enforcesSingleVersusCompositeArityPerEntityToPreventCrossEncodingCollisions",
+          "status": "PASS",
+          "seconds": "0.01"
+        },
+        {
+          "name": "changedClosureRollsBackRatherThanAddingAnyLock",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "keyCannotBypassFactoriesAndRejectsInvalidUtf8AndWrongArity",
+          "status": "PASS",
+          "seconds": "0.007"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.persistence.OutboxDeliveryTest",
+      "total": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "pumpDoesNotDeliverOrAcknowledgeAMismatchedClaim",
+          "status": "PASS",
+          "seconds": "0.093"
+        },
+        {
+          "name": "conflictUsesTheLeaseThatReceivedIt",
+          "status": "PASS",
+          "seconds": "0.013"
+        },
+        {
+          "name": "leaseAndPolicyRejectInvalidBoundaryValues",
+          "status": "PASS",
+          "seconds": "0.01"
+        },
+        {
+          "name": "persistedEnvelopeCarriesImmutableIdentityAndRejectsProjectionMismatch",
+          "status": "PASS",
+          "seconds": "0.009"
+        },
+        {
+          "name": "outboxEnvelopeRejectsPhysicalColumnOverflowMalformedUtf8AndNonCanonicalBase64",
+          "status": "PASS",
+          "seconds": "0.008"
+        },
+        {
+          "name": "alteredPersistedPayloadBytesAreRejectedBeforeReceiverInvocation",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "retryKeepsThePersistedProjectionAndUsesTheNewFence",
+          "status": "PASS",
+          "seconds": "0.002"
+        },
+        {
+          "name": "identityAccessorRejectsPayloadWithAnOtherwiseWellFormedWrongDigest",
+          "status": "PASS",
+          "seconds": "0.001"
+        },
+        {
+          "name": "receiverAdmissionFailureUsesThePayloadIntegrityReason",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "expiredLeaseRecoveryRedeliversTheSameProjectionAndKeepsOtherEventsSeparate",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "envelopeMustUseUtf8EvenWhenJacksonCouldDetectAnotherEncoding",
+          "status": "PASS",
+          "seconds": "0.011"
+        },
+        {
+          "name": "uncertainReceiverFailureKeepsTheLeaseForRecovery",
+          "status": "PASS",
+          "seconds": "0.004"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.readiness.ReadinessTest",
+      "total": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "disabledUnknownAndWrongDomainOrSubjectFailClosed",
+          "status": "PASS",
+          "seconds": "0.01"
+        },
+        {
+          "name": "rawReaderRechecksAndRejectsRevokedOrReboundAuthorities",
+          "status": "PASS",
+          "seconds": "0.012"
+        },
+        {
+          "name": "rawReaderDoesNotTouchByteStoreWithoutBodyAuthorization",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "sharedSourceIncludesTwoTopicsAndLeavesUnrelatedTopicOut",
+          "status": "PASS",
+          "seconds": "0.031"
+        },
+        {
+          "name": "staleGenerationPartialCasAndSameTopicNewMembershipAllFail",
+          "status": "PASS",
+          "seconds": "0.01"
+        },
+        {
+          "name": "rawReaderBindsBothAuthoritiesAndCopiesReusedObjectBuffer",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "derivedReadRequiresVisibilityOperationAndSeparateBodyRule",
+          "status": "PASS",
+          "seconds": "0.0"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.web.LabRouteRegistrationTest",
+      "total": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "actualApplicationRegistersOnlyBootstrapAndErrorRoutes",
+          "status": "PASS",
+          "seconds": "4.688"
+        }
+      ]
+    },
+    {
+      "class": "com.oaknowledgelab.backend.web.LabWebTest",
+      "total": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        {
+          "name": "malformedOrMissingContainerStatusUsesInternalErrorWithTheSameEnvelope",
+          "status": "PASS",
+          "seconds": "0.113"
+        },
+        {
+          "name": "reportsOnlyBootstrapHealthAndUsesServerTraceId",
+          "status": "PASS",
+          "seconds": "0.015"
+        },
+        {
+          "name": "preservesTraceAcrossDispatchAndRestoresMdcOnFailure",
+          "status": "PASS",
+          "seconds": "0.003"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[1]",
+          "status": "PASS",
+          "seconds": "0.024"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[2]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[3]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[4]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[5]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[6]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[7]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[8]",
+          "status": "PASS",
+          "seconds": "0.006"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[9]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[10]",
+          "status": "PASS",
+          "seconds": "0.006"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[11]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[12]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[13]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[14]",
+          "status": "PASS",
+          "seconds": "0.005"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[15]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[16]",
+          "status": "PASS",
+          "seconds": "0.006"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[17]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "mapsServletErrorDispatchToSafeEnvelope(int, int, String)[18]",
+          "status": "PASS",
+          "seconds": "0.004"
+        },
+        {
+          "name": "hasNoLegacyOrBusinessRouteAndDirectErrorPathDoesNotTrustStatusAttributes",
+          "status": "PASS",
+          "seconds": "0.014"
+        }
+      ]
+    }
+  ],
+  "exitCode": 0
+}

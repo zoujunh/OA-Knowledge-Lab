@@ -3,8 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { migrationVersion } from './migration-version.mjs';
+
 const dir = fileURLToPath(new URL('migrations', import.meta.url));
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+const { files, keys, checks } = migrationVersion(dir, process.argv[2]);
 
 // Auxiliary static scan only; NOT a full MySQL SQL parser.
 // Reserved words source: MySQL 8.4 Reference Manual §11.3 & live MySQL 8.4.13 INFORMATION_SCHEMA.KEYWORDS (RESERVED=1, 262 words).
@@ -91,9 +93,9 @@ for (const f of files) {
   }
 }
 
-assert.equal(checkCount, 220, 'Expected 220 CHECK constraints');
+assert.equal(checkCount, checks, 'CHECK count');
 assert.equal(genCount, 4, 'Expected 4 generated columns');
-assert.equal(keyCount, 173, 'Expected 173 explicit key entries');
+assert.equal(keyCount, keys, 'Explicit key count');
 assert.equal(fkCount, 129, 'Expected 129 foreign keys');
 assert.equal(unquotedReservedInExpr.length, 0, 'Unquoted reserved words found in expressions');
 assert(maxIndexBytes > 0 && maxIndexBytes <= 3072, `Max index bytes ${maxIndexBytes} out of bounds (1..3072)`);

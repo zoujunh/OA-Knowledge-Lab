@@ -1,0 +1,304 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< com.oaknowledgelab:lab-backend >-------------------
+[INFO] Building OA Knowledge Lab Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- clean:3.3.2:clean (default-clean) @ lab-backend ---
+[INFO] Deleting <repo>\backend\target
+[INFO]
+[INFO] --- enforcer:3.4.1:enforce (require-reproducible-toolchain) @ lab-backend ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ lab-backend ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.11.0:compile (default-compile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 24 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ lab-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 19 source files with javac [debug release 17] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.1.2:test (default-test) @ lab-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.oaknowledgelab.backend.config.LabConfigurationGuardTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.350 s -- in com.oaknowledgelab.backend.config.LabConfigurationGuardTest
+[INFO] Running com.oaknowledgelab.backend.content.JcsContentIdentityTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.535 s -- in com.oaknowledgelab.backend.content.JcsContentIdentityTest
+[INFO] Running com.oaknowledgelab.backend.content.RawContentIdentityTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in com.oaknowledgelab.backend.content.RawContentIdentityTest
+[INFO] Running com.oaknowledgelab.backend.persistence.A022DictionaryTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.oaknowledgelab.backend.persistence.A022DictionaryTest
+[INFO] Running com.oaknowledgelab.backend.persistence.A022MysqlRuntimeTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0 s -- in com.oaknowledgelab.backend.persistence.A022MysqlRuntimeTest
+[INFO] Running com.oaknowledgelab.backend.persistence.ControlPlaneTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in com.oaknowledgelab.backend.persistence.ControlPlaneTest
+[INFO] Running com.oaknowledgelab.backend.persistence.JdbcControlStoreTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.723 s -- in com.oaknowledgelab.backend.persistence.JdbcControlStoreTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028DictionaryTest
+observer tables=64 columns=617 enforceable_checks=229
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.743 s -- in com.oaknowledgelab.backend.persistence.L028DictionaryTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028InboxPhysicalTest
+INBOX-UK physical duplicate = 1062 transactional_inbox.uk_1
+INBOX-PK physical duplicate = 1062 transactional_inbox.PRIMARY
+INBOX-PHYSICAL rollback readback = 0
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_6 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_5 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_1 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_9 errno=3819 sqlstate=HY000
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.470 s -- in com.oaknowledgelab.backend.persistence.L028InboxPhysicalTest
+[INFO] Running com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest
+INBOX-PRIMARY real 1062 rolled back with no automatic retry: l028-e7e3929b026f4f2b854719455c085727
+INBOX-01/02 durable applied and duplicate; active stays ready: l028-80ee2340e4054d84ad5489a19f5d6b6b
+INBOX-10/12 effect fault rollback and retry: l028-eddf367eab8d41a3aa73d52e420e1479
+INBOX-1213 errno=1213 sqlstate=40001 fixture=l028-dd2e9c9c41864eb2835066acc95db736 sessions=[805, 806, 807] victims=[806] rollbacks=[806]
+INBOX-03 valid Outbox event versus seeded same-key persisted identity/hash conflict: l028-c839147946eb4154b10ee8d45715cc23
+INBOX-08 durable stale and duplicate stale: l028-1f42a458d1e542a3af88ed031605fa57
+INBOX-1205 real errno=1205, 3 transactions, no partial effect: l028-6169cb5c22c6447daad141add3c3608f
+INBOX-UNCOMMITTED invisible staged Outbox/Publication: l028-ab5f6f07e7a540dc824de6cba9197e38-rolled-back
+RACE-15-D fixture=l028-ab5f6f07e7a540dc824de6cba9197e38 record=l028-control-bd84bdd1-c116-4a66-ba74-f910ce881dfe attempt=l028-control-b9331fe1-1e56-4731-9608-a08195da4ed5 holder=832 waiter=835 observer=836 lock=LockWait[waiterTransaction=29352, holderTransaction=29351, index=uk_1, type=RECORD, requestMode=X,REC_NOT_GAP, holderMode=X,REC_NOT_GAP, key='l028-ab5f6f07e7a540dc824de6cba9197e38-principal', 'l028_synthetic_publish', 'l028-ab5f6f07e7a540dc824de6cba9197e38', 'l028-control-bd84bdd1-c116-4a66-ba74-f910ce881dfe', waiterState=LOCK WAIT]
+INNODB_LOCK trx=29351 table=access_scope_binding index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=access_scope_binding index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-binding'
+INNODB_LOCK trx=29351 table=acl_version index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=acl_version index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-acl'
+INNODB_LOCK trx=29351 table=audit_event index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=build_source_ref index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=build_source_ref index=PRIMARY type=RECORD mode=S,GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_ref index=PRIMARY type=RECORD mode=S,GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_ref index=PRIMARY type=RECORD mode=S,GAP record='l028-c1530b3ed04549bebafd1d138f289e7e-new-build', 'l028-c1530b3ed04549bebafd1d138f289e7e-mapping'
+INNODB_LOCK trx=29351 table=build_source_ref index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_ref index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_snapshot index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=build_source_snapshot index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build'
+INNODB_LOCK trx=29351 table=build_source_snapshot index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build'
+INNODB_LOCK trx=29351 table=build_source_snapshot_entry index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=build_source_snapshot_entry index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_snapshot_entry index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_snapshot_entry index=uk_1 type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-version', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=build_source_snapshot_entry index=uk_1 type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-version', 'l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=document_review index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=document_review index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-doc-review'
+INNODB_LOCK trx=29351 table=document_version index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=document_version index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-version'
+INNODB_LOCK trx=29351 table=experiment_principal index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=experiment_principal index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-principal'
+INNODB_LOCK trx=29351 table=idempotency_attempt index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=idempotency_attempt index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-control-b9331fe1-1e56-4731-9608-a08195da4ed5'
+INNODB_LOCK trx=29351 table=idempotency_attempt index=uk_1 type=RECORD mode=S,REC_NOT_GAP record='l028-control-bd84bdd1-c116-4a66-ba74-f910ce881dfe', 'l028-control-b9331fe1-1e56-4731-9608-a08195da4ed5'
+INNODB_LOCK trx=29351 table=idempotency_record index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=idempotency_record index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-control-bd84bdd1-c116-4a66-ba74-f910ce881dfe'
+INNODB_LOCK trx=29351 table=idempotency_record index=uk_1 type=RECORD mode=X,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-principal', 'l028_synthetic_publish', 'l028-ab5f6f07e7a540dc824de6cba9197e38', 'l028-control-bd84bdd1-c116-4a66-ba74-f910ce881dfe'
+INNODB_LOCK trx=29351 table=logical_document index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=logical_document index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-document'
+INNODB_LOCK trx=29351 table=policy_definition index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=policy_definition index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-policy', 1
+INNODB_LOCK trx=29351 table=policy_guard index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=policy_guard index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-policy'
+INNODB_LOCK trx=29351 table=policy_version index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=policy_version index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-policy', 1
+INNODB_LOCK trx=29351 table=principal_mapping_dependency index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=principal_mapping_dependency index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-principal-map', 'l028-ab5f6f07e7a540dc824de6cba9197e38-document'
+INNODB_LOCK trx=29351 table=principal_mapping_guard index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=principal_mapping_guard index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-principal-map'
+INNODB_LOCK trx=29351 table=publication_event index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=search_index_generation index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=search_index_generation index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=search_index_generation index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-index'
+INNODB_LOCK trx=29351 table=search_index_generation index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-index'
+INNODB_LOCK trx=29351 table=search_index_generation index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-index'
+INNODB_LOCK trx=29351 table=search_index_generation index=uk_2 type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-index', 'l028-ab5f6f07e7a540dc824de6cba9197e38-topic', 'l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 1, 2
+INNODB_LOCK trx=29351 table=source_mapping_manifest_snapshot index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=source_mapping_manifest_snapshot index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-document', 1
+INNODB_LOCK trx=29351 table=source_topic_mapping index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=source_topic_mapping index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-mapping'
+INNODB_LOCK trx=29351 table=topic_generation index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=topic_generation index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=topic_generation index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-topic'
+INNODB_LOCK trx=29351 table=topic_generation index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-topic'
+INNODB_LOCK trx=29351 table=topic_mapping_manifest index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=topic_mapping_manifest index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-topic'
+INNODB_LOCK trx=29351 table=topic_mapping_manifest_snapshot index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=topic_mapping_manifest_snapshot index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-topic', 1
+INNODB_LOCK trx=29351 table=transactional_outbox index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=wiki_build index=null type=TABLE mode=IS record=null
+INNODB_LOCK trx=29351 table=wiki_build index=null type=TABLE mode=IX record=null
+INNODB_LOCK trx=29351 table=wiki_build index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build'
+INNODB_LOCK trx=29351 table=wiki_build index=PRIMARY type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build'
+INNODB_LOCK trx=29351 table=wiki_build index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build'
+INNODB_LOCK trx=29351 table=wiki_build index=PRIMARY type=RECORD mode=X,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-old-build'
+INNODB_LOCK trx=29351 table=wiki_build index=uk_1 type=RECORD mode=S,REC_NOT_GAP record='l028-ab5f6f07e7a540dc824de6cba9197e38-new-build', 'l028-ab5f6f07e7a540dc824de6cba9197e38-topic'
+RACE-15-D synthetic readback=837 attempts=1 outcomes=0 completed=false
+RACE-15-D synthetic readback=841 attempts=2 outcomes=1 completed=false
+RACE-15-D synthetic readback=844 attempts=2 outcomes=2 completed=true
+RACE-15-D synthetic publication/control/Inbox subscenario: l028-ab5f6f07e7a540dc824de6cba9197e38
+INBOX-11 DB receipt and effect rolled back after insert: l028-82eebff214134ccb905746a54c709c98
+INBOX-14 real lease redelivery and stale CONFLICT fence rejected: l028-64267164aca2468c9c1b2384e8c75276
+INBOX-13/16 real commit then proxy exception, authoritative readback: l028-c40ea37aa1a943258197df237202dbe4
+INBOX-UNKNOWN-ABSENT fixture=l028-72b7b168d9cf4f3bb548a3a63071c357 closed=876 readback=877
+INBOX-ACTIVE protected current index: l028-ec5cb27752ad4b06bab66a3a330f3853
+INBOX-ORIGIN bound to committed Outbox row: l028-27fdb8ed335a460588156fc109c33956
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.567 s <<< FAILURE! -- in com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest
+[ERROR] com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest.targetUniqueKeyUsesNewPhysicalTransactionAndExistingStaleReceipt -- Time elapsed: 0.136 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <[23000]> but was: <[]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.oaknowledgelab.backend.persistence.L028ReceiverMysqlTest.targetUniqueKeyUsesNewPhysicalTransactionAndExistingStaleReceipt(L028ReceiverMysqlTest.java:757)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO] Running com.oaknowledgelab.backend.persistence.L028RestoreTest
+RESTORE receipt=applied same_resource_effect_readback=PASS
+RESTORE receipt=stale same_resource_effect_readback=PASS
+observer tables=64 columns=617 enforceable_checks=229
+INBOX-15 independent JVM pid=34052 parent=3852
+RESTORE receipt=applied same_resource_effect_readback=PASS
+RESTORE receipt=stale same_resource_effect_readback=PASS
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.310 s -- in com.oaknowledgelab.backend.persistence.L028RestoreTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.254 s -- in com.oaknowledgelab.backend.persistence.LabPooledConnectionsTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.oaknowledgelab.backend.persistence.LabVerifiedConnectionsTest
+[INFO] Running com.oaknowledgelab.backend.persistence.LockPlanTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.oaknowledgelab.backend.persistence.LockPlanTest
+[INFO] Running com.oaknowledgelab.backend.persistence.OutboxDeliveryTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in com.oaknowledgelab.backend.persistence.OutboxDeliveryTest
+[INFO] Running com.oaknowledgelab.backend.readiness.ReadinessTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in com.oaknowledgelab.backend.readiness.ReadinessTest
+[INFO] Running com.oaknowledgelab.backend.web.LabRouteRegistrationTest
+2026-12-10T04:58:01.424+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.1.2 using Java 17.0.12 with PID 3852 (started by <local-user> in <repo>\backend)
+2026-12-10T04:58:01.432+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "lab"
+2026-12-10T04:58:03.828+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 58175 (http)
+2026-12-10T04:58:03.848+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T04:58:03.849+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T04:58:03.952+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T04:58:03.954+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2400 ms
+2026-12-10T04:58:04.565+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 58175 (http) with context path ''
+2026-12-10T04:58:04.578+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 4.126 seconds (process running for 21.552)
+2026-12-10T04:58:04.839+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T04:58:04.840+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T04:58:04.841+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T04:58:04.881+08:00  WARN [traceId:3d28f23c-c202-4394-b3ab-11c025741e80] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-1] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+2026-12-10T04:58:05.033+08:00  WARN [traceId:62e90a6e-9763-4eb7-a1d2-d4fb40d068cd] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-2] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PATCH' is not supported]
+2026-12-10T04:58:05.039+08:00  WARN [traceId:9dc501fb-8a30-458a-877f-6808fa5a0238] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-10T04:58:05.043+08:00  WARN [traceId:cd963188-5054-4a5e-a8d1-29a80cedec67] 3852 --- [oa-knowledge-lab-backend] [.1-58175-exec-4] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+REGISTERED_MVC_ROUTES [/api/lab/v1/health, /error]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.760 s -- in com.oaknowledgelab.backend.web.LabRouteRegistrationTest
+[INFO] Running com.oaknowledgelab.backend.web.LabWebTest
+2026-12-10T04:58:05.123+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.123+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.124+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T04:58:05.280+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.281+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.281+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.304+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.304+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.304+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.351+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.351+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.351+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.383+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.384+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.384+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.396+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.396+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.397+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T04:58:05.408+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.408+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.408+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.420+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.420+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.420+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.431+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.431+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.431+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.442+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.442+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.442+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.454+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.454+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.454+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.466+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.466+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.466+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.478+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.478+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.478+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.493+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.493+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.494+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.505+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.505+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.506+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T04:58:05.517+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.517+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.517+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.528+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.528+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.528+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.539+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.539+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.539+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.550+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.551+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.551+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.563+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.563+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.563+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.573+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.573+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.574+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-10T04:58:05.583+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-10T04:58:05.583+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-10T04:58:05.583+08:00  INFO [traceId:] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-10T04:58:05.585+08:00  WARN [traceId:4648458b-2b03-44b1-ae5f-9e8ebbffdfc2] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/health
+2026-12-10T04:58:05.595+08:00  WARN [traceId:4648458b-2b03-44b1-ae5f-9e8ebbffdfc2] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No endpoint GET /api/v1/health.
+2026-12-10T04:58:05.600+08:00  WARN [traceId:f4c52752-94f4-433d-9cb1-263df5fad37b] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/lab/v1/documents
+2026-12-10T04:58:05.600+08:00  WARN [traceId:f4c52752-94f4-433d-9cb1-263df5fad37b] 3852 --- [oa-knowledge-lab-backend] [           main] o.s.web.servlet.PageNotFound             : No endpoint GET /api/lab/v1/documents.
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.529 s -- in com.oaknowledgelab.backend.web.LabWebTest
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   L028ReceiverMysqlTest.targetUniqueKeyUsesNewPhysicalTransactionAndExistingStaleReceipt:757 expected: <[23000]> but was: <[]>
+[INFO]
+[ERROR] Tests run: 167, Failures: 1, Errors: 0, Skipped: 2
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  34.993 s
+[INFO] Finished at: 2026-12-10T04:58:06+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project lab-backend: There are test failures.
+[ERROR]
+[ERROR] Please refer to <repo>\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
