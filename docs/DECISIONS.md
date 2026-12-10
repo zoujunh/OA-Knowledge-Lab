@@ -477,3 +477,24 @@
 - **审查收口**：R1/R2 运行时与依赖安全；R3 有界流式读取、真实字节上限及取消、完整超时、跨导航旧诊断/健康结果时序、按 A-01 契约核验 traceId；R4 固定脱敏原因码、preview 显式空代理及实际零后端转发；R5 恢复正确 UTF-8 报告、说明断连截图与历史 Blob 相同并补真实证据、原始网络/Console/端口输出、实际 A-01 JAR 身份及摘要、最终版本对应的测试和证据清单。不得伪造证据或重写历史。最终精确 packageManager/engines/lockfile 与独立运行时一致，真实 npm ci --ignore-scripts、官方 npm audit 原始 JSON、typecheck/test/build 与浏览器回归；不按测试数量凑数。
 - **保护边界**：仅回环 127.0.0.1:15173 strictPort，固定 http://127.0.0.1:18080，仅两条批准 GET（health、_diag/nonexistent），preview 静态核验；不批准生产部署、不开放 C-02/C-03/C-04/API-10、外部业务/付费API、模型、角色/capability、Release/InputReference，不修改后端、数据库、PR #13、main、冻结原件、正式 OA、MySQL81、MySQL84Lab、Gold/Vault；不破坏用户工作树、不 force push、不合并。PR #14 保持 Draft/Open。L-028 与 A-02.2 独立继续。
 - **状态**：D01～D04 正式批准，授权限定实施而非最终验收。Node 新候选尚未实测，剩余审查项尚待关闭，P02-D16/WP06-D07/最终精确版本/C-01 仍待独立复审与负责人确认；本归档仅管理文档，无源码、数据库或本机环境操作。
+
+### L-031｜C-01 正式验收与前端工具链基线冻结
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-10
+- **原始负责人决定**：
+  > 我正式批准 L-031 以下验收决策：
+  > D01：最终工具链基线冻结。正式批准 Node.js 24.24.0 LTS Windows x64、npm 11.21.3 及 L-030 最终精确依赖组合，保留独立便携式环境及精确版本锁定。
+  > D02：正式关闭技术门禁。批准在 C-01 独立本机开发范围内关闭 P02-D16 与 WP06-D07，生产部署及其他未批准环境事项不自动开放。
+  > D03：残余风险接受。接受 C01-RR01～RR04 的明确限制，保留后续验证及状态完善要求，不将未独立执行的测试描述为独立实机通过。
+  > D04：C-01 正式验收。接受 ChatGPT 最终独立复审结论，以 b737186a156695448ea5a66372fcac67a62aea1d 为固定实施验收基线，正式验收 C-01。
+  > D05：后续边界保护。PR #14 保持 Draft/Open，不合并 main，不自动授权 C-02/C-03/C-04、API-10 或其他新任务，不影响 A-02.2/L-028 后端实施。
+  > 请完成正式验收归档、GitHub 留痕、项目进度更新，并核对下一阶段可以启动的任务。
+- **验收范围**：独立 OA Knowledge Lab P02c/C-01 本机开发外壳；继承 L-025/L-029/L-030，固定实施 SHA `b737186a156695448ea5a66372fcac67a62aea1d`，PR #14，独立复审 [6275272305](https://github.com/zoujunh/OA-Knowledge-Lab/pull/14#pullrequestreview-6275272305)，结论 PASS WITH CONDITIONS，负责人明确接受。交付报告 [L-030](https://github.com/zoujunh/OA-Knowledge-Lab/blob/b737186a156695448ea5a66372fcac67a62aea1d/docs/deliveries/P02C_C01_L030_FINAL_CLOSURE_DELIVERY.md)。
+- **冻结精确工具链**：Node.js 24.24.0 LTS Windows x64，npm 11.21.3，Vue 3.5.47、Vue Router 4.5.0、TypeScript 5.7.3、Vite 6.4.6、@vitejs/plugin-vue 5.2.4、Vitest 4.1.12、vue-tsc 3.4.1。独立便携式运行时，不替换全局、不修改系统/用户 PATH；精确 packageManager/engines/lockfile，npm ci --ignore-scripts；已验收 lockfile SHA-256（交付记录）f805a50a70b1a40d79294f401921a8402c4ad0d0770cd5ecfe918a6160d020e1。经核验 npmmirror 或官方源，审计官方源；仅回环 127.0.0.1:15173 strictPort、固定 http://127.0.0.1:18080，两条获准 GET health/_diag/nonexistent，preview 静态无代理。P02-D16/WP06-D07 仅在上述范围关闭，不批准生产部署。
+- **验收证据**：实际源码、锁文件、审计 JSON、41/41 Vitest、类型检查/构建/干净安装日志、代理控制组1次与其余6项零转发记录、真实浏览器结构化记录；独立审查为远端源码及证据核验，不等于独立本机执行。npm audit 当时报告0，不等于永久无漏洞。
+- **C01-RR01**：接受官方内置 npm 11.21.3 最终选择，原11.12.1不兼容或不安全未独立证明。
+- **C01-RR02**：本轮原 AUIT WebView 标签页恢复未完成，替代标签页200证明服务恢复，历史L029同页恢复记录保留，不声称本轮同页通过；后续真实联调继续观察。
+- **C01-RR03**：浏览器JSON为结构化摘要；截图采集时点、JAR、本机环境及官方完整摘要未独立实测/重算，19项证据SHA未独立重算，CI无运行。保留来源及边界。
+- **C01-RR04**：首页探测中卸载可能遗留全局loading直到重新探测，纳入后续获准前端状态完善，不重新打开本轮验收。
+- **状态及保护**：C-01 正式验收通过，P02 顶层正式完成 A-00/A-01/C-01 共3/29；A-02.1为子项不重复计入。PR #14 Draft/Open、不合并、不改固定实施基线，不开启后续功能、API-10、外部/付费API、模型、未批准角色/Release/InputReference，不触及正式OA、MySQL81、Gold/Vault、PR #13/main。L-028保持独立；本决定不是新任务授权，既有L-025持续授权仍按WP-07 AND依赖及专项门禁适用，不覆盖未批准技术或业务语义。
