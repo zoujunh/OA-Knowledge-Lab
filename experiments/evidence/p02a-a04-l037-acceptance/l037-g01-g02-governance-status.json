@@ -1,0 +1,30 @@
+{
+  "schema": "p02a-a04-l037-g01-g02-status-v1",
+  "checked_at": "2026-12-11T00:28:36+08:00",
+  "repository": "zoujunh/OA-Knowledge-Lab",
+  "repository_id": 1483729312,
+  "g01_pr15_ref_consistency": {
+    "status": "OPEN",
+    "branch": "refs/heads/p02/a03-1-a04-foundations-20261210",
+    "branch_head_sha": "6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae",
+    "pr15_head_ref": "refs/pull/15/head",
+    "pr15_head_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+    "consistent": false,
+    "server_root_cause": "UNKNOWN",
+    "temporary_delivery_exception": "D-A04-03 allows real remote implementation branch + fixed source/evidence SHAs for A-03.1 delivery & acceptance; MUST resolve ref consistency before actual M1 merge; destructive Git fixes strictly prohibited."
+  },
+  "g02_repository_visibility": {
+    "status": "UNAUTHORIZED_PUBLIC_FINDING_REVOKED",
+    "confirmed_by": "Project Owner (D-A04-04)",
+    "purpose": "Enable Muse live GitHub project data reading",
+    "formal_oa_public_authorized": false,
+    "ongoing_security_obligations": [
+      "Credential protection",
+      "Sensitive info scanning",
+      "Personal path redaction",
+      "Minimal DB connection disclosure",
+      "Anonymized synthetic test data only",
+      "Zero real formal OA business data in public repo"
+    ]
+  }
+}

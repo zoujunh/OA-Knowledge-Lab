@@ -1,6 +1,9 @@
 package com.oaknowledgelab.backend.readiness;
 
+import com.oaknowledgelab.backend.content.PolicyAclSnapshotDecoder.CapabilityProfile;
+
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /** Isolated A-03.1 policy decisions over already verified, current reads. No roles or snapshots are installed. */
@@ -53,9 +56,18 @@ public final class ReadAuthorization {
 
     public record Snapshot(String principalId, boolean enabled, String resourceId,
                            Revision policyGuard, Revision policyDefinition, Revision mappingGuard,
-                           Membership domainMembership, Rule metadata, Rule body, Map<String, Rule> operations) {
+                           Membership domainMembership, Rule metadata, Rule body, Map<String, Rule> operations,
+                           CapabilityProfile profile) {
         public Snapshot {
             operations = Map.copyOf(operations);
+            Objects.requireNonNull(profile);
+        }
+
+        public Snapshot(String principalId, boolean enabled, String resourceId,
+                        Revision policyGuard, Revision policyDefinition, Revision mappingGuard,
+                        Membership domainMembership, Rule metadata, Rule body, Map<String, Rule> operations) {
+            this(principalId, enabled, resourceId, policyGuard, policyDefinition, mappingGuard, domainMembership,
+                    metadata, body, operations, CapabilityProfile.PRODUCTION_FROZEN_22);
         }
     }
 
@@ -83,13 +95,18 @@ public final class ReadAuthorization {
             return Decision.AUTHORITY_UNAVAILABLE;
         }
         Membership membership = snapshot.domainMembership();
-        if (snapshot.metadata() == null || !snapshot.metadata().matches(membership)) return Decision.NOT_VISIBLE;
-        Rule operation = present(request.operation()) ? snapshot.operations().get(request.operation()) : null;
-        if (operation == null || !operation.matches(membership)
-                || (request.readsBody() && (snapshot.body() == null || !snapshot.body().matches(membership)))) {
+        Rule visibility = request.readsBody() ? snapshot.body() : snapshot.metadata();
+        if (visibility == null || !visibility.matches(membership)) return Decision.NOT_VISIBLE;
+        if (request.readsBody() && !allows(snapshot, membership, snapshot.profile().readContent())) {
             return Decision.DENIED;
         }
-        return Decision.ALLOW;
+        return allows(snapshot, membership, request.operation()) ? Decision.ALLOW : Decision.DENIED;
+    }
+
+    private static boolean allows(Snapshot snapshot, Membership membership, String capability) {
+        if (!snapshot.profile().permits(capability)) return false;
+        Rule rule = snapshot.operations().get(capability);
+        return rule != null && rule.matches(membership);
     }
 
     private static boolean sameCurrent(Revision guard, Revision read) {

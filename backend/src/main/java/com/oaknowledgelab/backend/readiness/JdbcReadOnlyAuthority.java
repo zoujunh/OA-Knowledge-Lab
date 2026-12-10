@@ -68,7 +68,19 @@ final class JdbcReadOnlyAuthority {
                         Map<LockPlan.Key, ReadAuthorization.Revision> locked) throws SQLException;
     }
 
-    record Current(Closure closure, ReadAuthorization.Snapshot snapshot) {}
+    record Current(Closure closure, ReadAuthorization.Snapshot snapshot, String aclVersionId, String aclHash) {}
+
+    record CapabilityDecisionReceipt(String principalId, String resourceId, String capability,
+                                     String policyDomainKey, long policyVersion, String policyHash,
+                                     String principalMappingDomainKey, long principalMappingVersion,
+                                     String principalMappingHash, Decision decision, String aclVersionId,
+                                     String aclHash, boolean readsBody) {}
+
+    record Evaluation(Decision decision, CapabilityDecisionReceipt receipt) {
+        private Evaluation(Decision decision) {
+            this(decision, null);
+        }
+    }
 
     private final LabVerifiedConnections connections;
     private final AuthorityRows authority;
@@ -79,34 +91,78 @@ final class JdbcReadOnlyAuthority {
     }
 
     Decision evaluate(Principal principal, String document, String capability, boolean body) {
-        if (principal == null) return Decision.PRINCIPAL_REQUIRED;
-        if (document == null || document.isBlank()) return Decision.NOT_VISIBLE;
+        return evaluateWithReceipt(principal, document, capability, body).decision();
+    }
+
+    Evaluation evaluateWithReceipt(Principal principal, String document, String capability, boolean body) {
+        if (principal == null) return new Evaluation(Decision.PRINCIPAL_REQUIRED);
+        if (document == null || document.isBlank()) return new Evaluation(Decision.NOT_VISIBLE);
         var request = new ReadAuthorization.Request(principal.id(), document, capability, body);
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-            try (Connection connection = connections.open()) {
-                connection.setReadOnly(true);
-                connection.setAutoCommit(false);
-                try {
-                    Closure planned = authority.discover(connection, principal, document);
-                    if (planned == null) return Decision.AUTHORITY_UNAVAILABLE;
-                    Map<LockPlan.Key, ReadAuthorization.Revision> locked = acquire(connection, planned);
-                    if (locked == null) continue;
-                    Current current = authority.current(connection, principal, document, locked);
-                    if (current == null || !planned.equals(current.closure())) continue;
-                    if (current.snapshot() == null) return Decision.AUTHORITY_UNAVAILABLE;
-                    if (!matches(locked, POLICY_GUARD, current.snapshot().policyGuard())
-                            || !matches(locked, PRINCIPAL_MAPPING_GUARD, current.snapshot().mappingGuard())) {
-                        return Decision.AUTHORITY_UNAVAILABLE;
+            try {
+                Closure planned = discover(principal, document);
+                if (planned == null) return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
+                try (Connection connection = connections.open()) {
+                    connection.setReadOnly(true);
+                    connection.setAutoCommit(false);
+                    try {
+                        Map<LockPlan.Key, ReadAuthorization.Revision> locked = acquire(connection, planned);
+                        if (locked == null) continue;
+                        Current current = authority.current(connection, principal, document, locked);
+                        if (current == null || !planned.equals(current.closure())) continue;
+                        if (current.snapshot() == null) return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
+                        if (!matches(locked, POLICY_GUARD, current.snapshot().policyGuard())
+                                || !matches(locked, PRINCIPAL_MAPPING_GUARD, current.snapshot().mappingGuard())) {
+                            return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
+                        }
+                        Decision decision = ReadAuthorization.evaluate(request, current.snapshot());
+                        return receipt(request, current, decision);
+                    } finally {
+                        connection.rollback();
                     }
-                    return ReadAuthorization.evaluate(request, current.snapshot());
-                } finally {
-                    connection.rollback();
                 }
             } catch (SQLException | RuntimeException unavailable) {
-                return Decision.AUTHORITY_UNAVAILABLE;
+                return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
             }
         }
-        return Decision.AUTHORITY_UNAVAILABLE;
+        return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
+    }
+
+    /** Call after verifying the selected content identity, immediately before releasing protected output. */
+    Decision revalidateBeforeOutput(Principal principal, String document, String capability, boolean body,
+                                    CapabilityDecisionReceipt previous) {
+        if (previous == null || previous.decision() != Decision.ALLOW) return Decision.DENIED;
+        Evaluation current = evaluateWithReceipt(principal, document, capability, body);
+        if (current.decision() != Decision.ALLOW) return current.decision();
+        return previous.equals(current.receipt()) ? Decision.ALLOW : Decision.AUTHORITY_UNAVAILABLE;
+    }
+
+    private static Evaluation receipt(ReadAuthorization.Request request, Current current, Decision decision) {
+        if (decision != Decision.ALLOW && decision != Decision.DENIED && decision != Decision.NOT_VISIBLE) {
+            return new Evaluation(decision);
+        }
+        if (current.aclVersionId() == null || current.aclVersionId().isBlank()
+                || current.aclHash() == null || !current.aclHash().matches("[0-9a-f]{64}")) {
+            return new Evaluation(Decision.AUTHORITY_UNAVAILABLE);
+        }
+        var policy = current.snapshot().policyGuard();
+        var mapping = current.snapshot().mappingGuard();
+        return new Evaluation(decision, new CapabilityDecisionReceipt(request.serverPrincipalId(),
+                request.resourceId(), request.operation(), policy.domain(), policy.version(), policy.hash(),
+                mapping.domain(), mapping.version(), mapping.hash(), decision, current.aclVersionId(),
+                current.aclHash(), request.readsBody()));
+    }
+
+    private Closure discover(Principal principal, String document) throws SQLException {
+        try (Connection connection = connections.open()) {
+            connection.setReadOnly(true);
+            connection.setAutoCommit(false);
+            try {
+                return authority.discover(connection, principal, document);
+            } finally {
+                connection.rollback();
+            }
+        }
     }
 
     private static boolean matches(Map<LockPlan.Key, ReadAuthorization.Revision> locked,

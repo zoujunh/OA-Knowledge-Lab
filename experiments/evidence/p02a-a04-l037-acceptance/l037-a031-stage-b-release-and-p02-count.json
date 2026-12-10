@@ -1,0 +1,11 @@
+{
+  "schema": "p02a-a04-l037-stage-b-and-count-v1",
+  "decision_id": "L-037 / D-A04-05",
+  "a031_stage_b_status": "AUTHORIZED_PENDING_L037_ARCHIVE_INDEPENDENT_VERIFICATION",
+  "unique_authorized_db": "MySQL84Lab (127.0.0.1:3307) / oa_knowledge_lab_a031 (per L-035)",
+  "m1_merge_authorized": false,
+  "p02_top_level_accepted_count": "5/29",
+  "p02_accepted_top_level_tasks": ["A-00", "A-01", "A-02", "A-04", "C-01"],
+  "not_double_counted_subtasks": ["A-02.1", "A-02.2"],
+  "not_yet_accepted": ["A-03.1", "A-03.2", "M1"]
+}
