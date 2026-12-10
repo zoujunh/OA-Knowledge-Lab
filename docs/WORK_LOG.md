@@ -87,3 +87,7 @@
 - 精确补齐 `L-035`（`dabf6ad`）与 `L-036`（`7bec88f`）决策来源并正式登记 `L-037`（`D-A04-01～D-A04-05`）：正式验收 A-04（源码 `5df9cc0` / 证据 `6e73df8`）、限定 Lab 范围签收 D-17 与关闭本阶段 `P02-D07`（保留 L-036 全部残余风险与发布门禁）、登记 G01 临时交付例外、确认负责人主动公开仓库并撤销 G02 异常判定、放行 A-03.1 Stage B（待本归档独立核验后启动，不授权 M1 合并）。
 - 同步 `AGENTS.md` 当前有效公开可见性说明（保留 `docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0 原件不改），更新 P02 顶层已验收计数为 `5/29`（`A-00/A-01/A-02/A-04/C-01`），并在 `PROJECT_STATUS.md` 提供面向负责人与 Muse 的正式编号与中文状态说明。
 - 交付文件：[L-037 最终验收](acceptance/P02A_A04_L037_FINAL_ACCEPTANCE.md) · [Stage B 放行](tasks/P02A_A031_L037_STAGE_B_RELEASE.md) · [验收边界](reviews/P02A_A04_L037_ACCEPTANCE_BOUNDARY.md) · [SHA256SUMS](../experiments/evidence/p02a-a04-l037-acceptance/SHA256SUMS.txt)。
+
+## 2026-12-11｜L-037 A-03.1 用户身份与权限读取阶段交付
+
+- 开工 SHA `6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae`，实测源码 `c7d29803e4f6f5775cb80d1242992519a936b821`。离线回归与 24 条正式向量三语言对账通过。锁序冲突保留为 BLOCKED，实库权限、并发和清理未运行。 [交付、实库及回归报告](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)

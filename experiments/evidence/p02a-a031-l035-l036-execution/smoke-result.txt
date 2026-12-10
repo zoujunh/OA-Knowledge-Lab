@@ -1,0 +1,6 @@
+jar_sha256=a22712e6bc9f17b0239bfe640619042cc886ca50910677b04b6897099b9f377a
+listener=127.0.0.1:51578; state=LISTENING; java_pid=26700
+GET /api/lab/v1/health 200
+GET /api/lab/v1/documents 404
+GET /api/v1/health 404
+test_process_closed=True
