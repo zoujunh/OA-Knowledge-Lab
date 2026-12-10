@@ -278,3 +278,14 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - A-02.1 正式验收通过（限定范围及残余风险），固定实施 SHA `579b272dea6a3c40b688025c2495d5fe86b9234e`；独立复审 [6265190873](https://github.com/zoujunh/OA-Knowledge-Lab/pull/10#pullrequestreview-6265190873)。
 - L-027 决策归档 `ced3685a42711a5791e696f15cc107f4add34d07`；RR-01～05 按决策保留。PR #10 Draft/Open，不合并；Antigravity 临时接管结束。
 - A-02.2 按 WP-07 §5.3/5.4/8.1 获准推进，Codex 主责；真实事务、并发、死锁、未知提交、跨进程恢复、RACE-15-D、接收端持久化去重仍待实施或验证。首个权威写入口及外部副作用继续关闭；未决门禁不因验收而解除。新任务须独立后继分支及独立测试目标，保护 A-02.1 三个 schema。
+
+
+## 最新阶段状态｜2026-12-10（L-033）
+
+- **A-02.2**：负责人已按 L-032 限定范围正式验收；固定实施 HEAD `1c2c018ba608cf16b11b6a662be9957466648656`；ChatGPT（03）独立复审 PASS WITH CONDITIONS（Review #6276123833）；负责人验收 GitHub 记录 #7579838865。PR #13 仍 Draft/Open，不合并。
+- **P02 顶层计数**：4/29。A-02.1 与 A-02.2 是 A-02 内部子项，不重复计入顶层任务。
+- **当前执行阶段**：P02a 下一批 A-03.1 + A-04 的依赖满足分项，分支 `p02/a03-1-a04-foundations-20261210`，基线 `bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181`（A-02.1 已验收基线）。
+- **A-03.1 范围**：只读 Principal/Guard/Capability 基础；不写入角色映射、CapabilityGrant、PolicyBinding/PolicyDefinition/PrincipalMappingDomain 权威数据，不开放业务写入口。
+- **A-04 范围**：严格 JSON 输入校验、原始字节身份、SHA-256 与 JCS 候选验证。JCS 库/版本、预算和生产集成仍须按 WP-05 候选门禁核验，不能自行冻结；持久化分项依赖 A-02.1。
+- **后继门禁**：A-03.2 依赖 A-02.2、A-03.1、B-01；A-05.1 依赖 A-02.1、A-03.1、A-04；B-01 依赖 A-02.2、A-03.1、A-04、A-05.1。未满足前不得跳级。
+- **仍关闭**：Policy/ACL/PrincipalMapping 权威写、未批准角色/capability、Release/InputReference、正式 B-07/B-08、API-10、外部副作用、Gold/Vault。PR #13 和 PR #14 均不合并；正式 OA 与 MySQL81 未触及。
