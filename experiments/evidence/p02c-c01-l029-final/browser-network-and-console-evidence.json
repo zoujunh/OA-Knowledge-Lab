@@ -1,0 +1,82 @@
+{
+  "verifiedAt": "2026-12-10T04:45:00+08:00",
+  "origin": "http://127.0.0.1:15173",
+  "backendTarget": "http://127.0.0.1:18080",
+  "backendStartup": "SPRING_PROFILES_ACTIVE=lab OA_LAB_RUNTIME_IDENTITY=isolated-lab java -jar lab-backend-0.1.0.jar --server.address=127.0.0.1 --server.port=18080",
+  "frontendStartup": "npm run dev (vite --host 127.0.0.1 --port 15173 --strictPort)",
+  "consoleErrorCount": 0,
+  "pageErrorCount": 0,
+  "postStopListeningPorts": {
+    "18080": 0,
+    "15173": 0
+  },
+  "networkEvents": [
+    {
+      "step": "1-initial-home",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "2a2d32db-5bb9-4ef6-b6ab-3e556b42ddc8",
+      "bodyTraceId": "2a2d32db-5bb9-4ef6-b6ab-3e556b42ddc8",
+      "responseSummary": { "success": true, "status": "UP", "scope": "bootstrap" }
+    },
+    {
+      "step": "2-diagnostic-404",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/_diag/nonexistent",
+      "status": 404,
+      "headerTraceId": "f47a8105-b837-45ff-89e6-66442657bfbf",
+      "bodyTraceId": "f47a8105-b837-45ff-89e6-66442657bfbf",
+      "uiObservedCode": "NOT_FOUND_OR_NOT_VISIBLE",
+      "healthTraceIdPreserved": "2a2d32db-5bb9-4ef6-b6ab-3e556b42ddc8"
+    },
+    {
+      "step": "3-unopened-modules",
+      "routesVisited": ["/raw", "/wiki", "/retrieval", "/experiments"],
+      "rawGuardButtonClicked": true,
+      "uiGuardCode": "FEATURE_NOT_OPENED",
+      "apiNetworkCallsCount": 0
+    },
+    {
+      "step": "4-diagnostics-and-spa-refresh",
+      "url": "http://127.0.0.1:15173/diagnostics",
+      "reloadHttpStatus": 200,
+      "preReloadRows": 3
+    },
+    {
+      "step": "5-unknown-route",
+      "url": "http://127.0.0.1:15173/unknown-route-test",
+      "httpStatus": 200,
+      "notFoundViewRendered": true
+    },
+    {
+      "step": "6-return-home",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "cd3e3991-8332-414a-92a9-35bb208cd169",
+      "bodyTraceId": "cd3e3991-8332-414a-92a9-35bb208cd169",
+      "screenshot": "browser_healthy_and_navigation.png"
+    },
+    {
+      "step": "7-backend-stopped-disconnect",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 503,
+      "headerLabProxyError": "BACKEND_UNAVAILABLE",
+      "body": { "proxyError": "BACKEND_UNAVAILABLE" },
+      "staleUpCleared": true,
+      "screenshot": "browser_backend_unavailable.png"
+    },
+    {
+      "step": "8-backend-restarted-recovery",
+      "method": "GET",
+      "url": "http://127.0.0.1:15173/api/lab/v1/health",
+      "status": 200,
+      "headerTraceId": "90df80dc-a4db-45a9-b7fb-7c49f170a8c5",
+      "bodyTraceId": "90df80dc-a4db-45a9-b7fb-7c49f170a8c5",
+      "diagnosticsRowsAfterRecovery": 3,
+      "screenshot": "browser_recovery_diagnostics.png"
+    }
+  ]
+}

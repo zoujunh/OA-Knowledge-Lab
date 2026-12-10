@@ -1,0 +1,54 @@
+{
+  "nodeVersion": "v24.24.0",
+  "devResults": [
+    {
+      "method": "GET",
+      "path": "/api/lab/v1/documents",
+      "status": 403,
+      "proxyErr": "UNAPPROVED_PROXY_REQUEST"
+    },
+    {
+      "method": "POST",
+      "path": "/api/lab/v1/health",
+      "status": 403,
+      "proxyErr": "UNAPPROVED_PROXY_REQUEST"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/v1/%2e%2e/health",
+      "status": 403,
+      "proxyErr": "UNAPPROVED_PROXY_REQUEST"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/v1/health?debug=1",
+      "status": 403,
+      "proxyErr": "UNAPPROVED_PROXY_REQUEST"
+    },
+    {
+      "method": "GET",
+      "path": "/api/other/health",
+      "status": 403,
+      "proxyErr": "UNAPPROVED_PROXY_REQUEST"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lab/v1/health",
+      "status": 200,
+      "proxyErr": null
+    }
+  ],
+  "prevResult": {
+    "method": "GET",
+    "path": "/api/lab/v1/health",
+    "status": 404,
+    "isolationHdr": "NO_BACKEND_PROXY"
+  },
+  "receivedOn18080": [
+    {
+      "phase": "vite-dev",
+      "method": "GET",
+      "url": "/api/lab/v1/health"
+    }
+  ]
+}

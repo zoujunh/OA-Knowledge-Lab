@@ -1,0 +1,85 @@
+=== L-030 ISOLATED RUNTIME VERIFICATION ===
+Node Version: v24.24.0
+Node ExecPath: <ISOLATED_NODE_24_24_0_ROOT>\node.exe
+npm Version: 11.21.3
+Platform: win32 x64
+
+--- [1] npm ci --ignore-scripts (exit=0) ---
+
+added 78 packages in 4s
+
+16 packages are looking for funding
+  run `npm fund` for details
+
+--- [2] npm run typecheck (exit=0) ---
+
+> oa-knowledge-lab-frontend@0.1.0 typecheck
+> vue-tsc -b --noEmit
+
+
+--- [3] npm test (exit=0) ---
+
+> oa-knowledge-lab-frontend@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<WORKTREE_ROOT>/frontend[39m
+
+ [32m✓[39m tests/proxy.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/router.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/apiClient.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m41 passed[39m[22m[90m (41)[39m
+[2m   Start at [22m 05:02:51
+[2m   Duration [22m 651ms[2m (transform 405ms, setup 0ms, import 806ms, tests 138ms, environment 1ms)[22m
+
+
+--- [4] npm run build (exit=0) ---
+
+> oa-knowledge-lab-frontend@0.1.0 build
+> vue-tsc -b && vite build
+
+[36mvite v6.4.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 37 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.43 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mdist/[22m[35massets/index-C930mgx6.css  [39m[1m[2m  3.36 kB[22m[1m[22m[2m │ gzip:  1.23 kB[22m
+[2mdist/[22m[36massets/index-DFsvWBO3.js   [39m[1m[2m113.97 kB[22m[1m[22m[2m │ gzip: 43.71 kB[22m
+[32m✓ built in 771ms[39m
+
+--- [5] unapproved proxy target CLI rejection (exit=1) ---
+node.exe : [31mfailed to load config from C:\Users\<USER>\AppData\Local\Temp\oa-c01-frontend-workt
+ree\frontend\vite.config.ts[39m
+At line:1 char:1
++ & "<ISOLATED_NODE_24_24_0_ROOT> ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mfailed to ....config.ts[39m:String) [], RemoteE 
+   xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31merror during build:
+Error: Rejected unapproved OA_LAB_API_PROXY_TARGET (CREDENTIALS_PRESENT, UNAPPROVED_PROTOCOL, UNAPP
+ROVED_HOST, UNAPPROVED_PORT, UNAPPROVED_PATH, QUERY_PRESENT, FRAGMENT_PRESENT). Only exact approved
+ loopback target is allowed.
+    at resolveApprovedProxyTarget (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-workt
+ree/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1796850177712-a2108571e377f8.mjs:47:1
+1)
+    at file:///<WORKTREE_ROOT>/frontend/node_modules/.v
+ite-temp/vite.config.ts.timestamp-1796850177712-a2108571e377f8.mjs:70:22
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async loadConfigFromBundledFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-
+worktree/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49784:15)
+    at async bundleAndLoadConfigFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-wo
+rktree/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49627:22)
+    at async loadConfigFromFile (file:///C:/Users/<USER>/AppData/Local/Temp/oa-c01-frontend-worktre
+e/frontend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49590:44)
+    at async resolveConfig (file:///<WORKTREE_ROOT>/fro
+ntend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:49085:24)
+    at async createBuilder (file:///<WORKTREE_ROOT>/fro
+ntend/node_modules/vite/dist/node/chunks/dep-Cohbwjf9.js:47060:18)
+    at async CAC.<anonymous> (file:///<WORKTREE_ROOT>/f
+rontend/node_modules/vite/dist/node/cli.js:862:23)[39m

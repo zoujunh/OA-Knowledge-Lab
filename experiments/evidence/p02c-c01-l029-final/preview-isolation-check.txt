@@ -1,0 +1,1 @@
+﻿PREVIEW_API_STATUS=404 HEADER=NO_BACKEND_PROXY BODY={"success":false,"error":{"code":"PREVIEW_PROXY_DISABLED","message":"Vite preview does not proxy /api/ requests.","details":{}},"traceId":null}

@@ -1,0 +1,81 @@
+﻿=== Toolchain ===
+node: v24.15.0
+npm: 11.12.1
+platform: win32 x64
+=== npm ci --ignore-scripts ===
+
+added 88 packages in 9s
+
+16 packages are looking for funding
+  run `npm fund` for details
+=== npm run typecheck ===
+
+> oa-knowledge-lab-frontend@0.1.0 typecheck
+> vue-tsc -b --noEmit
+
+typecheck_exit=0
+=== npm test ===
+
+> oa-knowledge-lab-frontend@0.1.0 test
+> vitest run
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.7 [39m[90mC:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend[39m
+
+ [32m✓[39m tests/proxy.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m tests/apiClient.test.ts [2m([22m[2m29 tests[22m[2m)[22m[90m 73[2mms[22m[39m
+ [32m✓[39m tests/router.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m42 passed[39m[22m[90m (42)[39m
+[2m   Start at [22m 02:43:24
+[2m   Duration [22m 1.12s[2m (transform 313ms, setup 0ms, collect 725ms, tests 84ms, environment 1ms, prepare 754ms)[22m
+
+test_exit=0
+=== npm run build ===
+
+> oa-knowledge-lab-frontend@0.1.0 build
+> vue-tsc -b && vite build
+
+[36mvite v6.1.0 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 37 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.43 kB[22m[1m[22m[2m │ gzip:  0.33 kB[22m
+[2mdist/[22m[35massets/index-C930mgx6.css  [39m[1m[2m  3.36 kB[22m[1m[22m[2m │ gzip:  1.23 kB[22m
+[2mdist/[22m[36massets/index-TLv2oFuu.js   [39m[1m[2m100.72 kB[22m[1m[22m[2m │ gzip: 40.05 kB[22m
+[32m✓ built in 840ms[39m
+build_exit=0
+=== Vite invalid proxy rejection ===
+node.exe : [31mfailed to load config from C:\Users\sakura\Desktop\OA-Knowledge-Lab\frontend\vite.c
+onfig.ts[39m
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([31mfailed to ....config.ts[39m:String) [], RemoteE 
+   xception
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31merror during build:
+Error: Rejected unapproved OA_LAB_API_PROXY_TARGET "http://127.0.0.1:11434". Only exact "http://127
+.0.0.1:18080" is allowed.
+    at resolveApprovedProxyTarget (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_m
+odules/.vite-temp/vite.config.ts.timestamp-1796841812629-d2d5dbfe3b5b9.mjs:18:11)
+    at file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_modules/.vite-temp/vite.confi
+g.ts.timestamp-1796841812629-d2d5dbfe3b5b9.mjs:26:22
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async loadConfigFromBundledFile (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/n
+ode_modules/vite/dist/node/chunks/dep-CfG9u7Cn.js:54516:15)
+    at async bundleAndLoadConfigFile (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/nod
+e_modules/vite/dist/node/chunks/dep-CfG9u7Cn.js:54359:22)
+    at async loadConfigFromFile (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_mod
+ules/vite/dist/node/chunks/dep-CfG9u7Cn.js:54321:44)
+    at async resolveConfig (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_modules/
+vite/dist/node/chunks/dep-CfG9u7Cn.js:53829:24)
+    at async createBuilder (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_modules/
+vite/dist/node/chunks/dep-CfG9u7Cn.js:51834:18)
+    at async CAC.<anonymous> (file:///C:/Users/sakura/Desktop/OA-Knowledge-Lab/frontend/node_module
+s/vite/dist/node/cli.js:858:23)[39m
+invalid_proxy_exit=1
