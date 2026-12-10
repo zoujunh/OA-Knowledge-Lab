@@ -444,3 +444,40 @@
 - **继续关闭**：A-03.2 权威写路径、角色/capability 实际映射、Policy/ACL/PrincipalMapping 写入、A-05.1 之前的依赖未满足部分、Release/InputReference、正式 B-07/B-08、API-10、外部副作用、Gold/Vault 和所有未满足 AND 依赖的后继任务。
 - **执行分支**：`p02/a03-1-a04-foundations-20261210`，从已验收 A-02.1 基线 `bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181` 创建；不包含未合并 PR #13 的 A-02.2 代码。Codex Plus 主责后端实施，ChatGPT（03）独立审查，负责人最终验收；Antigravity 不接管后端文件。
 - **依据**：WP-07 V0.3-R2 §7.1、§8.1、§8.2；L-025 持续授权；L-032 分层验收决策；L-033 A-04/A-03.1 技术决策。正式 OA、MySQL81、Gold/Vault 及 main 的保护约束不变。
+
+
+### L-035｜A-03.1 剩余契约冻结与隔离实库专项实施授权（按固定 SHA `dabf6ad632089ddd0a9d443e12ed8774bf3a595a` 精确引入）
+
+- **批准人**：项目负责人；**批准日期**：2026-12-10
+- **原件来源**：`research/p02a-a031-remaining-contract-db` @ `dabf6ad632089ddd0a9d443e12ed8774bf3a595a`（经 ChatGPT 03 独立核验；本分支不合并研究分支，仅精确补齐编号记录）
+- **核心批准**：正式批准 `D-A031-01～D-A031-06` 与 `D-01～D-04`（`policy-definition-jcs-v1`、`acl-snapshot-jcs-v1`、单映射域阶段范围、F-01 缺陷整改、`MySQL84Lab` 唯一新库 `oa_knowledge_lab_a031` 专项授权与五账号上限、M1 独立集成分支方向）；持续有效、不重复审批。
+
+
+### L-036｜A-04 构建供应链整改与隔离开发风险控制正式授权（按固定 SHA `7bec88f75cd86e25f9655bf43108c0ea0bfae371` 精确引入）
+
+- **批准人**：项目负责人；**批准日期**：2026-12-10
+- **原件来源**：`research/p02a-a04-d17-closure` @ `7bec88f75cd86e25f9655bf43108c0ea0bfae371`（经 ChatGPT 03 独立核验）
+- **核心批准**：正式批准 `D-D17-01～D-D17-04`（Maven Wrapper `3.3.2` `only-script` + Maven `3.9.9` 实施授权、4 项未执行/未打包许可证阶段性边界、Spring Boot `3.2.5` 隔离开发与 2 待整改/7 未知公告风险控制及未来升级强制门禁、JCS 有界顺序 `Scanner` 技术记录）；全部风险控制与发布门禁继续有效。
+
+
+### L-037｜A-04 正式验收、D-17 限定签收及 A-03.1 Stage B 实施放行
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-11
+- **原始负责人决定**：
+  > 我作为项目负责人，正式批准以下拟登记 L-037 的决策：
+  > D-A04-01：A-04 正式验收。接受实际源码 5df9cc0cf77a98327d98d0c5590d7d1f27eddc24 与证据提交 6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae，正式验收 A-04。
+  > D-A04-02：D-17 限定 Lab 范围签收及 P02-D07 裁定。接受 Wrapper、ENV-05、可复现构建及 JCS 候选方案的当前范围验收，关闭本阶段 P02-D07；保留 L-036 全部风险控制、2项待整改和7项未知公告，正式发布安全门禁继续关闭。
+  > D-A04-03：GitHub 临时交付例外。允许以真实远端实施分支和固定 SHA 作为交付验收依据。G01 保持 OPEN，不阻塞 A-03.1；实际 M1 合并前必须解决引用一致性。禁止破坏性 Git 修复。
+  > D-A04-04：仓库公开状态正式确认。确认 OA Knowledge Lab 由负责人主动公开，用于 Muse 实时数据读取。撤销 G02 未经授权公开的异常判定，继续执行敏感信息保护。
+  > D-A04-05：A-03.1 Stage B 正式放行。在 L-037 正式归档并通过独立核验后，按既有 L-035、L-036 和 V2.0 任务书继续实施，包含已授权隔离数据库及真实权限、并发测试。不授权 M1 合并。
+  > 请安排正式归档、独立核验及后续实施放行。
+- **独立审查依据**：ChatGPT（03）Checkpoint A 结论 `A-04 L-036 CHECKPOINT A: TECHNICAL REVIEW PASSED — PR HEAD CONSISTENCY PENDING`（远端源码、日志与结构化证据审查，不冒充本机重跑）。
+- **P02 顶层验收计数**：由 `4/29` 正式更新为 **`5/29`**（已验收：`A-00`、`A-01`、`A-02`、`A-04`、`C-01`；`A-02.1`/`A-02.2` 不重复计入）。
+- **关键边界与保留风险**：
+  1. `ENV-05`（Windows）PASS，Unix Wrapper 实际执行保留 `NOT RUN`；两清洁目录各 161 项相同测试不计为 322 项不同用例。
+  2. `D-17` 仅限当前 Lab 阶段签收，`P02-D07` 本阶段关闭（不改写 WP-07 冻结原件）；**L-036 全部风险控制、2 项 `REQUIRES REMEDIATION`、7 项 `UNKNOWN`、2 项许可证 `NOT VERIFIED`、不预定未来升级版本及正式发布安全门禁继续有效/关闭**。
+  3. `G01`（`refs/pull/15/head = 365bdd1` vs `refs/heads/p02/a03-1-a04-foundations-20261210 = 6e73df8`）保持 OPEN，不阻塞 A-03.1，实际 M1 合并前须非破坏性解决。
+  4. `G02` 未授权公开异常撤销，Lab 仓库由负责人主动公开以支持 Muse 实时读取；严禁扩展至正式 OA 主仓库，敏感信息与凭据保护继续执行；`docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0 原件（`L-001`）保留不改。
+  5. `A-03.1` Stage B 经本归档通过 ChatGPT（03）独立核验后启动，唯一数据库授权仍限 `MySQL84Lab` 新库 `oa_knowledge_lab_a031`；**不授权 M1 合并**。
+- **正式交付物**：`docs/acceptance/P02A_A04_L037_FINAL_ACCEPTANCE.md`、`docs/tasks/P02A_A031_L037_STAGE_B_RELEASE.md`、`docs/reviews/P02A_A04_L037_ACCEPTANCE_BOUNDARY.md`、`experiments/evidence/p02a-a04-l037-acceptance/`。

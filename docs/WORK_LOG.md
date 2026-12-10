@@ -78,3 +78,12 @@
 - A-04 提交候选实现和证据。Maven 159 项通过，三语言参考对账覆盖 45 条样例和 41,058 个有限 binary64 位型。完整三端 Profile 与首错对账、D-17 签收及 P02-D07 裁定仍待完成。
 - A-03.1 提交只读 Guard 协调、错误映射与模拟 JDBC 验证。完整权威加载、正式 Policy/ACL 解码、真实锁竞争及权限验收为 BLOCKED。本轮数据库权限改动为零。
 - 顶层正式验收计数维持 4/29。 [联合交付](deliveries/P02A_A04_A031_INTEGRATION_ACCEPTANCE.md).
+
+## 2026-12-11｜L-037 A-04 正式验收、D-17 限定签收及 A-03.1 Stage B 放行归档
+
+`[Antigravity Pro / 正式验收归档] [P02a / A-04 → A-03.1 / L-037] [基线 6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae]`
+
+- 在独立归档分支 `docs/p02a-l037-a04-acceptance` 执行 G0-04 与只读 `git ls-remote` 复核（确认 `G01` 仍为 `refs/pull/15/head=365bdd1` vs 分支 HEAD `6e73df8`，保持 OPEN）。
+- 精确补齐 `L-035`（`dabf6ad`）与 `L-036`（`7bec88f`）决策来源并正式登记 `L-037`（`D-A04-01～D-A04-05`）：正式验收 A-04（源码 `5df9cc0` / 证据 `6e73df8`）、限定 Lab 范围签收 D-17 与关闭本阶段 `P02-D07`（保留 L-036 全部残余风险与发布门禁）、登记 G01 临时交付例外、确认负责人主动公开仓库并撤销 G02 异常判定、放行 A-03.1 Stage B（待本归档独立核验后启动，不授权 M1 合并）。
+- 同步 `AGENTS.md` 当前有效公开可见性说明（保留 `docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0 原件不改），更新 P02 顶层已验收计数为 `5/29`（`A-00/A-01/A-02/A-04/C-01`），并在 `PROJECT_STATUS.md` 提供面向负责人与 Muse 的正式编号与中文状态说明。
+- 交付文件：[L-037 最终验收](acceptance/P02A_A04_L037_FINAL_ACCEPTANCE.md) · [Stage B 放行](tasks/P02A_A031_L037_STAGE_B_RELEASE.md) · [验收边界](reviews/P02A_A04_L037_ACCEPTANCE_BOUNDARY.md) · [SHA256SUMS](../experiments/evidence/p02a-a04-l037-acceptance/SHA256SUMS.txt)。

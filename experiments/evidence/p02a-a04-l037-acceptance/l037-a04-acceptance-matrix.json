@@ -1,0 +1,21 @@
+{
+  "schema": "p02a-a04-l037-acceptance-matrix-v1",
+  "accepted_source_sha": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+  "accepted_evidence_sha": "6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae",
+  "independent_review_conclusion": "A-04 L-036 CHECKPOINT A: TECHNICAL REVIEW PASSED — PR HEAD CONSISTENCY PENDING",
+  "independent_review_scope_note": "Remote source, log, and structured evidence audit by ChatGPT (03); NOT an independent Windows host rebuild.",
+  "verified_technical_evidence": {
+    "wrapper": "Apache Maven Wrapper 3.3.2 only-script (zero JAR), Maven 3.9.9, Oracle JDK 17.0.12",
+    "env_05_windows": "PASS (cold-cache valid SHA-256 exit 0; isolated cold-cache tampered SHA-256 exit 1)",
+    "env_05_unix": "NOT RUN (retained as explicit boundary)",
+    "clean_dir_tests": "161 Maven tests per clean directory (2 identical runs: 0 fail, 0 error, 0 skip; NOT 322 distinct tests)",
+    "three_language_vectors": "141 per directory (41 positive, 100 negative, 16 rejection categories)",
+    "binary64_vectors": "41,058 finite bit-patterns per run (TSV SHA-256 755e7a7ee3e921e5a31569d4d4836d45e57fa00a478a01d645f220bfbef4da41)",
+    "stress_runs": "5 groups x 3 concurrent threads per run (conclusions limited to tested scope)",
+    "source_files_verified": 616,
+    "reproducible_jar_sha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+    "reproducible_original_jar_sha256": "14445383df99b79a6d111cbcd2fc88fb60ad00d5c343f30af8bf22e01b6af176",
+    "loopback_smoke": "PASS (127.0.0.1:57843 health 200, closed paths 404, process terminated)",
+    "production_deps_and_java_unchanged": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "p02a-a04-l037-d17-signoff-v1",
+  "decision_id": "L-037 / D-A04-02",
+  "d17_limited_lab_stage": "SIGNED_OFF",
+  "env_05": "PASS (Windows; Unix NOT RUN)",
+  "p02_d07_current_stage": "CLOSED (WP-07 frozen original untouched)",
+  "a04_status": "FORMALLY_ACCEPTED",
+  "d17_production_release_security_gate": "CLOSED",
+  "scope_restrictions": [
+    "Does NOT represent full production supply-chain security sign-off",
+    "Does NOT automatically open JCS-dependent business write paths",
+    "Does NOT authorize formal business entrypoints, non-loopback exposure, or external release"
+  ]
+}
