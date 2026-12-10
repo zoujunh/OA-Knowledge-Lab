@@ -1,0 +1,26 @@
+{
+  "schema": "p02a-a04-l036-independent-coverage-audit-v1",
+  "reviewer": "ChatGPT (03)",
+  "reviewed_research_sha": "9e45b919c2d4af8058164520edc32c6ab324895a",
+  "audit_type": "STRUCTURAL_COVERAGE_RECONCILIATION_ONLY",
+  "not_independent_reachability_proof": true,
+  "runtime_advisories_verified": {
+    "total_unique_ids": 86,
+    "matches_original_index_100pct": true,
+    "missing": 0,
+    "extra": 0,
+    "duplicates": 0,
+    "verdict_distribution": {
+      "NOT APPLICABLE": 54,
+      "MITIGATED WITH CONDITIONS": 23,
+      "REQUIRES REMEDIATION": 2,
+      "UNKNOWN": 7
+    }
+  },
+  "build_and_test_advisories_verified": {
+    "total_queried_coordinates": 223,
+    "hitting_coordinates": 37,
+    "unique_build_advisories": 61,
+    "all_37_present_in_matrix": true
+  }
+}

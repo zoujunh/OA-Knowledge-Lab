@@ -78,3 +78,12 @@
 - A-04 提交候选实现和证据。Maven 159 项通过，三语言参考对账覆盖 45 条样例和 41,058 个有限 binary64 位型。完整三端 Profile 与首错对账、D-17 签收及 P02-D07 裁定仍待完成。
 - A-03.1 提交只读 Guard 协调、错误映射与模拟 JDBC 验证。完整权威加载、正式 Policy/ACL 解码、真实锁竞争及权限验收为 BLOCKED。本轮数据库权限改动为零。
 - 顶层正式验收计数维持 4/29。 [联合交付](deliveries/P02A_A04_A031_INTEGRATION_ACCEPTANCE.md).
+
+## 2026-12-10｜L-036 A-04 构建供应链整改与隔离开发风险控制正式归档
+
+`[Antigravity Pro / 正式决策归档] [P02a / A-04 / L-036] [基线 9e45b919c2d4af8058164520edc32c6ab324895a]`
+
+- 按 G0-04 核验远端各受保护分支，精确引入 `L-035` 已批准记录（来源 `research/p02a-a031-remaining-contract-db` @ `dabf6ad632089ddd0a9d443e12ed8774bf3a595a`，不合并 L-035 研究分支、零编号冲突），并正式登记 `L-036`。
+- 完整归档负责人对 `D-D17-01～D-D17-04` 的批准原文、Maven Wrapper 3.3.2 `only-script` 实施与 7 项验收授权、4 项未执行/未打包许可证阶段性边界（保留 2 项 `NOT VERIFIED`）、`3.2.5` 隔离开发与 2 项待整改/7 项未知公告 OPEN 风险基线、ChatGPT（03）86/37 结构化覆盖核验说明、未来安全升级强制门禁（不预定版本）及 JCS 有界顺序扫描器技术记录。
+- 本轮零修改生产源码、`pom.xml`、Wrapper、冻结契约、迁移、D-17 研究原件与 L-035 原分支；Wrapper 尚待实施、D-17 待签收、`P02-D07` 仍 OPEN、A-04 未验收、P02 顶层已验收计数维持 `4/29`。
+- 交付文件：[L-036 批准记录](acceptance/P02A_A04_L036_OWNER_APPROVAL.md) · [Wrapper 实施授权](tasks/P02A_A04_L036_IMPLEMENTATION_AUTHORIZATION.md) · [风险控制基线](reviews/P02A_A04_L036_RISK_CONTROL_BASELINE.md) · [SHA256SUMS](../experiments/evidence/p02a-a04-l036-approval/SHA256SUMS.txt)。
