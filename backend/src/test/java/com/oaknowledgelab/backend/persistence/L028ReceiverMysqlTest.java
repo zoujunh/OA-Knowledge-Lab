@@ -825,6 +825,80 @@ class L028ReceiverMysqlTest {
         fixture.assertState(accepted, null, "stale", "ready");
     }
 
+    @Test
+    void obsoleteReadyIndexIsIneligibleWithoutCommittedInvalidation() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var writer = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        try (var connection = writer.open()) {
+            write(connection, "UPDATE search_index_generation SET status='ready' WHERE index_generation_id=?",
+                    fixture.oldIndex);
+        }
+        assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(event));
+        fixture.assertState(event, null, "ready", "ready");
+        System.out.println("INBOX-AUTHORITY negative non-active without stale marker: " + fixture.id);
+    }
+
+    @Test
+    void differentTopicAuthorityCannotBeReusedThroughACommittedOutbox() throws Exception {
+        var fixture = new Fixture();
+        var other = new Fixture();
+        fixture.load(2L, false);
+        other.load(2L, false);
+        var crossTopic = OutboxEvent.prepare(fixture.id + "-wrong-pub-origin",
+                new OutboxEvent.Identity(TYPE, fixture.topic, 2L, other.id + "-new-pub"),
+                Map.of("target", fixture.oldIndex), ADMISSION);
+        var sender = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        try (var c = sender.open()) {
+            write(c, """
+                    INSERT INTO transactional_outbox (outbox_event_id,event_key,event_type,aggregate_ref,
+                       aggregate_generation,payload_bytes,payload_hash,created_at,next_attempt_at)
+                    VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                    """, crossTopic.id(), crossTopic.key(), TYPE, fixture.topic, 2L, crossTopic.payload(),
+                    crossTopic.payloadHash());
+        }
+        var lease = new OutboxDelivery.Lease(crossTopic.id(), crossTopic.key(), TYPE, fixture.topic, 2L,
+                crossTopic.payload(), crossTopic.payloadHash(), 1, 1, Instant.now().plusSeconds(30));
+        assertEquals("Committed publication or index identity mismatch",
+                assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(lease)).getMessage());
+        fixture.assertState(lease, null, "stale", "ready");
+        System.out.println("INBOX-AUTHORITY negative wrong-topic publication against committed Outbox: " + fixture.id);
+    }
+
+    @Test
+    void distinctKeysAndPersistentReceiptsSurviveLaterTopicAdvancement() throws Exception {
+        var appliedFixture = new Fixture();
+        var staleFixture = new Fixture();
+        var applied = appliedFixture.load(2L, false);
+        var stale = staleFixture.load(1L, false);
+        var receiver = appliedFixture.inbox(false);
+        assertEquals(APPLIED, receiver.receiveOnce(applied));
+        assertEquals(STALE, staleFixture.inbox(false).receiveOnce(stale));
+        var sender = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        try (var connection = sender.open()) {
+            connection.setAutoCommit(false);
+            appliedFixture.versions(connection, appliedFixture.id + "-third-build", appliedFixture.id + "-third-index",
+                    appliedFixture.newBuild, 2, appliedFixture.id + "-third-pub");
+            staleFixture.versions(connection, staleFixture.id + "-third-build", staleFixture.id + "-third-index",
+                    staleFixture.newBuild, 2, staleFixture.id + "-third-pub");
+            connection.commit();
+        }
+        assertNotEquals(applied.key(), stale.key());
+        assertEquals(DUPLICATE, receiver.receiveOnce(applied));
+        assertEquals(STALE, staleFixture.inbox(false).receiveOnce(stale));
+        var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
+        try (var read = observer.open()) {
+            for (String topic : java.util.List.of(appliedFixture.topic, staleFixture.topic)) {
+                assertEquals(3L, scalar(read, "SELECT publication_generation FROM topic_generation WHERE topic_key=?", topic));
+            }
+            for (String key : java.util.List.of(applied.key(), stale.key())) {
+                assertEquals(1L, scalar(read, "SELECT COUNT(*) FROM transactional_inbox WHERE event_key=?", key));
+            }
+        }
+        System.out.printf("INBOX-06 and stable applied/stale after generation advancement: %s,%s%n",
+                appliedFixture.id, staleFixture.id);
+    }
+
     @FunctionalInterface
     private interface StatementCall {
         Object run(Object statement, java.lang.reflect.Method method, Object[] args) throws Throwable;
@@ -971,12 +1045,17 @@ class L028ReceiverMysqlTest {
         }
 
         private void publish(Connection c, String build, String index, int prior, String event) throws SQLException {
+            var priorTopic = topicAuthority(c, topic, true);
+            if (priorTopic == null || priorTopic.generation() != prior
+                    || (prior > 0 && (!priorTopic.available() || priorTopic.index() == null || priorTopic.build() == null))) {
+                throw new SQLException("Synthetic publication authority changed");
+            }
             if (prior > 0) {
                 write(c, """
                         UPDATE search_index_generation SET status='stale'
                         WHERE index_generation_id=? AND topic_key=? AND status='ready'
-                        """, oldIndex, topic);
-                write(c, "UPDATE wiki_build SET workflow_status='stale' WHERE build_id=? AND workflow_status='active'", oldBuild);
+                        """, priorTopic.index(), topic);
+                write(c, "UPDATE wiki_build SET workflow_status='stale' WHERE build_id=? AND workflow_status='active'", priorTopic.build());
             }
             write(c, "UPDATE wiki_build SET workflow_status='active' WHERE build_id=? AND workflow_status='ready'", build);
             write(c, """
