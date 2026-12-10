@@ -1,0 +1,55 @@
+jar_sha256=a5ab1019526fea981446e9e63b8f4b758973afa5e4c1dfde2adac1517983be51
+jdbc_enabled=true
+listener=127.0.0.1:18029
+established_mysql_connections_at_probe=0
+GET health=200
+POST health=405
+PUT health=405
+PATCH health=405
+DELETE health=405
+process_stopped=True
+2026-12-10T15:39:13.314+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 29112 (<profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab\backend\target\lab-backend-0.1.0.jar started by <local-user> in <profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab)
+2026-12-10T15:39:13.323+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-10T15:39:15.712+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18029 (http)
+2026-12-10T15:39:15.729+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T15:39:15.729+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T15:39:15.801+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T15:39:15.803+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2360 ms
+2026-12-10T15:39:15.927+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] com.zaxxer.hikari.HikariDataSource       : OA-A022-Verified - Starting...
+2026-12-10T15:39:16.892+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] com.zaxxer.hikari.HikariDataSource       : OA-A022-Verified - Start completed.
+2026-12-10T15:39:17.474+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18029 (http) with context path ''
+2026-12-10T15:39:17.507+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 5.121 seconds (process running for 5.927)
+2026-12-10T15:39:17.715+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T15:39:17.715+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T15:39:17.716+08:00  INFO [traceId:] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T15:39:18.607+08:00  WARN [traceId:241b4412-a225-4c25-8e9e-f421dcbe7241] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-4] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-10T15:39:18.630+08:00  WARN [traceId:86732232-11a2-49b0-acc1-22a96163ddc1] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-6] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-10T15:39:18.635+08:00  WARN [traceId:2858ff25-1353-43f6-8f82-be473d7dd3ef] 29112 --- [oa-knowledge-lab-backend] [.1-18029-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PATCH' is not supported]
+2026-12-10T15:39:18.639+08:00  WARN [traceId:ed4111ae-e271-4394-a764-5aed3a682d46] 29112 --- [oa-knowledge-lab-backend] [1-18029-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]
+
+
+jdbc_enabled=false
+listener=127.0.0.1:18029
+established_mysql_connections_at_probe=0
+GET health=200
+POST health=405
+PUT health=405
+PATCH health=405
+DELETE health=405
+process_stopped=True
+2026-12-10T15:39:20.256+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 29172 (<profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab\backend\target\lab-backend-0.1.0.jar started by <local-user> in <profile>\.codex\worktrees\p02a-a022-runtime\OA-Knowledge-Lab)
+2026-12-10T15:39:20.261+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-10T15:39:22.642+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18029 (http)
+2026-12-10T15:39:22.660+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-10T15:39:22.661+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-10T15:39:22.725+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-10T15:39:22.727+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2348 ms
+2026-12-10T15:39:23.480+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18029 (http) with context path ''
+2026-12-10T15:39:23.505+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 4.004 seconds (process running for 4.785)
+2026-12-10T15:39:23.612+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-10T15:39:23.612+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-10T15:39:23.613+08:00  INFO [traceId:] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-10T15:39:24.491+08:00  WARN [traceId:e10adfcb-0296-4e29-b943-ee0a64aea9d6] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-3] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' is not supported]
+2026-12-10T15:39:24.512+08:00  WARN [traceId:0ebc61e1-6bb0-4922-b1d6-f2ab0ee9a12a] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-6] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported]
+2026-12-10T15:39:24.516+08:00  WARN [traceId:0292c40f-a856-472d-b873-27214d7f6307] 29172 --- [oa-knowledge-lab-backend] [.1-18029-exec-8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PATCH' is not supported]
+2026-12-10T15:39:24.521+08:00  WARN [traceId:f53cf1e9-4c21-406d-b726-d16309e60019] 29172 --- [oa-knowledge-lab-backend] [1-18029-exec-10] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' is not supported]

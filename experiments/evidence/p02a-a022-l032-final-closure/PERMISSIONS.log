@@ -1,0 +1,51 @@
+verified-session=170 role=installation-delegate schema=null
+phase=before role=oa_l028_fixture account_locked=Y
+phase=before role=oa_l028_fixture GRANT USAGE ON *.* TO `oa_l028_fixture`@`127.0.0.1`
+phase=before role=oa_l028_diagnostic account_locked=Y
+phase=before role=oa_l028_diagnostic GRANT USAGE ON *.* TO `oa_l028_diagnostic`@`127.0.0.1`
+phase=before role=oa_l028_receiver GRANT USAGE ON *.* TO `oa_l028_receiver`@`127.0.0.1`
+phase=before role=oa_l028_receiver GRANT SELECT, INSERT ON `oa_knowledge_lab_a022_l028`.`transactional_inbox` TO `oa_l028_receiver`@`127.0.0.1`
+phase=before role=oa_l028_receiver GRANT SELECT ON `oa_knowledge_lab_a022_l028`.`transactional_outbox` TO `oa_l028_receiver`@`127.0.0.1`
+phase=before role=oa_l028_observer GRANT USAGE ON *.* TO `oa_l028_observer`@`127.0.0.1`
+phase=before role=oa_l028_observer GRANT SELECT ON `oa\_knowledge\_lab\_a022\_l028`.* TO `oa_l028_observer`@`127.0.0.1`
+phase=before role=oa_l028_restore_writer account_locked=Y
+phase=before role=oa_l028_restore_writer GRANT USAGE ON *.* TO `oa_l028_restore_writer`@`127.0.0.1`
+phase=before role=oa_l028_restore_reader GRANT USAGE ON *.* TO `oa_l028_restore_reader`@`127.0.0.1`
+phase=before role=oa_l028_restore_reader GRANT SELECT ON `oa\_knowledge\_lab\_a022\_l028\_restore`.* TO `oa_l028_restore_reader`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT USAGE ON *.* TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`audit_event` TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`experiment_principal` TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_attempt` TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_record` TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`logical_document` TO `oa_a022_runtime`@`127.0.0.1`
+phase=before role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`transactional_outbox` TO `oa_a022_runtime`@`127.0.0.1`
+temporary_diagnostic_grants=true
+temporary_fixture_and_receiver_domain_grants=true
+
+
+grant exit=0
+verified-session=337 role=installation-delegate schema=null
+phase=after role=oa_l028_fixture account_locked=Y
+phase=after role=oa_l028_fixture GRANT USAGE ON *.* TO `oa_l028_fixture`@`127.0.0.1`
+phase=after role=oa_l028_diagnostic account_locked=Y
+phase=after role=oa_l028_diagnostic GRANT USAGE ON *.* TO `oa_l028_diagnostic`@`127.0.0.1`
+phase=after role=oa_l028_receiver GRANT USAGE ON *.* TO `oa_l028_receiver`@`127.0.0.1`
+phase=after role=oa_l028_receiver GRANT SELECT, INSERT ON `oa_knowledge_lab_a022_l028`.`transactional_inbox` TO `oa_l028_receiver`@`127.0.0.1`
+phase=after role=oa_l028_receiver GRANT SELECT ON `oa_knowledge_lab_a022_l028`.`transactional_outbox` TO `oa_l028_receiver`@`127.0.0.1`
+phase=after role=oa_l028_observer GRANT USAGE ON *.* TO `oa_l028_observer`@`127.0.0.1`
+phase=after role=oa_l028_observer GRANT SELECT ON `oa\_knowledge\_lab\_a022\_l028`.* TO `oa_l028_observer`@`127.0.0.1`
+phase=after role=oa_l028_restore_writer account_locked=Y
+phase=after role=oa_l028_restore_writer GRANT USAGE ON *.* TO `oa_l028_restore_writer`@`127.0.0.1`
+phase=after role=oa_l028_restore_reader GRANT USAGE ON *.* TO `oa_l028_restore_reader`@`127.0.0.1`
+phase=after role=oa_l028_restore_reader GRANT SELECT ON `oa\_knowledge\_lab\_a022\_l028\_restore`.* TO `oa_l028_restore_reader`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT USAGE ON *.* TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`audit_event` TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT ON `oa_knowledge_lab_a022`.`experiment_principal` TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_attempt` TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`idempotency_record` TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`logical_document` TO `oa_a022_runtime`@`127.0.0.1`
+phase=after role=oa_a022_runtime GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_a022`.`transactional_outbox` TO `oa_a022_runtime`@`127.0.0.1`
+temporary_domain_grants_revoked=true
+
+
+revoke exit=0
