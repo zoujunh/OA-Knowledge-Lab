@@ -39,10 +39,11 @@ class L028ReceiverMysqlTest {
     void committedReceiptGuardsTheActiveIndexAndDeduplicatesAcrossPhysicalConnections() throws Exception {
         var fixture = new Fixture();
         var event = fixture.load(2L, false);
+        fixture.assertState(event, null, "stale", "ready");
         assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         assertEquals(DUPLICATE, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         System.out.println("INBOX-01/02 durable applied and duplicate; active stays ready: " + fixture.id);
     }
 
@@ -52,7 +53,7 @@ class L028ReceiverMysqlTest {
         var event = fixture.load(1L, false);
         assertEquals(STALE, fixture.inbox(false).receiveOnce(event));
         assertEquals(STALE, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "stale", "ready", "ready");
+        fixture.assertState(event, "stale", "stale", "ready");
         System.out.println("INBOX-08 durable stale and duplicate stale: " + fixture.id);
     }
 
@@ -61,9 +62,9 @@ class L028ReceiverMysqlTest {
         var fixture = new Fixture();
         var event = fixture.load(2L, false);
         assertThrows(SQLException.class, () -> fixture.inbox(true).receiveOnce(event));
-        fixture.assertState(event, null, "ready", "ready");
+        fixture.assertState(event, null, "stale", "ready");
         assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         System.out.println("INBOX-10/12 effect fault rollback and retry: " + fixture.id);
     }
 
@@ -72,7 +73,7 @@ class L028ReceiverMysqlTest {
         var fixture = new Fixture();
         var event = fixture.load(2L, true);
         assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, null, "ready", "ready");
+        fixture.assertState(event, null, "stale", "ready");
         System.out.println("INBOX-ACTIVE protected current index: " + fixture.id);
     }
 
@@ -80,23 +81,58 @@ class L028ReceiverMysqlTest {
     void twoPhysicalConnectionsRaceForTheSameFirstReceipt() throws Exception {
         var fixture = new Fixture();
         var event = fixture.load(2L, false);
-        var ready = new java.util.concurrent.CountDownLatch(2);
-        var go = new java.util.concurrent.CountDownLatch(1);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var bothGaps = new java.util.concurrent.CountDownLatch(2);
+        var participants = new java.util.concurrent.ConcurrentLinkedQueue<Long>();
+        var victims = new java.util.concurrent.ConcurrentLinkedQueue<Long>();
+        var rollbacks = new java.util.concurrent.ConcurrentLinkedQueue<Long>();
+        JdbcControlStore.VerifiedConnections racing = () -> {
+            var physical = receiver.open();
+            long session = query(physical, "SELECT CONNECTION_ID()", row -> row.getLong(1));
+            participants.add(session);
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        Object result = invokeJdbc(physical, method, args);
+                        if ("rollback".equals(method.getName())) rollbacks.add(session);
+                        if ("prepareStatement".equals(method.getName()) && args[0] instanceof String sql) {
+                            return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                    new Class<?>[]{java.sql.PreparedStatement.class}, (stmt, operation, values) -> {
+                                        try {
+                                            Object reply = invokeJdbc(result, operation, values);
+                                            if ("executeQuery".equals(operation.getName())
+                                                    && sql.contains("FROM transactional_inbox")
+                                                    && sql.stripTrailing().endsWith("FOR SHARE")
+                                                    && bothGaps.getCount() > 0) {
+                                                bothGaps.countDown();
+                                                await(bothGaps);
+                                            }
+                                            return reply;
+                                        } catch (SQLException failure) {
+                                            if (failure.getErrorCode() == 1213) {
+                                                assertEquals("40001", failure.getSQLState());
+                                                victims.add(session);
+                                            }
+                                            throw failure;
+                                        }
+                                    });
+                        }
+                        return result;
+                    });
+        };
         var workers = java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
-            java.util.concurrent.Callable<OutboxDelivery.Acknowledgement> receive = () -> {
-                ready.countDown();
-                assertTrue(go.await(5, java.util.concurrent.TimeUnit.SECONDS));
-                return fixture.inbox(false).receiveOnce(event);
-            };
+            java.util.concurrent.Callable<OutboxDelivery.Acknowledgement> receive =
+                    () -> fixture.inbox(false, racing, receiver).receiveOnce(event);
             var first = workers.submit(receive);
             var second = workers.submit(receive);
-            assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS));
-            go.countDown();
             assertEquals(java.util.Set.of(APPLIED, DUPLICATE), java.util.Set.of(
-                    first.get(20, java.util.concurrent.TimeUnit.SECONDS), second.get(20, java.util.concurrent.TimeUnit.SECONDS)));
-            fixture.assertState(event, "applied", "stale", "ready");
-            System.out.println("INBOX-07 first delivery physical race: " + fixture.id);
+                    first.get(25, java.util.concurrent.TimeUnit.SECONDS), second.get(25, java.util.concurrent.TimeUnit.SECONDS)));
+            assertEquals(1, victims.size());
+            assertEquals(java.util.List.copyOf(victims), java.util.List.copyOf(rollbacks));
+            assertEquals(3, new java.util.HashSet<>(participants).size(), "Two first attempts and one fresh retry");
+            fixture.assertState(event, "applied", "orphan", "ready");
+            System.out.printf("INBOX-1213 errno=1213 sqlstate=40001 fixture=%s sessions=%s victims=%s rollbacks=%s%n",
+                    fixture.id, participants, victims, rollbacks);
         } finally {
             workers.shutdownNow();
         }
@@ -126,7 +162,7 @@ class L028ReceiverMysqlTest {
         };
         assertEquals(DUPLICATE, fixture.inbox(false, droppingAck, receiver).receiveOnce(event));
         assertEquals(1, faults.get());
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         System.out.println("INBOX-13/16 real commit then proxy exception, authoritative readback: " + fixture.id);
     }
 
@@ -137,7 +173,7 @@ class L028ReceiverMysqlTest {
         var wrongSource = new OutboxDelivery.Lease(event.id() + "-missing", event.key(), event.type(), event.aggregateRef(),
                 event.generation(), event.payload(), event.payloadHash(), 1, 1, event.expiresAt());
         assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(wrongSource));
-        fixture.assertState(event, null, "ready", "ready");
+        fixture.assertState(event, null, "stale", "ready");
         System.out.println("INBOX-ORIGIN bound to committed Outbox row: " + fixture.id);
     }
 
@@ -150,7 +186,7 @@ class L028ReceiverMysqlTest {
         var lease = sender.claim(event.id(), now, now.plusSeconds(5), 3);
         assertNotNull(lease);
         assertEquals(APPLIED, fixture.inbox(false).receiveOnce(lease));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
 
         Instant retry = now.plusSeconds(6);
         var receiver = fixture.inbox(false);
@@ -165,7 +201,7 @@ class L028ReceiverMysqlTest {
         }, new OutboxDelivery.Policy(java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 3),
                 java.time.Clock.fixed(retry, java.time.ZoneOffset.UTC));
         assertTrue(pump.deliver(event.id()));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
         try (var read = observer.open()) {
             assertEquals("delivered", query(read, "SELECT delivery_status FROM transactional_outbox WHERE outbox_event_id=?",
@@ -204,6 +240,7 @@ class L028ReceiverMysqlTest {
             }
         };
         var recoveryStore = new JdbcControlStore(recoverySource);
+        var diagnostics = L028DictionaryTest.verified("oa_l028_diagnostic", "OA_L028_DIAGNOSTIC_SECRET");
         var recovery = control(recoveryStore, recoverAt);
         OutboxEvent oldEvent = raceEvent(fixture, "-rolled-back");
         OutboxEvent nextEvent = raceEvent(fixture, "-recovered");
@@ -226,23 +263,38 @@ class L028ReceiverMysqlTest {
                 throw new SQLException("L-028 fault after publication, terminal audit and Outbox", "45000");
             })));
             await(staged);
+            var unpublished = new OutboxDelivery.Lease(oldEvent.id(), oldEvent.key(), TYPE, fixture.topic, 2L,
+                    oldEvent.payload(), oldEvent.payloadHash(), 1, 1, now.plusSeconds(5));
+            assertEquals("Inbox rejected unverified committed Outbox origin",
+                    assertThrows(SQLException.class, () -> fixture.inbox(false).receiveOnce(unpublished)).getMessage());
+            try (var read = observer.open()) {
+                assertEquals(0L, scalar(read, "SELECT COUNT(*) FROM transactional_inbox WHERE event_key=?", oldEvent.key()));
+                assertEquals(0L, JdbcControlStore.<Long>query(read, "SELECT COUNT(*) FROM dataset_release", row -> row.getLong(1)));
+            }
+            System.out.println("INBOX-UNCOMMITTED invisible staged Outbox/Publication: " + oldEvent.id());
             var resumed = tasks.submit(() -> recovery.recover(request, recoveryStore, audit));
-            try (var diagnostic = fixtureSource.open()) {
+            String oldTransaction;
+            try (var diagnostic = diagnostics.open()) {
                 long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(12);
-                boolean waiting = false;
-                while (!waiting && System.nanoTime() < deadline) {
+                LockWait wait = null;
+                while (wait == null && System.nanoTime() < deadline) {
                     if (resumed.isDone()) fail("Recovery completed before the old holder rolled back");
-                    waiting = query(diagnostic, """
-                            SELECT COUNT(*) FROM information_schema.PROCESSLIST
-                            WHERE ID=? AND INFO LIKE '%FROM idempotency_record%FOR UPDATE%'
-                            """, row -> row.getInt(1), recoveryConnection.get()) == 1;
-                    if (!waiting) Thread.sleep(20);
+                    wait = findRecordWait(diagnostic, lockedConnection.get(), recoveryConnection.get());
+                    if (wait == null) Thread.sleep(20);
                 }
-                assertTrue(waiting, "No recovery Record locking read observed");
-                assertNotEquals(lockedConnection.get(), recoveryConnection.get());
+                assertNotNull(wait, "No actual InnoDB Record wait observed");
+                assertNotEquals(wait.holderTransaction(), wait.waiterTransaction());
+                assertEquals("RECORD", wait.type());
+                assertNotNull(wait.index());
+                assertNotNull(wait.key());
+                assertTrue(wait.key().contains(claim.recordId()));
+                assertEquals("LOCK WAIT", wait.waiterState());
+                oldTransaction = wait.holderTransaction();
                 long diagnosticId = query(diagnostic, "SELECT CONNECTION_ID()", row -> row.getLong(1));
-                System.out.printf("RACE-15-D synthetic holder=%d waiter=%d observer=%d%n",
-                        lockedConnection.get(), recoveryConnection.get(), diagnosticId);
+                System.out.printf("RACE-15-D fixture=%s record=%s attempt=%s holder=%d waiter=%d observer=%d lock=%s%n",
+                        fixture.id, claim.recordId(), claim.attemptId(), lockedConnection.get(), recoveryConnection.get(),
+                        diagnosticId, wait);
+                assertHeldLocks(diagnostic, oldTransaction);
                 verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 1, 0, false);
             }
             fault.countDown();
@@ -250,21 +302,51 @@ class L028ReceiverMysqlTest {
             var next = resumed.get(15, java.util.concurrent.TimeUnit.SECONDS);
             assertEquals(Result.EXECUTE, next.result());
             assertNotEquals(claim.attemptId(), next.claim().attemptId());
+            try (var diagnostic = diagnostics.open()) {
+                assertEquals(0L, scalar(diagnostic,
+                        "SELECT COUNT(*) FROM information_schema.innodb_trx WHERE trx_id=?", oldTransaction));
+                assertEquals(0L, scalar(diagnostic,
+                        "SELECT COUNT(*) FROM performance_schema.data_locks WHERE ENGINE_TRANSACTION_ID=?", oldTransaction));
+            }
             verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 2, 1, false);
             assertThrows(IllegalStateException.class,
                     () -> owner.succeed(claim, oldEvent.id(), "OK", audit, java.util.List.of(oldEvent), publish(fixture, oldEvent)));
             recovery.succeed(next.claim(), nextEvent.id(), "OK", audit, java.util.List.of(nextEvent), publish(fixture, nextEvent));
             verifyRaceState(observer, fixture, oldEvent, nextEvent, claim, 2, 2, true);
-            var sender = new OutboxDelivery(store, fixture.inbox(false), new OutboxDelivery.Policy(
-                    java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 2),
-                    java.time.Clock.fixed(recoverAt.plusSeconds(1), java.time.ZoneOffset.UTC));
-            assertTrue(sender.deliver(nextEvent.id()));
+            var receiver = fixture.inbox(false);
+            var deliveryPolicy = new OutboxDelivery.Policy(
+                    java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 2);
+            var lostLease = new java.util.concurrent.atomic.AtomicReference<OutboxDelivery.Lease>();
+            Instant firstAt = recoverAt.plusSeconds(1);
+            var firstSend = new OutboxDelivery(store, lease -> {
+                lostLease.set(lease);
+                assertEquals(APPLIED, receiver.receiveOnce(lease));
+                throw new SQLException("Injected lost receiver reply after commit", "08006");
+            }, deliveryPolicy, java.time.Clock.fixed(firstAt, java.time.ZoneOffset.UTC));
+            assertEquals("08006", assertThrows(SQLException.class, () -> firstSend.deliver(nextEvent.id())).getSQLState());
+            try (var read = observer.open()) {
+                assertEquals("leased", query(read,
+                        "SELECT delivery_status FROM transactional_outbox WHERE outbox_event_id=?", row -> row.getString(1), nextEvent.id()));
+                assertEquals("applied", query(read, "SELECT disposition FROM transactional_inbox WHERE event_key=?",
+                        row -> row.getString(1), nextEvent.key()));
+            }
+            Instant retryAt = firstAt.plusSeconds(6);
+            var retry = new OutboxDelivery(store, lease -> {
+                var previous = lostLease.get();
+                assertEquals(previous.key(), lease.key());
+                assertEquals(previous.payloadHash(), lease.payloadHash());
+                assertEquals(previous.fence() + 1, lease.fence());
+                assertFalse(store.finish(previous, retryAt, OutboxDelivery.DeliveryState.DEAD_LETTER, null, "INBOX_CONFLICT"));
+                assertEquals(DUPLICATE, receiver.receiveOnce(lease));
+                return DUPLICATE;
+            }, deliveryPolicy, java.time.Clock.fixed(retryAt, java.time.ZoneOffset.UTC));
+            assertTrue(retry.deliver(nextEvent.id()));
             try (var read = observer.open()) {
                 assertEquals("applied", query(read, "SELECT disposition FROM transactional_inbox WHERE event_key=?",
                         row -> row.getString(1), nextEvent.key()));
                 assertEquals("ready", query(read, "SELECT status FROM search_index_generation WHERE index_generation_id=?",
                         row -> row.getString(1), fixture.newIndex));
-                assertEquals("stale", query(read, "SELECT status FROM search_index_generation WHERE index_generation_id=?",
+                assertEquals("orphan", query(read, "SELECT status FROM search_index_generation WHERE index_generation_id=?",
                         row -> row.getString(1), fixture.oldIndex));
                 assertEquals("delivered", query(read, "SELECT delivery_status FROM transactional_outbox WHERE outbox_event_id=?",
                         row -> row.getString(1), nextEvent.id()));
@@ -276,6 +358,51 @@ class L028ReceiverMysqlTest {
         }
     }
 
+    private static LockWait findRecordWait(Connection diagnostic, long holder, long waiter) throws SQLException {
+        return query(diagnostic, """
+                SELECT r.ENGINE_TRANSACTION_ID,b.ENGINE_TRANSACTION_ID,r.INDEX_NAME,
+                       r.LOCK_TYPE,r.LOCK_MODE,b.LOCK_MODE,r.LOCK_DATA,t.trx_state
+                FROM performance_schema.data_lock_waits w
+                JOIN performance_schema.data_locks r ON r.ENGINE=w.ENGINE
+                  AND r.ENGINE_LOCK_ID=w.REQUESTING_ENGINE_LOCK_ID
+                JOIN performance_schema.data_locks b ON b.ENGINE=w.ENGINE
+                  AND b.ENGINE_LOCK_ID=w.BLOCKING_ENGINE_LOCK_ID
+                JOIN performance_schema.threads rt ON rt.THREAD_ID=r.THREAD_ID
+                JOIN performance_schema.threads bt ON bt.THREAD_ID=b.THREAD_ID
+                JOIN information_schema.innodb_trx t ON t.trx_mysql_thread_id=rt.PROCESSLIST_ID
+                WHERE rt.PROCESSLIST_ID=? AND bt.PROCESSLIST_ID=? AND r.OBJECT_SCHEMA=DATABASE()
+                    AND b.OBJECT_SCHEMA=r.OBJECT_SCHEMA AND r.OBJECT_NAME='idempotency_record'
+                    AND b.OBJECT_NAME=r.OBJECT_NAME AND b.INDEX_NAME=r.INDEX_NAME
+                """, row -> new LockWait(row.getString(1), row.getString(2), row.getString(3),
+                row.getString(4), row.getString(5), row.getString(6), row.getString(7), row.getString(8)), waiter, holder);
+    }
+
+    private static void assertHeldLocks(Connection diagnostic, String transaction) throws SQLException {
+        var tables = new java.util.TreeSet<String>();
+        try (var statement = diagnostic.prepareStatement("""
+                SELECT OBJECT_NAME,INDEX_NAME,LOCK_TYPE,LOCK_MODE,LOCK_DATA FROM performance_schema.data_locks
+                WHERE ENGINE_TRANSACTION_ID=? AND OBJECT_SCHEMA=DATABASE() AND LOCK_STATUS='GRANTED'
+                ORDER BY OBJECT_NAME,INDEX_NAME,LOCK_TYPE,LOCK_MODE,LOCK_DATA
+                """)) {
+            statement.setString(1, transaction);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    if ("RECORD".equals(rows.getString(3))) tables.add(rows.getString(1));
+                    System.out.printf("INNODB_LOCK trx=%s table=%s index=%s type=%s mode=%s record=%s%n",
+                            transaction, rows.getString(1), rows.getString(2), rows.getString(3),
+                            rows.getString(4), rows.getString(5));
+                }
+            }
+        }
+        assertTrue(tables.containsAll(java.util.Set.of("idempotency_record", "idempotency_attempt", "policy_guard",
+                "principal_mapping_guard", "wiki_build", "topic_generation", "search_index_generation",
+                "logical_document", "document_version", "access_scope_binding", "acl_version", "document_review",
+                "topic_mapping_manifest", "build_source_snapshot", "build_source_snapshot_entry", "build_source_ref")), tables.toString());
+    }
+
+    private record LockWait(String waiterTransaction, String holderTransaction, String index, String type,
+                            String requestMode, String holderMode, String key, String waiterState) {}
+
     private static void await(java.util.concurrent.CountDownLatch latch) throws SQLException {
         try {
             if (!latch.await(15, java.util.concurrent.TimeUnit.SECONDS)) throw new SQLException("Fixture latch expired");
@@ -285,10 +412,45 @@ class L028ReceiverMysqlTest {
         }
     }
 
+    @Test
+    void realRecoveryRejectsNonReplaySafeAndOneAttemptPolicies() throws Exception {
+        var fixture = new Fixture();
+        fixture.load(2L, false);
+        var source = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
+        var store = new JdbcControlStore(source);
+        Instant now = Instant.now();
+        for (boolean replay : java.util.List.of(false, true)) {
+            var policy = new Policy(java.time.Duration.ofSeconds(30), 1, false, replay);
+            var request = new Request(new Scope(fixture.user, "l028_limits", fixture.id + "-" + replay), HASH);
+            var audit = new AuditContext(fixture.user, "l028_limits", "topic_generation", fixture.topic, fixture.id,
+                    fixture.id, null, null);
+            var claim = control(store, now, policy).reserve(request).claim();
+            var recovery = control(store, now.plusSeconds(31), policy);
+            var result = recovery.recover(request, store, audit);
+            String code = replay ? "RETRY_BUDGET_EXHAUSTED" : "RECOVERY_NOT_REPLAY_SAFE";
+            assertEquals(Result.TERMINAL, result.result());
+            assertEquals(code, result.value());
+            try (var read = observer.open()) {
+                assertEquals(1L, scalar(read, "SELECT COUNT(*) FROM idempotency_attempt WHERE idempotency_record_id=?",
+                        claim.recordId()));
+                assertEquals(1L, scalar(read, "SELECT COUNT(*) FROM audit_event WHERE idempotency_record_id=?",
+                        claim.recordId()));
+                assertEquals(code, query(read, "SELECT outcome_code FROM idempotency_attempt WHERE attempt_id=?",
+                        row -> row.getString(1), claim.attemptId()));
+            }
+        }
+        System.out.println("RECOVERY-POLICY actual one Attempt and unique terminal Outcome: " + fixture.id);
+    }
+
     private static ControlPlane control(JdbcControlStore store, Instant clock) {
+        return control(store, clock, new Policy(java.time.Duration.ofSeconds(30), 2, true, true));
+    }
+
+    private static ControlPlane control(JdbcControlStore store, Instant clock, Policy policy) {
         return new ControlPlane(store, new Approval() {
             @Override public Policy policyFor(Request request) {
-                return new Policy(java.time.Duration.ofSeconds(30), 2, true, true);
+                return policy;
             }
             @Override public String abandonedOutcomeCode(Request request) { return "L028_FIXTURE_ABANDONED"; }
             @Override public void authorizeReplay(Transaction tx, Request request, State state, String ref) {}
@@ -305,16 +467,26 @@ class L028ReceiverMysqlTest {
         return new BusinessWrite() {
             @Override public void lockAndRevalidate(Transaction tx) throws SQLException {
                 var connection = tx.businessConnection();
-                var keys = java.util.List.of(
+                var base = java.util.List.of(
                         LockPlan.Key.single(LockPlan.Entity.POLICY_GUARD, fixture.policy),
+                        LockPlan.Key.single(LockPlan.Entity.PRINCIPAL_MAPPING_GUARD, fixture.mappingDomain),
                         LockPlan.Key.single(LockPlan.Entity.WIKI_BUILD, fixture.oldBuild),
                         LockPlan.Key.single(LockPlan.Entity.WIKI_BUILD, fixture.newBuild),
                         LockPlan.Key.single(LockPlan.Entity.TOPIC_GENERATION, fixture.topic),
                         LockPlan.Key.single(LockPlan.Entity.SEARCH_INDEX_GENERATION, fixture.oldIndex),
                         LockPlan.Key.single(LockPlan.Entity.SEARCH_INDEX_GENERATION, fixture.newIndex));
+                var sourceRows = fixture.source.locks(java.util.List.of(fixture.oldBuild, fixture.newBuild));
+                var keys = new java.util.ArrayList<>(base);
+                sourceRows.forEach(row -> keys.add(row.key()));
                 LockPlan.acquireBusinessClosure(keys, key -> {
+                    var closureRow = sourceRows.stream().filter(row -> LockPlan.ORDER.compare(row.key(), key) == 0).findFirst();
+                    if (closureRow.isPresent()) {
+                        closureRow.orElseThrow().require(connection, true);
+                        return;
+                    }
                     String table = switch (key.entity()) {
                         case POLICY_GUARD -> "policy_guard";
+                        case PRINCIPAL_MAPPING_GUARD -> "principal_mapping_guard";
                         case WIKI_BUILD -> "wiki_build";
                         case TOPIC_GENERATION -> "topic_generation";
                         case SEARCH_INDEX_GENERATION -> "search_index_generation";
@@ -322,6 +494,7 @@ class L028ReceiverMysqlTest {
                     };
                     String idColumn = switch (key.entity()) {
                         case POLICY_GUARD -> "policy_domain_key";
+                        case PRINCIPAL_MAPPING_GUARD -> "principal_mapping_domain_key";
                         case WIKI_BUILD -> "build_id";
                         case TOPIC_GENERATION -> "topic_key";
                         case SEARCH_INDEX_GENERATION -> "index_generation_id";
@@ -338,7 +511,9 @@ class L028ReceiverMysqlTest {
                     String policyHash = query(connection, """
                             SELECT policy_hash FROM policy_guard WHERE policy_domain_key=? AND policy_version=1 FOR SHARE
                             """, row -> row.getString(1), fixture.policy);
-                    return fixture.oldBuild.equals(selectedBuild) && HASH.equals(policyHash) ? keys : java.util.List.of();
+                    fixture.source.verify(connection, java.util.List.of(fixture.oldBuild, fixture.newBuild));
+                    return fixture.oldBuild.equals(selectedBuild)
+                            && L028SourceClosure.digest(fixture.source.policyBytes).equals(policyHash) ? keys : java.util.List.of();
                 });
             }
 
@@ -403,9 +578,9 @@ class L028ReceiverMysqlTest {
         assertEquals("45000", assertThrows(SQLException.class,
                 () -> fixture.inbox(false, failAfterInsert, receiver).receiveOnce(event)).getSQLState());
         assertEquals(1, inserts.get());
-        fixture.assertState(event, null, "ready", "ready");
+        fixture.assertState(event, null, "stale", "ready");
         assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         System.out.println("INBOX-11 DB receipt and effect rolled back after insert: " + fixture.id);
     }
 
@@ -448,13 +623,13 @@ class L028ReceiverMysqlTest {
                 assertEquals(RETRY, fixture.inbox(false, shortWait, receiver).receiveOnce(event));
                 assertEquals(3, timeouts.get());
                 assertEquals(3, attempts.get());
-                fixture.assertState(event, null, "ready", "ready");
+                fixture.assertState(event, null, "stale", "ready");
             } finally {
                 holder.rollback();
             }
         }
         assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
-        fixture.assertState(event, "applied", "stale", "ready");
+        fixture.assertState(event, "applied", "orphan", "ready");
         System.out.println("INBOX-1205 real errno=1205, 3 transactions, no partial effect: " + fixture.id);
     }
 
@@ -471,21 +646,202 @@ class L028ReceiverMysqlTest {
                       received_at,completed_at)
                     VALUES (?,?,?,?,?,?,?,?,'oa-outbox-event/v1','stale',NULL,UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
                     """, fixture.id + "-conflict-receipt", JdbcTransactionalInbox.SYNTHETIC_SCOPE, event.key(),
-                    identity.type(), identity.aggregateRef(), identity.immutableEventRef(), identity.generation(), HASH);
+                    identity.type(), identity.aggregateRef(), identity.immutableEventRef() + "-different", identity.generation(), HASH);
         }
         var sender = new JdbcControlStore(fixtureWriter);
         var pump = new OutboxDelivery(sender, fixture.inbox(false), new OutboxDelivery.Policy(
                 java.time.Duration.ofSeconds(5), java.time.Duration.ZERO, 2),
                 java.time.Clock.fixed(Instant.now().plusSeconds(1), java.time.ZoneOffset.UTC));
         assertTrue(pump.deliver(event.id()));
-        fixture.assertState(event, "stale", "ready", "ready");
+        fixture.assertState(event, "stale", "stale", "ready");
         var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
         try (var c = observer.open()) {
             assertEquals("dead_letter/INBOX_CONFLICT", query(c,
                     "SELECT CONCAT(delivery_status,'/',last_error_code) FROM transactional_outbox WHERE outbox_event_id=?",
                     row -> row.getString(1), event.id()));
         }
-        System.out.println("INBOX-03 valid Outbox event versus seeded same-key persisted hash conflict: " + fixture.id);
+        System.out.println("INBOX-03 valid Outbox event versus seeded same-key persisted identity/hash conflict: " + fixture.id);
+    }
+
+    @Test
+    void unknownBeforeCommitAbortsOldSessionAndDoesNotReplayAbsentReceipt() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var oldId = new java.util.concurrent.atomic.AtomicLong();
+        var readbackId = new java.util.concurrent.atomic.AtomicLong();
+        var opens = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections lostCommit = () -> {
+            var physical = receiver.open();
+            oldId.set(query(physical, "SELECT CONNECTION_ID()", row -> row.getLong(1)));
+            opens.incrementAndGet();
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                        if ("commit".equals(method.getName())) {
+                            throw new SQLException("Synthetic failure before commit reaches MySQL", "08006");
+                        }
+                        return invokeJdbc(physical, method, args);
+                    });
+        };
+        JdbcControlStore.VerifiedConnections independentReadback = () -> {
+            var read = receiver.open();
+            try {
+                readbackId.set(query(read, "SELECT CONNECTION_ID()", row -> row.getLong(1)));
+                assertEquals(0L, scalar(read, """
+                        SELECT COUNT(*) FROM information_schema.processlist WHERE ID=?
+                        """, Long.toString(oldId.get())));
+                return read;
+            } catch (Exception | AssertionError failure) {
+                read.close();
+                throw failure;
+            }
+        };
+        var unknown = assertThrows(JdbcControlStore.TransactionOutcomeUnknown.class,
+                () -> fixture.inbox(false, lostCommit, independentReadback).receiveOnce(event));
+        assertTrue(unknown.isolated());
+        assertEquals(1, opens.get(), "Unknown commit must not replay its work");
+        assertNotEquals(0, readbackId.get());
+        assertNotEquals(oldId.get(), readbackId.get());
+        fixture.assertState(event, null, "stale", "ready");
+        assertEquals(APPLIED, fixture.inbox(false).receiveOnce(event));
+        fixture.assertState(event, "applied", "orphan", "ready");
+        System.out.printf("INBOX-UNKNOWN-ABSENT fixture=%s closed=%d readback=%d%n", fixture.id, oldId.get(), readbackId.get());
+    }
+
+    @Test
+    void physicalPrimaryCollisionDoesNotRetryOrKeepTheEffect() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(2L, false);
+        var fixtureWriter = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
+        String usedId = fixture.id + "-another-receipt";
+        try (var c = fixtureWriter.open()) {
+            write(c, """
+                    INSERT INTO transactional_inbox (inbox_entry_id,consumer_scope,event_key,event_type,aggregate_ref,
+                        immutable_event_ref,aggregate_generation,payload_hash,envelope_schema,disposition,
+                        received_at,completed_at)
+                    VALUES (?,?,?,?,?, ?,1,?,'oa-outbox-event/v1','stale',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                    """, usedId, JdbcTransactionalInbox.SYNTHETIC_SCOPE, fixture.id + "-unrelated-key",
+                    TYPE, fixture.topic, fixture.id + "-old-pub", HASH);
+        }
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var opens = new java.util.concurrent.atomic.AtomicInteger();
+        JdbcControlStore.VerifiedConnections collision = () -> {
+            opens.incrementAndGet();
+            return proxyInboxInsert(receiver.open(), (sql, method, args) -> {
+                if ("setObject".equals(method.getName()) && Integer.valueOf(1).equals(args[0])) {
+                    args[1] = usedId;
+                }
+                return invokeJdbc(sql, method, args);
+            });
+        };
+        var failure = assertThrows(SQLException.class,
+                () -> fixture.inbox(false, collision, receiver).receiveOnce(event));
+        assertEquals(1062, failure.getErrorCode());
+        assertEquals("23000", failure.getSQLState());
+        assertTrue(failure.getMessage().endsWith("transactional_inbox.PRIMARY'"));
+        assertEquals(1, opens.get());
+        fixture.assertState(event, null, "stale", "ready");
+        System.out.println("INBOX-PRIMARY real 1062 rolled back with no automatic retry: " + fixture.id);
+    }
+
+    @Test
+    void targetUniqueKeyUsesNewPhysicalTransactionAndExistingStaleReceipt() throws Exception {
+        var fixture = new Fixture();
+        var event = fixture.load(1L, false);
+        assertEquals(STALE, fixture.inbox(false).receiveOnce(event));
+        var receiver = L028DictionaryTest.verified("oa_l028_receiver", "OA_L028_RECEIVER_SECRET");
+        var opened = new java.util.ArrayList<Long>();
+        var rollbacks = new java.util.ArrayList<Long>();
+        var duplicateKeys = new java.util.ArrayList<String>();
+        JdbcControlStore.VerifiedConnections racedReceipt = () -> {
+            var physical = receiver.open();
+            long session = query(physical, "SELECT CONNECTION_ID()", row -> row.getLong(1));
+            opened.add(session);
+            if (opened.size() != 1) return physical;
+            return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                    new Class<?>[]{Connection.class}, (connection, method, args) -> {
+                        Object result = invokeJdbc(physical, method, args);
+                        if ("rollback".equals(method.getName())) rollbacks.add(session);
+                        if ("prepareStatement".equals(method.getName()) && args[0] instanceof String sql
+                                && sql.contains("transactional_inbox")) {
+                            return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                    new Class<?>[]{java.sql.PreparedStatement.class}, (statement, op, values) -> {
+                                        try {
+                                            Object response = invokeJdbc(result, op, values);
+                                            if ("executeQuery".equals(op.getName()) && sql.stripTrailing().endsWith("FOR SHARE")) {
+                                                // Deliver one empty observation after the real locking read. The next
+                                                // INSERT and its duplicate-key error are both from MySQL.
+                                                return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                                        new Class<?>[]{java.sql.ResultSet.class}, (rows, read, inputs) ->
+                                                                "next".equals(read.getName()) ? false : invokeJdbc(response, read, inputs));
+                                            }
+                                            return response;
+                                        } catch (SQLException failure) {
+                                            if (failure.getErrorCode() == 1062) {
+                                                assertEquals("23000", failure.getSQLState());
+                                                assertTrue(failure.getMessage().endsWith("transactional_inbox.uk_1'"));
+                                                duplicateKeys.add(failure.getSQLState());
+                                            }
+                                            throw failure;
+                                        }
+                                    });
+                        }
+                        return result;
+                    });
+        };
+        assertEquals(STALE, fixture.inbox(false, racedReceipt, receiver).receiveOnce(event));
+        assertEquals(java.util.List.of("23000"), duplicateKeys);
+        assertEquals(2, opened.size());
+        assertNotEquals(opened.get(0), opened.get(1));
+        assertEquals(java.util.List.of(opened.get(0)), rollbacks);
+        fixture.assertState(event, "stale", "stale", "ready");
+        System.out.printf("INBOX-TARGET-UK errno=1062 key=transactional_inbox.uk_1 fixture=%s write=%d readback=%d injected=first-observation%n",
+                fixture.id, opened.get(0), opened.get(1));
+    }
+
+    @Test
+    void wrongStableKeyOrTypeFailsBeforeOpeningReceiverConnection() throws Exception {
+        var fixture = new Fixture();
+        var accepted = fixture.load(2L, false);
+        JdbcControlStore.VerifiedConnections forbidden = () -> { throw new AssertionError("Admission must precede DB access"); };
+        var inbox = fixture.inbox(false, forbidden, forbidden);
+        var identity = accepted.verifiedPayload().identity();
+        var wrongKey = OutboxEvent.prepare(accepted.id(), identity, Map.of(), new OutboxEvent.Admission() {
+            @Override public String stableKey(OutboxEvent.Identity ignored) { return "wrong-stable-key"; }
+            @Override public byte[] validateAndEncode(OutboxEvent.Identity ignored, Map<String, ?> m) { return new byte[]{1}; }
+        });
+        var wrongType = OutboxEvent.prepare(accepted.id(),
+                new OutboxEvent.Identity("wrong-type", identity.aggregateRef(), identity.generation(), identity.immutableEventRef()),
+                Map.of("target", fixture.oldIndex), ADMISSION);
+        var absentGeneration = OutboxEvent.prepare(accepted.id(),
+                new OutboxEvent.Identity(TYPE, identity.aggregateRef(), null, identity.immutableEventRef()),
+                Map.of("target", fixture.oldIndex), ADMISSION);
+        for (OutboxEvent event : java.util.List.of(wrongKey, wrongType, absentGeneration)) {
+            var lease = new OutboxDelivery.Lease(event.id(), event.key(), event.identity().type(),
+                    event.identity().aggregateRef(), event.identity().generation(), event.payload(), event.payloadHash(),
+                    1, 1, accepted.expiresAt());
+            assertThrows(OutboxDelivery.PayloadIntegrityFailure.class, () -> inbox.receiveOnce(lease));
+        }
+        fixture.assertState(accepted, null, "stale", "ready");
+    }
+
+    @FunctionalInterface
+    private interface StatementCall {
+        Object run(Object statement, java.lang.reflect.Method method, Object[] args) throws Throwable;
+    }
+
+    private static Connection proxyInboxInsert(Connection physical, StatementCall call) {
+        return (Connection) java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                new Class<?>[]{Connection.class}, (proxy, method, args) -> {
+                    Object result = invokeJdbc(physical, method, args);
+                    if ("prepareStatement".equals(method.getName()) && args[0] instanceof String sql
+                            && sql.startsWith("INSERT INTO transactional_inbox")) {
+                        return java.lang.reflect.Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                                new Class<?>[]{java.sql.PreparedStatement.class}, (stmt, operation, values) ->
+                                        call.run(result, operation, values));
+                    }
+                    return result;
+                });
     }
 
     private static Object invokeJdbc(Object jdbc, java.lang.reflect.Method method, Object[] args) throws Throwable {
@@ -502,17 +858,23 @@ class L028ReceiverMysqlTest {
         final String user = id + "-principal";
         final String page = id + "-page";
         final String policy = id + "-policy";
+        final String mappingDomain = id + "-principal-map";
         final String scope = id + "-scope";
         final String oldBuild = id + "-old-build";
         final String newBuild = id + "-new-build";
         final String oldIndex = id + "-old-index";
         final String newIndex = id + "-new-index";
+        L028SourceClosure source;
 
         OutboxDelivery.Lease load(long generation, boolean requestActiveIndex) throws Exception {
             return load(generation, requestActiveIndex, false);
         }
 
         OutboxDelivery.Lease load(long generation, boolean requestActiveIndex, boolean race) throws Exception {
+            if (race) source = new L028SourceClosure(id, topic, user, policy, scope, mappingDomain);
+            byte[] policyBytes = source == null ? "{}".getBytes(StandardCharsets.UTF_8) : source.policyBytes;
+            String policyHash = source == null ? HASH : L028SourceClosure.digest(policyBytes);
+            String mappingHash = source == null ? HASH : L028SourceClosure.digest(source.mappingBytes);
             var loading = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
             String publication = id + (generation == 1 ? "-old-pub" : "-new-pub");
             var projected = new OutboxEvent.Identity(TYPE, topic, generation, publication);
@@ -527,16 +889,26 @@ class L028ReceiverMysqlTest {
                     write(fixture, """
                             INSERT INTO policy_version (policy_domain_key,policy_version,policy_hash,created_at,created_by)
                             VALUES (?,1,?,UTC_TIMESTAMP(6),?)
-                            """, policy, HASH, user);
+                            """, policy, policyHash, user);
                     write(fixture, """
                             INSERT INTO policy_definition
                               (policy_domain_key,policy_version,schema_version,definition_jcs_bytes,policy_hash)
                             VALUES (?,1,'l028-fixture',?,?)
-                            """, policy, "{}".getBytes(StandardCharsets.UTF_8), HASH);
+                            """, policy, policyBytes, policyHash);
                     write(fixture, """
                             INSERT INTO policy_guard (policy_domain_key,policy_version,policy_hash,updated_at)
                             VALUES (?,1,?,UTC_TIMESTAMP(6))
-                            """, policy, HASH);
+                            """, policy, policyHash);
+                    write(fixture, """
+                            INSERT INTO principal_mapping_domain
+                                (principal_mapping_domain_key,mapping_version,mapping_hash,updated_at)
+                            VALUES (?,1,?,UTC_TIMESTAMP(6))
+                            """, mappingDomain, mappingHash);
+                    write(fixture, """
+                            INSERT INTO principal_mapping_guard
+                                (principal_mapping_domain_key,mapping_version,mapping_hash,updated_at)
+                            VALUES (?,1,?,UTC_TIMESTAMP(6))
+                            """, mappingDomain, mappingHash);
                     write(fixture, """
                             INSERT INTO access_scope (access_scope_id,policy_domain_key,role_mode,department_mode,
                                                       metadata_visibility,body_visibility,policy_version)
@@ -550,6 +922,7 @@ class L028ReceiverMysqlTest {
                             INSERT INTO wiki_page (wiki_page_id,topic_key,title,access_scope_id,lifecycle_status)
                             VALUES (?,?,'L-028 isolated synthetic receiver',?,'active')
                             """, page, topic, scope);
+                    if (source != null) source.load(fixture);
                     versions(fixture, oldBuild, oldIndex, null, 0, id + "-old-pub");
                     versions(fixture, newBuild, newIndex, oldBuild, 1, race ? null : id + "-new-pub");
                     if (!race) {
@@ -571,25 +944,41 @@ class L028ReceiverMysqlTest {
 
         private void versions(Connection c, String build, String index, String earlier, int prior, String event) throws SQLException {
             byte[] emptyList = "[]".getBytes(StandardCharsets.UTF_8);
+            String snapshotHash = source == null ? HASH : L028SourceClosure.digest(source.buildBytes(build));
+            String policyHash = source == null ? HASH : L028SourceClosure.digest(source.policyBytes);
+            byte[] aclHashes = source == null ? emptyList : L028SourceClosure.bytes(java.util.List.of(L028SourceClosure.digest(source.aclBytes)));
+            byte[] scopeBytes = source == null ? emptyList : source.aclBytes;
+            String artifactHash = source == null ? null : L028SourceClosure.digest(build.getBytes(StandardCharsets.UTF_8));
+            String indexHash = source == null ? HASH : L028SourceClosure.digest(index.getBytes(StandardCharsets.UTF_8));
             write(c, """
                     INSERT INTO wiki_build
                       (build_id,wiki_page_id,topic_key,captured_source_epoch,expected_publication_generation,
                        expected_active_build_id,schema_version,as_of,build_source_snapshot_hash,policy_version,
                        policy_hash,source_acl_snapshot_hashes_jcs,final_access_scope_snapshot_jcs,
-                       principal_mapping_version,workflow_status,created_by,created_at)
-                    VALUES (?,?,?,1,?,?,'l028-fixture',UTC_TIMESTAMP(6),?,1,?,?,?,1,'ready',?,UTC_TIMESTAMP(6))
-                    """, build, page, topic, prior, earlier, HASH, HASH, emptyList, emptyList, user);
+                       principal_mapping_version,workflow_status,artifact_ref,output_hash,created_by,created_at)
+                    VALUES (?,?,?,1,?,?,'l028-fixture',UTC_TIMESTAMP(6),?,1,?,?,?,1,'ready',?,?,?,UTC_TIMESTAMP(6))
+                    """, build, page, topic, prior, earlier, snapshotHash, policyHash, aclHashes, scopeBytes,
+                    artifactHash == null ? null : "fixture-artifact/" + artifactHash, artifactHash, user);
             write(c, """
                     INSERT INTO search_index_generation
                       (index_generation_id,topic_key,build_id,expected_publication_generation,
                        target_publication_generation,source_epoch,expected_active_build_id,index_content_hash,
                        index_type,status,artifact_ref,created_at)
                     VALUES (?,?,?,?,?,1,?,?,'l028-fixture','ready','synthetic-ref',UTC_TIMESTAMP(6))
-                    """, index, topic, build, prior, prior + 1, earlier, HASH);
+                    """, index, topic, build, prior, prior + 1, earlier, indexHash);
+            if (source != null) source.installBuildSnapshot(c, build, index, artifactHash, indexHash);
             if (event != null) publish(c, build, index, prior, event);
         }
 
         private void publish(Connection c, String build, String index, int prior, String event) throws SQLException {
+            if (prior > 0) {
+                write(c, """
+                        UPDATE search_index_generation SET status='stale'
+                        WHERE index_generation_id=? AND topic_key=? AND status='ready'
+                        """, oldIndex, topic);
+                write(c, "UPDATE wiki_build SET workflow_status='stale' WHERE build_id=? AND workflow_status='active'", oldBuild);
+            }
+            write(c, "UPDATE wiki_build SET workflow_status='active' WHERE build_id=? AND workflow_status='ready'", build);
             write(c, """
                     UPDATE topic_generation SET publication_generation=?,active_build_id=?,
                        active_index_generation_id=?,availability_state='available' WHERE topic_key=?
@@ -613,40 +1002,98 @@ class L028ReceiverMysqlTest {
                     TYPE, ADMISSION, new JdbcTransactionalInbox.Domain() {
                 @Override
                 public long lockAuthority(Connection connection, OutboxEvent.PersistedPayload event) throws SQLException {
-                    String hash = query(connection,
-                            "SELECT policy_hash FROM policy_guard WHERE policy_domain_key=? FOR SHARE",
-                            row -> row.getString(1), policy);
-                    if (!HASH.equals(hash)) throw new SQLException("Fixture policy mismatch");
-                    var active = query(connection, """
-                            SELECT publication_generation,active_build_id,active_index_generation_id,source_epoch
-                            FROM topic_generation WHERE topic_key=? FOR SHARE
-                            """, r -> new Authority(r.getLong(1), r.getString(2), r.getString(3), r.getLong(4)), topic);
-                    if (active == null || active.epoch() != 1 || !newBuild.equals(active.build())
-                            || !newIndex.equals(active.index())) throw new SQLException("Fixture active pair mismatch");
+                    String topicKey = event.identity().aggregateRef();
                     String target = new String(event.metadataBytes(), StandardCharsets.US_ASCII);
-                    Long previous = query(connection, """
-                            SELECT target_publication_generation FROM search_index_generation
-                            WHERE index_generation_id=? AND topic_key=? FOR UPDATE
-                            """, row -> row.getLong(1), target, topic);
-                    Long authorityEvent = query(connection, """
-                            SELECT publication_generation FROM publication_event
-                            WHERE publication_event_id=? AND topic_key=? AND source_epoch=? FOR SHARE
-                            """, row -> row.getLong(1), event.identity().immutableEventRef(), topic, active.epoch());
-                    if (!event.identity().generation().equals(authorityEvent) || previous == null
-                            || !target.equals(oldIndex) || target.equals(active.index()) || previous >= active.generation()) {
-                        throw new SQLException("Fixture origin or inactive index rejected");
+                    String eventRef = event.identity().immutableEventRef();
+                    long generation = event.identity().generation();
+                    var policyState = query(connection, """
+                            SELECT policy_version,policy_hash FROM policy_guard WHERE policy_domain_key=? FOR SHARE
+                            """, row -> new Version(row.getLong(1), row.getString(2)), policy);
+                    var mapping = query(connection, """
+                            SELECT mapping_version,mapping_hash FROM principal_mapping_guard
+                            WHERE principal_mapping_domain_key=? FOR SHARE
+                            """, row -> new Version(row.getLong(1), row.getString(2)), mappingDomain);
+                    if (policyState == null || mapping == null || !(source == null ? HASH : L028SourceClosure.digest(source.mappingBytes)).equals(mapping.hash())) {
+                        throw new SQLException("Missing or mismatched authority Guard");
+                    }
+
+                    var expectedTopic = topicAuthority(connection, topicKey, false);
+                    if (expectedTopic == null || !expectedTopic.available() || target.equals(expectedTopic.index())) {
+                        throw new SQLException("Expected an available topic and non-active target");
+                    }
+                    if (source != null) {
+                        for (var lock : source.locks(java.util.List.of(expectedTopic.build()))) {
+                            if (lock.key().entity().layer() >= LockPlan.Entity.WIKI_BUILD.layer()) continue;
+                            lock.require(connection, true);
+                        }
+                    }
+                    var build = query(connection, """
+                            SELECT captured_source_epoch,expected_publication_generation,policy_version,policy_hash,
+                                   principal_mapping_version,workflow_status
+                            FROM wiki_build WHERE build_id=? AND topic_key=? FOR SHARE
+                            """, row -> new Build(row.getLong(1), row.getLong(2), row.getLong(3), row.getString(4),
+                            row.getLong(5), row.getString(6)), expectedTopic.build(), topicKey);
+                    if (source != null) {
+                        for (var lock : source.locks(java.util.List.of(expectedTopic.build()))) {
+                            if (lock.key().entity().layer() < LockPlan.Entity.WIKI_BUILD.layer()) continue;
+                            lock.require(connection, true);
+                        }
+                        source.verify(connection, java.util.List.of(expectedTopic.build()));
+                    }
+                    var active = topicAuthority(connection, topicKey, true);
+                    if (!expectedTopic.equals(active)) throw new LockPlan.ClosureChanged();
+                    if (build == null || build.epoch() != active.epoch() || build.prior() + 1 != active.generation()
+                            || build.policyVersion() != policyState.number() || !build.policyHash().equals(policyState.hash())
+                            || build.mappingVersion() != mapping.number() || !"active".equals(build.state())) {
+                        throw new SQLException("Active Build does not match authority");
+                    }
+                    Index current = null;
+                    Index previous = null;
+                    for (String indexId : java.util.List.of(active.index(), target).stream().sorted().toList()) {
+                        Index index = query(connection, """
+                                SELECT build_id,source_epoch,target_publication_generation,status
+                                FROM search_index_generation WHERE index_generation_id=? AND topic_key=? FOR UPDATE
+                                """, row -> new Index(row.getString(1), row.getLong(2), row.getLong(3), row.getString(4)),
+                                indexId, topicKey);
+                        if (indexId.equals(active.index())) current = index;
+                        else previous = index;
+                    }
+                    var authorityEvent = query(connection, """
+                            SELECT source_epoch,publication_generation,prior_publication_generation,build_id,index_generation_id
+                            FROM publication_event WHERE publication_event_id=? AND topic_key=? FOR SHARE
+                            """, row -> new Publication(row.getLong(1), row.getLong(2), row.getLong(3),
+                            row.getString(4), row.getString(5)), eventRef, topicKey);
+                    if (current == null || !current.build().equals(active.build()) || current.epoch() != active.epoch()
+                            || current.generation() != active.generation() || !"ready".equals(current.status())
+                            || previous == null || previous.epoch() != active.epoch()
+                            || previous.generation() >= active.generation()
+                            || !java.util.Set.of("stale", "orphan").contains(previous.status())
+                            || authorityEvent == null || authorityEvent.epoch() != active.epoch()
+                            || authorityEvent.generation() != generation || authorityEvent.prior() + 1 != generation) {
+                        throw new SQLException("Committed publication or index identity mismatch");
+                    }
+                    if (generation == active.generation()
+                            && (!authorityEvent.build().equals(active.build()) || !authorityEvent.index().equals(active.index())
+                            || authorityEvent.prior() != previous.generation() || !"stale".equals(previous.status()))) {
+                        throw new SQLException("Publication does not supersede the locked cleanup target");
+                    }
+                    if (generation < active.generation()
+                            && (!authorityEvent.build().equals(previous.build()) || !authorityEvent.index().equals(target)
+                            || generation != previous.generation())) {
+                        throw new SQLException("Historical publication does not match the locked index");
                     }
                     return active.generation();
                 }
 
                 @Override
                 public String apply(Connection connection, OutboxEvent.PersistedPayload event) throws SQLException {
+                    String target = new String(event.metadataBytes(), StandardCharsets.US_ASCII);
                     write(connection, """
-                            UPDATE search_index_generation SET status='stale'
-                            WHERE index_generation_id=? AND topic_key=? AND status='ready'
-                            """, oldIndex, topic);
+                            UPDATE search_index_generation SET status='orphan'
+                            WHERE index_generation_id=? AND topic_key=? AND status='stale'
+                            """, target, event.identity().aggregateRef());
                     if (failAfterEffect) throw new SQLException("Synthetic fault after index write");
-                    return oldIndex;
+                    return target;
                 }
             }, 3);
         }
@@ -666,7 +1113,20 @@ class L028ReceiverMysqlTest {
             }
         }
 
-        private record Authority(long generation, String build, String index, long epoch) {}
+        private static Authority topicAuthority(Connection connection, String topicKey, boolean lock)
+                throws SQLException {
+            return query(connection, """
+                    SELECT publication_generation,active_build_id,active_index_generation_id,source_epoch,availability_state
+                    FROM topic_generation WHERE topic_key=?
+                    """ + (lock ? " FOR SHARE" : ""), row -> new Authority(row.getLong(1), row.getString(2),
+                    row.getString(3), row.getLong(4), "available".equals(row.getString(5))), topicKey);
+        }
+
+        private record Authority(long generation, String build, String index, long epoch, boolean available) {}
+        private record Version(long number, String hash) {}
+        private record Build(long epoch, long prior, long policyVersion, String policyHash, long mappingVersion, String state) {}
+        private record Index(String build, long epoch, long generation, String status) {}
+        private record Publication(long epoch, long generation, long prior, String build, String index) {}
     }
 
     private static void write(Connection c, String statement, Object... args) throws SQLException {

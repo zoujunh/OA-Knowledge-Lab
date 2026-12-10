@@ -24,6 +24,7 @@ $credential = if ($LocalStandardInput) {
 }
 if (-not $credential) { 'STOP local credential prompt cancelled' | Set-Content -LiteralPath $log; exit 2 }
 $fixtureSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(36)) + 'a7_'
+$diagnosticSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(36)) + 'a7_'
 $trustSecret = Get-Content -LiteralPath (Join-Path $previous 'trust.dpapi') | ConvertTo-SecureString
 $inputs = @($credential.UserName, $credential.GetNetworkCredential().Password,
     [Net.NetworkCredential]::new('', $trustSecret).Password, $fixtureSecret)
@@ -72,8 +73,10 @@ if ($Restore) {
 }
 $testExit = 1
 try {
+    $inputs += $diagnosticSecret
     if ((Invoke-PermissionChange 'grant') -ne 0) { throw 'Fixture permissions failed' }
     $env:OA_L028_FIXTURE_SECRET = $fixtureSecret
+    $env:OA_L028_DIAGNOSTIC_SECRET = $diagnosticSecret
     $env:OA_L028_RUN_FIXTURE = 'true'
     if ($FullBuild) {
         & (Join-Path $PSScriptRoot 'Test-MySql.ps1') -Verify -Output (Join-Path $env:TEMP 'oa-l028-verify')
@@ -82,9 +85,9 @@ try {
     }
     $testExit = $LASTEXITCODE
 } finally {
-    Remove-Item Env:OA_L028_FIXTURE_SECRET,Env:OA_L028_RUN_FIXTURE -ErrorAction SilentlyContinue
+    Remove-Item Env:OA_L028_FIXTURE_SECRET,Env:OA_L028_DIAGNOSTIC_SECRET,Env:OA_L028_RUN_FIXTURE -ErrorAction SilentlyContinue
     $closeExit = Invoke-PermissionChange 'revoke'
-    $inputs = $credential = $fixtureSecret = $trustSecret = $null
+    $inputs = $credential = $fixtureSecret = $diagnosticSecret = $trustSecret = $password = $null
     if ($closeExit -ne 0) { throw 'Fixture grant revocation failed; inspect the local log' }
 }
 exit $testExit

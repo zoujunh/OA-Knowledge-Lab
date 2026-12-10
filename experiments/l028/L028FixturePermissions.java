@@ -6,13 +6,22 @@ import java.util.List;
 
 final class L028FixturePermissions {
     private static final String FIXTURE = "oa_l028_fixture";
+    private static final String DIAGNOSTIC = "oa_l028_diagnostic";
     private static final String DB = L028Provision.DB;
     private static final List<String> INSERT_TABLES = List.of(
             "experiment_principal", "policy_version", "policy_definition", "policy_guard", "access_scope",
+            "principal_mapping_domain", "principal_mapping_guard",
             "topic_generation", "wiki_page", "wiki_build", "search_index_generation", "publication_event",
             "transactional_outbox", "transactional_inbox", "idempotency_record", "idempotency_attempt", "audit_event");
     private static final List<String> RECEIVER_READ_TABLES = List.of(
-            "policy_guard", "topic_generation", "search_index_generation", "publication_event");
+            "policy_guard", "principal_mapping_guard", "wiki_build", "topic_generation", "search_index_generation", "publication_event");
+
+    private static final List<String> SOURCE_TABLES = List.of(
+            "logical_document", "document_version", "document_review", "access_scope_binding", "acl_version",
+            "policy_binding", "principal_membership", "principal_mapping_dependency", "source_mapping_manifest_snapshot",
+            "topic_mapping_manifest", "topic_mapping_manifest_snapshot", "source_topic_mapping", "source_topic_mapping_version",
+            "build_source_snapshot", "build_snapshot_source_version", "build_source_snapshot_entry", "build_source_ref",
+            "wiki_build_validation_event", "wiki_build_review_event");
 
     public static void main(String[] args) throws Exception {
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
@@ -20,9 +29,11 @@ final class L028FixturePermissions {
             String secret = A022Provision.read(input);
             String trustPassword = A022Provision.read(input);
             String fixturePassword = A022Provision.read(input);
+            String diagnosticPassword = A022Provision.read(input);
             A022Provision.need(account.matches("[A-Za-z0-9_.-]{1,32}"), "admin account syntax");
             try (var connection = A022Provision.open(Path.of(args[0]), trustPassword, account, secret, null);
                  var control = connection.createStatement()) {
+                var diagnostic = A022Provision.account(DIAGNOSTIC);
                 var fixture = A022Provision.account(FIXTURE);
                 var receiver = A022Provision.account(L028Provision.RECEIVER);
                 if ("grant".equals(args[1])) {
@@ -30,27 +41,14 @@ final class L028FixturePermissions {
                             SELECT COUNT(*) FROM information_schema.tables
                             WHERE table_schema='oa_knowledge_lab_a022_l028'
                             """) == 64, "expanded schema");
-                    long previous = A022Provision.count(control, """
-                            SELECT COUNT(*) FROM mysql.user
-                            WHERE User='oa_l028_fixture' AND Host='127.0.0.1'
-                            """);
-                    if (previous == 0) {
-                        A022Provision.create(connection, FIXTURE, fixturePassword);
-                    } else {
-                        A022Provision.need(A022Provision.count(control, """
-                                SELECT COUNT(*) FROM mysql.user
-                                WHERE User='oa_l028_fixture' AND Host='127.0.0.1' AND account_locked='Y'
-                                """) == 1, "previous fixture identity must be locked");
-                        try (var grants = control.executeQuery("SHOW GRANTS FOR " + fixture)) {
-                            A022Provision.need(grants.next() && grants.getString(1).startsWith("GRANT USAGE ON *.*")
-                                    && !grants.next(), "previous fixture identity must be unprivileged");
-                        }
-                        try (var rotate = connection.prepareStatement(
-                                "ALTER USER " + fixture + " IDENTIFIED BY ? REQUIRE SSL ACCOUNT UNLOCK")) {
-                            rotate.setString(1, fixturePassword);
-                            rotate.executeUpdate();
-                        }
+                    activate(connection, FIXTURE, fixturePassword);
+                    activate(connection, DIAGNOSTIC, diagnosticPassword);
+                    control.executeUpdate("GRANT SELECT ON " + DB + ".idempotency_record TO " + diagnostic);
+                    for (String table : List.of("data_locks", "data_lock_waits", "threads")) {
+                        control.executeUpdate("GRANT SELECT ON performance_schema." + table + " TO " + diagnostic);
                     }
+                    control.executeUpdate("GRANT PROCESS ON *.* TO " + diagnostic);
+                    System.out.println("temporary_diagnostic_grants=true");
                     for (String table : INSERT_TABLES) {
                         control.executeUpdate("GRANT INSERT ON " + DB + "." + table + " TO " + fixture);
                     }
@@ -59,12 +57,24 @@ final class L028FixturePermissions {
                     control.executeUpdate("GRANT SELECT, UPDATE (delivery_status,attempt_count,lease_fence,"
                             + "lease_expires_at,next_attempt_at,delivered_at,last_error_code) ON " + DB
                             + ".transactional_outbox TO " + fixture);
-                    for (String table : List.of("experiment_principal","policy_guard","wiki_build","search_index_generation","publication_event","audit_event")) {
+                    for (String table : List.of("experiment_principal","policy_guard","principal_mapping_guard","wiki_build","search_index_generation","publication_event","audit_event")) {
                         control.executeUpdate("GRANT SELECT ON " + DB + "." + table + " TO " + fixture);
                     }
                     for (String table : List.of("idempotency_record","idempotency_attempt")) {
                         control.executeUpdate("GRANT SELECT, UPDATE ON " + DB + "." + table + " TO " + fixture);
                     }
+                    for (String table : SOURCE_TABLES) {
+                        control.executeUpdate("GRANT SELECT, INSERT ON " + DB + "." + table + " TO " + fixture);
+                        control.executeUpdate("GRANT SELECT ON " + DB + "." + table + " TO " + receiver);
+                    }
+                    for (String table : List.of("policy_version", "policy_definition")) {
+                        control.executeUpdate("GRANT SELECT ON " + DB + "." + table + " TO " + fixture);
+                        control.executeUpdate("GRANT SELECT ON " + DB + "." + table + " TO " + receiver);
+                    }
+                    control.executeUpdate("GRANT UPDATE (current_review_id) ON " + DB + ".document_version TO " + fixture);
+                    control.executeUpdate("GRANT UPDATE (workflow_status,current_validation_event_id,current_review_event_id,"
+                            + "candidate_index_generation_id,candidate_index_hash) ON " + DB + ".wiki_build TO " + fixture);
+                    control.executeUpdate("GRANT UPDATE (status) ON " + DB + ".search_index_generation TO " + fixture);
                     for (String table : RECEIVER_READ_TABLES) {
                         control.executeUpdate("GRANT SELECT ON " + DB + "." + table + " TO " + receiver);
                     }
@@ -74,11 +84,19 @@ final class L028FixturePermissions {
                     A022Provision.need("revoke".equals(args[1]), "unknown operation");
                     control.executeUpdate("REVOKE ALL PRIVILEGES, GRANT OPTION FROM " + fixture);
                     control.executeUpdate("ALTER USER " + fixture + " ACCOUNT LOCK");
+                    control.executeUpdate("REVOKE IF EXISTS ALL PRIVILEGES, GRANT OPTION FROM " + diagnostic + " IGNORE UNKNOWN USER");
+                    control.executeUpdate("ALTER USER IF EXISTS " + diagnostic + " ACCOUNT LOCK");
                     for (String table : RECEIVER_READ_TABLES) {
                         control.executeUpdate("REVOKE IF EXISTS SELECT ON " + DB + "." + table + " FROM " + receiver);
                     }
+                    for (String table : SOURCE_TABLES) {
+                        control.executeUpdate("REVOKE IF EXISTS SELECT ON " + DB + "." + table + " FROM " + receiver);
+                    }
+                    for (String table : List.of("policy_version", "policy_definition")) {
+                        control.executeUpdate("REVOKE IF EXISTS SELECT ON " + DB + "." + table + " FROM " + receiver);
+                    }
                     control.executeUpdate("REVOKE IF EXISTS UPDATE (status) ON " + DB + ".search_index_generation FROM " + receiver);
-                    for (String principal : List.of(fixture, receiver)) {
+                    for (String principal : List.of(fixture, receiver, diagnostic)) {
                         try (var rows = control.executeQuery("SHOW GRANTS FOR " + principal)) {
                             while (rows.next()) System.out.println(rows.getString(1));
                         }
@@ -89,6 +107,26 @@ final class L028FixturePermissions {
         } catch (java.sql.SQLException failure) {
             System.err.printf("FAIL operation=%s sqlstate=%s errno=%d%n", args[1], failure.getSQLState(), failure.getErrorCode());
             System.exit(1);
+        }
+    }
+    private static void activate(java.sql.Connection connection, String name, String password) throws Exception {
+        String subject = A022Provision.account(name);
+        try (var control = connection.createStatement()) {
+            String principal = " FROM mysql.user WHERE User='" + name + "' AND Host='127.0.0.1'";
+            if (A022Provision.count(control, "SELECT COUNT(*)" + principal) == 0) {
+                A022Provision.create(connection, name, password);
+                return;
+            }
+            A022Provision.need(A022Provision.count(control,
+                    "SELECT COUNT(*)" + principal + " AND account_locked='Y'") == 1, "previous login must be locked");
+            try (var grants = control.executeQuery("SHOW GRANTS FOR " + subject)) {
+                A022Provision.need(grants.next() && grants.getString(1).startsWith("GRANT USAGE ON *.*")
+                        && !grants.next(), "previous login must be unprivileged");
+            }
+            try (var rotate = connection.prepareStatement("ALTER USER " + subject + " IDENTIFIED BY ? REQUIRE SSL ACCOUNT UNLOCK")) {
+                rotate.setString(1, password);
+                rotate.executeUpdate();
+            }
         }
     }
 }

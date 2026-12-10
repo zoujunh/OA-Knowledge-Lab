@@ -66,10 +66,13 @@ public final class JdbcTransactionalInbox implements OutboxDelivery.AtomicReceiv
         PersistedPayload event = verify(lease);
         for (int attempt = 1; attempt <= maximumAttempts; attempt++) {
             try {
-                return transactions.transaction(tx -> receive(tx.businessConnection(), lease, event));
+                return transactions.transactionWithIsolation(tx -> receive(tx.businessConnection(), lease, event));
             } catch (FutureGeneration future) {
                 return Acknowledgement.RETRY;
-            } catch (TransactionOutcomeUnknown | TransactionCommittedCloseFailure uncertain) {
+            } catch (TransactionOutcomeUnknown uncertain) {
+                if (!uncertain.isolated()) throw uncertain;
+                return recover(lease, event, uncertain);
+            } catch (TransactionCommittedCloseFailure uncertain) {
                 return recover(lease, event, uncertain);
             } catch (SQLException failure) {
                 if (!isRetryable(failure)) {
@@ -203,7 +206,8 @@ public final class JdbcTransactionalInbox implements OutboxDelivery.AtomicReceiv
     }
 
     private static boolean isRetryable(SQLException failure) {
-        return failure instanceof ReceiptKeyRace || failure.getErrorCode() == 1205 || failure.getErrorCode() == 1213;
+        return failure instanceof ReceiptKeyRace || failure instanceof LockPlan.ClosureChanged
+                || failure.getErrorCode() == 1205 || failure.getErrorCode() == 1213;
     }
 
     private static final class FutureGeneration extends SQLException {}
