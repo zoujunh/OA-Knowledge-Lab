@@ -1,0 +1,21 @@
+{
+  "schema": "a04-d17-jcs-internal-implementation-note-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "source_verified_sha": "a9f5d35400b58437cf750461536bbf744c4f456d",
+  "component": "backend/src/main/java/com/oaknowledgelab/backend/content/StrictJsonPrevalidator.java",
+  "change_summary": "Replaced Jackson streaming parser inside StrictJsonPrevalidator with an internal bounded sequential Scanner (L220-L373) that reads each object key before its colon or value.",
+  "reason_for_change": "Jackson streaming parser prefetches value tokens before surfacing field-name/duplicate checks in certain states, causing first-error ordering drift under WP-05 §7.4 when duplicate keys, invalid keys, and subsequent malformed values coexist.",
+  "wp05_7_4_reconciliation": {
+    "wp05_candidate_text": "WP-05 §7.4 table listed 'Jackson streaming' as a candidate Java 17 implementation mechanism.",
+    "normative_contract_preserved": true,
+    "details": [
+      "Strict first-error order preserved verbatim: byte budget -> BOM -> strict UTF-8 -> left-to-right token grammar & budget -> Unicode scalar & duplicate-key check -> fixed-order schema validation -> binary64 finiteness -> canonicalization.",
+      "All 16 frozen Category enum values preserved identically (L18-L22).",
+      "L-033 D01 approved core components (StrictJsonPrevalidator, JcsCanonicalizer, ContentSha256) and ValidatedJson sealed boundary preserved.",
+      "L-033 D02 budgets enforced: 8 MiB bytes, 64 container depth (hard cap in Limits constructor L37), 128 ASCII bytes number token, 1,048,576 Unicode scalars.",
+      "Zero new third-party production JCS dependencies added (existing Spring Web Jackson path untouched).",
+      "Verified by 161/161 Maven tests, 141/141 three-language exact matches (Java 17 / Node 24.24.0 + canonicalize@5.1.0 / Python 3.14.3 + commit 32a48195), 41,058/41,058 binary64 numeric differential vectors, and 5x3-thread concurrent stress runs."
+    ]
+  },
+  "governance_action_needed": "Minimal owner/review technical record acknowledging that StrictJsonPrevalidator uses a bounded sequential scanner rather than Jackson streaming, without modifying WP-05 V0.2 frozen original."
+}

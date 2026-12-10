@@ -1,0 +1,46 @@
+{
+  "schema": "a04-d17-owner-decision-checklist-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "purpose": "Minimal necessary owner decisions to close D-17 and unblock A-04 / P02-D07 acceptance.",
+  "decisions": [
+    {
+      "id": "D-D17-01",
+      "category": "IMPLEMENTATION_UNDER_EXISTING_OR_MINIMAL_AUTH",
+      "topic": "Maven Wrapper Closure (D17-R01)",
+      "options": [
+        "(Recommended) Authorize Codex to check in Maven Wrapper 3.3.2 (only-script, zero JAR) under backend/ pinned to Maven 3.9.9 + verified SHA-256 and archive ENV-05 proof.",
+        "Alternative: Record a formal Lab-phase waiver accepting SHA-512-verified standalone Maven 3.9.9 + Enforcer [3.9.9] until M1/release."
+      ]
+    },
+    {
+      "id": "D-D17-02",
+      "category": "PURE_EVIDENCE_CLOSURE",
+      "topic": "4 Non-Packaged Site-Plugin License Gaps (D17-R02)",
+      "options": [
+        "(Recommended) Accept Phase C evidence: commons-beanutils:1.7.0 (Apache-2.0) and oro:2.0.8 (Apache-1.1) verified directly from embedded JAR LICENSE files; plexus-i18n:1.0-beta-10 (Apache-2.0) and dom4j:1.1 (MetaStuff BSD-style) documented as non-packaged, unused maven-site-plugin:3.12.1 transitives with zero redistribution."
+      ]
+    },
+    {
+      "id": "D-D17-03",
+      "category": "FORMAL_RISK_ACCEPTANCE_AND_RELEASE_GATE",
+      "topic": "Spring Boot 3.2.5 EOL & Runtime/Build Advisories (D17-R03 + D17-R04)",
+      "options": [
+        "(Recommended for A-04/M1) Approve Option A: formally accept residual risk of Spring Boot 3.2.5 (86 runtime advisories: 54 NOT APPLICABLE, 23 MITIGATED WITH CONDITIONS, 2 REQUIRES REMEDIATION, 7 UNKNOWN; 37 build/test hits) STRICTLY for single-host loopback (127.0.0.1) Lab development with NO multipart uploads, NO static resources, NO polymorphic JSON, and a HARD RELEASE BLOCK requiring Option B or C upgrade in a dedicated authorized task before M2 uploads, LAN/external exposure, or release."
+      ]
+    },
+    {
+      "id": "D-D17-04",
+      "category": "TECHNICAL_RECORD_ACKNOWLEDGEMENT",
+      "topic": "StrictJsonPrevalidator Bounded Sequential Scanner Note",
+      "options": [
+        "(Recommended) Record technical note acknowledging StrictJsonPrevalidator's internal shift from Jackson streaming to a bounded sequential scanner to satisfy WP-05 §7.4 strict first-error ordering, without modifying WP-05 V0.2 frozen original."
+      ]
+    }
+  ],
+  "d17_and_p02_d07_signoff_conditions": [
+    "ChatGPT (03) independent review PASS on this D-17 closure research & decision matrix",
+    "Owner formal approval of D-D17-01 through D-D17-04",
+    "If D-D17-01 chooses Wrapper check-in: Codex commits backend/mvnw, backend/mvnw.cmd, backend/.mvn/wrapper/maven-wrapper.properties + ENV-05 verification evidence on PR #15 and passes ChatGPT (03) check",
+    "Final Owner acceptance of A-04, closing D-17 and P02-D07 (this research does NOT close D-17 or P02-D07)"
+  ]
+}

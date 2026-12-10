@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oa-knowledge-lab.local/contracts/l035/policy-definition-jcs-v1.schema.json",
+  "title": "OA Knowledge Lab L-035 Frozen Supplemental Contract: PolicyDefinition (policy-definition-jcs-v1)",
+  "description": "Approved by Project Owner under L-035 (D-A031-01, 2026-12-10) with ChatGPT(03) independent review conditions D-01..D-04. Supplemental contract for policy_definition.definition_jcs_bytes; does not modify frozen P01-02 originals or DB-00 migrations and does not grant any formal role mapping. Strict prevalidation first-error order inherits WP-05 §7.4 verbatim; outer authoritative checks (raw SHA-256 == policy_hash, canonical byte equality, composite DB identity reconciliation) remain distinct from the 16 WP-05 prevalidator categories.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_domain_key",
+    "policy_version",
+    "operations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "policy-definition-jcs-v1",
+      "type": "string",
+      "minLength": 24,
+      "maxLength": 64
+    },
+    "policy_domain_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "operations": {
+      "type": "array",
+      "description": "Strictly ascending by capability UTF-8 unsigned bytes; duplicate capabilities forbidden. Empty [] is valid (deny-all operations in domain).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "role_mode",
+          "role_allow_set",
+          "department_mode",
+          "department_allow_set"
+        ],
+        "properties": {
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Must match the active construction-time immutable whitelist profile: PRODUCTION_FROZEN_22 (21 API operation capabilities + lab:document:read-content) OR A031_ISOLATED_FIXTURE_4 (4 exact synthetic fixture capabilities). Profiles are strictly isolated and never mixed."
+          },
+          "role_mode": {
+            "type": "string",
+            "enum": [
+              "ALLOW_SET",
+              "UNRESTRICTED"
+            ]
+          },
+          "role_allow_set": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Strictly ascending UTF-8 unsigned bytes. Must be [] when role_mode is UNRESTRICTED. Empty [] under ALLOW_SET evaluates to DENY.",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "department_mode": {
+            "type": "string",
+            "enum": [
+              "ALLOW_SET",
+              "UNRESTRICTED"
+            ]
+          },
+          "department_allow_set": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Strictly ascending UTF-8 unsigned bytes. Must be [] when department_mode is UNRESTRICTED. Empty [] under ALLOW_SET evaluates to DENY.",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "role_mode": {
+                  "const": "UNRESTRICTED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "role_allow_set": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "department_mode": {
+                  "const": "UNRESTRICTED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "department_allow_set": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

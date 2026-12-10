@@ -1,0 +1,99 @@
+{
+  "authorization_ref": "L-035 / D-A031-05",
+  "approved_date": "2026-12-10",
+  "execution_status": "NOT_EXECUTED_ARCHIVE_ONLY",
+  "target_instance": {
+    "service_name": "MySQL84Lab",
+    "endpoint": "127.0.0.1:3307",
+    "expected_version": "8.4.13",
+    "tls_mode": "VERIFY_IDENTITY",
+    "ca_sha256": "b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31",
+    "protected_instances_and_schemas": [
+      "MySQL81 (::3306, ::33060)",
+      "Formal OA database",
+      "oa_knowledge_lab (58 tables)",
+      "oa_knowledge_lab_a021 (63 tables)",
+      "oa_knowledge_lab_a021_restore (63 tables)",
+      "oa_knowledge_lab_a022 (63 tables)",
+      "oa_knowledge_lab_a022_l028 (64 tables)",
+      "oa_knowledge_lab_a022_l028_restore (64 tables)"
+    ]
+  },
+  "target_schema": {
+    "name": "oa_knowledge_lab_a031",
+    "limited_ddl_authorized": true,
+    "ddl_scope": "CREATE DATABASE oa_knowledge_lab_a031 + 9 frozen migrations only (DB-00..DB-05, FK-01..FK-03; 63 tables, 129 FKs; zero new or modified migration scripts)",
+    "provisioning_executor": "One-time controlled local management delegation window (installation-delegate; credentials in memory only, never persisted to Git/logs)"
+  },
+  "single_document_closure_14_tables": [
+    "logical_document",
+    "experiment_principal",
+    "principal_membership",
+    "principal_mapping_guard",
+    "principal_mapping_domain",
+    "principal_mapping_dependency",
+    "policy_guard",
+    "policy_version",
+    "policy_definition",
+    "access_scope",
+    "access_scope_member",
+    "access_scope_binding",
+    "acl_version",
+    "policy_binding"
+  ],
+  "accounts_upper_bound": [
+    {
+      "account": "oa_a031_migrator@127.0.0.1",
+      "require_ssl": true,
+      "grants": "CREATE, ALTER, INDEX, REFERENCES, SELECT ON oa_knowledge_lab_a031.* (window only)",
+      "post_window_action": "REVOKE ALL + ACCOUNT LOCK (verify errno=3118)"
+    },
+    {
+      "account": "oa_a031_readonly@127.0.0.1",
+      "require_ssl": true,
+      "grants": "Per-table SELECT only on the 14 closure tables in oa_knowledge_lab_a031 (no wildcard .*, no write/DDL, no LOCK TABLES)",
+      "post_window_action": "Retain as A-03.1 read-only runtime verification account"
+    },
+    {
+      "account": "oa_a031_fixture_writer@127.0.0.1",
+      "require_ssl": true,
+      "grants_by_table_class": {
+        "mutable_8_tables_SELECT_INSERT_UPDATE_DELETE": [
+          "logical_document",
+          "experiment_principal",
+          "policy_guard",
+          "principal_mapping_guard",
+          "principal_mapping_domain",
+          "principal_mapping_dependency",
+          "access_scope_binding",
+          "policy_binding"
+        ],
+        "membership_scope_3_tables_SELECT_INSERT_DELETE": [
+          "principal_membership",
+          "access_scope",
+          "access_scope_member"
+        ],
+        "immutable_history_3_tables_SELECT_INSERT_DELETE_NO_UPDATE": [
+          "policy_version",
+          "policy_definition",
+          "acl_version"
+        ]
+      },
+      "delete_scope_constraint": "DELETE is strictly limited to synthetic test data cleanup in oa_knowledge_lab_a031; UPDATE is physically prohibited on immutable history tables",
+      "post_window_action": "Verify 63 tables COUNT(*)=0, then REVOKE ALL + ACCOUNT LOCK"
+    },
+    {
+      "account": "oa_a031_observer@127.0.0.1",
+      "require_ssl": true,
+      "grants": "SELECT ON oa_knowledge_lab_a031.*",
+      "post_window_action": "Retain read-only single-schema observer"
+    },
+    {
+      "account": "oa_a031_diagnostic@127.0.0.1",
+      "require_ssl": true,
+      "grants": "SELECT ON performance_schema.data_locks, performance_schema.data_lock_waits (lock-graph window only)",
+      "post_window_action": "REVOKE ALL + ACCOUNT LOCK"
+    }
+  ],
+  "negative_permission_verification_rule": "Never actively query protected historical schemas. Prove least privilege via before/after SHOW GRANTS, mysql.user.account_locked, and safe in-schema negative tests on oa_knowledge_lab_a031 (e.g. SELECT on non-closure table audit_event -> errno 1142; INSERT/UPDATE/DELETE/CREATE TABLE -> errno 1142)."
+}

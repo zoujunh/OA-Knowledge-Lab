@@ -1,0 +1,2032 @@
+{
+  "schema": "a04-d17-runtime-advisory-applicability-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "source_verified_sha": "a9f5d35400b58437cf750461536bbf744c4f456d",
+  "analysis_date": "2026-12-10",
+  "total_unique_advisories": 86,
+  "verdict_summary": {
+    "NOT APPLICABLE": 54,
+    "MITIGATED WITH CONDITIONS": 23,
+    "REQUIRES REMEDIATION": 2,
+    "UNKNOWN": 7
+  },
+  "advisories": [
+    {
+      "id": "GHSA-23hv-mwm6-g8jf",
+      "cve": "CVE-2025-55668",
+      "aliases": [
+        "BIT-tomcat-2025-55668",
+        "CVE-2025-55668"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Session Fixation vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-55668"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-25qh-j22f-pwp8",
+      "cve": "CVE-2025-11226",
+      "aliases": [
+        "CVE-2025-11226"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "QOS.CH logback-core is vulnerable to Arbitrary Code Execution through file processing",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-11226"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Attacker-writable logback.xml configuration, Janino conditional expression processing, or external XML entity resolution",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-25xr-qj8w-c4vf",
+      "cve": "CVE-2025-53506",
+      "aliases": [
+        "BIT-tomcat-2025-53506",
+        "CVE-2025-53506"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Coyote vulnerable to Denial of Service via excessive HTTP/2 streams",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-53506"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "HTTP/2 connector (h2 / h2c) processing streams or priority headers",
+      "current_config_evidence": "server.http2.enabled is default false; no TLS/HTTP2 configured in application.properties",
+      "loopback_boundary_note": "HTTP/2 disabled by configuration, not merely loopback",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling HTTP/2",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-27hp-xhwr-wr2m",
+      "cve": "CVE-2024-56337",
+      "aliases": [
+        "BIT-tomcat-2024-56337",
+        "CVE-2024-56337"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Time-of-check Time-of-use (TOCTOU) Race Condition vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-56337"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Writable DefaultServlet (readonly=false) with PUT/partial PUT or file-based session persistence",
+      "current_config_evidence": "spring.web.resources.add-mappings=false; embedded Tomcat DefaultServlet is not configured writable and file-based session store is not enabled",
+      "loopback_boundary_note": "Writable DefaultServlet absent; however Windows case-insensitive filesystem makes upgrading Tomcat mandatory before any writable servlet use",
+      "future_business_impact": "Keep DefaultServlet disabled/read-only; upgrade Tomcat before exposing any file upload/session persistence",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-2rmj-mq67-h97g",
+      "cve": "CVE-2024-38809",
+      "aliases": [
+        "CVE-2024-38809"
+      ],
+      "coordinates": [
+        "org.springframework:spring-web:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework DoS via conditional HTTP request",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-38809"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Parsing crafted If-Match / If-None-Match conditional HTTP headers via Spring Web HttpHeaders/ETag",
+      "current_config_evidence": "spring-web is on active request path, but current controllers do not invoke WebRequest.checkNotModified() or ETag header parsing",
+      "loopback_boundary_note": "Restricted to controlled loopback 127.0.0.1; no ETag handler active",
+      "future_business_impact": "REQUIRES REMEDIATION if ETag/conditional request handling or external exposure is enabled",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-3chg-m5w7-qfv5",
+      "cve": "CVE-2026-41845",
+      "aliases": [
+        "CVE-2026-41845"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Cross-site Scripting via JavaScriptUtils",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41845"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-3p2h-wqq4-wf4h",
+      "cve": "CVE-2025-31650",
+      "aliases": [
+        "BIT-tomcat-2025-31650",
+        "CVE-2025-31650"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Denial of Service via invalid HTTP priority header",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-31650"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "HTTP/2 connector (h2 / h2c) processing streams or priority headers",
+      "current_config_evidence": "server.http2.enabled is default false; no TLS/HTTP2 configured in application.properties",
+      "loopback_boundary_note": "HTTP/2 disabled by configuration, not merely loopback",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling HTTP/2",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-3pjw-73gf-8qr5",
+      "cve": "CVE-2026-59888",
+      "aliases": [
+        "CVE-2026-59888"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: @JsonIgnore on a Record property is bypassed with a PropertyNamingStrategy",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-59888"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON via ObjectMapper with @JsonIgnore+PropertyNamingStrategy / @JsonView+@JsonUnwrapped / case-insensitive @JsonIgnoreProperties / forward references",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-42wg-hm62-jcwg",
+      "cve": "CVE-2025-49124",
+      "aliases": [
+        "BIT-tomcat-2025-49124",
+        "CVE-2025-49124"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat installer for Windows has an untrusted search path vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-49124"
+      ],
+      "loaded": false,
+      "entry_reachable_now": false,
+      "trigger_condition": "Standalone Apache Tomcat Windows NSIS installer executable",
+      "current_config_evidence": "Project uses embedded tomcat-embed-core JAR via Spring Boot, not standalone Tomcat Windows installer",
+      "loopback_boundary_note": "Installer binary does not exist in Lab",
+      "future_business_impact": "None",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-4773-3jfm-qmx3",
+      "cve": "CVE-2026-22737",
+      "aliases": [
+        "CVE-2026-22737"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Improper Path Limitation with Script View Templates",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-22737"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-4gc7-5j7h-4qph",
+      "cve": "CVE-2024-38820",
+      "aliases": [
+        "CVE-2024-38820"
+      ],
+      "coordinates": [
+        "org.springframework:spring-context:6.1.6",
+        "org.springframework:spring-web:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework DataBinder Case Sensitive Match Exception",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-38820"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "WebDataBinder disallowedFields case-sensitivity bypass on form/query object binding",
+      "current_config_evidence": "No @InitBinder or disallowedFields binding endpoints; HealthController has zero request parameters",
+      "loopback_boundary_note": "Feature unused",
+      "future_business_impact": "Use explicit immutable DTOs (allowedFields/records) instead of disallowedFields when adding API-01..21",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-4wp7-92pw-q264",
+      "cve": "CVE-2025-22233",
+      "aliases": [
+        "CVE-2025-22233"
+      ],
+      "coordinates": [
+        "org.springframework:spring-context:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework DataBinder Case Sensitive Match Exception",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-22233"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "WebDataBinder disallowedFields case-sensitivity bypass on form/query object binding",
+      "current_config_evidence": "No @InitBinder or disallowedFields binding endpoints; HealthController has zero request parameters",
+      "loopback_boundary_note": "Feature unused",
+      "future_business_impact": "Use explicit immutable DTOs (allowedFields/records) instead of disallowedFields when adding API-01..21",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-549f-4rpc-3rw9",
+      "cve": "CVE-2026-59281",
+      "aliases": [
+        "CVE-2026-59281"
+      ],
+      "coordinates": [
+        "org.springframework:spring-web:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Cross-site Scripting via EscapedErrors",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-59281"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-563x-q5rq-57qp",
+      "cve": "CVE-2026-24880",
+      "aliases": [
+        "BIT-tomcat-2026-24880",
+        "CVE-2026-24880"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an HTTP Request/Response Smuggling vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-24880"
+      ],
+      "loaded": true,
+      "entry_reachable_now": true,
+      "trigger_condition": "HTTP/1.1 request/response parsing edge cases in Tomcat Coyote connector (especially behind reverse proxy)",
+      "current_config_evidence": "Tomcat HTTP/1.1 connector IS in the active runtime path (server.address=127.0.0.1, server.forward-headers-strategy=none, no reverse proxy)",
+      "loopback_boundary_note": "Mitigated in isolated single-host loopback Lab with no proxy; CANNOT claim unexploitable by loopback alone",
+      "future_business_impact": "REQUIRES REMEDIATION before any reverse proxy, LAN, or multi-user deployment",
+      "verdict": "REQUIRES REMEDIATION"
+    },
+    {
+      "id": "GHSA-5gvw-p9qm-jgwh",
+      "cve": "CVE-2026-59889",
+      "aliases": [
+        "CVE-2026-59889"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: @JsonView bypassed for @JsonUnwrapped container properties on deserialization",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-59889"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON via ObjectMapper with @JsonIgnore+PropertyNamingStrategy / @JsonView+@JsonUnwrapped / case-insensitive @JsonIgnoreProperties / forward references",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-5j33-cvvr-w245",
+      "cve": "CVE-2024-50379",
+      "aliases": [
+        "BIT-tomcat-2024-50379",
+        "CVE-2024-50379"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Time-of-check Time-of-use (TOCTOU) Race Condition vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-50379"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Writable DefaultServlet (readonly=false) with PUT/partial PUT or file-based session persistence",
+      "current_config_evidence": "spring.web.resources.add-mappings=false; embedded Tomcat DefaultServlet is not configured writable and file-based session store is not enabled",
+      "loopback_boundary_note": "Writable DefaultServlet absent; however Windows case-insensitive filesystem makes upgrading Tomcat mandatory before any writable servlet use",
+      "future_business_impact": "Keep DefaultServlet disabled/read-only; upgrade Tomcat before exposing any file upload/session persistence",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-5jmj-h7xm-6q6v",
+      "cve": "CVE-2026-54515",
+      "aliases": [
+        "CVE-2026-54515"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind has case-insensitive deserialization bypasses per-property @JsonIgnoreProperties",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-54515"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON via ObjectMapper with @JsonIgnore+PropertyNamingStrategy / @JsonView+@JsonUnwrapped / case-insensitive @JsonIgnoreProperties / forward references",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-5m62-pw8w-7w9f",
+      "cve": "CVE-2026-43515",
+      "aliases": [
+        "BIT-tomcat-2026-43515",
+        "CVE-2026-43515"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - Security constraints not correctly applied",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-43515"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-5mp6-jrq3-r938",
+      "cve": "CVE-2026-43513",
+      "aliases": [
+        "BIT-tomcat-2026-43513",
+        "CVE-2026-43513"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat: LockOutRealm treats user names as case-sensitive",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-43513"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-5v3h-fjv2-54fg",
+      "cve": "CVE-2026-55956",
+      "aliases": [
+        "BIT-tomcat-2026-55956",
+        "CVE-2026-55956"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Improper Authorization vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-55956"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-55956): generic OSV summary (\"Apache Tomcat has an Improper Authorization vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-659m-px2c-25wj",
+      "cve": "CVE-2026-41848",
+      "aliases": [
+        "CVE-2026-41848"
+      ],
+      "coordinates": [
+        "org.springframework:spring-core:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Denial of Service via AntPathMatcher",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41848"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "AntPathMatcher wildcard pattern matching on crafted paths",
+      "current_config_evidence": "Spring Boot 3.2 defaults to PathPatternParser (not AntPathMatcher); only literal routes /api/lab/v1/health and /error exist",
+      "loopback_boundary_note": "Default parser is PathPatternParser",
+      "future_business_impact": "Keep PathPatternParser default; do not switch to AntPathMatcher",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-6hcq-hmm3-jj3c",
+      "cve": "CVE-2026-22735",
+      "aliases": [
+        "CVE-2026-22735"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring MVC and WebFlux has Server Sent Event stream corruption",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-22735"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-6p4f-wcwh-5vvm",
+      "cve": "CVE-2026-22745",
+      "aliases": [
+        "CVE-2026-22745"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring MVC and WebFlux applications are vulnerable to Denial of Service attacks when resolving static resources",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-22745"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-6r3c-xf4w-jxjm",
+      "cve": "CVE-2025-41234",
+      "aliases": [
+        "CVE-2025-41234"
+      ],
+      "coordinates": [
+        "org.springframework:spring-web:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework vulnerable to a reflected file download (RFD)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-41234"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Controller returning user-influenced Content-Disposition filename or redirect URL",
+      "current_config_evidence": "No file download or redirect endpoints in current backend",
+      "loopback_boundary_note": "Feature unused",
+      "future_business_impact": "Validate filenames & forbid open redirects when document download APIs are added",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-6v67-2wr5-gvf4",
+      "cve": "CVE-2024-12801",
+      "aliases": [
+        "CVE-2024-12801"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "QOS.CH logback-core Server-Side Request Forgery vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-12801"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Attacker-writable logback.xml configuration, Janino conditional expression processing, or external XML entity resolution",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-72hv-8253-57qq",
+      "cve": "CVE-2026-18401",
+      "aliases": [
+        "CVE-2026-18401"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-core:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-core: Number Length Constraint Bypass in Async Parser Leads to Potential DoS Condition",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-18401"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Non-blocking async JSON parser (ByteArrayFeeder/ByteBufferFeeder) processing crafted chunked numbers",
+      "current_config_evidence": "A-04 uses bounded sequential StrictJsonPrevalidator (zero Jackson calls); Spring MVC Servlet uses blocking InputStream (UTF8StreamJsonParser), not Async or DataInput parser",
+      "loopback_boundary_note": "Not relying on loopback; vulnerable parser modes are not invoked",
+      "future_business_impact": "Must not enable Jackson async/DataInput parsers on untrusted input without upgrading jackson-core",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-72pg-x5f8-j25j",
+      "cve": "CVE-2026-41843",
+      "aliases": [
+        "CVE-2026-41843"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Path Traversal via Versioned Static Resources in Spring MVC and WebFlux",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41843"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-7895-gffq-w6jq",
+      "cve": "CVE-2026-55957",
+      "aliases": [
+        "BIT-tomcat-2026-55957",
+        "CVE-2026-55957"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has a Missing Critical Step in Authentication vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-55957"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-55957): generic OSV summary (\"Apache Tomcat has a Missing Critical Step in Authentication vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-7hhh-6rmp-j9qf",
+      "cve": "CVE-2026-89425",
+      "aliases": [
+        "CVE-2026-89425"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-core:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-core: UTF8DataInputJsonParser._reportInvalidToken() missing maxErrorTokenLength limit -> unbounded StringBuilder growth (DoS)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-89425"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "UTF8DataInputJsonParser (DataInput) reporting oversized invalid tokens",
+      "current_config_evidence": "A-04 uses bounded sequential StrictJsonPrevalidator (zero Jackson calls); Spring MVC Servlet uses blocking InputStream (UTF8StreamJsonParser), not Async or DataInput parser",
+      "loopback_boundary_note": "Not relying on loopback; vulnerable parser modes are not invoked",
+      "future_business_impact": "Must not enable Jackson async/DataInput parsers on untrusted input without upgrading jackson-core",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-7jqf-v358-p8g7",
+      "cve": "CVE-2024-38286",
+      "aliases": [
+        "BIT-tomcat-2024-38286",
+        "CVE-2024-38286"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Allocation of Resources Without Limits or Throttling vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-38286"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "TLS handshake processing when server.ssl.enabled=true",
+      "current_config_evidence": "Embedded Tomcat runs plaintext HTTP on 127.0.0.1; no server.ssl.* configured",
+      "loopback_boundary_note": "TLS disabled on embedded HTTP connector",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling TLS on embedded Tomcat",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-83qj-6fr2-vhqg",
+      "cve": "CVE-2025-24813",
+      "aliases": [
+        "BIT-tomcat-2025-24813",
+        "CVE-2025-24813"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat: Potential RCE and/or information disclosure and/or information corruption with partial PUT",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-24813"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Writable DefaultServlet (readonly=false) with PUT/partial PUT or file-based session persistence",
+      "current_config_evidence": "spring.web.resources.add-mappings=false; embedded Tomcat DefaultServlet is not configured writable and file-based session store is not enabled",
+      "loopback_boundary_note": "Writable DefaultServlet absent; however Windows case-insensitive filesystem makes upgrading Tomcat mandatory before any writable servlet use",
+      "future_business_impact": "Keep DefaultServlet disabled/read-only; upgrade Tomcat before exposing any file upload/session persistence",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-957g-f97v-vppc",
+      "cve": "CVE-2026-41846",
+      "aliases": [
+        "CVE-2026-41846"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Cross-site Scripting via JSP Form Tags",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41846"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-9f52-rjqv-25qv",
+      "cve": "CVE-2026-41852",
+      "aliases": [
+        "CVE-2026-41852"
+      ],
+      "coordinates": [
+        "org.springframework:spring-expression:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Arbitrary Method Invocation in SpEL Expressions",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41852"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Evaluating untrusted or complex SpEL expressions via SpelExpressionParser",
+      "current_config_evidence": "Backend source contains zero user-controlled SpEL evaluation",
+      "loopback_boundary_note": "Feature unused on request path",
+      "future_business_impact": "Forbid user-supplied SpEL in future query/filter endpoints",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-9m3c-qcxr-9x87",
+      "cve": "CVE-2026-25854",
+      "aliases": [
+        "BIT-tomcat-2026-25854",
+        "CVE-2026-25854"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Open Redirect vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-25854"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-25854): generic OSV summary (\"Apache Tomcat has an Open Redirect vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-9m89-8frq-c98c",
+      "cve": "CVE-2026-43514",
+      "aliases": [
+        "BIT-tomcat-2026-43514",
+        "CVE-2026-43514"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - AJP secret compared in non-constant time",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-43514"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-9xv2-5v5q-p794",
+      "cve": "CVE-2026-65905",
+      "aliases": [
+        "BIT-tomcat-2026-65905",
+        "CVE-2026-65905"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat's DIGEST authenticator has an Authentication Bypass by Capture-replay vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-65905"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-cjpg-rgq5-fr37",
+      "cve": "CVE-2026-41853",
+      "aliases": [
+        "CVE-2026-41853"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Multipart Request Smuggling in Spring MVC and WebFlux",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41853"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Multipart HTTP request parsing in Spring MVC",
+      "current_config_evidence": "No multipart upload endpoint currently registered (only GET /api/lab/v1/health and /error)",
+      "loopback_boundary_note": "Loopback-only Lab; currently no multipart handler",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling document upload APIs (API-01/API-02) or non-loopback exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-cx7f-g6mp-7hqm",
+      "cve": "CVE-2024-38816",
+      "aliases": [
+        "CVE-2024-38816"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Path traversal vulnerability in functional web frameworks",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-38816"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-cxp5-3px4-pw24",
+      "cve": "CVE-2026-91777",
+      "aliases": [
+        "CVE-2026-91777"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind quadratic forward-reference completion ",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-91777"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON via ObjectMapper with @JsonIgnore+PropertyNamingStrategy / @JsonView+@JsonUnwrapped / case-insensitive @JsonIgnoreProperties / forward references",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-ff77-26x5-69cr",
+      "cve": "CVE-2025-31651",
+      "aliases": [
+        "BIT-tomcat-2025-31651",
+        "CVE-2025-31651"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Rewrite rule bypass",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-31651"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-fpj8-gq4v-p354",
+      "cve": "CVE-2025-66614",
+      "aliases": [
+        "BIT-tomcat-2025-66614",
+        "CVE-2025-66614"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - Client certificate verification bypass",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-66614"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-fv25-8xcx-gqjc",
+      "cve": "CVE-2026-42498",
+      "aliases": [
+        "BIT-tomcat-2026-42498",
+        "CVE-2026-42498"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - WebSocket authentication header exposure",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-42498"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-g5vr-rgqm-vf78",
+      "cve": "CVE-2024-38819",
+      "aliases": [
+        "CVE-2024-38819"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Path Traversal vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-38819"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-gcx9-497g-6cp6",
+      "cve": "CVE-2026-65182",
+      "aliases": [
+        "BIT-tomcat-2026-65182",
+        "CVE-2026-65182"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Improper Access Control, Incorrect Authorization vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-65182"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-65182): generic OSV summary (\"Apache Tomcat has an Improper Access Control, Incorrect Authorization vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-gqp3-2cvr-x8m3",
+      "cve": "CVE-2025-48989",
+      "aliases": [
+        "BIT-tomcat-2025-48989",
+        "CVE-2025-48989"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Improper Resource Shutdown or Release vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-48989"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "HTTP/2 connector (h2 / h2c) processing streams or priority headers",
+      "current_config_evidence": "server.http2.enabled is default false; no TLS/HTTP2 configured in application.properties",
+      "loopback_boundary_note": "HTTP/2 disabled by configuration, not merely loopback",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling HTTP/2",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-gx5v-xp9w-j4cg",
+      "cve": "CVE-2026-41284",
+      "aliases": [
+        "BIT-tomcat-2026-41284",
+        "CVE-2026-41284"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat: Unbounded read in WebDAV LOCK and  PROPFIND handling",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41284"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-gx83-3vf8-gh7j",
+      "cve": "CVE-2026-83557",
+      "aliases": [
+        "CVE-2026-83557"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: Comparable missing from DefaultBaseTypeLimitingValidator's unsafe base types (incomplete PolymorphicTypeValidator denylist)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-83557"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Polymorphic deserialization (@JsonTypeInfo / defaultTyping) with untrusted JSON",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-h2fw-rfh5-95r3",
+      "cve": "CVE-2025-46701",
+      "aliases": [
+        "BIT-tomcat-2025-46701",
+        "CVE-2025-46701"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - CGI security constraint bypass",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-46701"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-h3gc-qfqq-6h8f",
+      "cve": "CVE-2025-48988",
+      "aliases": [
+        "BIT-tomcat-2025-48988",
+        "CVE-2025-48988"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - DoS in multipart upload",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-48988"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Multipart HTTP upload parsing / FileUpload part limits and temp file cleanup in Tomcat Catalina",
+      "current_config_evidence": "No multipart endpoint exists in current bootstrap (only GET /api/lab/v1/health and /error)",
+      "loopback_boundary_note": "Currently no multipart route; loopback-only",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling document upload APIs (API-01/API-02)",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-h3qp-gqrc-q736",
+      "cve": "CVE-2026-41844",
+      "aliases": [
+        "CVE-2026-41844"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Open Redirect in Spring MVC and WebFlux",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41844"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Controller returning user-influenced Content-Disposition filename or redirect URL",
+      "current_config_evidence": "No file download or redirect endpoints in current backend",
+      "loopback_boundary_note": "Feature unused",
+      "future_business_impact": "Validate filenames & forbid open redirects when document download APIs are added",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-h3x4-894j-xpx5",
+      "cve": "CVE-2026-68525",
+      "aliases": [
+        "BIT-tomcat-2026-68525",
+        "CVE-2026-68525"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat's FORM authentication process has an Incorrect Authorization vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-68525"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-h6fc-48rj-7qqh",
+      "cve": "CVE-2026-43512",
+      "aliases": [
+        "BIT-tomcat-2026-43512",
+        "CVE-2026-43512"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - Digest authenticator will authenticate any unknown user",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-43512"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-h792-v28v-ppgr",
+      "cve": "CVE-2026-53404",
+      "aliases": [
+        "BIT-tomcat-2026-53404",
+        "CVE-2026-53404"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat's rewrite valve has an Always-Incorrect Control Flow Implementation vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-53404"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-hgj6-7826-r7m5",
+      "cve": "CVE-2026-54514",
+      "aliases": [
+        "CVE-2026-54514"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: InetSocketAddress deserialization triggers eager DNS resolution (SSRF)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-54514"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON into InetSocketAddress/InetAddress/Duration/XMLGregorianCalendar/java.nio.file.Path",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-hgrr-935x-pq79",
+      "cve": "CVE-2025-61795",
+      "aliases": [
+        "BIT-tomcat-2025-61795",
+        "CVE-2025-61795"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Vulnerable to Improper Resource Shutdown or Release",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-61795"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Multipart HTTP upload parsing / FileUpload part limits and temp file cleanup in Tomcat Catalina",
+      "current_config_evidence": "No multipart endpoint exists in current bootstrap (only GET /api/lab/v1/health and /error)",
+      "loopback_boundary_note": "Currently no multipart route; loopback-only",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling document upload APIs (API-01/API-02)",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-j3rv-43j4-c7qm",
+      "cve": "CVE-2026-54512",
+      "aliases": [
+        "CVE-2026-54512"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind has a PolymorphicTypeValidator bypass via generic type parameters that allows arbitrary class instantiation",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-54512"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Polymorphic deserialization (@JsonTypeInfo / defaultTyping) with untrusted JSON",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-jhq6-gfmj-v8fx",
+      "cve": "CVE-2026-10532",
+      "aliases": [
+        "CVE-2026-10532"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Logback vulnerable to Object Injection through HardenedObjectInputStream modules",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-10532"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Logback SocketServer / HardenedObjectInputStream receiving untrusted serialized log events",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-jmp9-x22r-554x",
+      "cve": "CVE-2025-41249",
+      "aliases": [
+        "CVE-2025-41249"
+      ],
+      "coordinates": [
+        "org.springframework:spring-core:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework annotation detection mechanism may result in improper authorization",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-41249"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Spring Security @EnableMethodSecurity annotation detection on parameterized super-types",
+      "current_config_evidence": "Spring Security is not on classpath; Lab uses custom explicit ReadAuthorization/Capability checks",
+      "loopback_boundary_note": "Spring Security absent",
+      "future_business_impact": "Re-evaluate only if Spring Security method security is introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-mgp5-rv84-w37q",
+      "cve": "CVE-2026-24734",
+      "aliases": [
+        "BIT-tomcat-2026-24734",
+        "CVE-2026-24734"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Improper Input Validation vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-24734"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-24734): generic OSV summary (\"Apache Tomcat has an Improper Input Validation vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-mq64-j8f9-9gcj",
+      "cve": "CVE-2026-41841",
+      "aliases": [
+        "CVE-2026-41841"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Information Disclosure via Static Resource Cache in Spring MVC and WebFlux",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41841"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-mqg3-r7h5-24x4",
+      "cve": "CVE-2026-55276",
+      "aliases": [
+        "BIT-tomcat-2026-55276",
+        "CVE-2026-55276"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Always-Incorrect Control Flow Implementation vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-55276"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-55276): generic OSV summary (\"Apache Tomcat has an Always-Incorrect Control Flow Implementation vulnerability\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "GHSA-p47f-322f-whfh",
+      "cve": "CVE-2026-9828",
+      "aliases": [
+        "CVE-2026-9828"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "QOS.CH Sarl logback logback-core has a deserialization of untrusted data vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-9828"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Logback SocketServer / HardenedObjectInputStream receiving untrusted serialized log events",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-pc63-qcmh-9cmg",
+      "cve": "CVE-2026-47884",
+      "aliases": [
+        "CVE-2026-47884"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Improper Path Limitation in XsltView",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-47884"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Server-side view rendering (JSP/ScriptTemplate/XsltView/EscapedErrors/JavaScriptUtils) or SSE streaming",
+      "current_config_evidence": "JSON-only REST bootstrap (HealthController, LabErrorController); no JSP, XSLT, ScriptTemplate, or SSE endpoints",
+      "loopback_boundary_note": "Feature completely absent from backend source",
+      "future_business_impact": "Not applicable unless server-side HTML/XSLT/SSE views are introduced",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-pr98-23f8-jwxv",
+      "cve": "CVE-2024-12798",
+      "aliases": [
+        "CVE-2024-12798"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "QOS.CH logback-core Expression Language Injection vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-12798"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Attacker-writable logback.xml configuration, Janino conditional expression processing, or external XML entity resolution",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-q4xh-88c3-wmh7",
+      "cve": "CVE-2026-68497",
+      "aliases": [
+        "CVE-2026-68497"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: Duration XMLGregorianCalendar Unbounded Number Parse DoS",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-68497"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON into InetSocketAddress/InetAddress/Duration/XMLGregorianCalendar/java.nio.file.Path",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-qqpg-mvqg-649v",
+      "cve": "CVE-2026-1225",
+      "aliases": [
+        "CVE-2026-1225"
+      ],
+      "coordinates": [
+        "ch.qos.logback:logback-core:1.4.14"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Logback allows an attacker to instantiate classes already present on the class path",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-1225"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Attacker-writable logback.xml configuration, Janino conditional expression processing, or external XML entity resolution",
+      "current_config_evidence": "No custom logback.xml in backend/src/main/resources; no Janino on classpath; no Logback SocketReceiver configured; application.properties sets only logging.pattern.level",
+      "loopback_boundary_note": "logback-core IS actively loaded in runtime logging path; isolation depends on config immutability & absence of Janino/SocketReceiver, NOT merely loopback",
+      "future_business_impact": "Must keep logback config read-only/untrusted-input-free and upgrade Logback on supported Boot line before production/multi-user use",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-qv9r-c865-cp47",
+      "cve": "CVE-2026-49844",
+      "aliases": [
+        "CVE-2026-49844"
+      ],
+      "coordinates": [
+        "org.apache.logging.log4j:log4j-api:2.21.1"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Log4j API: Improper encoding of non-finite floating-point values during MapMessage JSON serialization",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-49844"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Log4j MapMessage JSON serialization containing NaN/Infinity floats",
+      "current_config_evidence": "Only log4j-to-slf4j bridge is packaged; backend uses SLF4J/Logback and never constructs Log4j MapMessage",
+      "loopback_boundary_note": "Not relying on loopback; vulnerable API path unused",
+      "future_business_impact": "Low unless Log4j MapMessage JSON logging is explicitly adopted",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-r29c-68gh-xp6x",
+      "cve": "CVE-2026-41293",
+      "aliases": [
+        "BIT-tomcat-2026-41293",
+        "CVE-2026-41293"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - HTTP/2 request headers not validated",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41293"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "HTTP/2 connector (h2 / h2c) processing streams or priority headers",
+      "current_config_evidence": "server.http2.enabled is default false; no TLS/HTTP2 configured in application.properties",
+      "loopback_boundary_note": "HTTP/2 disabled by configuration, not merely loopback",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling HTTP/2",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-r5w3-xv2f-j59q",
+      "cve": "CVE-2026-41850",
+      "aliases": [
+        "CVE-2026-41850"
+      ],
+      "coordinates": [
+        "org.springframework:spring-expression:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Algorithmic Denial of Service via SpEL Expressions",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41850"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Evaluating untrusted or complex SpEL expressions via SpelExpressionParser",
+      "current_config_evidence": "Backend source contains zero user-controlled SpEL evaluation",
+      "loopback_boundary_note": "Feature unused on request path",
+      "future_business_impact": "Forbid user-supplied SpEL in future query/filter endpoints",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-r7wm-3cxj-wff9",
+      "cve": "CVE-2026-68494",
+      "aliases": [
+        "CVE-2026-68494"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-core:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-core: Async parser maxNumberLength bypass via chunked digit accumulation (incomplete fix for GHSA-72hv-8253-57qq)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-68494"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Non-blocking async JSON parser (ByteArrayFeeder/ByteBufferFeeder) processing crafted chunked numbers",
+      "current_config_evidence": "A-04 uses bounded sequential StrictJsonPrevalidator (zero Jackson calls); Spring MVC Servlet uses blocking InputStream (UTF8StreamJsonParser), not Async or DataInput parser",
+      "loopback_boundary_note": "Not relying on loopback; vulnerable parser modes are not invoked",
+      "future_business_impact": "Must not enable Jackson async/DataInput parsers on untrusted input without upgrading jackson-core",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-r936-gwx5-v52f",
+      "cve": "CVE-2025-41242",
+      "aliases": [
+        "CVE-2025-41242"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework MVC Applications Path Traversal Vulnerability",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-41242"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-rc42-6c7j-7h5r",
+      "cve": "CVE-2025-22235",
+      "aliases": [
+        "CVE-2025-22235"
+      ],
+      "coordinates": [
+        "org.springframework.boot:spring-boot:3.2.5"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Boot EndpointRequest.to() creates wrong matcher if actuator endpoint is not exposed",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-22235"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Spring Boot Actuator + Spring Security EndpointRequest.to() with unexposed actuator endpoint",
+      "current_config_evidence": "backend/pom.xml excludes spring-boot-starter-actuator and spring-boot-starter-security",
+      "loopback_boundary_note": "Not relying on loopback; feature absent from classpath",
+      "future_business_impact": "Re-evaluate if Actuator + Spring Security are introduced in later phases",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-rmj7-2vxq-3g9f",
+      "cve": "CVE-2026-54513",
+      "aliases": [
+        "CVE-2026-54513"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind has an array subtype allowlist bypass in BasicPolymorphicTypeValidator (allowIfSubTypeIsArray)",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-54513"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Polymorphic deserialization (@JsonTypeInfo / defaultTyping) with untrusted JSON",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-rv64-5gf8-9qq8",
+      "cve": "CVE-2026-34483",
+      "aliases": [
+        "BIT-tomcat-2026-34483",
+        "CVE-2026-34483"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat has an Improper Encoding or Escaping of Output vulnerability in the JsonAccessLogValve",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-34483"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-vfww-5hm6-hx2j",
+      "cve": "CVE-2025-55754",
+      "aliases": [
+        "BIT-tomcat-2025-55754",
+        "CVE-2025-55754"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Vulnerable to Improper Neutralization of Escape, Meta, or Control Sequences",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-55754"
+      ],
+      "loaded": true,
+      "entry_reachable_now": true,
+      "trigger_condition": "ANSI escape sequence injection when Tomcat logs untrusted request data to Windows console",
+      "current_config_evidence": "Embedded Tomcat runs on Windows console; LabErrorController returns fixed safe messages and server-generated traceId, but raw Tomcat/Catalina HTTP error/access logging can still run on active HTTP path",
+      "loopback_boundary_note": "Active on Windows console path; mitigated only by controlled single-user loopback input",
+      "future_business_impact": "REQUIRES REMEDIATION before accepting untrusted external requests",
+      "verdict": "REQUIRES REMEDIATION"
+    },
+    {
+      "id": "GHSA-vvgp-rfg2-7rr6",
+      "cve": "CVE-2026-77310",
+      "aliases": [
+        "CVE-2026-77310"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: Incomplete fix for CVE-2026-54514: eager DNS resolution (SSRF) still present in InetAddress deserialization",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-77310"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON into InetSocketAddress/InetAddress/Duration/XMLGregorianCalendar/java.nio.file.Path",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-wc4r-xq3c-5cf3",
+      "cve": "CVE-2025-49125",
+      "aliases": [
+        "BIT-tomcat-2025-49125",
+        "CVE-2025-49125"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - Security constraint bypass for pre/post-resources",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-49125"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-wg35-8jpf-2xv3",
+      "cve": "CVE-2026-22741",
+      "aliases": [
+        "CVE-2026-22741"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring MVC and WebFlux applications are vulnerable to cache poisoning when resolving static resources.",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-22741"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-wjgm-6hv5-3cvf",
+      "cve": "CVE-2026-19032",
+      "aliases": [
+        "CVE-2026-19032"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind: Path Deserialization Missing Scheme Allowlist for FileSystemProvider Resolution",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-19032"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Deserializing untrusted JSON into InetSocketAddress/InetAddress/Duration/XMLGregorianCalendar/java.nio.file.Path",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-wm9w-rjj3-j356",
+      "cve": "CVE-2024-34750",
+      "aliases": [
+        "BIT-tomcat-2024-34750",
+        "CVE-2024-34750"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat - Denial of Service",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2024-34750"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "HTTP/2 connector (h2 / h2c) processing streams or priority headers",
+      "current_config_evidence": "server.http2.enabled is default false; no TLS/HTTP2 configured in application.properties",
+      "loopback_boundary_note": "HTTP/2 disabled by configuration, not merely loopback",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling HTTP/2",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-wmwf-9ccg-fff5",
+      "cve": "CVE-2025-55752",
+      "aliases": [
+        "BIT-tomcat-2025-55752",
+        "CVE-2025-55752"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Vulnerable to Relative Path Traversal",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-55752"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Optional Tomcat subsystem/valve/authenticator (AJP/WebDAV/CGI/RewriteValve/WebSocket/JsonAccessLogValve/Realm/FORM/DIGEST/client-cert/web.xml constraints/session)",
+      "current_config_evidence": "Minimal embedded Spring Boot Tomcat HTTP/1.1 connector; none of these Tomcat valves, authenticators, or servlets are configured",
+      "loopback_boundary_note": "Subsystem disabled/unconfigured",
+      "future_business_impact": "Do not enable Tomcat container-managed auth/RewriteValve/WebDAV/CGI on 10.1.20",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-wr62-c79q-cv37",
+      "cve": "CVE-2025-52520",
+      "aliases": [
+        "BIT-tomcat-2025-52520",
+        "CVE-2025-52520"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat Catalina is vulnerable to DoS attack through bypassing of size limits",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-52520"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Multipart HTTP upload parsing / FileUpload part limits and temp file cleanup in Tomcat Catalina",
+      "current_config_evidence": "No multipart endpoint exists in current bootstrap (only GET /api/lab/v1/health and /error)",
+      "loopback_boundary_note": "Currently no multipart route; loopback-only",
+      "future_business_impact": "REQUIRES REMEDIATION before enabling document upload APIs (API-01/API-02)",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-wv8q-qhhj-9h54",
+      "cve": "CVE-2026-91776",
+      "aliases": [
+        "CVE-2026-91776"
+      ],
+      "coordinates": [
+        "com.fasterxml.jackson.core:jackson-databind:2.15.4"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "jackson-databind retains every unknown raw type ID ",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-91776"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Polymorphic deserialization (@JsonTypeInfo / defaultTyping) with untrusted JSON",
+      "current_config_evidence": "Current controllers (HealthController, LabErrorController) accept zero @RequestBody JSON; A-04 StrictJsonPrevalidator does not use ObjectMapper",
+      "loopback_boundary_note": "Currently unreachable because no JSON request body endpoint exists; NOT relying solely on loopback",
+      "future_business_impact": "When API-01..API-21 JSON @RequestBody endpoints are enabled, forbid polymorphic typing & dangerous DTO types and upgrade jackson-databind before external/untrusted exposure",
+      "verdict": "MITIGATED WITH CONDITIONS"
+    },
+    {
+      "id": "GHSA-wxpp-56q6-5pcg",
+      "cve": "CVE-2026-41851",
+      "aliases": [
+        "CVE-2026-41851"
+      ],
+      "coordinates": [
+        "org.springframework:spring-expression:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Denial of Service via Unbounded Cache in SpEL",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41851"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Evaluating untrusted or complex SpEL expressions via SpelExpressionParser",
+      "current_config_evidence": "Backend source contains zero user-controlled SpEL evaluation",
+      "loopback_boundary_note": "Feature unused on request path",
+      "future_business_impact": "Forbid user-supplied SpEL in future query/filter endpoints",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-x23c-287f-qqv5",
+      "cve": "CVE-2026-41842",
+      "aliases": [
+        "CVE-2026-41842"
+      ],
+      "coordinates": [
+        "org.springframework:spring-webmvc:6.1.6"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Spring Framework Denial of Service via Versioned Resources in Spring MVC and WebFlux",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-41842"
+      ],
+      "loaded": true,
+      "entry_reachable_now": false,
+      "trigger_condition": "Static resource serving (ResourceHttpRequestHandler / RouterFunctions.resources / versioned resources)",
+      "current_config_evidence": "application.properties L4 explicitly sets spring.web.resources.add-mappings=false; no RouterFunctions or static resource handlers exist",
+      "loopback_boundary_note": "Mitigated by disabled static resource mappings, not loopback",
+      "future_business_impact": "Must re-verify or upgrade Spring Framework before enabling any static resource handler",
+      "verdict": "NOT APPLICABLE"
+    },
+    {
+      "id": "GHSA-x4m4-345f-5h5g",
+      "cve": "CVE-2026-34487",
+      "aliases": [
+        "BIT-tomcat-2026-34487",
+        "CVE-2026-34487"
+      ],
+      "coordinates": [
+        "org.apache.tomcat.embed:tomcat-embed-core:10.1.20"
+      ],
+      "version_matched": true,
+      "packaged_in_uber_jar": true,
+      "summary": "Apache Tomcat vulnerable to Insertion of Sensitive Information into Log File",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-34487"
+      ],
+      "loaded": true,
+      "entry_reachable_now": "UNKNOWN",
+      "trigger_condition": "Upstream Tomcat 10.1.20 advisory (CVE-2026-34487): generic OSV summary (\"Apache Tomcat vulnerable to Insertion of Sensitive Information into Log File\"); exact embedded HTTP/1.1 default trigger requires per-CVE Apache Tomcat security bulletin verification",
+      "current_config_evidence": "tomcat-embed-core:10.1.20 is packaged and actively handles HTTP/1.1 on 127.0.0.1; server.forward-headers-strategy=none, spring.web.resources.add-mappings=false",
+      "loopback_boundary_note": "Do NOT falsely mark NOT APPLICABLE without verified trigger exclusion; isolated to single-host Lab loopback only",
+      "future_business_impact": "Resolved collectively by upgrading Tomcat via supported Spring Boot line before any non-Lab / external exposure",
+      "verdict": "UNKNOWN"
+    }
+  ]
+}

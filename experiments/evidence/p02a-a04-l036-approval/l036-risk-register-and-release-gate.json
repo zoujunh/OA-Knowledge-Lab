@@ -1,0 +1,42 @@
+{
+  "schema": "p02a-a04-l036-risk-register-v1",
+  "decision_id": "L-036 / D-D17-03",
+  "retained_stack_for_isolated_lab_only": "org.springframework.boot:spring-boot-starter-parent:3.2.5",
+  "allowed_activities": [
+    "Controlled offline Java tests",
+    "Three-language reference reconciliation",
+    "A-03.1 isolated JDBC tests (oa_knowledge_lab_a031)",
+    "Synthetic anonymized data tests",
+    "Necessary controlled single-host loopback (127.0.0.1) smoke checks"
+  ],
+  "strictly_prohibited": [
+    "Formal business API endpoints",
+    "Non-loopback network binding",
+    "LAN, reverse proxy, tunnel, or port-forwarding exposure",
+    "Formal multi-user usage",
+    "Multipart file upload",
+    "Static resource business serving",
+    "Unapproved polymorphic JSON deserialization",
+    "Formal OA usage",
+    "External release"
+  ],
+  "open_requires_remediation_cves": [
+    "CVE-2026-24880",
+    "CVE-2025-55754"
+  ],
+  "open_unknown_cves": [
+    "CVE-2026-24734",
+    "CVE-2026-25854",
+    "CVE-2026-34487",
+    "CVE-2026-55276",
+    "CVE-2026-55956",
+    "CVE-2026-55957",
+    "CVE-2026-65182"
+  ],
+  "future_security_upgrade_gate": {
+    "mandatory_before": ["Formal business entrypoints", "Non-loopback exposure", "Any release"],
+    "upgrade_authorized_now": false,
+    "target_version_pre_frozen": false,
+    "note": "Do NOT pre-freeze Spring Boot 4.1.x or any other target version; re-evaluate official supported lines, live advisories, Java 17, MyBatis-Plus, MySQL driver, Spring/Jackson/Tomcat/logging, module compatibility, full build/real-DB regression, and fresh SBOM under a separate authorized upgrade task."
+  }
+}

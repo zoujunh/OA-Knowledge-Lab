@@ -1,0 +1,81 @@
+{
+  "schema": "a04-d17-requirements-reconciliation-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "source_verified_sha": "a9f5d35400b58437cf750461536bbf744c4f456d",
+  "p01_02_frozen_sha": "0bc14643f50d946971715ecdc9349a59d7d65605",
+  "original_d17_source": "0bc14643f50d946971715ecdc9349a59d7d65605:docs/acceptance/P01_02_OWNER_DECISIONS_V1.0.md (approved via L-007 on 2026-12-05)",
+  "items": [
+    {
+      "dimension": "Exact Version Pinning",
+      "d17_requirement": "Lock exact dependency versions in backend/pom.xml (Java 17, Spring Boot 3.2.5, mysql-connector-j 26.10.0, HikariCP, plugins, Enforcer 3.4.1). MyBatis-Plus/Lucene/SmartChineseAnalyzer deferred until respective P02 tasks; Vue/Vite/Element Plus/Node pinned in PR #14 C-01.",
+      "current_status": "PASS (current scope)",
+      "evidence": "backend/pom.xml @ 365bdd1; reference-identity.txt (Node 24.24.0, npm 11.21.3, canonicalize 5.1.0, Python 3.14.3, commit 32a48195)"
+    },
+    {
+      "dimension": "Maven Wrapper",
+      "d17_requirement": "Use Maven Wrapper and pin Maven version (WP-06 §5.2 ENV-05: pin wrapper version, Maven distribution version, HTTPS URL, SHA-256, and verify Windows execution).",
+      "current_status": "GAP / PENDING OWNER DECISION",
+      "evidence": "No mvnw, mvnw.cmd, or .mvn/wrapper/ exists in backend/. A-01 used standalone user-level Maven 3.9.9 (L-023 + SHA-512 verified) WITHOUT any formal decision waiving Maven Wrapper."
+    },
+    {
+      "dimension": "Build Entrypoint",
+      "d17_requirement": "Fixed reproducible build entrypoint without modifying global system environment variables.",
+      "current_status": "PARTIAL PASS",
+      "evidence": "backend/pom.xml + maven-enforcer-plugin 3.4.1 ([17,18) & [3.9.9]) + scripts/l033-a04-acceptance.ps1 (process-scoped JAVA_HOME, offline -o). Missing checked-in Wrapper entrypoint."
+    },
+    {
+      "dimension": "Dependency Tree",
+      "d17_requirement": "Record full compile, runtime, test dependency tree.",
+      "current_status": "PASS",
+      "evidence": "experiments/evidence/p02a-a04-a031-execution/a04-remediation/dependencies.log (Maven Dependency Plugin 3.8.1 dependency:tree)"
+    },
+    {
+      "dimension": "Build Plugins",
+      "d17_requirement": "Record and verify build plugins and their resolved dependencies (WP-05 §7.4.1).",
+      "current_status": "PASS (resolved) / MITIGATED WITH CONDITIONS (advisories)",
+      "evidence": "dependencies.log (dependency:resolve-plugins); build-and-packaging-osv-results.json (223 queried, 37 hits analyzed in Phase E)"
+    },
+    {
+      "dimension": "SBOM",
+      "d17_requirement": "Record necessary SBOM for packaged runtime artifact.",
+      "current_status": "PASS",
+      "evidence": "backend-packaged-sbom.cdx.json (CycloneDX, 32 packaged components with PURL, SHA-256, licenses)"
+    },
+    {
+      "dimension": "Artifact Integrity",
+      "d17_requirement": "Verify packaged JARs and third-party reference artifacts against upstream checksums.",
+      "current_status": "PASS",
+      "evidence": "runtime-jar-provenance.json (32/32 embedded JARs match Maven Central SHA-256, including spring-boot-jarmode-layertools:3.2.5); reference-identity.txt (8 pinned SHA-256 hashes)"
+    },
+    {
+      "dimension": "Licenses",
+      "d17_requirement": "Verify licenses for all resolved dependencies (WP-05 §7.4.1).",
+      "current_status": "PARTIAL -> CLOSABLE VIA PHASE C",
+      "evidence": "resolved-licenses.json: 254/258 resolved via POM; 4 missing are all maven-site-plugin:3.12.1 transitives (not packaged, not executed in verify). 2/4 verified directly from embedded JAR LICENSE files; 2/4 documented via upstream/parent provenance (dom4j 1.1 & plexus-i18n 1.0-beta-10)."
+    },
+    {
+      "dimension": "Security Advisories",
+      "d17_requirement": "Assess known vulnerabilities across runtime, test, and build dependencies.",
+      "current_status": "PARTIAL -> ANALYZED IN PHASE D & E / PENDING OWNER DECISION",
+      "evidence": "86 unique runtime advisories classified (54 NOT APPLICABLE, 23 MITIGATED WITH CONDITIONS, 2 REQUIRES REMEDIATION, 7 UNKNOWN); 37 build/test coordinates classified."
+    },
+    {
+      "dimension": "Maintenance Risk",
+      "d17_requirement": "Evaluate upstream maintenance lifecycle and acceptable maintenance plan (WP-05 §7.4.1).",
+      "current_status": "PENDING OWNER DECISION",
+      "evidence": "Spring Boot 3.2.x OSS ended 2024-12-31 (3.4 ended 2025-12-31; 3.5 ended 2026-06-30; 4.0 ends 2026-12-31; 4.1 ends 2027-07-31). Requires formal Lab-only risk acceptance (Option A) + future upgrade gate (Option B/C)."
+    },
+    {
+      "dimension": "Reproducible Build",
+      "d17_requirement": "Design and verify reproducible build (project.build.outputTimestamp + clean rebuild SHA-256 match).",
+      "current_status": "PASS (A-01 verified; A-04 single-build SHA-256 recorded)",
+      "evidence": "backend/pom.xml L24 outputTimestamp=2026-12-08T00:00:00Z; A-01 clean rebuild matched 100%; A-04 packaged JAR SHA-256 ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311."
+    },
+    {
+      "dimension": "Formal Waiver / Exception Check",
+      "d17_requirement": "Verify whether any approved decision waived Maven Wrapper or D-17 items.",
+      "current_status": "NO WAIVER EXISTS",
+      "evidence": "Checked L-001..L-035: L-023 authorized standalone Maven 3.9.9 preparation for A-01, and L-025 authorized G0-05/G0-06 toolchain execution, but NO decision waived Maven Wrapper."
+    }
+  ]
+}

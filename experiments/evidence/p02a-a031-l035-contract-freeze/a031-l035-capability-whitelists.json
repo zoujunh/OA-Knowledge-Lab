@@ -1,0 +1,49 @@
+{
+  "contract_ref": "L-035 / D-A031-01",
+  "status": "OWNER_APPROVED_CONTRACT_WHITELIST_NO_ROLE_GRANT",
+  "isolation_rule": "Construction-time immutable enum selection. PRODUCTION_FROZEN_22 and A031_ISOLATED_FIXTURE_4 must never be merged, switched at runtime, or allowed by wildcard prefix.",
+  "profiles": {
+    "PRODUCTION_FROZEN_22": {
+      "count": 22,
+      "role_grants_approved": false,
+      "content_read_gate": [
+        "lab:document:read-content"
+      ],
+      "api_operation_capabilities": [
+        "lab:document:import",
+        "lab:document:version:create",
+        "document_withdrawer",
+        "lab:wiki:build",
+        "lab:wiki:validate",
+        "lab:wiki:review",
+        "lab:wiki:publish",
+        "lab:search:execute",
+        "lab:evidence:read",
+        "lab:qa:execute",
+        "lab:experiment:run:create",
+        "lab:experiment:query:record",
+        "lab:experiment:run:read",
+        "lab:document:read-metadata",
+        "document_reviewer",
+        "document_publisher",
+        "evaluator",
+        "lab:claim-inventory:create",
+        "lab:claim-inventory:attest",
+        "lab:amendment-scope:submit",
+        "lab:amendment-scope:review"
+      ]
+    },
+    "A031_ISOLATED_FIXTURE_4": {
+      "count": 4,
+      "production_use_forbidden": true,
+      "content_read_gate_equivalent": [
+        "fixture:op:read-content"
+      ],
+      "fixture_operation_capabilities": [
+        "fixture:op:read-body",
+        "fixture:op:read-metadata",
+        "fixture:op:restricted-action"
+      ]
+    }
+  }
+}

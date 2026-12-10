@@ -1,0 +1,13 @@
+{
+  "schema": "p02a-a04-l036-fixed-sha-lineage-v1",
+  "recorded_date": "2026-12-10",
+  "baselines": {
+    "p01_02_v027_frozen": "0bc14643f50d946971715ecdc9349a59d7d65605",
+    "a021_accepted": "579b272dea6a3c40b688025c2495d5fe86b9234e",
+    "a022_accepted": "1c2c018ba608cf16b11b6a662be9957466648656",
+    "pr15_a04_reverified_source": "a9f5d35400b58437cf750461536bbf744c4f456d",
+    "pr15_a04_delivery": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+    "l035_formal_archive": "dabf6ad632089ddd0a9d443e12ed8774bf3a595a",
+    "d17_closure_research": "9e45b919c2d4af8058164520edc32c6ab324895a"
+  }
+}

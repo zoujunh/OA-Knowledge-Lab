@@ -1,0 +1,24 @@
+{
+  "schema": "p02a-a04-l036-owner-approval-v1",
+  "decision_id": "L-036",
+  "decision_id_conflict_check": "PASS (previous max formal ID is L-035 at dabf6ad632089ddd0a9d443e12ed8774bf3a595a)",
+  "approved_by": "Project Owner",
+  "approved_date": "2026-12-10",
+  "repository": "zoujunh/OA-Knowledge-Lab",
+  "archive_branch": "research/p02a-a04-d17-closure",
+  "approved_items": ["D-D17-01", "D-D17-02", "D-D17-03", "D-D17-04"],
+  "l035_continuity": "L-035 (dabf6ad632089ddd0a9d443e12ed8774bf3a595a) remains active without re-approval",
+  "status_separation": {
+    "l036_approved": true,
+    "l036_archived": true,
+    "wrapper_implemented": false,
+    "env_05_verified": false,
+    "d17_lab_stage_signed_off": false,
+    "d17_release_security_gate": "CLOSED",
+    "p02_d07_status": "OPEN",
+    "a04_formally_accepted": false,
+    "a031_implemented_or_db_tested": false,
+    "m1_merge_authorized": false,
+    "p02_accepted_count": "4/29"
+  }
+}
