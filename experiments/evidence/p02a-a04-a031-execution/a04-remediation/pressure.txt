@@ -1,0 +1,7 @@
+Oracle Java 17.0.12 -Xms128m -Xmx512m
+MemoryMXBean used heap sampled every 1 ms during each 3-request batch
+L033 acceptance pressure dense-array in=8388608 out=8388607 parallel=3 ms=542 heap_before=59633104 sampled_heap_peak=346056320 samples=534 status=PASS sha256=697c73739477d6bfa486c0afa28d32e777e38ca6193720302a02286860153504
+L033 acceptance pressure wide-object in=3738891 out=3738891 parallel=3 ms=573 heap_before=286287488 sampled_heap_peak=335612432 samples=565 status=PASS sha256=4a04ddf0517f708705769a1ca4d962c784945c657e5a8f831ba0778c9a900341
+L033 acceptance pressure repeat-subnormal in=4800003 out=1400003 parallel=3 ms=599 heap_before=227173376 sampled_heap_peak=277156800 samples=595 status=PASS sha256=7477c91eaef3eb946a8d5889471834ea0a9d92941bd59555ab30c418500eda3f
+L033 acceptance pressure long-key in=1048582 out=1048582 parallel=3 ms=19 heap_before=207701280 sampled_heap_peak=237061408 samples=11 status=PASS sha256=f65b108f6164ff06bf7e0cf4b8016be8da7dab0320979ee18791178cf9b977d2
+L033 acceptance pressure expanded-output in=2500003 out=11000003 parallel=3 ms=160 heap_before=152223712 sampled_heap_peak=413615168 samples=160 status=PASS sha256=3c1c0ac15dbd261ef7327236f9cf07cb68112d3a73206c4e831b1bfae1f45404
