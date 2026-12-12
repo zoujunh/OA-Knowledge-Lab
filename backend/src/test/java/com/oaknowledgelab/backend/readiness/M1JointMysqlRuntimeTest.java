@@ -223,7 +223,7 @@ public final class M1JointMysqlRuntimeTest {
     }
 
     static String scalar(Connection c, String sql) throws SQLException {
-        try (var s = c.createStatement(); var row = s.executeQuery(sql)) {
+        try (var s = c.prepareStatement(sql); var row = s.executeQuery()) {
             if (!row.next()) throw new SQLException("Expected an authority row");
             return row.getString(1);
         }
