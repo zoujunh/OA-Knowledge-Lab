@@ -1,0 +1,14 @@
+INSERT INTO experiment_principal VALUES ('m1-synthetic-principal','m1-synthetic-principal',1,NOW(),NOW());
+INSERT INTO policy_version VALUES ('m1-synthetic-policy',2,'7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab',NOW(),'m1-synthetic-principal');
+INSERT INTO policy_definition VALUES ('m1-synthetic-policy',2,'policy-definition-jcs-v1','{"operations":[{"capability":"fixture:op:read-metadata","department_allow_set":[],"department_mode":"UNRESTRICTED","role_allow_set":["reader"],"role_mode":"ALLOW_SET"}],"policy_domain_key":"m1-synthetic-policy","policy_version":2,"schema_version":"policy-definition-jcs-v1"}','7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab');
+INSERT INTO policy_guard VALUES ('m1-synthetic-policy',2,'7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab',NOW());
+INSERT INTO logical_document VALUES ('m1-synthetic-document','m1','m1','fixture','m1',1,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','m1-synthetic-document',NOW());
+INSERT INTO principal_mapping_domain VALUES ('m1-mapping',1,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',NOW());
+INSERT INTO principal_mapping_guard VALUES ('m1-mapping',1,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',NOW());
+INSERT INTO principal_membership VALUES ('m1-synthetic-principal','m1-mapping','ROLE','reader');
+INSERT INTO principal_mapping_dependency VALUES ('m1-mapping','m1-synthetic-document',1,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',NOW(),NOW());
+INSERT INTO access_scope VALUES ('m1-scope','m1-synthetic-policy','ALLOW_SET','UNRESTRICTED','ALLOW','ALLOW',2);
+INSERT INTO access_scope_member VALUES ('m1-scope','ROLE','reader');
+INSERT INTO access_scope_binding VALUES ('m1-access-binding','m1-synthetic-document','m1-scope','m1-synthetic-policy',1,'active',NOW(),NOW());
+INSERT INTO acl_version VALUES ('m1-acl','m1-synthetic-document','m1-scope','m1-synthetic-policy',1,'0f5ce0acd83c51379bab53a02c55b0c817ffec25421ef0eeb8b68edd95af6610','{"access_scope_id":"m1-scope","acl_version":1,"acl_version_id":"m1-acl","body_visibility":"ALLOW","department_allow_set":[],"department_mode":"UNRESTRICTED","logical_document_id":"m1-synthetic-document","metadata_visibility":"ALLOW","policy_domain_key":"m1-synthetic-policy","policy_hash":"7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab","policy_version":2,"role_allow_set":["reader"],"role_mode":"ALLOW_SET","schema_version":"acl-snapshot-jcs-v1"}',2,'7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab',NOW());
+INSERT INTO policy_binding VALUES ('m1-policy-binding','m1-access-binding','m1-synthetic-document','m1-scope','m1-synthetic-policy','m1-acl',2,'7165e5b90cf5c69d4f7f240393654a57e8dd362f5970fddbf91bfd7134ee3fab','0f5ce0acd83c51379bab53a02c55b0c817ffec25421ef0eeb8b68edd95af6610','active');
