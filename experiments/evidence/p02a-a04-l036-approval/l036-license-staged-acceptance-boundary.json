@@ -1,0 +1,32 @@
+{
+  "schema": "p02a-a04-l036-license-boundary-v1",
+  "decision_id": "L-036 / D-D17-02",
+  "scope_limitation": "Strictly limited to currently unexecuted, unpackaged maven-site-plugin:3.12.1 transitive dependencies; NOT a full license compliance certification.",
+  "reverification_trigger": "Enabling Maven Site, redistributing related artifacts, or changing execution scope requires full re-verification before use.",
+  "artifacts": [
+    {
+      "coordinate": "commons-beanutils:commons-beanutils:1.7.0",
+      "license": "Apache-2.0",
+      "evidence_tier": "DEVELOPER_REPORTED_JAR_EMBEDDED_LICENSE",
+      "target_version_license_text_status": "REPORTED_FROM_LOCAL_JAR"
+    },
+    {
+      "coordinate": "oro:oro:2.0.8",
+      "license": "Apache-1.1",
+      "evidence_tier": "DEVELOPER_REPORTED_JAR_EMBEDDED_LICENSE",
+      "target_version_license_text_status": "REPORTED_FROM_LOCAL_JAR"
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-i18n:1.0-beta-10",
+      "license": "Apache-2.0",
+      "evidence_tier": "SECONDARY_RESEARCH_EVIDENCE",
+      "target_version_license_text_status": "NOT VERIFIED"
+    },
+    {
+      "coordinate": "dom4j:dom4j:1.1",
+      "license": "MetaStuff BSD-style",
+      "evidence_tier": "SECONDARY_RESEARCH_EVIDENCE",
+      "target_version_license_text_status": "NOT VERIFIED"
+    }
+  ]
+}

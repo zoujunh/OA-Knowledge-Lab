@@ -1,0 +1,21 @@
+cold_cache_before=false; source_unchanged=true; changed_first_hex_digit=4_to_5
+$scriptDir='[STAGE_A]\bad-wrapper\'; $scrip
+t='mvnw.cmd'; icm -ScriptBlock ([Scriptblock]::Create((Get-Content -Raw '[USERPROFILE]\AppData\Lo
+cal\oa-knowledge-lab-tools\l036-stage-a\bad-wrapper\mvnw.cmd'))) -NoNewScope : Error: Failed to val
+idate Maven distribution SHA-256, your Maven distribution might be compromised. If you updated your
+ Maven version, you need to update the specified distributionSha256Sum property.
+At line:1 char:1
++ & {$scriptDir='[USERPROFILE]\AppData\Local\oa-knowledge-lab-tools\l ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Write-Error], WriteErrorException
+    + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.WriteErrorException
+
+VERBOSE: Couldn't find MAVEN_HOME, downloading and installing it ...
+VERBOSE: Downloading from:
+https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
+VERBOSE: Downloading to:
+[USERPROFILE]\AppData\Local\Temp\tmpAF99.tmp.dir/apache-maven-3.9.9-bin.zip
+VERBOSE: Importing function 'Get-FileHash'.
+Cannot start maven from wrapper
+exit_code=1
+cache_mvn_cmd_count=0

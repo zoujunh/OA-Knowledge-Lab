@@ -1,0 +1,7 @@
+jar_sha256=ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311
+process_id=20700 requested_endpoint=127.0.0.1:57843
+observed_local_socket=127.0.0.1:57843 state=Listen
+GET /api/lab/v1/health 200
+GET /api/lab/v1/documents 404
+GET /api/v1/health 404
+test_process_closed=True

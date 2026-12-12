@@ -1,0 +1,5 @@
+  TCP    127.0.0.1:50983        0.0.0.0:0              LISTENING       5512
+GET /api/lab/v1/health 200
+GET /api/lab/v1/documents 404
+GET /api/v1/health 404
+closed=True

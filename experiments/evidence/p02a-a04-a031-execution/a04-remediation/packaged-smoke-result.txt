@@ -1,0 +1,3 @@
+sha256=ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311
+GET /api/lab/v1/health 200
+GET /api/lab/v1/documents 404

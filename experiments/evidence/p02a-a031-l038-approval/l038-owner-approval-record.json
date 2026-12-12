@@ -1,0 +1,30 @@
+{
+  "schema": "p02a-a031-l038-owner-approval-v1",
+  "decision_id": "L-038",
+  "decision_id_conflict_check": "PASS (previous max formal ID is L-037)",
+  "approved_by": "Project Owner",
+  "approved_date": "2026-12-12",
+  "owner_verbatim_reply": "批准，进入下一阶段",
+  "verbatim_attribution_note": "The five-item scope summary below maps the owner's reply to the reviewed decision matrix at 1a9df45d60b5c0a1fcab28863116df89344e439e and ChatGPT (03) second independent review conditions C1-C3; it is NOT misrepresented as verbatim owner wording.",
+  "independent_review": {
+    "reviewer": "ChatGPT (03)",
+    "reviewed_proposal_sha": "1a9df45d60b5c0a1fcab28863116df89344e439e",
+    "mandatory_conditions": ["C1", "C2", "C3"]
+  },
+  "approved_decisions": [
+    "D-L038-01",
+    "D-L038-02",
+    "D-L038-03",
+    "D-L038-04",
+    "D-L038-05"
+  ],
+  "post_archive_invariants": {
+    "a031_status": "PARTIAL",
+    "p02_top_level_accepted_count": "5/29",
+    "m1_accepted_or_merge_authorized": false,
+    "l036_formal_release_security_gate": "CLOSED",
+    "a032_and_formal_write_paths_authorized": false,
+    "db_scope": "Strictly bounded by L-035 (MySQL84Lab / oa_knowledge_lab_a031, 5 accounts)",
+    "all_live_tests_status": "NOT RUN"
+  }
+}

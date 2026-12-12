@@ -1,0 +1,25 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.5)
+
+2026-12-11T00:54:37.603+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Starting LabApplication v0.1.0 using Java 17.0.12 with PID 26700 ([WORKTREE]\backend\target\lab-backend-0.1.0.jar started by [USER] in [WORKTREE])
+2026-12-11T00:54:37.617+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : The following 1 profile is active: "lab"
+2026-12-11T00:54:40.121+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 51578 (http)
+2026-12-11T00:54:40.140+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-11T00:54:40.141+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.20]
+2026-12-11T00:54:40.211+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-11T00:54:40.214+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2468 ms
+2026-12-11T00:54:40.949+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 51578 (http) with context path ''
+2026-12-11T00:54:40.979+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [           main] c.oaknowledgelab.backend.LabApplication  : Started LabApplication in 4.308 seconds (process running for 5.178)
+2026-12-11T00:54:41.189+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-11T00:54:41.190+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-11T00:54:41.192+08:00  INFO [traceId:] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-11T00:54:41.466+08:00  WARN [traceId:9c30a630-6937-4dc0-a568-8f1f64b80c0e] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-3] o.s.web.servlet.PageNotFound             : No mapping for GET /api/lab/v1/documents
+2026-12-11T00:54:41.473+08:00  WARN [traceId:9c30a630-6937-4dc0-a568-8f1f64b80c0e] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-3] o.s.web.servlet.PageNotFound             : No endpoint GET /api/lab/v1/documents.
+2026-12-11T00:54:41.513+08:00  WARN [traceId:83a1eb23-81bb-4dec-aaa7-bfcd0e813e90] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-5] o.s.web.servlet.PageNotFound             : No mapping for GET /api/v1/health
+2026-12-11T00:54:41.513+08:00  WARN [traceId:83a1eb23-81bb-4dec-aaa7-bfcd0e813e90] 26700 --- [oa-knowledge-lab-backend] [.1-51578-exec-5] o.s.web.servlet.PageNotFound             : No endpoint GET /api/v1/health.

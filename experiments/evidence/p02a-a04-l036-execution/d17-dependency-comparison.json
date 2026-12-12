@@ -1,0 +1,25 @@
+{
+  "current_sha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+  "previous_sha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+  "components_identical": 32,
+  "previous_dependency_rows": 332,
+  "current_dependency_rows": 332,
+  "added": [],
+  "removed": [],
+  "project_rows": 66,
+  "plugin_rows": 266,
+  "active_plugin_scope": [
+    "clean",
+    "enforcer",
+    "resources",
+    "compiler",
+    "surefire",
+    "jar",
+    "spring-boot:repackage"
+  ],
+  "analysis_goals": [
+    "dependency:tree",
+    "dependency:resolve-plugins"
+  ],
+  "site_goal_executed": false
+}

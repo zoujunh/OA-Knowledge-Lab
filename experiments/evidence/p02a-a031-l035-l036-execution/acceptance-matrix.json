@@ -1,0 +1,53 @@
+{
+  "tested_source": "c7d29803e4f6f5775cb80d1242992519a936b821",
+  "implementation_status": "PARTIAL",
+  "gates": {
+    "G0_04": "PASS",
+    "policy_acl_offline": "PASS",
+    "F01": "PASS_OFFLINE",
+    "F02": "PARTIAL",
+    "F03": "PARTIAL",
+    "F04": "BLOCKED",
+    "F05": "PARTIAL",
+    "F06": "PARTIAL",
+    "database_identity": "NOT_RUN",
+    "closure_14_tables": "BLOCKED",
+    "migrations_static": "PASS",
+    "migrations_live": "NOT_RUN",
+    "permissions": "NOT_RUN",
+    "cleanup": "NOT_RUN",
+    "receipt_review": "PENDING_OWNER_ACCEPTANCE",
+    "M1": "NOT_RUN"
+  },
+  "live": {
+    "01": "NOT_RUN",
+    "02A": "NOT_RUN",
+    "02B": "NOT_RUN",
+    "02C": "NOT_RUN",
+    "03A": "NOT_RUN",
+    "03B": "NOT_RUN",
+    "04A-I": "NOT_RUN",
+    "05": "NOT_RUN",
+    "06A": "NOT_RUN",
+    "06B": "NOT_RUN",
+    "07": "NOT_RUN",
+    "08": "NOT_RUN"
+  },
+  "regression": {
+    "maven": 167,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "a04_3language": 141,
+    "a031_3language": 24,
+    "binary64": 41058,
+    "smoke": "PASS"
+  },
+  "protected_gates": {
+    "a04": "OWNER_ACCEPTED_L037",
+    "d17": "LAB_SCOPE_SIGNED_L037",
+    "p02_d07": "CLOSED_CURRENT_STAGE_BY_OWNER",
+    "p02_accepted": "5/29",
+    "g01": "OPEN_D_A04_03_EXCEPTION"
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "directory": "clean-a",
+    "source": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+    "tests": 161,
+    "skipped": 0,
+    "matched_cases": 141,
+    "rejection_categories": 16,
+    "numeric_rows": 41058,
+    "numeric_sha256": "755e7a7ee3e921e5a31569d4d4836d45e57fa00a478a01d645f220bfbef4da41",
+    "result_sha256": "bbf170d17b7a86d7a9a7c5e6f5f06974bbd3de6739e4d000372bb7c27f8ac8b9",
+    "result_matches_prior_json_rows": true,
+    "pressure_batches": 5
+  },
+  {
+    "directory": "clean-b",
+    "source": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+    "tests": 161,
+    "skipped": 0,
+    "matched_cases": 141,
+    "rejection_categories": 16,
+    "numeric_rows": 41058,
+    "numeric_sha256": "755e7a7ee3e921e5a31569d4d4836d45e57fa00a478a01d645f220bfbef4da41",
+    "result_sha256": "bbf170d17b7a86d7a9a7c5e6f5f06974bbd3de6739e4d000372bb7c27f8ac8b9",
+    "result_matches_prior_json_rows": true,
+    "pressure_batches": 5
+  }
+]

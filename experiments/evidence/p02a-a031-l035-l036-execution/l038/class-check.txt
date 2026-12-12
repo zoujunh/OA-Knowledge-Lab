@@ -1,0 +1,18 @@
+javap -p -c -s (UTF8 LF join), classes=16, lines=3399, sha256=A6BA3DD7E6619ECB522022BBC86EEF511BA967DCD8B26087C57305DADABD4994
+javap -p -c -s (UTF8 LF join), classes=16, lines=3399, sha256=A6BA3DD7E6619ECB522022BBC86EEF511BA967DCD8B26087C57305DADABD4994
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$AuthorityRows
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$CapabilityDecisionReceipt
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Closure
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Current
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Evaluation
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Guard
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$OutputBinding
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Principal
+com.oaknowledgelab.backend.readiness.JdbcReadOnlyAuthority$Trace
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows$Absent
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows$Links
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows$Member
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows$Plan
+com.oaknowledgelab.backend.readiness.PhysicalAuthorityRows$Row

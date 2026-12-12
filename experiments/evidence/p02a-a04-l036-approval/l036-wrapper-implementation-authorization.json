@@ -1,0 +1,29 @@
+{
+  "schema": "p02a-a04-l036-wrapper-authorization-v1",
+  "decision_id": "L-036 / D-D17-01",
+  "implementation_status": "AUTHORIZED_NOT_YET_IMPLEMENTED",
+  "implementer": "Codex Plus",
+  "target_branch": "p02/a03-1-a04-foundations-20261210",
+  "wrapper_plugin_version": "3.3.2",
+  "wrapper_mode": "only-script",
+  "wrapper_jar_allowed": false,
+  "maven_version": "3.9.9",
+  "https_distribution_url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+  "candidate_sha256_to_reverify": "4ec3f26fb1a692473aea0235c300bd20f0f9fe741947c82c1234cefd76ac3a3c",
+  "a01_reference_sha512": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba",
+  "global_env_modification_allowed": false,
+  "expected_files": [
+    "backend/mvnw",
+    "backend/mvnw.cmd",
+    "backend/.mvn/wrapper/maven-wrapper.properties"
+  ],
+  "mandatory_acceptance_checks": [
+    "1. Valid SHA-256 passes",
+    "2. Tampered SHA-256 fails in isolated cold cache (no cache bypass)",
+    "3. Actual Wrapper mvn -v reports Apache Maven 3.9.9",
+    "4. Java 17 and maven-enforcer-plugin 3.4.1 pass",
+    "5. Real Windows execution of backend\\mvnw.cmd",
+    "6. Compatibility with scripts/l033-a04-acceptance.ps1",
+    "7. Two independent clean-directory builds produce matching JAR SHA-256"
+  ]
+}

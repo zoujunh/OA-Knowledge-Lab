@@ -1,0 +1,290 @@
+[
+  {
+    "id": "PVAL-01",
+    "profile": "pval-t",
+    "input": "{\"t\":[{\"x\":1,\"x\":2}]}",
+    "reject": "DUPLICATE_KEY"
+  },
+  {
+    "id": "PVAL-02",
+    "profile": "pval-t",
+    "input": "{\"t\":{\"x\":1,\"\\u0078\":2}}",
+    "reject": "DUPLICATE_KEY"
+  },
+  {
+    "id": "PVAL-03",
+    "profile": "pval-t",
+    "input": "{\"t\":{\"x\":null,\"x\":1}}",
+    "reject": "DUPLICATE_KEY"
+  },
+  {
+    "id": "PVAL-04-0",
+    "profile": "generic",
+    "input": "{\"t\":\"\\uFDD0\"}",
+    "reject": "NONCHARACTER"
+  },
+  {
+    "id": "PVAL-04-1",
+    "profile": "generic",
+    "input": "{\"t\":\"﷐\"}",
+    "reject": "NONCHARACTER"
+  },
+  {
+    "id": "PVAL-04-2",
+    "profile": "generic",
+    "input": "{\"\\uFFFF\":0}",
+    "reject": "NONCHARACTER"
+  },
+  {
+    "id": "PVAL-04-3",
+    "profile": "generic",
+    "input": "\"\\uDBFF\\uDFFF\"",
+    "reject": "NONCHARACTER"
+  },
+  {
+    "id": "PVAL-05",
+    "profile": "generic",
+    "inputHex": "22c0af22",
+    "reject": "UTF8_INVALID"
+  },
+  {
+    "id": "PVAL-06-value",
+    "profile": "generic",
+    "input": "\"\\uD800\"",
+    "reject": "UNPAIRED_SURROGATE"
+  },
+  {
+    "id": "PVAL-06-key",
+    "profile": "generic",
+    "input": "{\"\\uDC00\":0}",
+    "reject": "UNPAIRED_SURROGATE"
+  },
+  {
+    "id": "PVAL-07",
+    "profile": "integer",
+    "input": "{\"n\":9007199254740992}",
+    "reject": "INTEGER_RANGE"
+  },
+  {
+    "id": "PVAL-08",
+    "profile": "integer",
+    "input": "{\"n\":9007199254740991.1}",
+    "reject": "INTEGER_NOT_EXACT"
+  },
+  {
+    "id": "PVAL-09",
+    "profile": "integer",
+    "input": "{\"n\":01}",
+    "reject": "JSON_GRAMMAR"
+  },
+  {
+    "id": "PVAL-10-type",
+    "profile": "integer",
+    "input": "{\"n\":\"1\"}",
+    "reject": "SCHEMA_INVALID"
+  },
+  {
+    "id": "PVAL-10-extra",
+    "profile": "integer",
+    "input": "{\"n\":1,\"extra\":true}",
+    "reject": "SCHEMA_INVALID"
+  },
+  {
+    "id": "PVAL-11-null",
+    "profile": "pval-t",
+    "input": "{\"t\":null}",
+    "canonical": "{\"t\":null}"
+  },
+  {
+    "id": "PVAL-11-missing",
+    "profile": "pval-t",
+    "input": "{}",
+    "reject": "SCHEMA_INVALID"
+  },
+  {
+    "id": "PVAL-11-numeric-null",
+    "profile": "integer",
+    "input": "{\"n\":null}",
+    "reject": "SCHEMA_INVALID"
+  },
+  {
+    "id": "PVAL-12-copy",
+    "profile": "integer",
+    "input": "{\"n\":1}",
+    "canonical": "{\"n\":1}",
+    "action": "mutate"
+  },
+  {
+    "id": "PVAL-12-bytes",
+    "profile": "integer",
+    "input": "{\"n\":1}",
+    "reject": "INPUT_SOURCE_MISMATCH",
+    "action": "override-bytes"
+  },
+  {
+    "id": "PVAL-12-profile",
+    "profile": "integer",
+    "input": "{\"n\":1}",
+    "reject": "INPUT_SOURCE_MISMATCH",
+    "action": "override-profile"
+  },
+  {
+    "id": "PVAL-13",
+    "profile": "generic",
+    "inputHex": "efbbbf7b7d",
+    "reject": "BOM"
+  },
+  {
+    "id": "PVAL-14-overflow",
+    "profile": "generic",
+    "input": "1e309",
+    "reject": "BINARY64_OVERFLOW"
+  },
+  {
+    "id": "PVAL-14-zero",
+    "profile": "generic",
+    "input": "-1e-400",
+    "canonical": "0"
+  },
+  {
+    "id": "PVAL-14-round",
+    "profile": "generic",
+    "input": "0.1",
+    "canonical": "0.1"
+  },
+  {
+    "id": "PVAL-15-bytes",
+    "profile": "generic",
+    "fill": {
+      "before": "0",
+      "unit": " ",
+      "count": 8388608,
+      "after": ""
+    },
+    "reject": "MAX_BYTES"
+  },
+  {
+    "id": "PVAL-15-depth",
+    "profile": "generic",
+    "input": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "reject": "DEPTH_LIMIT"
+  },
+  {
+    "id": "PVAL-15-number",
+    "profile": "generic",
+    "input": "1e+000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "reject": "NUMBER_TOKEN_LIMIT"
+  },
+  {
+    "id": "PVAL-15-string",
+    "profile": "generic",
+    "fill": {
+      "before": "\"",
+      "unit": "a",
+      "count": 1048577,
+      "after": "\""
+    },
+    "reject": "STRING_LIMIT"
+  },
+  {
+    "id": "PVAL-15-key",
+    "profile": "generic",
+    "fill": {
+      "before": "{\"",
+      "unit": "😀",
+      "count": 1048577,
+      "after": "\":0}"
+    },
+    "reject": "STRING_LIMIT"
+  },
+  {
+    "id": "PVAL-16-max",
+    "profile": "integer",
+    "input": "{\"n\":9007199254740991}",
+    "canonical": "{\"n\":9007199254740991}"
+  },
+  {
+    "id": "PVAL-16-exp",
+    "profile": "integer",
+    "input": "{\"n\":1e0}",
+    "canonical": "{\"n\":1}"
+  },
+  {
+    "id": "PVAL-17-escaped",
+    "profile": "pval-t",
+    "input": "{\"t\":\"\\uD83D\\uDE00\"}",
+    "canonical": "{\"t\":\"😀\"}"
+  },
+  {
+    "id": "PVAL-17-direct",
+    "profile": "pval-t",
+    "input": "{\"t\":\"😀\"}",
+    "canonical": "{\"t\":\"😀\"}"
+  },
+  {
+    "id": "MIX-KEY-VALUE",
+    "profile": "generic",
+    "input": "{\"x\":null,\"x\":?}",
+    "reject": "DUPLICATE_KEY"
+  },
+  {
+    "id": "MIX-UNICODE-KEY",
+    "profile": "generic",
+    "input": "{\"\\uFDD0\":?}",
+    "reject": "NONCHARACTER"
+  },
+  {
+    "id": "MIX-VALUE-DEPTH",
+    "profile": "generic",
+    "input": "[\"\\ud800\",[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "reject": "UNPAIRED_SURROGATE"
+  },
+  {
+    "id": "MIX-GRAMMAR-DEPTH",
+    "profile": "generic",
+    "input": "[?,[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+    "reject": "JSON_GRAMMAR"
+  },
+  {
+    "id": "MIX-GRAMMAR-STRING",
+    "profile": "generic",
+    "input": "\"\\uFDD0\\q\"",
+    "reject": "JSON_GRAMMAR"
+  },
+  {
+    "id": "MIX-NUMBER-GRAMMAR",
+    "profile": "generic",
+    "input": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.",
+    "reject": "JSON_GRAMMAR"
+  },
+  {
+    "id": "MIX-DUP-OVERFLOW",
+    "profile": "generic",
+    "input": "{\"x\":1e500,\"x\":0}",
+    "reject": "DUPLICATE_KEY"
+  },
+  {
+    "id": "MIX-SCHEMA-OVERFLOW",
+    "profile": "integer",
+    "input": "{\"n\":1e500,\"extra\":false}",
+    "reject": "SCHEMA_INVALID"
+  },
+  {
+    "id": "PROFILE-NONZERO",
+    "profile": "nonzero",
+    "input": "1e-400",
+    "reject": "NUMBER_PROFILE_RANGE"
+  },
+  {
+    "id": "MIX-BOM-UTF8",
+    "profile": "generic",
+    "inputHex": "efbbbfff",
+    "reject": "BOM"
+  },
+  {
+    "id": "MIX-UTF8-DEPTH",
+    "profile": "generic",
+    "inputHex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5bff",
+    "reject": "UTF8_INVALID"
+  }
+]

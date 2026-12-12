@@ -1,0 +1,43 @@
+{
+  "schema": "a04-d17-spring-boot-lifecycle-and-roadmap-v1",
+  "query_date": "2026-12-10",
+  "current_version": "org.springframework.boot:spring-boot-starter-parent:3.2.5",
+  "official_oss_lifecycle": [
+    { "line": "Spring Boot 3.2.x", "oss_end_date": "2024-12-31", "final_oss_release": "3.2.12", "status_as_of_2026_12_10": "OSS_EOL" },
+    { "line": "Spring Boot 3.4.x", "oss_end_date": "2025-12-31", "final_oss_release": "3.4.13", "status_as_of_2026_12_10": "OSS_EOL" },
+    { "line": "Spring Boot 3.5.x", "oss_end_date": "2026-06-30", "final_oss_release": "3.5.16", "status_as_of_2026_12_10": "OSS_EOL (commercial extended support only)" },
+    { "line": "Spring Boot 4.0.x", "oss_end_date": "2026-12-31", "java_baseline": "Java 17", "status_as_of_2026_12_10": "OSS_EOL_IMMINENT (21 days)" },
+    { "line": "Spring Boot 4.1.x", "oss_end_date": "2027-07-31", "java_baseline": "Java 17", "status_as_of_2026_12_10": "ACTIVE_OSS_SUPPORTED" }
+  ],
+  "options": [
+    {
+      "id": "OPTION_A",
+      "name": "Retain Spring Boot 3.2.5 for isolated loopback Lab development ONLY (with formal risk acceptance & hard release block)",
+      "java17_compat": "Confirmed (Oracle JDK 17.0.12)",
+      "ecosystem_impact": "Zero disruption to accepted A-02.1 (579b272), accepted A-02.2 (1c2c018), current A-04 (365bdd1), upcoming A-03.1, and D-17 MyBatis-Plus Spring Boot 3 starter baseline.",
+      "retest_cost": "Zero immediate retest cost for A-02.2 / A-04.",
+      "security_tradeoff": "Retains EOL 3.2.5 stack (86 version-matched runtime advisories, including 2 REQUIRES REMEDIATION Tomcat items and 7 UNKNOWN) under strict single-host loopback 127.0.0.1, zero external exposure, zero multipart/static/polymorphic endpoints.",
+      "hard_gate": "STRICTLY PROHIBITED for non-loopback, multi-user, document-upload API exposure, or formal OA / production release."
+    },
+    {
+      "id": "OPTION_B",
+      "name": "Minimal targeted security upgrade within Spring Boot 3.x (e.g., 3.5.16 + latest 3.x-compatible Tomcat/Jackson/Logback patches)",
+      "java17_compat": "Confirmed (Java 17)",
+      "ecosystem_impact": "High compatibility: preserves Spring Framework 6.x, Jackson 2.x (com.fasterxml.jackson.*), Jakarta EE 10, HikariCP, mysql-connector-j 26.10.0, and MyBatis-Plus Spring Boot 3 starter.",
+      "retest_cost": "Medium: requires re-running full A-02.2 real-DB tests, A-04 161 JUnit + 141 three-language suite, fresh SBOM/provenance/OSV scan, and M1 regression.",
+      "security_tradeoff": "Eliminates 2024–mid-2026 CVEs across Spring/Tomcat/Jackson/Logback, BUT Spring Boot 3.5.x itself ended OSS support on 2026-06-30, so post-2026-06 CVEs still remain unless patched individually or migrated to 4.1.x."
+    },
+    {
+      "id": "OPTION_C",
+      "name": "Migrate to actively OSS-supported Spring Boot 4.1.x (OSS through 2027-07-31)",
+      "java17_compat": "Confirmed (Spring Boot 4.0/4.1 retains Java 17 baseline)",
+      "ecosystem_impact": "HIGH breaking-change surface: Spring Framework 7, Jackson 3 (tools.jackson.* package migration), Jakarta EE 11 / Servlet 6.1, Boot 4 plugin/auto-config changes; requires verifying MyBatis-Plus Spring Boot 4 starter availability and amending D-17.",
+      "retest_cost": "High: requires code adaptation + full re-verification of A-01, A-02.1, A-02.2, A-04, and all web/error/transaction tests.",
+      "security_tradeoff": "Best long-term OSS security posture (supported until 2027-07-31), resolving EOL status completely."
+    }
+  ],
+  "recommended_strategy": {
+    "immediate_for_a04_and_m1": "OPTION_A (controlled isolated Lab development ONLY, paired with formal owner risk acceptance and explicit non-release gate)",
+    "before_m2_uploads_or_release": "Authorized dedicated upgrade task selecting OPTION_C (Spring Boot 4.1.x) once MyBatis-Plus & ecosystem compatibility are verified and D-17 is amended, or OPTION_B as an interim 3.x security step if Boot 4 ecosystem blocks P02."
+  }
+}

@@ -1,0 +1,582 @@
+{
+  "schema": "a04-d17-build-test-advisory-v1",
+  "baseline_sha": "365bdd1af4e782b2f4a35db38426cda98d59a027",
+  "source_verified_sha": "a9f5d35400b58437cf750461536bbf744c4f456d",
+  "analysis_date": "2026-12-10",
+  "total_queried_coordinates": 223,
+  "total_hitting_coordinates": 37,
+  "execution_path_summary": {
+    "ACTIVE_BUILD_AND_REPACKAGE_PATH": 8,
+    "ACTIVE_BUILD_PLUGIN_PATH": 13,
+    "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY": 13,
+    "TEST_EXECUTION_PATH": 3
+  },
+  "coordinates": [
+    {
+      "coordinate": "com.fasterxml.jackson.core:jackson-core:2.14.2",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 3,
+      "advisory_ids": [
+        "GHSA-7hhh-6rmp-j9qf",
+        "GHSA-h46c-h94j-95f3",
+        "GHSA-r7wm-3cxj-wff9"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "com.fasterxml.jackson.core:jackson-databind:2.14.2",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 11,
+      "advisory_ids": [
+        "GHSA-5gvw-p9qm-jgwh",
+        "GHSA-5jmj-h7xm-6q6v",
+        "GHSA-cxp5-3px4-pw24",
+        "GHSA-gx83-3vf8-gh7j",
+        "GHSA-hgj6-7826-r7m5",
+        "GHSA-j3rv-43j4-c7qm",
+        "GHSA-q4xh-88c3-wmh7",
+        "GHSA-rmj7-2vxq-3g9f",
+        "GHSA-vvgp-rfg2-7rr6",
+        "GHSA-wjgm-6hv5-3cvf",
+        "GHSA-wv8q-qhhj-9h54"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "com.google.guava:guava:16.0.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1",
+        "plugin:maven-surefire-plugin:3.1.2"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 4,
+      "advisory_ids": [
+        "GHSA-5mg8-w23w-74h3",
+        "GHSA-7g45-4rm6-3mm3",
+        "GHSA-mvr2-9pj6-7w5j",
+        "GHSA-xxph-c9ww-hj94"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "commons-beanutils:commons-beanutils:1.7.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 2,
+      "advisory_ids": [
+        "GHSA-6phf-73q6-gh87",
+        "GHSA-wxr5-93ph-8wr9"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "commons-io:commons-io:2.11.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-jar-plugin:3.3.0",
+        "plugin:maven-resources-plugin:3.3.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-78wr-2p64-hpwj"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "commons-io:commons-io:2.12.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-surefire-plugin:3.1.2"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-78wr-2p64-hpwj"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "commons-io:commons-io:2.13.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-enforcer-plugin:3.4.1",
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-78wr-2p64-hpwj"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "commons-io:commons-io:2.6",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-compiler-plugin:3.11.0",
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 2,
+      "advisory_ids": [
+        "GHSA-78wr-2p64-hpwj",
+        "GHSA-gwrp-pvrq-jmwv"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "commons-lang:commons-lang:2.4",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-j288-q9x7-2f5v"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "dom4j:dom4j:1.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 2,
+      "advisory_ids": [
+        "GHSA-6pcc-3rfx-4gpm",
+        "GHSA-hwj3-m3p6-hj38"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "net.minidev:json-smart:2.5.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "project:test"
+      ],
+      "execution_path_category": "TEST_EXECUTION_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-pq2g-wx69-c263"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn test/verify on developer/CI host against trusted repo test fixtures only; does not enter packaged lab-backend-0.1.0.jar; low local risk unless untrusted external XML/JSON is fed to test assertions."
+    },
+    {
+      "coordinate": "org.apache.commons:commons-compress:1.20",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 5,
+      "advisory_ids": [
+        "GHSA-4g9r-vxhx-9pgx",
+        "GHSA-7hfm-57qf-j43q",
+        "GHSA-crv7-7245-f45f",
+        "GHSA-mc84-pj99-q6hh",
+        "GHSA-xqfj-vm6h-2x34"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.apache.commons:commons-compress:1.21",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-jar-plugin:3.3.0",
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 2,
+      "advisory_ids": [
+        "GHSA-4265-ccf5-phj5",
+        "GHSA-4g9r-vxhx-9pgx"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "org.apache.commons:commons-lang3:3.12.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-resources-plugin:3.3.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-j288-q9x7-2f5v"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.apache.commons:commons-lang3:3.13.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-enforcer-plugin:3.4.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-j288-q9x7-2f5v"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.apache.commons:commons-lang3:3.8.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-j288-q9x7-2f5v"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.apache.httpcomponents.client5:httpclient5:5.2.3",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-hjcp-jmpx-g3qm"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "org.apache.httpcomponents.core5:httpcore5-h2:5.2.4",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-v3jc-474w-2wm6"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "org.apache.httpcomponents.core5:httpcore5:5.2.4",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-hf6x-8p5f-cgmf"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "org.apache.maven:maven-core:3.2.5",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1",
+        "plugin:maven-surefire-plugin:3.1.2"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-2f88-5hg8-9x2x"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.apache.velocity:velocity-tools:2.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-fh63-4r66-jc7v"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.apache.velocity:velocity:1.7",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-59j4-wjwp-mw9m"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.assertj:assertj-core:3.24.2",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "project:test"
+      ],
+      "execution_path_category": "TEST_EXECUTION_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-rqfh-9r24-8c9r"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn test/verify on developer/CI host against trusted repo test fixtures only; does not enter packaged lab-backend-0.1.0.jar; low local risk unless untrusted external XML/JSON is fed to test assertions."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-archiver:4.2.7",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-wh3p-fphp-9h2m"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-archiver:4.4.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-jar-plugin:3.3.0"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-wh3p-fphp-9h2m"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-utils:1.5.8",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:spring-boot-maven-plugin:3.2.5"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_AND_REPACKAGE_PATH",
+      "advisory_count": 4,
+      "advisory_ids": [
+        "GHSA-6fmv-xxpf-w3cw",
+        "GHSA-8vhq-qq4p-grq3",
+        "GHSA-g6ph-x5wf-g337",
+        "GHSA-jcwr-x25h-x5fh"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during spring-boot:repackage on trusted local project classes/resources; plugin itself is NOT packaged (only spring-boot-jarmode-layertools:3.2.5 is injected, which has 0 OSV hits). Offline (-o) controlled build mitigates remote/untrusted input triggers; upgrade jointly with Spring Boot."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-utils:3.4.2",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-jar-plugin:3.3.0",
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-6fmv-xxpf-w3cw"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-utils:3.5.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-compiler-plugin:3.11.0",
+        "plugin:maven-deploy-plugin:3.1.1",
+        "plugin:maven-install-plugin:3.1.1",
+        "plugin:maven-surefire-plugin:3.1.2"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-6fmv-xxpf-w3cw"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-utils:3.5.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-enforcer-plugin:3.4.1",
+        "plugin:maven-resources-plugin:3.3.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-6fmv-xxpf-w3cw"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.codehaus.plexus:plexus-utils:4.0.0",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-clean-plugin:3.3.2"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-6fmv-xxpf-w3cw"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.eclipse.jetty:jetty-http:9.4.46.v20220331",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 5,
+      "advisory_ids": [
+        "GHSA-355h-qmc2-wpwf",
+        "GHSA-cj7v-27pg-wf7q",
+        "GHSA-hmr7-m48g-48f6",
+        "GHSA-qh8g-58pp-2wxh",
+        "GHSA-wjpw-4j6x-6rwh"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.eclipse.jetty:jetty-security:9.4.46.v20220331",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-2fvj-hgj9-j2gr"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.eclipse.jetty:jetty-server:9.4.46.v20220331",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 5,
+      "advisory_ids": [
+        "GHSA-7p3p-8qv8-m2vh",
+        "GHSA-g8m5-722r-8whq",
+        "GHSA-p26g-97m4-6q7c",
+        "GHSA-q4rv-gq96-w7c5",
+        "GHSA-qw69-rqj8-6qw8"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.eclipse.jetty:jetty-xml:9.4.46.v20220331",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-58qw-p7qm-5rvh"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.iq80.snappy:snappy:0.4",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-jar-plugin:3.3.0",
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "ACTIVE_BUILD_PLUGIN_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-8wh2-6qhj-h7j9"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn clean verify (clean/enforcer/resources/compiler/surefire/jar) on trusted local repo files under offline (-o) build; does not enter packaged JAR; monitor/upgrade when Maven plugin versions or Boot parent are updated."
+    },
+    {
+      "coordinate": "org.jsoup:jsoup:1.10.2",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "plugin:maven-site-plugin:3.12.1"
+      ],
+      "execution_path_category": "PLUGIN_TREE_ONLY_UNUSED_IN_VERIFY",
+      "advisory_count": 3,
+      "advisory_ids": [
+        "GHSA-65r4-943x-97jj",
+        "GHSA-gp7f-rwcx-9369",
+        "GHSA-m72m-mhq2-9p6c"
+      ],
+      "verdict": "NOT APPLICABLE",
+      "impact_assessment": "Resolved by dependency:resolve-plugins from inherited maven-site-plugin:3.12.1, which is NEVER executed during mvn clean verify; zero impact on build artifacts, credentials, test execution, or runtime."
+    },
+    {
+      "coordinate": "org.xmlunit:xmlunit-core:2.9.1",
+      "packaged_in_uber_jar": false,
+      "owners": [
+        "project:test"
+      ],
+      "execution_path_category": "TEST_EXECUTION_PATH",
+      "advisory_count": 1,
+      "advisory_ids": [
+        "GHSA-chfm-68vv-pvw5"
+      ],
+      "verdict": "MITIGATED WITH CONDITIONS",
+      "impact_assessment": "Executes during mvn test/verify on developer/CI host against trusted repo test fixtures only; does not enter packaged lab-backend-0.1.0.jar; low local risk unless untrusted external XML/JSON is fed to test assertions."
+    }
+  ]
+}

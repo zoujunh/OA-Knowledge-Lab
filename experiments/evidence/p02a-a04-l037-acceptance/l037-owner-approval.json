@@ -1,0 +1,17 @@
+{
+  "schema": "p02a-a04-l037-owner-approval-v1",
+  "decision_id": "L-037",
+  "decision_id_conflict_check": "PASS (previous max formal ID is L-036 at 7bec88f75cd86e25f9655bf43108c0ea0bfae371)",
+  "approved_by": "Project Owner",
+  "approved_date": "2026-12-11",
+  "repository": "zoujunh/OA-Knowledge-Lab",
+  "repository_id": 1483729312,
+  "archive_branch": "docs/p02a-l037-a04-acceptance",
+  "approved_decisions": ["D-A04-01", "D-A04-02", "D-A04-03", "D-A04-04", "D-A04-05"],
+  "accepted_source_sha": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+  "accepted_evidence_sha": "6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae",
+  "continuity_refs": {
+    "l035": "dabf6ad632089ddd0a9d443e12ed8774bf3a595a",
+    "l036": "7bec88f75cd86e25f9655bf43108c0ea0bfae371"
+  }
+}
