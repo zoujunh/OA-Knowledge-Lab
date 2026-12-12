@@ -2,7 +2,7 @@
 
 - **更新时间**：2026-12-12
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（公开；经 `L-037 D-A04-04` 由负责人主动公开以支持 Muse 实时读取，正式 OA 仍严格保密隔离）
-- **当前阶段**：**P02a / A-03.1 Stage B 已正式验收（L-039），P02 顶层已验收维持 `5/29`（`A-03` 顶层仍为 `INCOMPLETE`）；已完成 M1 基础设施集成前置核查并提交非破坏性集成候选方案，待独立核验与负责人另行授权合并。详见文末 L-039 最新状态区。**
+- **当前阶段**：**M1（系统基础设施联合验收）已正式验收（L-040，`OWNER ACCEPTED`），`A-03.1` 为 `OWNER ACCEPTED`，P02 顶层已验收维持 `5/29`；已批准进入 `A-05.1` 与 `B-01` 准备阶段（`PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED`），`A-03.2`/`A-05.2` 未授权，正式发布安全门禁保持 `CLOSED`。详见文末 L-040 最新状态区。**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -352,7 +352,7 @@ P02a / A-02.2 为 **READY FOR FINAL INDEPENDENT REVIEW**。三个新增实库方
   - **`A-04`（内容完整性与标准化校验）**：**已正式验收**（源码 `5df9cc0cf77a98327d98d0c5590d7d1f27eddc24` / 证据 `6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae`）；`ENV-05`（Windows）PASS（Unix 保留 `NOT RUN`）；`D-17` 限定 Lab 阶段正式签收；`P02-D07` 本阶段关闭。
   - **`A-03.1`（用户身份与权限读取）**：**已授权待实施（尚未验收）**；L-037 正式归档通过 ChatGPT（03）独立核验后，由 Codex 按 `L-035`、`L-036`、`L-037` 与 V2.0 任务书启动 Stage B（含 `MySQL84Lab` 唯一隔离库 `oa_knowledge_lab_a031` 真实权限与并发测试）。
   - **`A-03.2`（权限权威写路径）**：尚未实施。
-  - **`M1`（系统基础设施联合验收）**：等待 `A-03.1` 实施验收、解决 `G01` 引用一致性并另行取得负责人合并授权后推进联合回归。
+  - **`M1`（系统基础设施联合验收，2026-12-11 历史快照）**：当时等待 `A-03.1` 实施验收与集成授权；**现已由 `L-040` 更新为 `OWNER ACCEPTED`**。
 - **当前阻塞与保留门禁**：
   - **`G01`（PR #15 引用滞后）**：保持 OPEN（`refs/heads/p02/a03-1-a04-foundations-20261210 = 6e73df8` vs `refs/pull/15/head = 365bdd1`）；依据 `D-A04-03` 不阻塞 A-03.1，M1 实际合并前须非破坏性解决。
   - **`G02`（仓库公开状态）**：未授权公开异常已撤销（`D-A04-04` 确认负责人主动公开供 Muse 读取）；继续执行凭据/敏感信息/脱敏/禁止正式 OA 数据保护。
@@ -387,7 +387,7 @@ P02a / A-02.2 为 **READY FOR FINAL INDEPENDENT REVIEW**。三个新增实库方
 - **核心模块当前状态**：
   - **`A-03.1`（用户身份与权限读取）**：**`OWNER ACCEPTED`（L-039）**（实测源码 `dbd08a2` / 最终证据 `f1b6813`；在 `L-035～L-038` 限定范围内通过，保留 1213 死锁 `NOT RUN`、正式 HTTP 未接线、M1 未联合回归等残余条件）。
   - **`A-03.2`（权限权威写路径）**：**`NOT AUTHORIZED`**（`A-03` 顶层任务仍为 `INCOMPLETE`）。
-  - **`M1`（系统基础设施联合验收）**：**`NOT ACCEPTED`**（已完成只读前置核查与候选执行方案，确认 PR #13 + PR #15 仅 3 份管理文档文本冲突，但存在 `Live.java` `OriginEvidence` 签名适配及 `DB-06` 64 表口径统一需求，待独立审查与负责人授权合并）。
+  - **`M1`（系统基础设施联合验收，L-039 历史快照）**：当时为 `NOT ACCEPTED`（前置核查与候选方案阶段）；**现已由 `L-040` 更新为 `OWNER ACCEPTED`**。
   - **正式发布安全门禁（L-036）**：**`CLOSED`**（禁止正式业务入口、非回环暴露与对外发布；禁止复用已锁定临时 DB 账号）。
 - **正式交付物**：[L-039 正式验收归档](acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md) · [M1 前置核查](reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md) · [M1 候选执行方案](tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt)。
 
@@ -402,3 +402,18 @@ P02a / A-02.2 为 **READY FOR FINAL INDEPENDENT REVIEW**。三个新增实库方
 [Codex Plus / M1 联合实施及开发方复验] [P02 / M1] [73fd4deb0796b93c13eb045ae336510db5d1287f]
 
 M1 既有空库复用，11 项联合实库通过，64 表零行、六个新账号撤权锁定，独立复查前后字典一致及 13 个账号锁定。当前为 READY FOR FINAL INDEPENDENT REVIEW，待 ChatGPT（03）与负责人复核。Maven 171 项通过、32 项跳过，A-04 141 项、Policy/ACL 24 项、数值 41,058 项对账通过。[验收包](deliveries/P02_M1_R2_JOINT_ACCEPTANCE.md)
+
+---
+
+## 最新阶段状态｜2026-12-12（L-040；面向负责人与 Muse 同步口径）
+
+- **P02 顶层已验收进度**：维持 **`5/29`**（`A-00`、`A-01`、`A-02`、`A-04`、`C-01`；**M1 为阶段里程碑，不重复增加顶层任务计数**）
+- **核心模块当前状态**：
+  - **`M1`（系统基础设施联合验收）**：**`OWNER ACCEPTED`（L-040）**（实测源码 `73fd4de` / 最终证据 `b2b51fc`；联合实库 `11/11`、Maven `171` 通过/`32` 跳过、`28/28` 证据 SHA-256 核验、64 表清空、13 个临时账号锁定；保留正式 HTTP 未接线、生产压测与主动诱发 1213 死锁 `NOT RUN`）。
+  - **`A-03.1`（用户身份与权限读取）**：**`OWNER ACCEPTED`（L-039）**。
+  - **`A-05.1`（Raw 根与只读校验）**：**`PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED`**（依据 WP-07 §4.3/§8，须先于 `B-01` 交付只读 Raw 对象）。
+  - **`B-01`（Source/Topic Mapping 投影）**：**`PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED`**（仅限只读算法与合成 fixture 研究，真实非空实库 DML 须后续单独取得数据库授权；`O09` 默认关闭）。
+  - **`A-03.2` / `A-05.2`**：**`NOT AUTHORIZED`**（`A-03` 与 `A-05` 顶层任务仍未完成）。
+  - **PR #13 / #14 / #15 与 `main`**：保持不修改、不合并。
+  - **正式发布安全门禁（L-036）**：**`CLOSED`**。
+- **正式交付物**：[L-040 M1 最终验收归档](acceptance/P02_M1_L040_FINAL_OWNER_ACCEPTANCE.md) · [M2（A-05.1/B-01）准备方案](design/P02_M2_A051_B01_READINESS_PREPARATION.md) · [SHA256SUMS](../experiments/evidence/p02-l040-m1-acceptance-m2-prep/SHA256SUMS.txt)。

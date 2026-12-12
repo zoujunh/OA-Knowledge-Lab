@@ -1,0 +1,4 @@
+b8b002413768de6392b38aefbe26bde297c8b889e157b77dd1348bc18543ba1b  docs/acceptance/P02_M1_L040_FINAL_OWNER_ACCEPTANCE.md
+1684190bfa057842c6e8e071dfc62f2944d49076a008f11aeb6cc15fccd10580  docs/design/P02_M2_A051_B01_READINESS_PREPARATION.md
+a98b27f3f1d1bdf3171b08f71c8b70400177fafbd30f54bc7129fc983aa4f083  experiments/evidence/p02-l040-m1-acceptance-m2-prep/l040-m1-owner-acceptance.json
+f4a0189289f0c3e8059fe4727ad9b0f30d6f1ea8ec549934e5a10dd335735559  experiments/evidence/p02-l040-m1-acceptance-m2-prep/m2-a051-b01-readiness-matrix.json

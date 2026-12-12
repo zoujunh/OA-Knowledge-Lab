@@ -624,3 +624,21 @@
 - **M1 前置核查结论**：静态核查确认 `main`（`6e50bbc`）、PR #13（`1c2c018`）、PR #14（`c032405`）、PR #15（`f1b6813`）及 `G01` 引用一致；`git merge-tree` 仅 3 份管理文档存在文本冲突，但发现 `experiments/a031/Live.java` 与 PR #13 `OriginEvidence(Connection, ...)` 签名冲突及 `DB-06`（64 表 vs 63 表）双口径差异；条件性满足授权后非破坏性 M1 集成准备，仍待独立审查与负责人另行授权合并与联合实库窗口。
 - **正式状态不变量**：**`A-03.1 = OWNER ACCEPTED`、`A-03.2 = NOT AUTHORIZED`、`A-03` 顶层任务 = `INCOMPLETE`、P02 顶层已验收计数维持 `5/29`、`M1 = NOT ACCEPTED`、正式发布安全门禁 = `CLOSED`**。
 - **正式交付物**：`docs/acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md`、`docs/reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md`、`docs/tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md`、`experiments/evidence/p02a-a031-l039-m1-readiness/`。
+
+
+### L-040｜M1 系统基础设施联合验收正式通过与 M2（A-05.1 / B-01）准备授权
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-12
+- **负责人回复原文**：`“正式验收 M1 通过，接受独立审查列明的保留事项。批准完成验收归档，并进入下一阶段准备。”`（以下范围与边界说明非负责人逐字回复）
+- **固定验收基线**：
+  - M1 最终测试源码：`73fd4deb0796b93c13eb045ae336510db5d1287f`
+  - M1 最终证据提交：`b2b51fca31285edd4c0f8df11f0340068a527c3f`（`integration/p02a-m1-joint-regression`）
+  - 窗口起点：`1f50d752cb5db56443d52c1011aef2b474718ab3`；沿用 `L-035～L-039` 决策链
+- **独立审查与实测摘要**：
+  - ChatGPT（03）独立技术审查结论：`PASS WITH RESIDUAL CONDITIONS`（基于固定 GitHub 源码与证据包核验，未在本机重跑）。
+  - 实测证据：联合实库 `11/11` PASS（`M1-01～M1-11`）、Maven Wrapper `171` 通过 / `32` 跳过（0 失败/0 错误）、A-04 `141/141`、Policy/ACL `24/24`、有限 binary64 `41,058` 位型 PASS、`28/28` 证据 SHA-256 摘要核验通过、`oa_knowledge_lab_m1` 前后字典 0 差异（64 表/617 列/129 FK/229 CHECK）、64 表清空（0 行）、13 个临时账号锁定（原 7 个 + 新 6 个，仅剩 `USAGE`，登录返回 `3118`）；三次试跑历史（`joint-1.log` FAIL、`joint-2.log` FAIL、`joint-3.log` PASS）完整保留。
+- **保留风险与禁止事项**：正式 HTTP 受限内容输出 `NOT RUN`、生产吞吐压测 `NOT RUN`、主动诱发 MySQL `1213` 死锁 `NOT RUN`；`L-036` 正式发布安全门禁继续 `CLOSED`；PR #13/#14/#15 与 `main` 不修改、不合并；严禁复用已锁定账号。
+- **M2 准备授权边界**：仅授权开展 **`A-05.1` 与 `B-01` 准备**（只读算法、依赖梳理与合成 fixture 研究，明确 `A-05.1` 先于 `B-01`），**不自动授权 `A-05.1`、`B-01` 或其他模块编码实施，不授权数据库 DML（`B-01` 非空真实测试须后续单独申请数据库授权）**。
+- **正式状态不变量**：**`M1 = OWNER ACCEPTED`、`A-03.1 = OWNER ACCEPTED`、P02 顶层已验收计数维持 `5/29`（M1 为里程碑不重复计数）、`A-05.1 = PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED`、`B-01 = PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED`、`A-03.2 / A-05.2 = NOT AUTHORIZED`、正式发布门禁 = `CLOSED`**。
+- **正式交付物**：`docs/acceptance/P02_M1_L040_FINAL_OWNER_ACCEPTANCE.md`、`docs/design/P02_M2_A051_B01_READINESS_PREPARATION.md`、`experiments/evidence/p02-l040-m1-acceptance-m2-prep/`。

@@ -1,0 +1,58 @@
+{
+  "decisionId": "L-040",
+  "approvalDate": "2026-12-12",
+  "repository": "https://github.com/zoujunh/OA-Knowledge-Lab",
+  "archiveBranch": "docs/p02-l040-m1-final-acceptance",
+  "baseCommit": "b2b51fca31285edd4c0f8df11f0340068a527c3f",
+  "ownerReplyVerbatim": "正式验收 M1 通过，接受独立审查列明的保留事项。批准完成验收归档，并进入下一阶段准备。",
+  "fixedBaselines": {
+    "m1TestedSource": "73fd4deb0796b93c13eb045ae336510db5d1287f",
+    "m1FinalEvidence": "b2b51fca31285edd4c0f8df11f0340068a527c3f",
+    "m1WindowStart": "1f50d752cb5db56443d52c1011aef2b474718ab3"
+  },
+  "independentReview": {
+    "reviewer": "ChatGPT (03)",
+    "conclusion": "PASS WITH RESIDUAL CONDITIONS",
+    "verifiedEvidenceCount": "28/28 SHA256SUMS.txt",
+    "localRerunByReviewer": false
+  },
+  "verifiedResults": {
+    "jointLiveDb": "11/11 PASS (M1-01..M1-11 in joint-3.log)",
+    "mavenCleanVerify": "171 passed, 32 skipped (203 discovered, 0 errors, 0 failures)",
+    "threeLanguageVectors": {
+      "a04": 141,
+      "policyAcl": 24,
+      "finiteBinary64": 41058
+    },
+    "dbClosure": {
+      "schema": "oa_knowledge_lab_m1",
+      "tablesCleared": 64,
+      "dictionaryDifferences": 0,
+      "accountsLocked": 13,
+      "oldAccountsLocked": 7,
+      "newAccountsLocked": 6,
+      "lockedLoginErrno": 3118
+    },
+    "trialRunsHistory": [
+      {"attempt": 1, "sha": "642dd3ac5e77ab8f597dbf9b962fc7d4a4b2cf48", "status": "FAIL", "log": "joint-1.log", "reason": "Missing Jackson 2.15.4 in staging for OutboxEvent"},
+      {"attempt": 2, "sha": "8446c1c84fe97c2aa504c99b32824789efacb946", "status": "FAIL", "log": "joint-2.log", "reason": "Probe used createStatement forbidden on guarded connection"},
+      {"attempt": 3, "sha": "73fd4deb0796b93c13eb045ae336510db5d1287f", "status": "PASS", "log": "joint-3.log", "reason": "Switched to guarded prepareStatement"}
+    ]
+  },
+  "notRunAndPreservedRisks": [
+    "Formal HTTP restricted content output (NOT RUN)",
+    "Production throughput / workload testing (NOT RUN)",
+    "Deliberate MySQL 1213 deadlock induction (NOT RUN)",
+    "L-036 formal release security gate remains CLOSED"
+  ],
+  "statusConstraints": {
+    "M1": "OWNER ACCEPTED",
+    "A-03.1": "OWNER ACCEPTED",
+    "P02TopLevelAccepted": "5/29",
+    "A-05.1": "PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED",
+    "B-01": "PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED",
+    "A-03.2": "NOT AUTHORIZED",
+    "A-05.2": "NOT AUTHORIZED",
+    "formalReleaseGate": "CLOSED"
+  }
+}

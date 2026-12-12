@@ -1,0 +1,31 @@
+{
+  "basis": "WP-07 V0.3-R2 §4.3, §4.5, §7, §8",
+  "executionOrder": "A-05.1 precedes B-01 (B-01 requires A-05.1 Raw root/version read-only objects)",
+  "modules": [
+    {
+      "id": "A-05.1",
+      "status": "PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED",
+      "prerequisites": ["A-02.1", "A-03.1", "A-04", "M1 OWNER ACCEPTED"],
+      "doesNotDependOn": ["A-03.2"],
+      "scope": "Raw root, dual-byte content, SHA-256, read-only validation; NO formal business writes"
+    },
+    {
+      "id": "B-01",
+      "status": "PREPARATION AUTHORIZED / IMPLEMENTATION NOT AUTHORIZED",
+      "prerequisites": ["A-02.2", "A-03.1", "A-04", "A-05.1"],
+      "scope": "Source/Topic Mapping authoritative projection, Manifest root/hash/version, synchronous TopicGeneration/Availability invalidation + audit + outbox",
+      "o09Default": "CLOSED until explicitly approved"
+    }
+  ],
+  "threeLayerBoundary": {
+    "layer1ReadOnlyAlgorithmPrep": "PREPARATION AUTHORIZED",
+    "layer2SyntheticFixtureResearch": "PREPARATION AUTHORIZED (design only; must cover non-empty closure per WP-07 §4.5)",
+    "layer3RealDbDml": "NOT AUTHORIZED (B-01 non-empty live DB testing requires separate explicit Owner DB authorization)"
+  },
+  "pendingDecisions": [
+    {"id": "D-M2-01", "topic": "Authorize A-05.1 coding implementation off accepted M1 baseline b2b51fc"},
+    {"id": "D-M2-02", "topic": "O09 SourceTopicMapping rebind / re-add after retirement (CLOSED by default)"},
+    {"id": "D-M2-03", "topic": "Separate DB authorization for B-01 non-empty live fixture DML"},
+    {"id": "D-M2-04", "topic": "Downstream A-03.2 / A-05.2 / C-00.R remain NOT AUTHORIZED"}
+  ]
+}

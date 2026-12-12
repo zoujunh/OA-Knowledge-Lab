@@ -196,3 +196,12 @@ MySQL84Lab 恢复后核验连接身份及权限。三个待执行方法、L-032 
 [Codex Plus / M1 联合实施及开发方复验] [P02 / M1] [73fd4deb0796b93c13eb045ae336510db5d1287f]
 
 M1 既有空库复用，11 项联合实库通过，64 表零行、六个新账号撤权锁定，独立复查前后字典一致及 13 个账号锁定。当前为 READY FOR FINAL INDEPENDENT REVIEW，待 ChatGPT（03）与负责人复核。Maven 171 项通过、32 项跳过，A-04 141 项、Policy/ACL 24 项、数值 41,058 项对账通过。[验收包](deliveries/P02_M1_R2_JOINT_ACCEPTANCE.md)
+
+## 2026-12-12｜L-040 M1 最终验收归档与 M2（A-05.1 / B-01）准备
+
+`[Antigravity Pro / M1 最终验收归档与 M2 准备] [P02 / M1 / L-040 → M2] [基线 b2b51fca31285edd4c0f8df11f0340068a527c3f]`
+
+- 在独立归档分支 `docs/p02-l040-m1-final-acceptance` 登记 `L-040` 负责人批准原文与固定基线（测试源码 `73fd4de` / 最终证据 `b2b51fc`），完整保留 ChatGPT（03）`PASS WITH RESIDUAL CONDITIONS`、11/11 联合实库、171 通过/32 跳过 Maven、28/28 证据 SHA-256 核验、64 表清空、13 账号锁定、三次试跑历史及全部保留风险。
+- 同步修订 `DECISIONS.md`、`PROJECT_STATUS.md`（修正过时 M1 状态表述并保留历史快照注释）与 `WORK_LOG.md`；维持 P02 顶层已验收 `5/29`、`M1 = OWNER ACCEPTED`、`A-03.1 = OWNER ACCEPTED`、`A-05.1`/`B-01` 仅准备授权、`A-03.2`/`A-05.2` 未授权、正式发布门禁 `CLOSED`。
+- 依据 WP-07 V0.3-R2 §4.3、§4.5、§7、§8 编制 `A-05.1` 与 `B-01` 准备方案、依赖矩阵（明确 `A-05.1` 先于 `B-01`）、三层边界分离（只读算法 vs 合成 fixture vs 真实 DB DML）与专项待决清单 `D-M2-01～D-M2-04`。
+- 交付文件：[L-040 正式验收](acceptance/P02_M1_L040_FINAL_OWNER_ACCEPTANCE.md) · [M2 准备方案](design/P02_M2_A051_B01_READINESS_PREPARATION.md) · [SHA256SUMS](../experiments/evidence/p02-l040-m1-acceptance-m2-prep/SHA256SUMS.txt)。
