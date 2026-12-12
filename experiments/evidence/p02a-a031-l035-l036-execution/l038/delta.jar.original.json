@@ -1,0 +1,73 @@
+{
+  "source": "dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa",
+  "base": "c7d29803e4f6f5775cb80d1242992519a936b821",
+  "old": "2626445a747b0da349222b2efa1af645217de2a32553a76695276c7887247d90",
+  "new": "f2230ab88620d67013c3ff4e15176be920e9b041470ff9afaa5a2599ba6b68e9",
+  "libraries": {},
+  "changes": {
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$AuthorityRows.class": [
+      "cd35a82792526267c8b15819d39903aff4688208d6f3b1dc43035048a13622ca",
+      "44ffd428099bf2bb93de08991160f60c955629951d43d341ab96f0be4968af6b"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$CapabilityDecisionReceipt.class": [
+      "49038688e9febe84256c3583476a4d026c6f1c27983d67dc9d18d03fe6215cc3",
+      "e9d0a0c239735e54e5f7b71416ba797f03204c568b86e3989403971ac6d5ea9c"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Closure.class": [
+      "bd011e22ee545a6e3387e914cb12c750e5d5a95405a7ffe92e687b4227b9a676",
+      "6f89a8123c05e57790774eff2102228bbf6d539af4a5c8542644c8b85eeb0f89"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Current.class": [
+      "65873a6b8640a13f916ebc3cac2965a5b097234ce7af758bb3ef25895aaeb5f4",
+      "778e59703dfa36bd11a1314e6f3ea6985740f805ef11285a9656997ff5d5f02e"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Evaluation.class": [
+      "a9e3c66b6142d605f0430d178cc486459be39f3405d52d29626688141593d47d",
+      "034f8e536cd09d48f22aa6909cf77dba671e9735ee72524e39b6f1fac9ba6646"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Guard.class": [
+      "7167c6de233191f96f156060c3f4bf5e98e689132c348d610b4daa7da05e7f64",
+      "ccf2de4de0847d237e75ef6941f35e0125fa5faab6af8805b029da92a1019d15"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$OutputBinding.class": [
+      null,
+      "c0bdd05bfb8bc45ef6ddae336f1e941ded700fc1f137553625a3dcb65c242458"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Principal.class": [
+      "bbbdca43b6f9b508cc6548439a573f37cfdfad2738cc42612ee15603bcc4fb90",
+      "b5146364fa2827671decb525f22935105ad13a0c7e4b9e07eb6037995e25c2d8"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Trace.class": [
+      null,
+      "a253166156edc4b5611fdabd8a53732782cb20ed21afabe36fcdda7033b53e84"
+    ],
+    "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority.class": [
+      "f948a5cbf879bb71ba911cb7b949965f414686b87fc31e96db1693663ef9c6ea",
+      "26cfe85d76a83890831902ada226df3e23d2bf91d55279bb5031233543507a4c"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Absent.class": [
+      null,
+      "2b5396c385d3fb9960da7638a69ef392361b5d9a5ee4382b8ced4269912f6bff"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Links.class": [
+      null,
+      "2ac0b0d1a3b6392aa321cba6235ba6c9dbf3247bfc6038d6077e5d2057e0f07c"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Member.class": [
+      null,
+      "c2e9b562ee1ff6a86001796eb91cd22f1b9aecb59c996aa2199dfa3bc89998aa"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Plan.class": [
+      null,
+      "7acd423a7e7874c8dc66393bad850109a874b13611e103d4e2777f64bd3f3d26"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Row.class": [
+      null,
+      "994a49a7f3e97f20124603279dd8655b3dc1eace97f793b7cf3637b2ff063061"
+    ],
+    "com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows.class": [
+      null,
+      "2b5d3d61369f4931b6cc8abc4be335ebc2c894d724e306c0e2044f49ac06a3e9"
+    ]
+  }
+}

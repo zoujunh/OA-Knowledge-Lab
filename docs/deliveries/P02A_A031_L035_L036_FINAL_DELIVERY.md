@@ -1,5 +1,26 @@
 # A-03.1 用户身份与权限读取交付
 
+[Codex Plus / Stage B 实施及开发方验证] [A-03.1 / L-035～L-038] [dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa]
+
+## 2026-12-12 L-038 续行结果
+
+**A-03.1 STAGE B: IMPLEMENTATION + LIVE DB VERIFICATION — READY FOR INDEPENDENT REVIEW**
+
+从 `d5e0494c0a7a370da290b3948dd4ffbda90f26f3` 续行。已按 Blob 对齐 L-038 正式记录，未合并研究或归档分支。[完整源码差异](https://github.com/zoujunh/OA-Knowledge-Lab/compare/d5e0494c0a7a370da290b3948dd4ffbda90f26f3...dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa) · [逐路径清单](../../experiments/evidence/p02a-a031-l035-l036-execution/l038/source-paths.tsv) · [验收矩阵](../../experiments/evidence/p02a-a031-l035-l036-execution/l038/acceptance-matrix.json) · [证据摘要](../../experiments/evidence/p02a-a031-l035-l036-execution/l038/SHA256SUMS.txt)
+
+| 开发方核验 | 实施结果与证据 |
+|---|---|
+| D-A031-01/02、R04 | PASS。Policy 与 ACL 保留闭合 Schema、22/4 独立 Profile、规范字节与原始哈希校验。[24 条对账](../../experiments/evidence/p02a-a031-l035-l036-execution/l038/a031-three-language-results.jsonl)及实库损坏负例。 |
+| D-A031-03/04、R03、F-01/03 | PASS。只支持恰好一个有效映射域。失效主体 401、对象或所需层不可见 404、可见但缺能力 403、权威异常或多域 503。缺少正文读取能力与缺 operation 分开执行。 |
+| R01/R02、F-02/04 | PASS。PhysicalAuthorityRows 按完整 PK 锁行。V1、V2 新鲜快照发现计划漂移，先回滚再重试，三次用尽拒绝。冻结 LockPlan、DDL 和历史测试不变。 |
+| F-05/06、C2 | PASS。13 字段 Receipt 外单独保留两种 binding 主键、版本及 scope。deliverBody 在锁外复制并核验受控输入摘要，重读权威后比对凭据及绑定。触发撤销、同 ACL 绑定版本变化或摘要不匹配时均无输出。 |
+| D-A031-05、C1/C3 | PASS。[实库报告](P02A_A031_L035_L036_LIVE_DB_ACCEPTANCE.md)覆盖五账号、9 个等待边、合成清理与临时撤权。 |
+| D-A031-06 | M1 仍未授权。[回归及限制](P02A_A031_L035_L036_INTEGRATION_ACCEPTANCE.md)仅针对本实施分支。 |
+
+提交给 ChatGPT（03）独立复核。A-03.1 仍待负责人验收，顶层计数维持 5/29。
+
+## 早期交付原始记录（以下为 L-038 放行前的状态）
+
 [Codex Plus / Stage B 实施及开发方验证] [L-035 / L-036 / L-037] [c7d29803e4f6f5775cb80d1242992519a936b821]
 
 **A-03.1 L-035/L-036/L-037: PARTIAL — 14 表物理读取闭包 BLOCKED**

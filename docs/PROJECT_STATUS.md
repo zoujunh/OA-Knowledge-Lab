@@ -320,3 +320,9 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 - **G01 状态**：已恢复一致（`refs/heads/p02/a03-1-a04-foundations-20261210` == `refs/pull/15/head` == `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`），不再阻塞 A-03.1；M1 合并前仍须复查。
 - **当前状态不变量**：**A-03.1 仍为 `PARTIAL`**（待本归档通过 ChatGPT 03 独立核验后由 Codex 续行 Stage B 实施与实库验证）；**全部 `LIVE-01～08`、`LIVE-09A～09K`、`LIVE-10A～10H` 均 `NOT RUN`**；**P02 顶层正式验收维持 `5/29`**；M1 尚未验收且未授权合并；L-036 正式发布安全门禁继续关闭；A-03.2 及正式权限写路径未获授权；数据库权限严格限定 L-035 `oa_knowledge_lab_a031`。
 - **正式归档文件**：[L-038 批准记录](acceptance/P02A_A031_L038_OWNER_APPROVAL.md) · [Stage B 续行任务书](tasks/P02A_A031_L038_STAGE_B_RESUME.md) · [实施门禁矩阵](reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md)。
+
+## 2026-12-12｜A-03.1 L-038 Stage B 开发方复验
+
+[Codex Plus / Stage B 实施及开发方验证] [A-03.1 / L-035～L-038] [dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa]
+
+负责人已确认 L-038 归档独立核验通过。14 表读取、双池、输出重授权及 LIVE-01～08、09A～09K、10A～10H 已实测。第 4 次探针错误保留，最终第 7 次通过。63 表清空，三个临时账号撤权锁定。当前分支 Maven 167 项通过，三端 24 + 141 项及数值 41,058 项对账一致。[统一交付](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)等待 ChatGPT（03）独立复核及负责人验收。A-03.1 未登记验收，P02 保持 5/29，正式发布、M1 合并和后继开发未放行。

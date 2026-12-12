@@ -99,3 +99,9 @@
 - 在独立归档分支 `docs/p02a-l038-lock-closure-approval` 正式归档负责人回复原文 `“批准，进入下一阶段”` 及关联决策矩阵 `D-L038-01～D-L038-05`、独立审查强制条件 `C1～C3`、G01 恢复一致证据与结构化 `SHA256SUMS.txt`。
 - 保持 A-03.1 `PARTIAL`、全部 `LIVE` 测试 `NOT RUN`、P02 顶层已验收 `5/29`、M1 未授权合并、L-036 发布门禁关闭及 L-035 数据库权限上限不变；零修改 Java 源码、冻结 DDL/迁移、LockPlan、Codex 实施分支与研究原件。
 - 交付文件：[L-038 批准记录](acceptance/P02A_A031_L038_OWNER_APPROVAL.md) · [Stage B 续行任务书](tasks/P02A_A031_L038_STAGE_B_RESUME.md) · [实施门禁矩阵](reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l038-approval/SHA256SUMS.txt)。
+
+## 2026-12-12｜A-03.1 L-038 Stage B 开发方复验
+
+[Codex Plus / Stage B 实施及开发方验证] [A-03.1 / L-035～L-038] [dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa]
+
+负责人已确认 L-038 归档独立核验通过。14 表读取、双池、输出重授权及 LIVE-01～08、09A～09K、10A～10H 已实测。第 4 次探针错误保留，最终第 7 次通过。63 表清空，三个临时账号撤权锁定。当前分支 Maven 167 项通过，三端 24 + 141 项及数值 41,058 项对账一致。[统一交付](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)等待 ChatGPT（03）独立复核及负责人验收。A-03.1 未登记验收，P02 保持 5/29，正式发布、M1 合并和后继开发未放行。

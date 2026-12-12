@@ -1,0 +1,106 @@
+{
+  "source": "dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa",
+  "base": "c7d29803e4f6f5775cb80d1242992519a936b821",
+  "old": "a22712e6bc9f17b0239bfe640619042cc886ca50910677b04b6897099b9f377a",
+  "new": "a9e5cd6c5c81840f51cfa4c68fadcce913c2e691e2fbd5d770e4c023aa4941d6",
+  "libraries": {
+    "BOOT-INF/lib/HikariCP-5.0.1.jar": "26d492397e6775b4296737a8919bf04047afe5827fdd2c08b4557595436b3a2b",
+    "BOOT-INF/lib/jackson-annotations-2.15.4.jar": "f204ebbd552614a22b8531ffe350d47f8fd42c45bb60517c07974dc27a5a1dd3",
+    "BOOT-INF/lib/jackson-core-2.15.4.jar": "8dc9210dd285db366f45f518dd1e6a9ccfeb0f1a8e184a899fe96d29edf1fd94",
+    "BOOT-INF/lib/jackson-databind-2.15.4.jar": "0f99ff7719eef3ee85608b3dee6ecf3c698003fe9d6e34eabbfabccdc9b5ac2c",
+    "BOOT-INF/lib/jackson-datatype-jdk8-2.15.4.jar": "3efb9d55b62f50e64b11fe00625800285fef8781736b80bd206677fb56040aac",
+    "BOOT-INF/lib/jackson-datatype-jsr310-2.15.4.jar": "472498cbba2726012ff82f86fc8feef9593663bda1a695a17db804a63fa733ff",
+    "BOOT-INF/lib/jackson-module-parameter-names-2.15.4.jar": "a620ee11f89deae6e2ce6cd5a64d9f2d1480bf08b45ec2f0730bddf9177f37fc",
+    "BOOT-INF/lib/jakarta.annotation-api-2.1.1.jar": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe",
+    "BOOT-INF/lib/jul-to-slf4j-2.0.13.jar": "fa5ed8f23df2158d0d4d5c82f85cae289d36cc3cd7b7497deff5a37b0b7d7878",
+    "BOOT-INF/lib/log4j-api-2.21.1.jar": "1db48e180881bef1deb502022006a025a248d8f6a26186789b0c7ce487c602d6",
+    "BOOT-INF/lib/log4j-to-slf4j-2.21.1.jar": "de143c565ba78b0f2c0be58f132c7aec75e6e1a10845ebda5a4f17c2a35d9990",
+    "BOOT-INF/lib/logback-classic-1.4.14.jar": "8e832f7263ca606ae36dabb2d8b24c2f43d82cf634e81dad9d1640fa6ee3c596",
+    "BOOT-INF/lib/logback-core-1.4.14.jar": "f8c2f05f42530b1852739507c1792f0080167850ed8f396444c6913d6617a293",
+    "BOOT-INF/lib/micrometer-commons-1.12.5.jar": "d5510ea0442638cf09a6b00363ebd73d85e1a408bb3515eb942001d58334dbcb",
+    "BOOT-INF/lib/micrometer-observation-1.12.5.jar": "888a8dcd3d631257e0c41952f1f5e79f0e77b604c7bee036c098a00eb0d5fab6",
+    "BOOT-INF/lib/mysql-connector-j-26.10.0.jar": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
+    "BOOT-INF/lib/slf4j-api-2.0.13.jar": "e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9",
+    "BOOT-INF/lib/snakeyaml-2.2.jar": "1467931448a0817696ae2805b7b8b20bfb082652bf9c4efaed528930dc49389b",
+    "BOOT-INF/lib/spring-aop-6.1.6.jar": "32ec3db2653d84e5adbb4aa932c8f825d684d6f588b90a4b8674df419e2375c2",
+    "BOOT-INF/lib/spring-beans-6.1.6.jar": "c3040d1418ef964eb78a39204e04b6685bc840bd010818200f286159be983f30",
+    "BOOT-INF/lib/spring-boot-3.2.5.jar": "f0149646b350f16911b4525e0c2031abfd43da4b21ebedfe0d94e53aa21f9a7e",
+    "BOOT-INF/lib/spring-boot-autoconfigure-3.2.5.jar": "f2c280b60a726e9b9231cf8c80bb0878c8912a946ccf6d5f8804e30a0de741ac",
+    "BOOT-INF/lib/spring-boot-jarmode-layertools-3.2.5.jar": "d0e458689395e4679cda483f49bc6fbbfbcfee9a117a21cc92b3c74c6eb5635c",
+    "BOOT-INF/lib/spring-context-6.1.6.jar": "452f82d693ada09ebd54666de9c1ad561cb77a1e9574e2076637c08d0b1393ce",
+    "BOOT-INF/lib/spring-core-6.1.6.jar": "caf51f3d51c5d95e931f411027688f1dde3986d5f2aad67ff1096ddddac36ac5",
+    "BOOT-INF/lib/spring-expression-6.1.6.jar": "6e53929ab7abda1a43b7d81cefcc441d187eb41aab493d2f61cc6161512c2d97",
+    "BOOT-INF/lib/spring-jcl-6.1.6.jar": "bfbd972fbd94dfb40cc2b19de21b769e8157497cf55555523a0e01b468b8e9b8",
+    "BOOT-INF/lib/spring-web-6.1.6.jar": "0f33f5530ef848063958b4b437e3df3119c04a92aea58f9e37fc46948cbbde8e",
+    "BOOT-INF/lib/spring-webmvc-6.1.6.jar": "22f21b895c1d85d54d2357498b7aa2ea4e0e05646a360b98a1b67515f17666a9",
+    "BOOT-INF/lib/tomcat-embed-core-10.1.20.jar": "d4b04888ede3a3232dc1798f3ae2ed7265f9b0dcf631b4bf16f50b7ed90ba361",
+    "BOOT-INF/lib/tomcat-embed-el-10.1.20.jar": "cac3dd6fa016dd85f5751438274c2f35955ce3024fec59d6d2fb0fe7c847c2d2",
+    "BOOT-INF/lib/tomcat-embed-websocket-10.1.20.jar": "e2ec1b5f17c8ae01dcf9b487221f50217c9a03293c0fa98eecdcecd702b4617a"
+  },
+  "changes": {
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$AuthorityRows.class": [
+      "cd35a82792526267c8b15819d39903aff4688208d6f3b1dc43035048a13622ca",
+      "44ffd428099bf2bb93de08991160f60c955629951d43d341ab96f0be4968af6b"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$CapabilityDecisionReceipt.class": [
+      "49038688e9febe84256c3583476a4d026c6f1c27983d67dc9d18d03fe6215cc3",
+      "e9d0a0c239735e54e5f7b71416ba797f03204c568b86e3989403971ac6d5ea9c"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Closure.class": [
+      "bd011e22ee545a6e3387e914cb12c750e5d5a95405a7ffe92e687b4227b9a676",
+      "6f89a8123c05e57790774eff2102228bbf6d539af4a5c8542644c8b85eeb0f89"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Current.class": [
+      "65873a6b8640a13f916ebc3cac2965a5b097234ce7af758bb3ef25895aaeb5f4",
+      "778e59703dfa36bd11a1314e6f3ea6985740f805ef11285a9656997ff5d5f02e"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Evaluation.class": [
+      "a9e3c66b6142d605f0430d178cc486459be39f3405d52d29626688141593d47d",
+      "034f8e536cd09d48f22aa6909cf77dba671e9735ee72524e39b6f1fac9ba6646"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Guard.class": [
+      "7167c6de233191f96f156060c3f4bf5e98e689132c348d610b4daa7da05e7f64",
+      "ccf2de4de0847d237e75ef6941f35e0125fa5faab6af8805b029da92a1019d15"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$OutputBinding.class": [
+      null,
+      "c0bdd05bfb8bc45ef6ddae336f1e941ded700fc1f137553625a3dcb65c242458"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Principal.class": [
+      "bbbdca43b6f9b508cc6548439a573f37cfdfad2738cc42612ee15603bcc4fb90",
+      "b5146364fa2827671decb525f22935105ad13a0c7e4b9e07eb6037995e25c2d8"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Trace.class": [
+      null,
+      "a253166156edc4b5611fdabd8a53732782cb20ed21afabe36fcdda7033b53e84"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority.class": [
+      "f948a5cbf879bb71ba911cb7b949965f414686b87fc31e96db1693663ef9c6ea",
+      "26cfe85d76a83890831902ada226df3e23d2bf91d55279bb5031233543507a4c"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Absent.class": [
+      null,
+      "2b5396c385d3fb9960da7638a69ef392361b5d9a5ee4382b8ced4269912f6bff"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Links.class": [
+      null,
+      "2ac0b0d1a3b6392aa321cba6235ba6c9dbf3247bfc6038d6077e5d2057e0f07c"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Member.class": [
+      null,
+      "c2e9b562ee1ff6a86001796eb91cd22f1b9aecb59c996aa2199dfa3bc89998aa"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Plan.class": [
+      null,
+      "7acd423a7e7874c8dc66393bad850109a874b13611e103d4e2777f64bd3f3d26"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows$Row.class": [
+      null,
+      "994a49a7f3e97f20124603279dd8655b3dc1eace97f793b7cf3637b2ff063061"
+    ],
+    "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/PhysicalAuthorityRows.class": [
+      null,
+      "2b5d3d61369f4931b6cc8abc4be335ebc2c894d724e306c0e2044f49ac06a3e9"
+    ]
+  }
+}

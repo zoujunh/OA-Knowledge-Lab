@@ -1,0 +1,250 @@
+20 fields + TLS + collision checks PASS
+oa_a031_migrator locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_migrator`@`127.0.0.1`
+oa_a031_observer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_observer`@`127.0.0.1`
+oa_a031_readonly locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_readonly`@`127.0.0.1`
+oa_a031_fixture_writer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_fixture_writer`@`127.0.0.1`
+oa_a031_diagnostic locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_diagnostic`@`127.0.0.1`
+oa_a031_migrator locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_migrator`@`127.0.0.1`
+GRANT SELECT, CREATE, REFERENCES, INDEX, ALTER ON `oa_knowledge_lab_a031`.* TO `oa_a031_migrator`@`127.0.0.1`
+oa_a031_observer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_observer`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.* TO `oa_a031_observer`@`127.0.0.1`
+DB-00__stable_roots.sql 54974c2291f7c245b87950567d4b7ab2b2f356890231b400e27f9f6c6b0363c2
+executed=16
+DB-01__raw_document.sql 1ce6d7e902a7420eaad1a5d4a2d0d475963aa21942295d336e5e794665942ec0
+executed=8
+DB-02__mapping_and_scope.sql b1e5a6f4aab729227f148af04e8dcf4bd46e365b585e9d322c504d20d729c49e
+executed=12
+DB-03__wiki.sql fd4b3279b264bf955a9014b4f14070245e11ba4c18d56f38d85feb9b76b66b14
+executed=13
+DB-04__retrieval_and_run.sql c7c36331dfbccbf7b9cd3638d52a37a98ed4ec05656a28af6985a7cef0bf73c0
+executed=11
+DB-05__outcome_and_outbox.sql 1f4065b012aa7211ef79a04cf3eabad50e7e83f7d7ce1088b0ee0c9dfc55a161
+executed=3
+FK-01__acyclic.sql 512cef42e03554c3a48dc229b48e82bb95197b97c4bc2580c4b73c96e145b04b
+executed=102
+FK-02__cycle_base.sql a27d0d430c05d8d1eea61a8f9bd47ed7e9b5c9a2b7f1e2e8aea7d521a732ecbc
+executed=15
+FK-03__cycle_pointers.sql 8058c0867f1c7eaf34d781eb47acb47d6d32acaf582fca454fdbc1843c2e9834
+executed=12
+dictionary_export=PASS schema=oa_knowledge_lab_a031 tables=63
+{
+  "schema": "oa_knowledge_lab_a031",
+  "mysqlVersion": "8.4.13",
+  "innodbPageSize": 16384,
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "tableCount": 63,
+  "columnCount": 604,
+  "explicitKeyCount": 173,
+  "autoFkSupportIndexCount": 85,
+  "totalPhysicalIndexes": 258,
+  "fkCount": 129,
+  "compositeFkCount": 59,
+  "checkCount": 220,
+  "storedGeneratedCount": 4,
+  "diffs": []
+}
+oa_a031_migrator locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_a031_migrator`@`127.0.0.1`
+oa_a031_migrator login errno=3118
+oa_a031_readonly locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope_binding` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope_member` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`acl_version` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`experiment_principal` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`logical_document` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_binding` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_definition` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_guard` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_version` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_dependency` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_domain` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_guard` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_membership` TO `oa_a031_readonly`@`127.0.0.1`
+oa_a031_fixture_writer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`access_scope_binding` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`access_scope_member` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`access_scope` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`acl_version` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`experiment_principal` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`logical_document` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`policy_binding` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`policy_definition` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`policy_guard` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`policy_version` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`principal_mapping_dependency` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`principal_mapping_domain` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_a031`.`principal_mapping_guard` TO `oa_a031_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_a031`.`principal_membership` TO `oa_a031_fixture_writer`@`127.0.0.1`
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+oa_a031_diagnostic locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_diagnostic`@`127.0.0.1`
+GRANT SELECT ON `performance_schema`.`data_lock_waits` TO `oa_a031_diagnostic`@`127.0.0.1`
+GRANT SELECT ON `performance_schema`.`data_locks` TO `oa_a031_diagnostic`@`127.0.0.1`
+WINDOW OPEN
+run=1 exit=0
+run=2 exit=0
+run=3 exit=0
+run=4 exit=1
+run=5 exit=0
+run=6 exit=0
+run=7 exit=0
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+oa_a031_readonly locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope_binding` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope_member` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`access_scope` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`acl_version` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`experiment_principal` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`logical_document` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_binding` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_definition` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_guard` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`policy_version` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_dependency` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_domain` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_mapping_guard` TO `oa_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.`principal_membership` TO `oa_a031_readonly`@`127.0.0.1`
+oa_a031_observer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_a031_observer`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_a031`.* TO `oa_a031_observer`@`127.0.0.1`
+oa_a031_fixture_writer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_a031_fixture_writer`@`127.0.0.1`
+oa_a031_fixture_writer login errno=3118
+oa_a031_diagnostic locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_a031_diagnostic`@`127.0.0.1`
+oa_a031_diagnostic login errno=3118

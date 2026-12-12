@@ -1,0 +1,23 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+181012248297300 main 353 REPEATABLE-READ/0/1 jdbc=false/true
+181012271114200 main jdbc=false auto=false session=REPEATABLE-READ/0
+181012278439900 main locks=[{ENGINE_TRANSACTION_ID=283878825336464, THREAD_ID=390, OBJECT_NAME=experiment_principal, INDEX_NAME=null, LOCK_TYPE=TABLE, LOCK_MODE=IS, LOCK_STATUS=GRANTED, LOCK_DATA=null}, {ENGINE_TRANSACTION_ID=283878825336464, THREAD_ID=390, OBJECT_NAME=experiment_principal, INDEX_NAME=PRIMARY, LOCK_TYPE=RECORD, LOCK_MODE=S,REC_NOT_GAP, LOCK_STATUS=GRANTED, LOCK_DATA='l38-p'}]
+181012358121100 main UPDATE experiment_principal SET enabled=0 WHERE FALSE errno=1142
+181012360050600 main DELETE FROM experiment_principal WHERE FALSE errno=1142
+181012362251200 main INSERT INTO experiment_principal SELECT * FROM experiment_principal WHERE FALSE errno=1142
+181012363088000 main SELECT * FROM audit_event LIMIT 0 errno=1142
+181012369357200 main locks=[]
+181012373030200 main 353 REPEATABLE-READ/0/1 jdbc=false/true
+181012413326600 main 354 REPEATABLE-READ/0/1 jdbc=false/true
+181012416836100 main jdbc=true auto=false session=REPEATABLE-READ/1
+181012418452100 main RO FOR SHARE accepted
+181012419506000 main RO FOR UPDATE errno=1142
+181012421527400 main locks=[]
+181012428459000 main 354 REPEATABLE-READ/0/1 jdbc=false/true
+181012434883100 main drift rejected
+181012468852600 main 355 REPEATABLE-READ/0/1 jdbc=false/true
+181012469316200 main C1 PASS
+181012476401000 main verifierReadOnlyPool active=0
+181012480203700 main primary active=0
