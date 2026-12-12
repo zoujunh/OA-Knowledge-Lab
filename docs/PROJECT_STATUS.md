@@ -1,8 +1,8 @@
 # OA Knowledge Lab｜项目状态总览
 
-- **更新时间**：2026-12-11
+- **更新时间**：2026-12-12
 - **所属仓库**：`https://github.com/zoujunh/OA-Knowledge-Lab`（公开；经 `L-037 D-A04-04` 由负责人主动公开以支持 Muse 实时读取，正式 OA 仍严格保密隔离）
-- **当前阶段**：**P02a / A-04（内容完整性与标准化校验）已正式验收（L-037），P02 顶层已验收更新为 `5/29`；A-03.1（用户身份与权限读取）Stage B 已正式放行，待 L-037 归档独立核验后启动。详见文末 L-037 最新状态区。**
+- **当前阶段**：**P02a / A-03.1 Stage B 已正式验收（L-039），P02 顶层已验收维持 `5/29`（`A-03` 顶层仍为 `INCOMPLETE`）；已完成 M1 基础设施集成前置核查并提交非破坏性集成候选方案，待独立核验与负责人另行授权合并。详见文末 L-039 最新状态区。**
 - **协议状态**：《OA Knowledge Lab 多 AI GitHub 协作协议》V1.0 已由负责人于 `2026-12-05` 正式批准生效。
 - **P01-04 任务分支**：`docs/p01-04-implementation-spec`（基于 main `6e50bbcc2002dd9b3abd046b39093d3cbe6af429` 创建）。
 - **PR #2 集成记录**：已合入本任务分支，merge commit `ee70b57a8c3d192befe7676e2c0c728fa42ec506`；PR head `93c524f2cc63b30640b89fccd8af60a9abc0ac7a`。
@@ -326,3 +326,15 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 [Codex Plus / Stage B 实施及开发方验证] [A-03.1 / L-035～L-038] [dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa]
 
 负责人已确认 L-038 归档独立核验通过。14 表读取、双池、输出重授权及 LIVE-01～08、09A～09K、10A～10H 已实测。第 4 次探针错误保留，最终第 7 次通过。63 表清空，三个临时账号撤权锁定。当前分支 Maven 167 项通过，三端 24 + 141 项及数值 41,058 项对账一致。[统一交付](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)等待 ChatGPT（03）独立复核及负责人验收。A-03.1 未登记验收，P02 保持 5/29，正式发布、M1 合并和后继开发未放行。
+
+---
+
+## 最新阶段状态｜2026-12-12（L-039；面向负责人与 Muse 同步口径）
+
+- **P02 顶层已验收进度**：维持 **`5/29`**（`A-00`、`A-01`、`A-02`、`A-04`、`C-01`；`A-03.1` 验收不使 `A-03` 顶层自动完成）
+- **核心模块当前状态**：
+  - **`A-03.1`（用户身份与权限读取）**：**`OWNER ACCEPTED`（L-039）**（实测源码 `dbd08a2` / 最终证据 `f1b6813`；在 `L-035～L-038` 限定范围内通过，保留 1213 死锁 `NOT RUN`、正式 HTTP 未接线、M1 未联合回归等残余条件）。
+  - **`A-03.2`（权限权威写路径）**：**`NOT AUTHORIZED`**（`A-03` 顶层任务仍为 `INCOMPLETE`）。
+  - **`M1`（系统基础设施联合验收）**：**`NOT ACCEPTED`**（已完成只读前置核查与候选执行方案，确认 PR #13 + PR #15 仅 3 份管理文档文本冲突，但存在 `Live.java` `OriginEvidence` 签名适配及 `DB-06` 64 表口径统一需求，待独立审查与负责人授权合并）。
+  - **正式发布安全门禁（L-036）**：**`CLOSED`**（禁止正式业务入口、非回环暴露与对外发布；禁止复用已锁定临时 DB 账号）。
+- **正式交付物**：[L-039 正式验收归档](acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md) · [M1 前置核查](reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md) · [M1 候选执行方案](tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt)。

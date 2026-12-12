@@ -105,3 +105,12 @@
 [Codex Plus / Stage B 实施及开发方验证] [A-03.1 / L-035～L-038] [dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa]
 
 负责人已确认 L-038 归档独立核验通过。14 表读取、双池、输出重授权及 LIVE-01～08、09A～09K、10A～10H 已实测。第 4 次探针错误保留，最终第 7 次通过。63 表清空，三个临时账号撤权锁定。当前分支 Maven 167 项通过，三端 24 + 141 项及数值 41,058 项对账一致。[统一交付](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)等待 ChatGPT（03）独立复核及负责人验收。A-03.1 未登记验收，P02 保持 5/29，正式发布、M1 合并和后继开发未放行。
+
+## 2026-12-12｜L-039 A-03.1 正式验收归档与 M1 集成前置核查
+
+`[Antigravity Pro / 正式验收归档与 M1 前置核查] [A-03.1 / L-039 / M1] [f1b68137bbb2888410e9363ea34acbedb10db989]`
+
+- 在独立归档分支 `docs/p02a-l039-a031-final-acceptance` 完成 `L-039` 正式验收归档，记录负责人回复原文 `“全部通过，批准下一阶段”`、ChatGPT（03）结论与 7 份摘要独立复算边界、Codex Plus `dbd08a2`/`f1b6813` 实测汇总、63 表清理锁号及保留风险。
+- 完成 `M1` 基础设施集成只读前置核查：验证 `main`、PR #13、PR #14、PR #15 与 `G01` 一致性，`git merge-tree` 仅 3 份管理文档冲突，识别 `experiments/a031/Live.java` `OriginEvidence` 签名冲突及 `DB-06`（64 表 vs 63 表）双口径差异，编制非破坏性集成候选方案。
+- 维持 `A-03.1 = OWNER ACCEPTED`、`A-03.2 = NOT AUTHORIZED`、`A-03 = INCOMPLETE`、P02 `5/29`、`M1 = NOT ACCEPTED`、正式发布门禁 `CLOSED`；零修改 Java 源码、冻结 DDL/迁移、其他分支与数据库。
+- 交付文件：[L-039 正式验收](acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md) · [M1 前置核查](reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md) · [M1 候选执行方案](tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt)。
