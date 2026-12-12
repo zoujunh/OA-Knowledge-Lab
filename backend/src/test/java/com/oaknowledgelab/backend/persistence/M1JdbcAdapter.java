@@ -14,7 +14,7 @@ import java.util.Set;
 /** Test connection admission for the M1 schema. A lease cannot fall back to a historical schema. */
 public final class M1JdbcAdapter {
     public static final String SCHEMA = "oa_knowledge_lab_m1";
-    private static final Set<String> ROLES = Set.of("oa_m1_a022_runtime", "oa_m1_receiver", "oa_m1_a031_readonly", "oa_m1_fixture_writer", "oa_m1_diagnostic");
+    private static final Set<String> ROLES = Set.of("oa_m1r2_a022_runtime", "oa_m1r2_receiver", "oa_m1r2_a031_readonly", "oa_m1r2_fixture_writer", "oa_m1r2_diagnostic");
     private final Path trust;
     private final String trustPassword;
 
@@ -26,7 +26,7 @@ public final class M1JdbcAdapter {
     public LabVerifiedConnections physical(String user, String password) throws SQLException {
         if (!ROLES.contains(user)) throw new IllegalArgumentException("Unknown M1 runtime role");
         var fingerprint = new HashMap<>(A022JdbcConfiguration.fingerprint());
-        String schema = user.equals("oa_m1_diagnostic") ? "performance_schema" : SCHEMA;
+        String schema = user.equals("oa_m1r2_diagnostic") ? "performance_schema" : SCHEMA;
         fingerprint.put("schema_name", schema);
         fingerprint.put("effective_account", user + "@127.0.0.1");
         fingerprint.put("login_identity", user + "@localhost");

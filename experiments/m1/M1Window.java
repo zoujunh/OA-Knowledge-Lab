@@ -11,10 +11,12 @@ import java.util.concurrent.TimeUnit;
 
 /** One M1 window. Admin credentials stay in this process and the child receives temporary role secrets via stdin. */
 public class M1Window {
-    static final String DB="oa_knowledge_lab_m1", R="oa_m1_a031_readonly", W="oa_m1_fixture_writer",
-        M="oa_m1_migrator", D="oa_m1_diagnostic", O="oa_m1_observer";
-    static final String RUNTIME = "oa_m1_a022_runtime", RECEIVER = "oa_m1_receiver";
-    static final List<String> ACCOUNTS = List.of(M, RUNTIME, RECEIVER, R, W, O, D);
+    static final String DB="oa_knowledge_lab_m1", R="oa_m1r2_a031_readonly", W="oa_m1r2_fixture_writer",
+        D="oa_m1r2_diagnostic", O="oa_m1r2_observer";
+    static final String RUNTIME = "oa_m1r2_a022_runtime", RECEIVER = "oa_m1r2_receiver";
+    static final List<String> ACCOUNTS = List.of(RUNTIME, RECEIVER, R, W, O, D);
+    static final List<String> ORIGINAL = List.of("oa_m1_migrator","oa_m1_a022_runtime","oa_m1_receiver",
+            "oa_m1_a031_readonly","oa_m1_fixture_writer","oa_m1_observer","oa_m1_diagnostic");
     static final List<String> CLEANUP = List.of("transactional_inbox", "transactional_outbox", "publication_event", "search_index_generation",
             "wiki_build", "wiki_page", "topic_generation", "audit_event",
             "idempotency_attempt", "idempotency_record", "policy_binding", "acl_version",
@@ -82,7 +84,7 @@ public class M1Window {
         return expected;
     }
     static String account(String user){return "'"+user+"'@'127.0.0.1'";}
-    static void grants(Connection a,String u)throws Exception{
+    static void grants(Connection a,String u)throws SQLException{
         System.out.println(u+" locked/ssl="+scalar(a,"SELECT CONCAT(account_locked,'/',ssl_type) FROM mysql.user WHERE user='"+u+"' AND host='127.0.0.1'"));
         try(var s=a.createStatement();var r=s.executeQuery("SHOW GRANTS FOR "+account(u))){
             while(r.next())System.out.println(r.getString(1));
@@ -98,61 +100,53 @@ public class M1Window {
     static void grant(Connection a,String u,String rights,String object)throws Exception{
         exec(a,"GRANT "+rights+" ON "+object+" TO "+account(u));
     }
-    static void empty()throws Exception{
-        try(var c=connect(O,secrets.get(O),DB);var s=c.createStatement()){
-            var rows=query(s,"SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()");
-            check(rows.size()==64);
-            for(var t:rows){
-                String name=t.get("TABLE_NAME");
-                check(name.matches("[a-z_0-9]+"));
-                String n=scalar(c,"SELECT COUNT(*) FROM "+name);
-                System.out.println(name+" count="+n);check("0".equals(n));
+    static void empty() throws Exception {
+        try (var c=connect(O,secrets.get(O),DB)) { requireEmpty(c); }
+    }
+    static void requireEmpty(Connection c) throws SQLException {
+        try (var statement = c.createStatement()) {
+            var tables = query(statement, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME");
+            check(tables.size() == 64);
+            boolean empty = true;
+            for (var row : tables) {
+                String table = row.get("TABLE_NAME");
+                check(table.matches("[a-z_0-9]+"));
+                String count = scalar(c, "SELECT COUNT(*) FROM " + table);
+                System.out.println(table + " count=" + count);
+                empty &= "0".equals(count);
             }
+            check(empty);
         }
     }
-    static void run(Connection a)throws Exception{
-        check("0".equals(scalar(a,"SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='"+DB+"'")));
-        for(String u:ACCOUNTS) check("0".equals(scalar(a,"SELECT COUNT(*) FROM mysql.user WHERE user='"+u+"'")));
-        System.out.println("20 fields + TLS + collision checks PASS");
-        try (var log = new PrintStream(Files.newOutputStream(work.resolve("window.log")), true, StandardCharsets.UTF_8)) {
-            var original = System.out;
-            try { System.setOut(log); provisionAndRun(a); }
-            finally { System.setOut(original); }
+    static void reconcile(String input, String output) throws Exception {
+        var node = new ProcessBuilder(System.getenv("LOCALAPPDATA")
+                +"/OA-C01-Runtime/node-v24.24.0-win-x64/node.exe",
+                "backend/db/reconcile-physical-dictionary.mjs","--inbox64", work.resolve(input).toString(),
+                work.resolve(output).toString()).redirectErrorStream(true)
+                .redirectOutput(work.resolve(output+".log").toFile()).start();
+        try {
+            check(node.waitFor(20, TimeUnit.SECONDS) && node.exitValue() == 0);
+        } finally {
+            if (node.isAlive()) node.destroyForcibly().waitFor();
         }
     }
-
-    static void provisionAndRun(Connection a) throws Exception {
-        System.out.println("20 fields + TLS + collision checks PASS");
-        exec(a,"CREATE DATABASE "+DB+" CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin");
-        for(String u:ACCOUNTS){
+    static void run(Connection a)throws Exception {
+        check("1".equals(scalar(a,"SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='"+DB
+                +"' AND DEFAULT_CHARACTER_SET_NAME='utf8mb4' AND DEFAULT_COLLATION_NAME='utf8mb4_0900_bin'")));
+        for (String u : ACCOUNTS) check("0".equals(scalar(a,"SELECT COUNT(*) FROM mysql.user WHERE user='"+u+"'")));
+        check("0".equals(scalar(a,"SELECT COUNT(*) FROM mysql.user WHERE LEFT(user,8)='oa_m1r2_'")));
+        exec(a, "USE " + DB);
+        verifyClosed(a, ORIGINAL);
+        requireEmpty(a);
+        exportDictionary(a, work.resolve("dictionary.json"));
+        reconcile("dictionary.json", "diff.json");
+        System.out.println("M1 REUSE preflight PASS: 20 fields, pinned TLS, 64 empty tables, dictionary, original accounts");
+        for (String u : ACCOUNTS) {
             String pw=random();
             exec(a,"CREATE USER "+account(u)+" IDENTIFIED BY '"+pw+"' REQUIRE SSL");
             secrets.put(u,pw);
-            grants(a,u);
         }
-        grant(a,M,"CREATE, ALTER, INDEX, REFERENCES, SELECT",DB+".*");
         grant(a,O,"SELECT",DB+".*");
-        grants(a,M);grants(a,O);
-        try(var c=connect(M,secrets.get(M),DB);var files=Files.list(Path.of("backend/db/migrations"))){
-            var paths=files.sorted().toList();check(paths.size()==10);
-            for(var file:paths){
-                var raw=Files.readAllBytes(file);
-                System.out.println(file.getFileName()+" "+sha(raw));
-                int n=0;
-                for(String sql:new String(raw,StandardCharsets.UTF_8).replaceAll("(?m)^--.*","").split(";")){
-                    if(sql.isBlank())continue;
-                    check(sql.strip().matches("(?s)(CREATE|ALTER) TABLE .*"));
-                    exec(c,sql);n++;
-                }
-                System.out.println("executed="+n);
-            }
-        }
-        exportDictionary(work.resolve("dictionary.json"));
-        var node=new ProcessBuilder(System.getenv("LOCALAPPDATA")+"/OA-C01-Runtime/node-v24.24.0-win-x64/node.exe",
-            "backend/db/reconcile-physical-dictionary.mjs","--inbox64",work.resolve("dictionary.json").toString(),work.resolve("diff.json").toString())
-            .redirectOutput(ProcessBuilder.Redirect.INHERIT).start();
-        check(node.waitFor()==0);
-        lock(a,M);
         for (var t : TABLES) grant(a,R,"SELECT",DB+"."+t);
         var mutable = new LinkedHashSet<>(TABLES);
         var immutable = Set.of("acl_version", "policy_version", "policy_definition",
@@ -177,6 +171,38 @@ public class M1Window {
         grant(a,D,"SELECT","performance_schema.data_lock_waits");
         for (var u : ACCOUNTS) grants(a,u);
         empty();
+        String classPath = System.getProperty("java.class.path");
+        for (int attempt = 1;; attempt++) {
+            try {
+                executeAttempt(classPath, work.resolve("joint-" + attempt + ".log"));
+                return;
+            } catch (Exception failed) {
+                report(failed);
+                if (attempt >= 3 || failed instanceof IllegalStateException || failed.getSuppressed().length != 0) throw failed;
+                empty();
+                Path nextStage = work.resolveSibling("retry-" + (attempt + 1));
+                Path ready = work.resolve("retry-" + (attempt + 1) + ".ready");
+                System.out.println("M1 joint attempt " + attempt + " ended; waiting for a staged corrective retry or stop");
+                long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(4);
+                while (!Files.isRegularFile(ready)) {
+                    if (Files.exists(work.resolve("stop")) || System.nanoTime() > deadline) throw failed;
+                    Thread.sleep(250);
+                }
+                classPath = Files.readString(nextStage.resolve("classpath.txt"));
+                var preflight = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
+                        "-cp", classPath, M1Window.class.getName(), nextStage.toString(), "--preflight")
+                        .redirectErrorStream(true)
+                        .redirectOutput(work.resolve("retry-" + (attempt + 1) + "-preflight.log").toFile()).start();
+                try {
+                    check(preflight.waitFor(15, TimeUnit.SECONDS) && preflight.exitValue() == 0);
+                } finally {
+                    if (preflight.isAlive()) preflight.destroyForcibly().waitFor();
+                }
+            }
+        }
+    }
+
+    static void executeAttempt(String classPath, Path log) throws Exception {
         Process child = null;
         Exception liveFailure = null;
         try {
@@ -184,9 +210,9 @@ public class M1Window {
                 for (var sql : Files.readString(Path.of("experiments/m1/fixture.sql")).split(";"))
                     if (!sql.isBlank()) exec(c,sql);
             }
-            var log = work.resolve("joint.log");
+
             child = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
-                "-cp", System.getProperty("java.class.path"),
+                "-cp", classPath,
                 "com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest", trust.toString())
                 .redirectOutput(log.toFile()).redirectErrorStream(true).start();
             try {
@@ -210,7 +236,7 @@ public class M1Window {
         } finally {
             if (child != null && child.isAlive()) {
                 System.out.println("M1 cleanup BLOCKED: joint child did not stop");
-                throw new IOException("Unsafe to clean the schema with a live child", liveFailure);
+                throw new IllegalStateException("Unsafe to clean the schema with a live child", liveFailure);
             }
             Exception cleanupFailure = null;
             try (var c = connect(W,secrets.get(W),DB)) {
@@ -249,25 +275,23 @@ public class M1Window {
 
     static void auditClosed(Connection admin) throws Exception {
         exec(admin, "USE " + DB);
-        try (var statement = admin.createStatement()) {
-            var tables = query(statement, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME");
-            check(tables.size() == 64);
-            for (var row : tables) {
-                String table = row.get("TABLE_NAME");
-                check(table.matches("[a-z_0-9]+"));
-                String count = scalar(admin, "SELECT COUNT(*) FROM " + table);
-                System.out.println(table + " count=" + count);
-                check("0".equals(count));
-            }
-        }
-        for (var user : ACCOUNTS) {
+        requireEmpty(admin);
+        verifyClosed(admin, ORIGINAL);
+        verifyClosed(admin, ACCOUNTS);
+        exportDictionary(admin, work.resolve("post-dictionary.json"));
+        reconcile("post-dictionary.json", "post-diff.json");
+        System.out.println("M1 independent post-window audit PASS");
+    }
+
+    static void verifyClosed(Connection admin, List<String> accounts) throws SQLException {
+        for (var user : accounts) {
+            check("1".equals(scalar(admin, "SELECT COUNT(*) FROM mysql.user WHERE user='"+user+"'")));
             grants(admin, user);
             check("Y/ANY".equals(scalar(admin, "SELECT CONCAT(account_locked,'/',ssl_type) FROM mysql.user WHERE user='"+user+"' AND host='127.0.0.1'")));
             try (var s = admin.createStatement(); var rows = s.executeQuery("SHOW GRANTS FOR " + account(user))) {
                 check(rows.next() && rows.getString(1).startsWith("GRANT USAGE ON *.*") && !rows.next());
             }
         }
-        System.out.println("M1 post-window read-only audit PASS");
     }
     static void report(Throwable e){
         System.out.println(e.getClass().getName()+" errno="+(e instanceof SQLException s?s.getErrorCode():0));
@@ -299,7 +323,7 @@ public class M1Window {
                 return;
             }
             boolean audit = "--audit".equals(args[1]);
-            if (!audit && !"--approved-new-window".equals(args[1])) throw new IllegalArgumentException("Unrecognized window mode");
+            if (!audit && !"--approved-reuse-window".equals(args[1])) throw new IllegalArgumentException("Unrecognized window mode");
             trust=work.resolve("public.p12");tp=random();
             byte[] pem=Files.readAllBytes(Path.of(System.getenv("LOCALAPPDATA"),"OA-A021-Local-Authorization/lab-staging/ca-cert.pem"));
             check(sha(pem).equals("b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31"));
@@ -324,20 +348,30 @@ public class M1Window {
                     }
                     return;
                 }
-                try { run(a); } catch (Exception failed) { report(failed); throw failed; }
-                finally{
-                    Exception closureFailure = null;
-                    for(var u:ACCOUNTS)if(secrets.containsKey(u)){
-                        try(var cleanup=connect(user,pw,"")){
-                            if("N".equals(scalar(cleanup,"SELECT account_locked FROM mysql.user WHERE user='"+u+"' AND host='127.0.0.1'")))lock(cleanup,u);
-                        } catch (Exception ex) {
-                            report(ex);
-                            if (closureFailure == null) closureFailure = ex;
-                            else closureFailure.addSuppressed(ex);
+                Exception failure = null;
+                try (var log = new PrintStream(Files.newOutputStream(work.resolve("window.log")), true, StandardCharsets.UTF_8)) {
+                    var original = System.out;
+                    try {
+                        System.setOut(log);
+                        run(a);
+                    } catch (Exception failed) {
+                        report(failed);
+                        failure = failed;
+                    } finally {
+                        for (var u : ACCOUNTS) {
+                            if (!secrets.containsKey(u)) continue;
+                            try (var cleanup = connect(user, pw, "")) {
+                                lock(cleanup, u);
+                            } catch (Exception closure) {
+                                report(closure);
+                                if (failure == null) failure = closure;
+                                else failure.addSuppressed(closure);
+                            }
                         }
+                        System.setOut(original);
                     }
-                    if (closureFailure != null) throw closureFailure;
                 }
+                if (failure != null) throw failure;
             }
         }catch(Throwable e){report(e);System.exit(1);}
     }
@@ -389,8 +423,8 @@ public class M1Window {
         return sb.append("]").toString();
     }
 
-    static void exportDictionary(Path outFile) throws Exception {
-        try(var c=connect(O,secrets.get(O),DB); var st=c.createStatement()) {
+    static void exportDictionary(Connection c, Path outFile) throws Exception {
+        try(var st=c.createStatement()) {
             var fp = query(st, "SELECT @@version AS version, @@version_comment AS version_comment, @@server_uuid AS server_uuid, @@port AS port, @@hostname AS hostname, @@datadir AS datadir, @@innodb_page_size AS innodb_page_size, DATABASE() AS db, CURRENT_USER() AS current_user_val, @@sql_mode AS sql_mode, @@time_zone AS time_zone, @@transaction_isolation AS transaction_isolation, @@max_allowed_packet AS max_allowed_packet, @@character_set_server AS charset_server, @@collation_server AS collation_server, @@character_set_connection AS charset_connection, @@collation_connection AS collation_connection, @@GLOBAL.foreign_key_checks AS fk_global, @@SESSION.foreign_key_checks AS fk_session");
             var f = fp.get(0);
             f.put("server_uuid_sha256", UUID_HASH);

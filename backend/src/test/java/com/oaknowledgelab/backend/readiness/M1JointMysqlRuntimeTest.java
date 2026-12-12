@@ -20,8 +20,8 @@ public final class M1JointMysqlRuntimeTest {
     static final String DOMAIN = "m1-synthetic-policy";
     static final String HASH = "a".repeat(64);
     static final String OP = "fixture:op:read-metadata";
-    static final String[] USERS = {"oa_m1_a022_runtime", "oa_m1_receiver", "oa_m1_a031_readonly",
-        "oa_m1_fixture_writer", "oa_m1_diagnostic"};
+    static final String[] USERS = {"oa_m1r2_a022_runtime", "oa_m1r2_receiver", "oa_m1r2_a031_readonly",
+        "oa_m1r2_fixture_writer", "oa_m1r2_diagnostic"};
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) throw new IllegalArgumentException("A delegated M1 trust store is required");
