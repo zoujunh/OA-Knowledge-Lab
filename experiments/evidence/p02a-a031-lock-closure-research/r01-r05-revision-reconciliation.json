@@ -1,0 +1,38 @@
+{
+  "schema": "p02a-a031-r01-r05-revision-reconciliation-v1",
+  "revision_date": "2026-12-12",
+  "previous_research_sha": "b013e2c1aa7265b67da9195904b6aef422300ca8",
+  "status": "CANDIDATE_REVISED_NOT_APPROVED_LIVE_DB_NOT_RUN",
+  "revisions": [
+    {
+      "id": "R01",
+      "topic": "Transaction READ ONLY vs FOR SHARE compatibility",
+      "previous_gap": "Specified T_auth as read_only=true matching JdbcReadOnlyAuthority.java L106 without separating server transaction access mode, JDBC setReadOnly(true), and DB SELECT-only privileges.",
+      "resolution": "Separated 3 layers: (1) DB account oa_a031_readonly enforces SELECT-only at privilege layer; (2) T_auth uses server READ WRITE (JDBC setReadOnly(false) + REPEATABLE READ, zero DML) so FOR SHARE runs unambiguously with InnoDB lock tracking; (3) T_disc/T_ver use START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT (setReadOnly(true)). Added pooled session-state reset check and LIVE-10G positive/negative verification. Note: JdbcReadOnlyAuthority.java L106 requires candidate update after L-038 approval (untouched in this research)."
+    },
+    {
+      "id": "R02",
+      "topic": "Complete Layer 60 lock order",
+      "previous_gap": "Placed policy_binding after POLICY_DEFINITION(60,40), diverging from L-035 §5.2 ('Layer 60 auxiliary tables locked immediately after ACCESS_SCOPE_BINDING(60,10)').",
+      "resolution": "Aligned all 7 Layer 60 tables strictly to L-035 §5.2 + LockPlan.java without adding any new LockPlan rank: (1) ACCESS_SCOPE_BINDING(60,10,1) -> (2) access_scope [aux] -> (3) access_scope_member [aux, sorted UTF-8 PK] -> (4) policy_binding [aux] -> (5) ACL_VERSION(60,20,1) -> (6) POLICY_VERSION(60,30,2, 4B length-prefixed composite) -> (7) POLICY_DEFINITION(60,40,2, 4B length-prefixed composite). Documented exact SQL plans, PKs, comparators, implicit FK locks, and forbidden backward locks."
+    },
+    {
+      "id": "R03",
+      "topic": "Pre-output reauthorization timeline and true linearization point",
+      "previous_gap": "Loosely placed linearization point at revalidateBeforeOutput() return, blurring rollback lock release vs method return vs first protected byte output.",
+      "resolution": "Strictly defined 5-stage timeline: t_eval (final authoritative evaluation inside T_auth while FOR SHARE locks are STILL HELD = true linearization point t_lin) -> t_rcpt (Receipt construction/comparison) -> t_rb (connection.rollback() releases FOR SHARE) -> t_ret (revalidateBeforeOutput() returns ALLOW) -> t_out (first protected byte output). Added LIVE-10H race test specifically covering revocation committing in (t_rb, t_ret) vs before t_eval. Explicitly noted un-wired formal HTTP output is NOT VERIFIED."
+    },
+    {
+      "id": "R04",
+      "topic": "Conditional proof for write discipline and dual connection pools",
+      "previous_gap": "Used absolute phrasing ('root out deadlock', '100% guaranteed') without explicitly retaining DB lock deadlock, max_connections, timeout, and cleanup hazards.",
+      "resolution": "Replaced absolute wording with conditional proofs: dedicated verifierReadOnlyPool eliminates same-pool borrow starvation (acyclic pool wait graph primary -> verifier -> none), while explicitly retaining InnoDB lock deadlock (1213), MySQL max_connections ceiling, connection/lock timeouts (1205), and abnormal eviction/cleanup risks. Detailed all 7 synthetic write-side exclusive barriers + implicit FK S locks."
+    },
+    {
+      "id": "R05",
+      "topic": "Physical lock negative & edge-case tests",
+      "previous_gap": "LIVE-09A..09K did not explicitly isolate missing-PK gap lock, side-by-side non-unique range vs PK-equality lock comparison, FK implicit locks, READ ONLY + FOR SHARE test, or (t_rb, t_ret) revocation race.",
+      "resolution": "Preserved LIVE-01..08 and LIVE-09A..09K intact; added LIVE-10A through LIVE-10H covering all 8 required physical-lock negative and edge cases with performance_schema.data_locks / data_lock_waits evidence requirements."
+    }
+  ]
+}

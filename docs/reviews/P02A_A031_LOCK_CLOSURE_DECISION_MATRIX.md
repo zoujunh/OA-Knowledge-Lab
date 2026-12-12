@@ -1,42 +1,28 @@
-# P02a / A-03.1｜14 表读取闭包与物理锁序冲突决策矩阵（拟 L-038 候选）
+# P02a / A-03.1｜14 表读取闭包与物理锁序冲突决策矩阵（R01～R05 修订版｜拟 L-038 候选）
 
-`[Antigravity Pro / 候选决策矩阵] [P02a / A-03.1 / 拟 L-038 候选] [d5e0494c0a7a370da290b3948dd4ffbda90f26f3]`
+`[Antigravity Pro / 候选决策矩阵修订] [P02a / A-03.1 / 拟 L-038 候选] [上一提交 b013e2c1aa7265b67da9195904b6aef422300ca8]`
 
-- **日期**：2026-12-12
+- **修订日期**：2026-12-12（响应 ChatGPT 03 独立审查 `R01～R05`）
 - **编号核验**：全仓既有最大正式决策编号为 `L-037`（`59f53b9ef746c2409fda7787f504ed4934676235`），拟登记 **`L-038`** 无冲突。
-- **状态声明**：**所有候选事项均为 `CANDIDATE — PENDING INDEPENDENT REVIEW & OWNER APPROVAL`，未生效。** 不重复审批 `L-035`、`L-036`、`L-037` 已批准事项；P02 顶层正式验收维持 `5/29`，A-03.1 维持 `PARTIAL`。
+- **状态声明**：**本矩阵全部为 `CANDIDATE — PENDING SECOND INDEPENDENT REVIEW & OWNER APPROVAL`，尚未获得负责人批准，真实数据库测试全部 `NOT RUN`。** 不重复审批 `L-035`、`L-036`、`L-037`；P02 顶层正式验收维持 `5/29`，A-03.1 维持 `PARTIAL`。
 
 ---
 
 ## 1. 负责人集中裁定最小清单（拟 `L-038`：`D-L038-01～D-L038-05`）
 
-| 候选编号 | 裁定事项 | 推荐决定 | 范围与不可逾越边界 |
+| 候选编号 | 裁定事项 | 修订后推荐决定 | 边界与不变量 |
 |---|---|---|---|
-| **`D-L038-01`** | **稳定屏障下的分层新鲜非锁定集合复核协议（方案 C）** | 批准在阶段 1 `T_auth`（严格按 `LockPlan.ORDER` 主键等值 `FOR SHARE`）持有 L20 屏障后执行 `T_ver1`、持有 L30 屏障后执行 `T_ver2`（均通过独立只读复核连接池 + `rollback()` + `START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT` 仅复核主键全集）；发现任何集合变化立即整事务回滚并重试（≤3）。 | 全部 14 表权威数据仍 100% 源自 `T_auth` `FOR SHARE` current-read；零 DDL、零迁移、零 LockPlan、零隔离级别、零新增账号/权限改动。 |
-| **`D-L038-02`** | **写侧排他屏障协议约束** | 批准将 L10 `policy_guard` / L20 `principal_mapping_guard` & `experiment_principal` / L30 `logical_document` 排他 `FOR UPDATE` 屏障作为 A-03.1 合成 fixture 写方与并发测试的强制遵循协议。 | **仅限 A-03.1 隔离实库合成写测试**；严禁解释为批准 A-03.2 或任何正式权限写路径。 |
-| **`D-L038-03`** | **输出前重授权线性化边界** | 确认 `revalidateBeforeOutput()` 建立点时刻线性化点 `t_reval`：所有提交早于 `t_reval` 的撤销必须阻断输出；`t_reval` 成功前严禁刷新受限字节；不宣称数据库锁跨越输出网络 I/O 持续持有。 | 不新增任何正式 HTTP 业务路由。 |
-| **`D-L038-04`** | **增量实库证伪验收条件（`LIVE-09A～09K`）** | 在完整保留 L-035 `LIVE-01～08` 基础上，将 `LIVE-09A～09K`（含 `performance_schema.data_locks` / `data_lock_waits` 证据）纳入 A-03.1 实库退出验收。 | 唯一数据库目标仍限 `MySQL84Lab` 下 `oa_knowledge_lab_a031` 及 L-035 五账号权限上限。 |
-| **`D-L038-05`** | **G01 恢复一致事实正式记录** | 正式记录 `refs/pull/15/head` 与 `refs/heads/p02/a03-1-a04-foundations-20261210` 已一致指向 `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`（零破坏性修复），G01 不再阻塞 A-03.1。 | 未来 M1 实际合并前仍须重查最新引用并另行取得负责人合并授权。 |
+| **`D-L038-01`** | **批准修订后的方案 C（含 R01 事务访问模式与 R02 Layer 60 完整锁序）** | 批准 `T_auth` 使用服务器 `READ WRITE`（JDBC `setReadOnly(false)`、`REPEATABLE READ`、零 DML、由 `oa_a031_readonly` `SELECT`-only 权限兜底，获批后由 Codex 同步调整 `JdbcReadOnlyAuthority.java` L106），严格按 `LockPlan.ORDER` 与 R02 Layer 60 七表顺位执行主键等值 `FOR SHARE`；`T_disc`/`T_ver1`/`T_ver2` 于独立只读复核池 `verifierReadOnlyPool` 执行 `START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT` 仅复核主键集合，发现漂移整事务回滚重试（≤3）。 | 零 DDL、零迁移、零新增 `LockPlan` rank、零新增数据库账号或权限；全部 14 表权威字段 100% 源自 `T_auth` current-read。 |
+| **`D-L038-02`** | **批准 A-03.1 合成写方排他屏障协议（含 R04 FK 隐含锁纪律）** | 批准将 L10/L20/L30 排他 `FOR UPDATE` 屏障及隐含 FK 锁验证作为 A-03.1 合成并发测试写方强制纪律。 | **仅限 A-03.1 隔离实库合成写测试**；不批准 A-03.2 或正式权限写路径。 |
+| **`D-L038-03`** | **确认 R03 输出前重授权五阶段线性化边界** | 正式将真实线性化点 `t_lin` 锚定于 `t_eval`（`T_auth` 内 `FOR SHARE` 锁仍持有期间），严格区分 `t_eval → t_rcpt → t_rb → t_ret → t_out`；禁止在 `t_ret` 返回 `ALLOW` 前刷新受限字节；不宣称未接线的正式 HTTP 输出已验证。 | 不新增正式 HTTP 业务路由。 |
+| **`D-L038-04`** | **批准增量实库验收测试（`LIVE-09A～09K` + R05 `LIVE-10A～10H`）** | 完整保留 L-035 `LIVE-01～08`（零删减），将 `LIVE-09A～09K` 与 `LIVE-10A～10H` 全部纳入 `oa_knowledge_lab_a031` 实库验收（附 `performance_schema.data_locks` / `data_lock_waits` 证据）。 | 唯一目标仍限 `MySQL84Lab` 下 `oa_knowledge_lab_a031` 与 L-035 五账号上限。 |
+| **`D-L038-05`** | **正式记录 G01 引用一致性恢复** | 正式记录 `refs/pull/15/head` 与 `refs/heads/p02/a03-1-a04-foundations-20261210` 已一致指向 `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`（零破坏性修复），G01 不再阻塞 A-03.1。 | 未来 M1 实际合并前仍须复查最新引用并另行取得负责人合并授权。 |
 
 ---
 
-## 2. 方案成立的必要前提与尚未证明的风险
+## 2. 仍未证明的风险（全部 `NOT RUN`）
 
-### 2.1 方案 C 成立的四项必要前提
-
-1. **写侧纪律成立**：所有修改 14 表集合成员的写事务必须按 `LockPlan.ORDER` 取得对应排他 `FOR UPDATE` 屏障（特别是修改 `principal_mapping_dependency` 与绑定时必须持 `logical_document(D)` `FOR UPDATE`）。
-2. **复核快照严格新鲜**：`T_ver1`/`T_ver2` 必须在 `T_auth` 已持有屏障**之后**执行 `rollback()` + `START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT`，绝不复用旧 Read View。
-3. **无环连接池隔离**：复核事务使用独立只读复核池（或单池 `Semaphore(floor(N/2))`），根除主池持锁等待次连接的池饥饿死锁。
-4. **权威数据零降级**：`T_ver1`/`T_ver2` 仅核对主键集合，全部业务授权字段 100% 源自 `T_auth` 的主键等值 `FOR SHARE`。
-
-### 2.2 尚未证明的风险（全部 `NOT RUN`）
-
-- 真实 MySQL 8.4.13 InnoDB 在 14 表高并发下的实际 `performance_schema.data_locks` 锁图、隐含 FK 共享锁交互、缺失主键短暂 gap 锁影响及双连接池吞吐表现均**尚未实测（`NOT RUN`）**，须由 Codex 在 `L-038` 获批后通过 `LIVE-01～08` + `LIVE-09A～09K` 实证。
-
----
-
-## 3. Codex 后续实施放行条件（待 ChatGPT 03 独立审查 + 负责人批准 L-038）
-
-1. ChatGPT（03）完成对本提案与 7 份结构化证据的独立技术审查；
-2. 项目负责人正式批准 `L-038`（`D-L038-01～D-L038-05`）并归档；
-3. Codex 在既有实施分支基于 `d5e0494` 实现 14 表物理只读适配器（方案 C + 独立复核连接池），执行 L-035 `oa_knowledge_lab_a031` 隔离建库、9 份冻结迁移、五账号授权、`LIVE-01～08` + `LIVE-09A～09K` 全量实库验证、清理撤权与账号锁定，提交原始证据供 ChatGPT（03）独立审查。
+1. MySQL 8.4.13 + Connector/J 26.10.0 在 `oa_a031_readonly` 下的实际 `START TRANSACTION READ ONLY` vs `READ WRITE` + `FOR SHARE` 实测行为及池归还会话复位（待 `LIVE-10G`）。
+2. 真实 14 表并发下的 `performance_schema.data_locks` 锁图、隐含 FK 共享锁交互、缺失 PK 短暂 gap 锁与无计划外锁断言（待 `LIVE-10A～10F`）。
+3. InnoDB 锁死锁（1213）、`max_connections`、连接/锁超时（1205）、异常连接驱逐清理与 `(t_rb, t_ret)` 撤销竞争实测（待 `LIVE-09I/J`、`LIVE-10H`）。
+4. 未接线的正式 HTTP 响应输出链路端到端验证（超出 A-03.1 范围，`NOT VERIFIED`）。

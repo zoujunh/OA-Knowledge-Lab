@@ -158,6 +158,23 @@
     },
     {
       "seq": 10,
+      "table": "policy_binding",
+      "lockplan_entity": "AUX_AFTER_60_10 (no new rank; per L-035 §5.2)",
+      "primary_key": "(binding_id)",
+      "unique_keys": [],
+      "lookup_indexes": ["ix_1(policy_domain_key, logical_document_id)", "ix_2(logical_document_id, status)"],
+      "discovery_predicate": "WHERE logical_document_id = ? AND status = 'active'",
+      "empty_set_possible": true,
+      "pk_insert_delete_possible": true,
+      "stable_protection_root": "policy_guard(domain) [L10] + logical_document(D) [L30]",
+      "reader_shared_barrier": "Layer 10 + Layer 30 FOR SHARE BEFORE Checkpoint V2; locked in Layer 60 immediately after access_scope_member and BEFORE ACL_VERSION(60,20)",
+      "writer_exclusive_barrier": "policy_guard(old & new domain, sorted) FOR UPDATE [L10] -> logical_document(D) FOR UPDATE [L30] -> policy_binding DML [L60]",
+      "verification_stage": "Checkpoint V2 (fresh non-locking T_ver2 after Layer 30) -> Stage 1 PK-equality FOR SHARE on binding_id",
+      "locks_and_fk_notes": "FK fk_15_1 (access_scope_binding 4-tuple), fk_15_2 (acl_version 7-tuple); zero range FOR SHARE used.",
+      "error_and_retry": "Set mismatch at V2 -> rollback & retry (max 3). Stable count != 1 or domain/version/hash drift -> 503."
+    },
+    {
+      "seq": 11,
       "table": "acl_version",
       "lockplan_entity": "ACL_VERSION(60,20,1)",
       "primary_key": "(acl_version_id)",
@@ -167,14 +184,14 @@
       "empty_set_possible": false,
       "pk_insert_delete_possible": false,
       "stable_protection_root": "Immutable history row; active pointer protected by policy_guard [L10] + logical_document [L30]",
-      "reader_shared_barrier": "Layer 60 (60,20) PK FOR SHARE",
+      "reader_shared_barrier": "Layer 60 (60,20) PK FOR SHARE (after policy_binding aux)",
       "writer_exclusive_barrier": "Immutable (no UPDATE); new ACL version inserts under policy_guard [L10] + logical_document [L30]",
       "verification_stage": "Stage 1 direct PK FOR SHARE + SHA-256 + canonical JCS + 14-field identity check",
       "locks_and_fk_notes": "Unique PK S record lock; FK fk_11_1/2/3.",
       "error_and_retry": "Missing/corrupt/drift -> 503."
     },
     {
-      "seq": 11,
+      "seq": 12,
       "table": "policy_version",
       "lockplan_entity": "POLICY_VERSION(60,30,2)",
       "primary_key": "(policy_domain_key, policy_version)",
@@ -191,7 +208,7 @@
       "error_and_retry": "Missing/mismatch -> 503."
     },
     {
-      "seq": 12,
+      "seq": 13,
       "table": "policy_definition",
       "lockplan_entity": "POLICY_DEFINITION(60,40,2)",
       "primary_key": "(policy_domain_key, policy_version)",
@@ -206,23 +223,6 @@
       "verification_stage": "Stage 1 direct PK FOR SHARE + SHA-256 + canonical JCS + whitelist decode",
       "locks_and_fk_notes": "Unique composite PK S record lock; FK fk_14_1 -> policy_version.",
       "error_and_retry": "Missing/corrupt/illegal capability -> 503."
-    },
-    {
-      "seq": 13,
-      "table": "policy_binding",
-      "lockplan_entity": "AUX_UNDER_LAYER_60",
-      "primary_key": "(binding_id)",
-      "unique_keys": [],
-      "lookup_indexes": ["ix_1(policy_domain_key, logical_document_id)", "ix_2(logical_document_id, status)"],
-      "discovery_predicate": "WHERE logical_document_id = ? AND status = 'active'",
-      "empty_set_possible": true,
-      "pk_insert_delete_possible": true,
-      "stable_protection_root": "policy_guard(domain) [L10] + logical_document(D) [L30]",
-      "reader_shared_barrier": "Layer 10 + Layer 30 FOR SHARE BEFORE Checkpoint V2",
-      "writer_exclusive_barrier": "policy_guard(old & new domain, sorted) FOR UPDATE [L10] -> logical_document(D) FOR UPDATE [L30] -> policy_binding DML [L60]",
-      "verification_stage": "Checkpoint V2 (fresh non-locking T_ver2 after Layer 30) -> Stage 1 PK-equality FOR SHARE on binding_id",
-      "locks_and_fk_notes": "FK fk_15_1 (access_scope_binding 4-tuple), fk_15_2 (acl_version 7-tuple); zero range FOR SHARE used.",
-      "error_and_retry": "Set mismatch at V2 -> rollback & retry (max 3). Stable count != 1 or domain/version/hash drift -> 503."
     },
     {
       "seq": 14,

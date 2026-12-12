@@ -1,22 +1,40 @@
 {
-  "schema": "p02a-a031-pool-and-linearization-v1",
-  "connection_pool_deadlock_analysis": {
-    "hazard": "If T_auth holds connection C1 from pool P (size N) and dynamically borrows C2 from the SAME pool P for T_ver1/T_ver2, N concurrent readers can each hold C1 and wait indefinitely for C2 -> 100% pool starvation deadlock.",
-    "recommended_solution": "Dedicated bounded verifierReadOnlyPool (separate HikariPool instance using the exact same oa_a031_readonly account and LabVerifiedConnections, zero new DB accounts or global config changes) with short connectionTimeout (e.g. 2000 ms). Because T_ver never waits for locks and never borrows from primaryReadOnlyPool, the resource-wait graph is strictly acyclic (primary -> verifier -> none).",
-    "fallback_single_pool_guard": "If a single pool is ever used in unit/embedded tests, enforce a Semaphore(permits = floor(maxPoolSize / 2)) acquired BEFORE borrowing C1 and require maxPoolSize >= 2.",
-    "failure_handling": "Pool timeout, MySQL deadlock (1213), or lock wait timeout (1205) MUST immediately rollback T_auth and T_ver, return connections cleanly (or evict on session-contract error), and retry within MAX_ATTEMPTS=3 (or fail-closed 503 AUTHORITY_UNAVAILABLE)."
-  },
-  "output_reauthorization_linearization": {
-    "inspected_code": "JdbcReadOnlyAuthority.revalidateBeforeOutput() (L132-138) & AuthorizedRawReader.read() (L35-50)",
-    "lifecycle_stages": [
-      "1. Initial authorization (t_first): evaluateWithReceipt() returns ALLOW + 13-field CapabilityDecisionReceipt (releases FOR SHARE at end of T_auth).",
-      "2. Content selection & integrity verification: load opaque raw/canonical bytes & verify SHA-256 against expected Root/Version.",
-      "3. Pre-output reauthorization (t_reval): revalidateBeforeOutput() executes a fresh Stage 0/1/V1/V2 authoritative evaluation and requires Decision.ALLOW AND exact CapabilityDecisionReceipt equality (principal, resource, capability, policy domain/ver/hash, mapping domain/ver/hash, aclVersionId, aclHash, readsBody).",
-      "4. Output boundary: protected bytes may ONLY be released/written to the caller AFTER t_reval succeeds."
+  "schema": "p02a-a031-pool-and-linearization-v1.1",
+  "status": "CANDIDATE_REVISED_NOT_APPROVED_LIVE_DB_NOT_RUN",
+  "r04_conditional_connection_pool_proof": {
+    "what_is_proven_conditionally": "Using a dedicated bounded verifierReadOnlyPool (separate from primaryReadOnlyPool, same oa_a031_readonly account & LabVerifiedConnections) makes the pool-borrow wait graph strictly acyclic (primary -> verifier -> none), eliminating same-pool borrow starvation deadlock.",
+    "explicitly_retained_risks": [
+      "InnoDB row/gap/FK lock deadlocks (MySQL error 1213) under concurrent writers — handled by whole-transaction rollback & bounded retry (MAX_ATTEMPTS=3) -> 503.",
+      "MySQL server max_connections ceiling — both pools must be sized conservatively within Lab instance limits.",
+      "Connection borrow timeout or InnoDB lock_wait_timeout (1205) — must rollback immediately and fail-closed 503.",
+      "Abnormal connection cleanup/eviction failures — LabPooledConnections.evict() closes suspect handles and fails closed."
     ],
-    "linearization_semantics": {
-      "revoke_before_t_reval": "MUST be detected at t_reval -> fail-closed (404/403/503), zero protected bytes delivered.",
-      "revoke_after_t_reval": "Because T_auth releases FOR SHARE at t_reval before returning, a revocation committing strictly after t_reval does not retroactively invalidate the read linearized at t_reval. This MUST NOT be misrepresented as holding database locks across network I/O."
+    "synthetic_writer_barriers_and_fk_locks": [
+      "Insert/delete/toggle active access_scope_binding or policy_binding: policy_guard(sorted domains) [L10] X -> logical_document(D) [L30] X -> DML [L60]; InnoDB implicitly sets S locks on FK parents (fk_10_1/2, fk_15_1/2).",
+      "Insert/delete access_scope_member: policy_guard(domain) [L10] X -> DML [L60]; implicit FK S lock on access_scope (fk_9_1).",
+      "Enable/disable shared experiment_principal: experiment_principal(P) [L20] X.",
+      "Insert/delete principal_membership: principal_mapping_guard(domain) [L20] X -> experiment_principal(P) [L20] X -> DML; implicit FK S locks on fk_19_1/2.",
+      "Insert/delete/migrate principal_mapping_dependency (incl. empty->1st insert & multi-domain): principal_mapping_guard(sorted domains) [L20] X -> logical_document(D) [L30] X -> DML [L90]; implicit FK S locks on fk_20_1/2.",
+      "Policy domain migration on document D: policy_guard(old & new domains sorted UTF-8) [L10] X -> logical_document(D) [L30] X -> bindings/acl DML [L60]."
+    ]
+  },
+  "r03_pre_output_reauthorization_five_stage_timeline": {
+    "inspected_code": [
+      "JdbcReadOnlyAuthority.evaluateWithReceipt() (L97-129)",
+      "JdbcReadOnlyAuthority.revalidateBeforeOutput() (L132-138)",
+      "AuthorizedRawReader.read() (L35-50)"
+    ],
+    "strict_five_stages": [
+      { "stage": "1. t_eval (TRUE LINEARIZATION POINT t_lin)", "lock_state": "ALL Layer 10/20/30/60/90 FOR SHARE locks STILL HELD", "event": "Final authoritative evaluation inside T_auth over current-read 14-table closure." },
+      { "stage": "2. t_rcpt", "lock_state": "Receipt constructed inside T_auth (locks held); previous.equals(current.receipt()) compared in revalidateBeforeOutput() AFTER evaluateWithReceipt() returns (locks released)", "event": "13-field CapabilityDecisionReceipt built and matched against initial authorization receipt." },
+      { "stage": "3. t_rb", "lock_state": "LOCKS RELEASED", "event": "connection.rollback() in evaluateWithReceipt() finally block releases all FOR SHARE locks." },
+      { "stage": "4. t_ret", "lock_state": "No DB locks held", "event": "revalidateBeforeOutput() returns Decision.ALLOW to AuthorizedRawReader / caller." },
+      { "stage": "5. t_out", "lock_state": "No DB locks held", "event": "First protected byte is released/written to caller output." }
+    ],
+    "race_semantics": {
+      "revoke_before_t_eval": "MUST be rejected at t_eval (404/403/503); zero protected bytes released.",
+      "revoke_between_t_rb_and_t_ret_or_t_out": "Commits AFTER true linearization point t_eval (and after FOR SHARE release at t_rb); revalidateBeforeOutput() will NOT see it. Must be tested explicitly in LIVE-10H and documented honestly.",
+      "unwired_http_disclaimer": "No formal HTTP output pipeline is wired in A-03.1; formal end-to-end output delivery is NOT VERIFIED."
     }
   }
 }

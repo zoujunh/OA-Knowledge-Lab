@@ -1,71 +1,61 @@
 {
-  "schema": "p02a-a031-option-c-protocol-v1",
-  "status": "CANDIDATE_PROPOSAL_NOT_APPROVED",
+  "schema": "p02a-a031-option-c-protocol-v1.1",
+  "status": "CANDIDATE_REVISED_NOT_APPROVED_LIVE_DB_NOT_RUN",
   "mysql_84_official_references": [
+    {
+      "topic": "START TRANSACTION (READ ONLY vs READ WRITE & WITH CONSISTENT SNAPSHOT)",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/commit.html",
+      "section": "MySQL 8.4 Reference Manual §15.3.1 START TRANSACTION, COMMIT, and ROLLBACK Statements"
+    },
+    {
+      "topic": "Optimizing InnoDB Read-Only Transactions (TRX_ID & locking read interaction)",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-ro-txn.html",
+      "section": "MySQL 8.4 Reference Manual §10.5.3 Optimizing InnoDB Read-Only Transactions"
+    },
     {
       "topic": "Consistent Nonlocking Reads & REPEATABLE READ Read View",
       "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html",
       "section": "MySQL 8.4 Reference Manual §17.7.2.3 Consistent Nonlocking Reads"
     },
     {
-      "topic": "START TRANSACTION WITH CONSISTENT SNAPSHOT",
-      "url": "https://dev.mysql.com/doc/refman/8.4/en/commit.html",
-      "section": "MySQL 8.4 Reference Manual §15.3.1 START TRANSACTION, COMMIT, and ROLLBACK Statements"
+      "topic": "Locking Reads (SELECT ... FOR SHARE / FOR UPDATE)",
+      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html",
+      "section": "MySQL 8.4 Reference Manual §17.7.2.4 Locking Reads"
     },
     {
-      "topic": "InnoDB Locking & Gap Locks (Unique vs Non-Unique Indexes)",
-      "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locking.html",
-      "section": "MySQL 8.4 Reference Manual §17.7.1 InnoDB Locking"
-    },
-    {
-      "topic": "Locks Set by Different SQL Statements (FOR SHARE & Foreign Key Implicit S Locks)",
+      "topic": "Locks Set by Different SQL Statements (PK vs non-unique index, gap locks, FK implicit S locks)",
       "url": "https://dev.mysql.com/doc/refman/8.4/en/innodb-locks-set.html",
       "section": "MySQL 8.4 Reference Manual §17.7.3 Locks Set by Different SQL Statements in InnoDB"
     }
   ],
-  "transactions": {
-    "stage_0_discovery": {
-      "name": "T_disc",
-      "isolation": "REPEATABLE READ",
-      "read_only": true,
-      "locking": "Non-locking plain SELECT only",
-      "lifecycle": "Open -> rollback() -> START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT -> discover full 14-table PK plan -> rollback() & release BEFORE Stage 1 starts."
-    },
-    "stage_1_authoritative": {
-      "name": "T_auth",
-      "connection_source": "primaryReadOnlyPool (LabVerifiedConnections)",
-      "isolation": "REPEATABLE READ",
-      "read_only": true,
-      "locking": "PK-equality SELECT ... FOR SHARE ONLY, strictly in LockPlan.ORDER (Layers 10 -> 20 -> 30 -> 60 -> 90). ZERO range FOR SHARE, ZERO backward locking.",
-      "authoritative_data_rule": "100% of row fields used for JCS decode, identity reconciliation, and ReadAuthorization.evaluate() MUST come from T_auth FOR SHARE current-reads."
-    },
-    "fresh_set_verification": {
-      "name": "T_ver1 (post-Layer 20) & T_ver2 (post-Layer 30)",
-      "connection_source": "Dedicated verifierReadOnlyPool (same oa_a031_readonly account & LabVerifiedConnections; physically separate pool prevents pool starvation deadlock)",
-      "isolation": "REPEATABLE READ",
-      "read_only": true,
-      "locking": "Non-locking plain SELECT PK columns ONLY (zero locks acquired)",
-      "snapshot_freshness_rule": "MUST execute rollback() then START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT strictly AFTER T_auth has acquired the required FOR SHARE barriers, guaranteeing Read View sees all commits prior to barrier acquisition; immediately rollback() & close after PK set comparison."
+  "r01_three_layer_read_only_separation": {
+    "db_account_privilege_layer": "oa_a031_readonly holds SELECT-only privileges on the 14 authority tables (zero INSERT/UPDATE/DELETE/DDL). This is the authoritative write-prohibition boundary.",
+    "jdbc_set_read_only_layer": "In MySQL Connector/J, Connection.setReadOnly(true) issues SET SESSION TRANSACTION READ ONLY. Current JdbcReadOnlyAuthority.java L106 calls connection.setReadOnly(true) before FOR SHARE and requires candidate revision to setReadOnly(false) for T_auth after L-038 approval.",
+    "server_transaction_access_mode": {
+      "T_auth": "START TRANSACTION READ WRITE (JDBC setReadOnly(false), autoCommit=false, REPEATABLE READ). Permits unambiguous InnoDB FOR SHARE lock tracking; zero DML enforced by Java code and MySQL SELECT-only privilege (error 1142 on any DML).",
+      "T_disc_and_T_ver": "START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT (JDBC setReadOnly(true), autoCommit=false, REPEATABLE READ). Zero locks acquired; fresh MVCC Read View guaranteed.",
+      "pool_return_hygiene": "Every transaction ends with rollback(); before returning to pool (and upon borrow via LabVerifiedConnections), verify @@transaction_isolation='REPEATABLE-READ' and reset/verify @@transaction_read_only to match pool role (0 for primary T_auth pool, 1 for verifier/discovery pool)."
     }
   },
+  "r02_layer_60_exact_lock_order": [
+    { "order": 1, "table": "access_scope_binding", "lockplan": "ACCESS_SCOPE_BINDING(60,10,1)", "pk": "(binding_id)", "comparator": "LockPlan.ORDER (UTF-8 unsigned)", "sql_plan": "SELECT ... FROM access_scope_binding WHERE binding_id = ? FOR SHARE", "fk_notes": "fk_10_1 -> logical_document, fk_10_2 -> access_scope" },
+    { "order": 2, "table": "access_scope", "lockplan": "AUX_AFTER_60_10 (no new rank)", "pk": "(access_scope_id)", "comparator": "UTF-8 unsigned bytes", "sql_plan": "SELECT ... FROM access_scope WHERE access_scope_id = ? FOR SHARE", "fk_notes": "fk_8_1 -> policy_version" },
+    { "order": 3, "table": "access_scope_member", "lockplan": "AUX_AFTER_60_10 (no new rank)", "pk": "(access_scope_id, dimension, member_key)", "comparator": "4B length-prefixed UTF-8 unsigned tuple", "sql_plan": "SELECT ... FROM access_scope_member WHERE access_scope_id = ? AND dimension = ? AND member_key = ? FOR SHARE (per planned key)", "fk_notes": "fk_9_1 -> access_scope" },
+    { "order": 4, "table": "policy_binding", "lockplan": "AUX_AFTER_60_10 (no new rank)", "pk": "(binding_id)", "comparator": "UTF-8 unsigned bytes", "sql_plan": "SELECT ... FROM policy_binding WHERE binding_id = ? FOR SHARE", "fk_notes": "fk_15_1 -> access_scope_binding(4-tuple), fk_15_2 -> acl_version(7-tuple)" },
+    { "order": 5, "table": "acl_version", "lockplan": "ACL_VERSION(60,20,1)", "pk": "(acl_version_id)", "comparator": "LockPlan.ORDER (UTF-8 unsigned)", "sql_plan": "SELECT ... FROM acl_version WHERE acl_version_id = ? FOR SHARE", "fk_notes": "fk_11_1/2/3 -> logical_document, access_scope, policy_version" },
+    { "order": 6, "table": "policy_version", "lockplan": "POLICY_VERSION(60,30,2)", "pk": "(policy_domain_key, policy_version)", "comparator": "LockPlan.Key.composite (4B big-endian length-prefixed)", "sql_plan": "SELECT ... FROM policy_version WHERE policy_domain_key = ? AND policy_version = ? FOR SHARE", "fk_notes": "fk_13_1 -> experiment_principal" },
+    { "order": 7, "table": "policy_definition", "lockplan": "POLICY_DEFINITION(60,40,2)", "pk": "(policy_domain_key, policy_version)", "comparator": "LockPlan.Key.composite (4B big-endian length-prefixed)", "sql_plan": "SELECT ... FROM policy_definition WHERE policy_domain_key = ? AND policy_version = ? FOR SHARE", "fk_notes": "fk_14_1 -> policy_version" }
+  ],
+  "forbidden_backward_locks": "Never acquire Layer 10/20/30 locks after Layer 60; never acquire ACCESS_SCOPE_BINDING/aux locks after ACL_VERSION/POLICY_VERSION/POLICY_DEFINITION; never acquire unplanned keys on drift (must rollback T_auth and retry from Stage 0).",
   "layered_sequence": [
-    "Step 0: T_disc discovers planned PK closure (or fast-fails 401/404/503 only after Stage 1 confirms). Rollback & close T_disc.",
-    "Step 1 (Layer 10): T_auth acquires PK FOR SHARE on policy_guard(domain_key); verify version/hash.",
-    "Step 2 (Layer 20): T_auth acquires PK FOR SHARE on principal_mapping_guard(domain_key) -> principal_mapping_domain(domain_key) -> experiment_principal(principal_id).",
-    "Step 3 (Checkpoint V1): T_ver1 (fresh snapshot on verifier pool) reads PK set of principal_membership(P, M1). If set != planned -> rollback T_auth & retry (max 3). Else T_auth locks planned principal_membership PKs FOR SHARE in sorted order.",
-    "Step 4 (Layer 30): T_auth acquires PK FOR SHARE on logical_document(D). If missing -> rollback T_auth & return 404 NOT_VISIBLE.",
-    "Step 5 (Checkpoint V2): T_ver2 (fresh snapshot on verifier pool) reads PK sets of: (a) principal_mapping_dependency(D), (b) active access_scope_binding(D), (c) active policy_binding(D), (d) access_scope_member(scope_id). If ANY set != planned -> rollback T_auth & retry from Step 0 (max 3). NEVER lock unplanned keys or revisit earlier layers.",
-    "Step 6 (Layer 60): T_auth acquires PK FOR SHARE in LockPlan.ORDER: access_scope_binding(60,10) -> access_scope -> access_scope_member(sorted) -> acl_version(60,20) -> policy_version(60,30) -> policy_definition(60,40) -> policy_binding.",
-    "Step 7 (Layer 90): T_auth acquires PK FOR SHARE on principal_mapping_dependency(90,50).",
-    "Step 8 (Evaluate & Release): Decode Policy/ACL JCS, cross-check all 14 tables & bidirectional member sets, evaluate ReadAuthorization, construct CapabilityDecisionReceipt, rollback T_auth."
-  ],
-  "mandatory_write_side_barriers": [
-    { "write_operation": "Insert/delete/toggle active access_scope_binding or policy_binding", "required_x_barriers_in_order": "policy_guard(old & new domain, sorted) FOR UPDATE [L10] -> logical_document(D) FOR UPDATE [L30] -> binding DML [L60]" },
-    { "write_operation": "Insert/delete access_scope_member", "required_x_barriers_in_order": "policy_guard(domain) FOR UPDATE [L10] -> access_scope/member DML [L60]" },
-    { "write_operation": "Enable/disable experiment_principal", "required_x_barriers_in_order": "experiment_principal(P) FOR UPDATE [L20]" },
-    { "write_operation": "Insert/delete principal_membership", "required_x_barriers_in_order": "principal_mapping_guard(domain) FOR UPDATE [L20] -> experiment_principal(P) FOR UPDATE [L20] -> principal_membership DML [L20]" },
-    { "write_operation": "Insert/delete/migrate principal_mapping_dependency (including empty->1st insert or 1->2 multi-domain)", "required_x_barriers_in_order": "principal_mapping_guard(all touched domains, sorted) FOR UPDATE [L20] -> logical_document(D) FOR UPDATE [L30] -> principal_mapping_dependency DML [L90]" },
-    { "write_operation": "Policy domain migration on document D", "required_x_barriers_in_order": "policy_guard(old & new domain, sorted UTF-8) FOR UPDATE [L10] -> logical_document(D) FOR UPDATE [L30] -> bindings/acl DML [L60]" }
-  ],
-  "note_scope": "In A-03.1, write barriers apply ONLY to synthetic fixture writers in isolated oa_knowledge_lab_a031 tests; this does NOT approve A-03.2 or formal production authority write paths."
+    "Step 0 (T_disc, READ ONLY + WITH CONSISTENT SNAPSHOT): Discover full 14-table planned PK closure -> rollback() & release.",
+    "Step 1 (T_auth, READ WRITE, Layer 10): PK FOR SHARE on policy_guard(domain_key); verify version/hash.",
+    "Step 2 (T_auth, Layer 20): PK FOR SHARE on principal_mapping_guard -> principal_mapping_domain -> experiment_principal(P).",
+    "Step 3 (Checkpoint V1, T_ver1 on verifier pool, READ ONLY + WITH CONSISTENT SNAPSHOT): Verify principal_membership(P, M1) PK set -> rollback T_ver1. On drift -> rollback T_auth & retry (max 3). On match -> T_auth locks planned principal_membership PKs FOR SHARE in sorted order.",
+    "Step 4 (T_auth, Layer 30): PK FOR SHARE on logical_document(D). Missing -> rollback T_auth & return 404.",
+    "Step 5 (Checkpoint V2, T_ver2 on verifier pool, READ ONLY + WITH CONSISTENT SNAPSHOT): Verify PK sets of principal_mapping_dependency(D), active access_scope_binding(D), active policy_binding(D), and access_scope_member(scope_id) -> rollback T_ver2. On ANY drift -> rollback T_auth & retry from Step 0 (max 3).",
+    "Step 6 (T_auth, Layer 60 per R02 exact order): ACCESS_SCOPE_BINDING(60,10) -> access_scope -> access_scope_member(sorted) -> policy_binding -> ACL_VERSION(60,20) -> POLICY_VERSION(60,30) -> POLICY_DEFINITION(60,40) via PK-equality FOR SHARE only.",
+    "Step 7 (T_auth, Layer 90): PK FOR SHARE on PRINCIPAL_MAPPING_DEPENDENCY(90,50).",
+    "Step 8 (t_eval = true linearization point t_lin): While ALL FOR SHARE locks are STILL HELD, decode Policy/ACL JCS, verify all 14 tables & bidirectional member sets, run ReadAuthorization.evaluate(), construct CapabilityDecisionReceipt -> then t_rb: connection.rollback() in finally."
+  ]
 }
