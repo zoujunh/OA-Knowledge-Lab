@@ -1,0 +1,34 @@
+{
+  "schema": "p02a-a031-l038-candidate-decisions-v1",
+  "proposed_decision_id": "L-038",
+  "id_conflict_check": "PASS (current max formal decision ID is L-037 at 59f53b9ef746c2409fda7787f504ed4934676235)",
+  "status": "CANDIDATE_ONLY_NOT_EFFECTIVE",
+  "does_not_reapprove": ["L-035", "L-036", "L-037"],
+  "decisions": [
+    {
+      "id": "D-L038-01",
+      "topic": "Approve Option C: Layered Stable-Barrier Fresh Non-Locking Set Verification + Frozen PK-Equality FOR SHARE Current-Read",
+      "scope": "Allow Stage 1 T_auth (PK-equality FOR SHARE in LockPlan.ORDER) to invoke fresh non-locking PK-only verification transactions (T_ver1 after Layer 20, T_ver2 after Layer 30, using START TRANSACTION READ ONLY, WITH CONSISTENT SNAPSHOT on a dedicated verifier pool) and rollback+retry (max 3) on any set drift. Zero DDL/migration/LockPlan/privilege changes."
+    },
+    {
+      "id": "D-L038-02",
+      "topic": "Approve Mandatory Write-Side Exclusive Barriers for Synthetic A-03.1 Fixture Writers",
+      "scope": "Require compliant exclusive FOR UPDATE barrier ordering (L10 policy_guard / L20 principal_mapping_guard & experiment_principal / L30 logical_document) for all A-03.1 synthetic concurrency tests. Explicitly does NOT approve A-03.2 or formal production write paths."
+    },
+    {
+      "id": "D-L038-03",
+      "topic": "Confirm Pre-Output Reauthorization Linearization Boundary",
+      "scope": "Formally record that revalidateBeforeOutput() establishes a point-in-time linearization boundary t_reval (rejecting all revocations committed before t_reval; no protected bytes released before t_reval completes; does not claim DB locks remain held across output I/O)."
+    },
+    {
+      "id": "D-L038-04",
+      "topic": "Approve Incremental Live MySQL Falsification Tests (LIVE-09A through LIVE-09K)",
+      "scope": "Add LIVE-09A..09K alongside existing L-035 LIVE-01..08 (zero reductions) on oa_knowledge_lab_a031 with performance_schema.data_locks / data_lock_waits evidence."
+    },
+    {
+      "id": "D-L038-05",
+      "topic": "Record G01 Reference Consistency Recovery",
+      "scope": "Formally record that refs/pull/15/head and refs/heads/p02/a03-1-a04-foundations-20261210 both match d5e0494c0a7a370da290b3948dd4ffbda90f26f3 without destructive Git actions; G01 is no longer an A-03.1 blocker (re-verify before M1)."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "p02a-a031-g01-recovery-verification-v1",
+  "verified_at": "2026-12-12T16:21:40+08:00",
+  "repository": "https://github.com/zoujunh/OA-Knowledge-Lab",
+  "branch": "refs/heads/p02/a03-1-a04-foundations-20261210",
+  "branch_head_sha": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+  "pr15_head_ref": "refs/pull/15/head",
+  "pr15_head_sha": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+  "consistent": true,
+  "g01_status": "RECOVERED_CONSISTENT",
+  "chatgpt_03_reported_pr_commits": 19,
+  "destructive_git_repair_used": false,
+  "m1_merge_requirement": "Re-verify ref consistency again before any future authorized M1 merge."
+}

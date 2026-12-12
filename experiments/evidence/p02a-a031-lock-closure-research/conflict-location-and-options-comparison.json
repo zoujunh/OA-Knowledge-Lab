@@ -1,0 +1,58 @@
+{
+  "schema": "p02a-a031-lock-closure-conflict-and-options-v1",
+  "baseline_sha": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+  "tested_source_sha": "c7d29803e4f6f5775cb80d1242992519a936b821",
+  "conflict_source": "experiments/evidence/p02a-a031-l035-l036-execution/lock-order-contract-conflict.md",
+  "conflict_confirmed": true,
+  "root_cause": "Three frozen DB-00 tables (access_scope_binding, policy_binding, principal_mapping_dependency) plus two child-member tables (principal_membership, access_scope_member) have non-PK collection discovery predicates. Between Stage 0 rollback and Stage 1 FOR SHARE barrier acquisition, a writer can commit a new PK (e.g., new mapping domain dependency M2 or new active binding B2). PK-equality FOR SHARE on Stage 0 planned keys cannot detect newly inserted PKs, while range FOR SHARE on secondary indexes violates V2.0 §21 / L-035 §5.2 by acquiring unplanned record/gap locks in index order before LockPlan.ORDER.",
+  "options": [
+    {
+      "id": "A",
+      "name": "PK-equality current-read only (no set re-verification)",
+      "completeness": "FAIL (misses newly inserted bindings/dependencies/members)",
+      "permission_security": "FAIL (phantom multi-domain or newly added active binding missed)",
+      "physical_lock_order": "PASS",
+      "concurrency_correctness": "FAIL",
+      "db_or_privilege_changes": "None",
+      "verdict": "REJECTED"
+    },
+    {
+      "id": "B",
+      "name": "Range FOR SHARE under stable root",
+      "completeness": "PASS",
+      "permission_security": "PASS",
+      "physical_lock_order": "FAIL (acquires unplanned row/gap locks in secondary-index order before LockPlan.ORDER; violates V2.0 §21)",
+      "concurrency_correctness": "FAIL (high gap-lock contention & deadlock risk)",
+      "db_or_privilege_changes": "None",
+      "verdict": "REJECTED"
+    },
+    {
+      "id": "C",
+      "name": "Layered Stable-Barrier + Independent Fresh Non-Locking Set Verification + Frozen PK-Equality FOR SHARE Current-Read",
+      "completeness": "PASS (under compliant write barriers)",
+      "permission_security": "PASS (all authoritative data from Stage 1 FOR SHARE current-read; fail-closed on drift/multi-domain)",
+      "physical_lock_order": "PASS (strict LockPlan.ORDER PK-equality FOR SHARE only; zero range FOR SHARE; zero backward locking)",
+      "concurrency_correctness": "PASS (with dedicated verifier pool or paired-lease semaphore to prevent pool deadlock)",
+      "db_or_privilege_changes": "None (0 DDL, 0 migration, 0 LockPlan, 0 account/privilege changes)",
+      "verdict": "RECOMMENDED_CANDIDATE (PENDING INDEPENDENT REVIEW & OWNER APPROVAL)"
+    },
+    {
+      "id": "D",
+      "name": "Add collection version/hash column to logical_document or Guards",
+      "completeness": "PASS",
+      "permission_security": "PASS",
+      "physical_lock_order": "PASS",
+      "db_or_privilege_changes": "HIGH (breaks frozen DB-00 DDL and 9 frozen migrations)",
+      "verdict": "REJECTED (violates frozen DDL constraint)"
+    },
+    {
+      "id": "E",
+      "name": "SERIALIZABLE isolation or table-level READ LOCK",
+      "completeness": "PASS",
+      "permission_security": "PASS",
+      "physical_lock_order": "FAIL (breaks REPEATABLE READ SessionContract & causes table/gap lock serialization)",
+      "db_or_privilege_changes": "Breaks LabIdentityGuard SessionContract",
+      "verdict": "REJECTED"
+    }
+  ]
+}

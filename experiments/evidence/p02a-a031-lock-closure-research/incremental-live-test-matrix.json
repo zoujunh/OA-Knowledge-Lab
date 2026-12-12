@@ -1,0 +1,18 @@
+{
+  "schema": "p02a-a031-incremental-live-test-matrix-v1",
+  "preserves_existing_l035_tests": "LIVE-01 through LIVE-08 (zero reductions)",
+  "execution_status": "DESIGN_ONLY_NOT_RUN",
+  "incremental_falsification_cases": [
+    { "id": "LIVE-09A", "scenario": "Insert new active binding B2 after Stage 0 rollback and before Stage 1 acquires Layer 10/30 FOR SHARE", "expected": "Checkpoint V2 detects B2, rolls back T_auth without locking B2 out of order, retries and fails closed 503 (2 active bindings)." },
+    { "id": "LIVE-09B", "scenario": "Insert new mapping domain dependency M2 on document D after Stage 0 and before Layer 30 FOR SHARE", "expected": "Checkpoint V2 detects M2 after locking logical_document(D), rolls back T_auth, retries and fails closed 503 (multi-domain)." },
+    { "id": "LIVE-09C", "scenario": "Delete or flip status of existing active binding between Stage 0 and Stage 1", "expected": "Checkpoint V2 detects binding set change, rolls back T_auth, retries and fails closed 503 (0 active) or evaluates new active binding." },
+    { "id": "LIVE-09D", "scenario": "Empty collection first insert (0 -> 1 membership or 0 -> 1 binding) between Stage 0 and Stage 1", "expected": "Checkpoint V1/V2 detects empty->non-empty transition, rolls back & retries cleanly." },
+    { "id": "LIVE-09E", "scenario": "Earlier-layer new relation discovered (e.g., new policy_domain_key or new mapping_domain M2 requiring Layer 10/20 lock)", "expected": "T_auth rolls back completely from Layer 30 without ever acquiring a Layer 10/20 lock while holding Layer 30; performance_schema.data_locks proves zero lock-order inversion." },
+    { "id": "LIVE-09F", "scenario": "Stale snapshot negative control on verifier connection (omitting rollback + WITH CONSISTENT SNAPSHOT)", "expected": "Demonstrates stale snapshot misses committed B2/M2, proving why fresh START TRANSACTION WITH CONSISTENT SNAPSHOT is mandatory." },
+    { "id": "LIVE-09G", "scenario": "Compliant writer attempts insert/update while T_auth holds Layer 10/20/30 FOR SHARE during Checkpoint V1/V2", "expected": "performance_schema.data_lock_waits proves writer blocks on T_auth's FOR SHARE barrier until T_auth completes and rolls back." },
+    { "id": "LIVE-09H", "scenario": "Cross-domain shared experiment_principal concurrent disable (enabled 1 -> 0) during read", "expected": "Writer blocks on experiment_principal FOR UPDATE or commits before Layer 20 FOR SHARE -> reader returns 401 PRINCIPAL_REQUIRED." },
+    { "id": "LIVE-09I", "scenario": "Connection pool exhaustion under concurrent readers (primary pool saturated)", "expected": "Dedicated verifier pool completes without pool-starvation deadlock; forced verifier pool exhaustion fails closed 503 with zero leaked connections." },
+    { "id": "LIVE-09J", "scenario": "Continuous churn exceeding MAX_ATTEMPTS=3", "expected": "Clean rollback on all 3 attempts -> returns 503 AUTHORITY_UNAVAILABLE with zero held locks." },
+    { "id": "LIVE-09K", "scenario": "Pre-output revocation (t_revoke < t_reval) vs post-linearization revocation (t_revoke > t_reval)", "expected": "t_revoke < t_reval rejects before byte delivery (404/403/503); t_revoke > t_reval documents exact linearization boundary without claiming lock hold over output I/O." }
+  ]
+}

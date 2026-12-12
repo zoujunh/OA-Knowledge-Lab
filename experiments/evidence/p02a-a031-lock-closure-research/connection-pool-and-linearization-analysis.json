@@ -1,0 +1,22 @@
+{
+  "schema": "p02a-a031-pool-and-linearization-v1",
+  "connection_pool_deadlock_analysis": {
+    "hazard": "If T_auth holds connection C1 from pool P (size N) and dynamically borrows C2 from the SAME pool P for T_ver1/T_ver2, N concurrent readers can each hold C1 and wait indefinitely for C2 -> 100% pool starvation deadlock.",
+    "recommended_solution": "Dedicated bounded verifierReadOnlyPool (separate HikariPool instance using the exact same oa_a031_readonly account and LabVerifiedConnections, zero new DB accounts or global config changes) with short connectionTimeout (e.g. 2000 ms). Because T_ver never waits for locks and never borrows from primaryReadOnlyPool, the resource-wait graph is strictly acyclic (primary -> verifier -> none).",
+    "fallback_single_pool_guard": "If a single pool is ever used in unit/embedded tests, enforce a Semaphore(permits = floor(maxPoolSize / 2)) acquired BEFORE borrowing C1 and require maxPoolSize >= 2.",
+    "failure_handling": "Pool timeout, MySQL deadlock (1213), or lock wait timeout (1205) MUST immediately rollback T_auth and T_ver, return connections cleanly (or evict on session-contract error), and retry within MAX_ATTEMPTS=3 (or fail-closed 503 AUTHORITY_UNAVAILABLE)."
+  },
+  "output_reauthorization_linearization": {
+    "inspected_code": "JdbcReadOnlyAuthority.revalidateBeforeOutput() (L132-138) & AuthorizedRawReader.read() (L35-50)",
+    "lifecycle_stages": [
+      "1. Initial authorization (t_first): evaluateWithReceipt() returns ALLOW + 13-field CapabilityDecisionReceipt (releases FOR SHARE at end of T_auth).",
+      "2. Content selection & integrity verification: load opaque raw/canonical bytes & verify SHA-256 against expected Root/Version.",
+      "3. Pre-output reauthorization (t_reval): revalidateBeforeOutput() executes a fresh Stage 0/1/V1/V2 authoritative evaluation and requires Decision.ALLOW AND exact CapabilityDecisionReceipt equality (principal, resource, capability, policy domain/ver/hash, mapping domain/ver/hash, aclVersionId, aclHash, readsBody).",
+      "4. Output boundary: protected bytes may ONLY be released/written to the caller AFTER t_reval succeeds."
+    ],
+    "linearization_semantics": {
+      "revoke_before_t_reval": "MUST be detected at t_reval -> fail-closed (404/403/503), zero protected bytes delivered.",
+      "revoke_after_t_reval": "Because T_auth releases FOR SHARE at t_reval before returning, a revocation committing strictly after t_reval does not retroactively invalidate the read linearized at t_reval. This MUST NOT be misrepresented as holding database locks across network I/O."
+    }
+  }
+}
