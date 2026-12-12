@@ -113,6 +113,15 @@ public class M1Window {
         check("0".equals(scalar(a,"SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='"+DB+"'")));
         for(String u:ACCOUNTS) check("0".equals(scalar(a,"SELECT COUNT(*) FROM mysql.user WHERE user='"+u+"'")));
         System.out.println("20 fields + TLS + collision checks PASS");
+        try (var log = new PrintStream(Files.newOutputStream(work.resolve("window.log")), true, StandardCharsets.UTF_8)) {
+            var original = System.out;
+            try { System.setOut(log); provisionAndRun(a); }
+            finally { System.setOut(original); }
+        }
+    }
+
+    static void provisionAndRun(Connection a) throws Exception {
+        System.out.println("20 fields + TLS + collision checks PASS");
         exec(a,"CREATE DATABASE "+DB+" CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin");
         for(String u:ACCOUNTS){
             String pw=random();
@@ -199,6 +208,28 @@ public class M1Window {
             empty();
         }
     }
+    static void auditClosed(Connection admin) throws Exception {
+        exec(admin, "USE " + DB);
+        try (var statement = admin.createStatement()) {
+            var tables = query(statement, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME");
+            check(tables.size() == 64);
+            for (var row : tables) {
+                String table = row.get("TABLE_NAME");
+                check(table.matches("[a-z_0-9]+"));
+                String count = scalar(admin, "SELECT COUNT(*) FROM " + table);
+                System.out.println(table + " count=" + count);
+                check("0".equals(count));
+            }
+        }
+        for (var user : ACCOUNTS) {
+            grants(admin, user);
+            check("Y/ANY".equals(scalar(admin, "SELECT CONCAT(account_locked,'/',ssl_type) FROM mysql.user WHERE user='"+user+"' AND host='127.0.0.1'")));
+            try (var s = admin.createStatement(); var rows = s.executeQuery("SHOW GRANTS FOR " + account(user))) {
+                check(rows.next() && rows.getString(1).startsWith("GRANT USAGE ON *.*") && !rows.next());
+            }
+        }
+        System.out.println("M1 post-window read-only audit PASS");
+    }
     static void report(Throwable e){
         System.out.println(e.getClass().getName()+" errno="+(e instanceof SQLException s?s.getErrorCode():0));
         for(var frame:e.getStackTrace())if(frame.getClassName().startsWith("com.oaknowledgelab"))System.out.println(frame);
@@ -215,7 +246,8 @@ public class M1Window {
             try(var out=Files.newOutputStream(trust)){store.store(out,tp.toCharArray());}
             var in=new BufferedReader(new InputStreamReader(System.in));
             String user, pw;
-            if (args.length == 2 && "--console".equals(args[1])) {
+            boolean audit = args.length == 2 && "--audit".equals(args[1]);
+            if (args.length == 2 && ("--console".equals(args[1]) || audit)) {
                 var console = Objects.requireNonNull(System.console(), "Secure console required");
                 user = console.readLine("MySQL84Lab delegated account: ");
                 char[] entered = console.readPassword("MySQL84Lab delegated password: ");
@@ -227,6 +259,19 @@ public class M1Window {
                 pw = new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
             }
             try(var a=connect(user,pw,"")){
+                if (audit) {
+                    try (var log = new PrintStream(Files.newOutputStream(work.resolve("post-window-audit.log")), true, StandardCharsets.UTF_8)) {
+                        var original = System.out;
+                        try { System.setOut(log); auditClosed(a); }
+                        finally { System.setOut(original); }
+                    }
+                    return;
+                }
+                for (var entry : List.of(JdbcTransactionalInbox.class, JdbcReadOnlyAuthority.class)) {
+                    var classes = Path.of(entry.getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
+                    check(classes.startsWith(work.toAbsolutePath()));
+                }
+                Class.forName("com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest");
                 try{run(a);}
                 finally{
                     for(var u:ACCOUNTS)if(secrets.containsKey(u)){
