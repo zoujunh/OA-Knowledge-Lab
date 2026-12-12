@@ -1,0 +1,1223 @@
+[
+  {
+    "coordinate": "aopalliance:aopalliance:1.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.14.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.fasterxml.jackson.core:jackson-core:2.14.2",
+    "advisories": [
+      {
+        "id": "GHSA-7hhh-6rmp-j9qf",
+        "modified": "2026-10-01T15:30:05.552671Z"
+      },
+      {
+        "id": "GHSA-h46c-h94j-95f3",
+        "modified": "2026-09-10T03:50:25.329011Z"
+      },
+      {
+        "id": "GHSA-r7wm-3cxj-wff9",
+        "modified": "2026-10-02T23:15:06.853935Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "com.fasterxml.jackson.core:jackson-databind:2.14.2",
+    "advisories": [
+      {
+        "id": "GHSA-5gvw-p9qm-jgwh",
+        "modified": "2026-10-19T19:45:04.650428Z"
+      },
+      {
+        "id": "GHSA-5jmj-h7xm-6q6v",
+        "modified": "2026-09-10T03:51:08.069993Z"
+      },
+      {
+        "id": "GHSA-cxp5-3px4-pw24",
+        "modified": "2026-09-30T15:46:18.051343Z"
+      },
+      {
+        "id": "GHSA-gx83-3vf8-gh7j",
+        "modified": "2026-09-28T21:00:05.608227Z"
+      },
+      {
+        "id": "GHSA-hgj6-7826-r7m5",
+        "modified": "2026-11-10T19:45:35.335928Z"
+      },
+      {
+        "id": "GHSA-j3rv-43j4-c7qm",
+        "modified": "2026-10-28T10:56:49.472327Z"
+      },
+      {
+        "id": "GHSA-q4xh-88c3-wmh7",
+        "modified": "2026-09-28T20:30:05.315085Z"
+      },
+      {
+        "id": "GHSA-rmj7-2vxq-3g9f",
+        "modified": "2026-09-11T15:45:08.499771Z"
+      },
+      {
+        "id": "GHSA-vvgp-rfg2-7rr6",
+        "modified": "2026-09-28T20:30:05.324367Z"
+      },
+      {
+        "id": "GHSA-wjgm-6hv5-3cvf",
+        "modified": "2026-09-28T20:30:05.331167Z"
+      },
+      {
+        "id": "GHSA-wv8q-qhhj-9h54",
+        "modified": "2026-09-30T15:46:18.451708Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "com.fasterxml.jackson.module:jackson-module-parameter-names:2.14.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.google.code.findbugs:jsr305:3.0.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.google.collections:google-collections:1.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.google.guava:guava:16.0.1",
+    "advisories": [
+      {
+        "id": "GHSA-5mg8-w23w-74h3",
+        "modified": "2026-09-10T03:49:26.651391Z"
+      },
+      {
+        "id": "GHSA-7g45-4rm6-3mm3",
+        "modified": "2026-09-10T03:49:53.859811Z"
+      },
+      {
+        "id": "GHSA-mvr2-9pj6-7w5j",
+        "modified": "2026-09-10T03:49:25.526232Z"
+      },
+      {
+        "id": "GHSA-xxph-c9ww-hj94",
+        "modified": "2026-12-01T16:30:34.141113Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "com.jayway.jsonpath:json-path:2.9.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.thoughtworks.qdox:qdox:2.0.3",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vaadin.external.google:android-json:0.0.20131108.vaadin1",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-all:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-abbreviation:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-admonition:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-anchorlink:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-aside:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-attributes:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-autolink:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-definition:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-emoji:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-enumerated-reference:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-escaped-character:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-footnotes:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gfm-issues:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gfm-strikethrough:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gfm-tables:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gfm-tasklist:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gfm-users:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-gitlab:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-ins:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-jekyll-front-matter:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-jekyll-tag:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-macros:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-media-tags:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-superscript:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-tables:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-toc:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-typographic:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-wikilink:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-xwiki-macros:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-yaml-front-matter:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-ext-youtube-embedded:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-formatter:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-html-parser:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-jira-converter:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-profile-pegdown:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-util:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark-youtrack-converter:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "com.vladsch.flexmark:flexmark:0.42.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-beanutils:commons-beanutils:1.7.0",
+    "advisories": [
+      {
+        "id": "GHSA-6phf-73q6-gh87",
+        "modified": "2026-09-10T03:48:30.075355Z"
+      },
+      {
+        "id": "GHSA-wxr5-93ph-8wr9",
+        "modified": "2026-09-10T03:50:24.755642Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-chain:commons-chain:1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-codec:commons-codec:1.11",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-codec:commons-codec:1.16.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-collections:commons-collections:3.2.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-digester:commons-digester:1.8",
+    "advisories": []
+  },
+  {
+    "coordinate": "commons-io:commons-io:2.11.0",
+    "advisories": [
+      {
+        "id": "GHSA-78wr-2p64-hpwj",
+        "modified": "2026-09-10T03:50:19.619589Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-io:commons-io:2.12.0",
+    "advisories": [
+      {
+        "id": "GHSA-78wr-2p64-hpwj",
+        "modified": "2026-09-10T03:50:19.619589Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-io:commons-io:2.13.0",
+    "advisories": [
+      {
+        "id": "GHSA-78wr-2p64-hpwj",
+        "modified": "2026-09-10T03:50:19.619589Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-io:commons-io:2.6",
+    "advisories": [
+      {
+        "id": "GHSA-78wr-2p64-hpwj",
+        "modified": "2026-09-10T03:50:19.619589Z"
+      },
+      {
+        "id": "GHSA-gwrp-pvrq-jmwv",
+        "modified": "2024-02-14T20:25:59Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-lang:commons-lang:2.4",
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "commons-logging:commons-logging:1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "dom4j:dom4j:1.1",
+    "advisories": [
+      {
+        "id": "GHSA-6pcc-3rfx-4gpm",
+        "modified": "2024-03-14T05:33:05.821277Z"
+      },
+      {
+        "id": "GHSA-hwj3-m3p6-hj38",
+        "modified": "2024-03-08T05:17:29.315551Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "jakarta.activation:jakarta.activation-api:2.1.3",
+    "advisories": []
+  },
+  {
+    "coordinate": "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "javax.annotation:javax.annotation-api:1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "javax.enterprise:cdi-api:1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "javax.inject:javax.inject:1",
+    "advisories": []
+  },
+  {
+    "coordinate": "javax.servlet:javax.servlet-api:3.1.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.bytebuddy:byte-buddy-agent:1.14.13",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.bytebuddy:byte-buddy:1.14.13",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.java.dev.jna:jna-platform:5.13.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.java.dev.jna:jna:5.13.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.minidev:accessors-smart:2.5.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "net.minidev:json-smart:2.5.1",
+    "advisories": [
+      {
+        "id": "GHSA-pq2g-wx69-c263",
+        "modified": "2026-09-10T03:50:22.800274Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.antlr:antlr4-runtime:4.7.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache-extras.beanshell:bsh:2.0b6",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.commons:commons-collections4:4.4",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.commons:commons-compress:1.20",
+    "advisories": [
+      {
+        "id": "GHSA-4g9r-vxhx-9pgx",
+        "modified": "2026-09-10T03:50:05.286961Z"
+      },
+      {
+        "id": "GHSA-7hfm-57qf-j43q",
+        "modified": "2024-03-08T05:18:24.619639Z"
+      },
+      {
+        "id": "GHSA-crv7-7245-f45f",
+        "modified": "2024-03-08T05:19:35.252507Z"
+      },
+      {
+        "id": "GHSA-mc84-pj99-q6hh",
+        "modified": "2024-03-08T05:19:48.954731Z"
+      },
+      {
+        "id": "GHSA-xqfj-vm6h-2x34",
+        "modified": "2024-03-08T05:19:25.295269Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.commons:commons-compress:1.21",
+    "advisories": [
+      {
+        "id": "GHSA-4265-ccf5-phj5",
+        "modified": "2026-09-10T03:50:05.280645Z"
+      },
+      {
+        "id": "GHSA-4g9r-vxhx-9pgx",
+        "modified": "2026-09-10T03:50:05.286961Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.12.0",
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.13.0",
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.commons:commons-lang3:3.8.1",
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.commons:commons-text:1.3",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.httpcomponents.client5:httpclient5:5.2.3",
+    "advisories": [
+      {
+        "id": "GHSA-hjcp-jmpx-g3qm",
+        "modified": "2026-09-10T03:50:12.358752Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.httpcomponents.core5:httpcore5-h2:5.2.4",
+    "advisories": [
+      {
+        "id": "GHSA-v3jc-474w-2wm6",
+        "modified": "2026-09-10T03:51:12.247227Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.httpcomponents.core5:httpcore5:5.2.4",
+    "advisories": [
+      {
+        "id": "GHSA-hf6x-8p5f-cgmf",
+        "modified": "2026-09-10T03:50:52.486045Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.httpcomponents:httpclient:4.5.13",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.httpcomponents:httpcore:4.4.14",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-core:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-decoration-model:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-integration-tools:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-logging-api:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-apt:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-confluence:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-docbook-simple:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-fml:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-markdown:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-twiki:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-xdoc:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-xhtml5:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-module-xhtml:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-sink-api:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-site-renderer:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.doxia:doxia-skin-model:1.11.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.enforcer:enforcer-api:3.4.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.enforcer:enforcer-rules:3.4.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-clean-plugin:3.3.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-compiler-plugin:3.11.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-deploy-plugin:3.1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-enforcer-plugin:3.4.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-install-plugin:3.1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-jar-plugin:3.3.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-resources-plugin:3.3.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-shade-plugin:3.5.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-site-plugin:3.12.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.plugins:maven-surefire-plugin:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.reporting:maven-reporting-api:3.1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.reporting:maven-reporting-exec:1.6.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:file-management:3.1.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-common-artifact-filters:3.1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-common-artifact-filters:3.3.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-dependency-tree:3.2.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-filtering:3.3.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-shared-incremental:1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.shared:maven-shared-utils:3.3.4",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:maven-surefire-common:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-api:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-booter:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-extensions-api:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-extensions-spi:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-logger-api:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven.surefire:surefire-shared-utils:3.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-aether-provider:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-archiver:3.5.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-archiver:3.6.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-artifact:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-core:3.2.5",
+    "advisories": [
+      {
+        "id": "GHSA-2f88-5hg8-9x2x",
+        "modified": "2026-09-10T03:49:15.144104Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.maven:maven-model-builder:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-model:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-plugin-api:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-repository-metadata:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-settings-builder:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.maven:maven-settings:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apache.velocity:velocity-tools:2.0",
+    "advisories": [
+      {
+        "id": "GHSA-fh63-4r66-jc7v",
+        "modified": "2023-11-08T04:02:24.445339Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.velocity:velocity:1.7",
+    "advisories": [
+      {
+        "id": "GHSA-59j4-wjwp-mw9m",
+        "modified": "2024-03-15T05:20:53.420286Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.apache.xbean:xbean-reflect:3.7",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.apiguardian:apiguardian-api:1.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.assertj:assertj-core:3.24.2",
+    "advisories": [
+      {
+        "id": "GHSA-rqfh-9r24-8c9r",
+        "modified": "2026-02-03T03:04:53.356771Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.awaitility:awaitility:4.2.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-archiver:4.2.7",
+    "advisories": [
+      {
+        "id": "GHSA-wh3p-fphp-9h2m",
+        "modified": "2026-09-10T03:49:57.364512Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-archiver:4.4.0",
+    "advisories": [
+      {
+        "id": "GHSA-wh3p-fphp-9h2m",
+        "modified": "2026-09-10T03:49:57.364512Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-classworlds:2.5.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-compiler-api:2.13.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-compiler-javac:2.13.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-compiler-manager:2.13.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-component-annotations:1.5.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-component-annotations:2.1.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-container-default:2.1.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-i18n:1.0-beta-10",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-interpolation:1.21",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-interpolation:1.26",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-io:3.2.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-io:3.4.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-java:1.1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-utils:1.5.8",
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      },
+      {
+        "id": "GHSA-8vhq-qq4p-grq3",
+        "modified": "2026-09-10T03:49:32.135758Z"
+      },
+      {
+        "id": "GHSA-g6ph-x5wf-g337",
+        "modified": "2024-05-03T20:31:38.024044Z"
+      },
+      {
+        "id": "GHSA-jcwr-x25h-x5fh",
+        "modified": "2024-05-03T20:32:52.547057Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-utils:3.4.2",
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-utils:3.5.0",
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-utils:3.5.1",
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-utils:4.0.0",
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.codehaus.plexus:plexus-velocity:1.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.aether:aether-api:1.0.0.v20140518",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.aether:aether-impl:1.0.0.v20140518",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.aether:aether-spi:1.0.0.v20140518",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.aether:aether-util:1.0.0.v20140518",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-http:9.4.46.v20220331",
+    "advisories": [
+      {
+        "id": "GHSA-355h-qmc2-wpwf",
+        "modified": "2026-09-10T03:50:42.440988Z"
+      },
+      {
+        "id": "GHSA-cj7v-27pg-wf7q",
+        "modified": "2026-09-10T03:49:44.874394Z"
+      },
+      {
+        "id": "GHSA-hmr7-m48g-48f6",
+        "modified": "2026-09-10T03:49:58.471065Z"
+      },
+      {
+        "id": "GHSA-qh8g-58pp-2wxh",
+        "modified": "2026-09-10T03:50:19.940231Z"
+      },
+      {
+        "id": "GHSA-wjpw-4j6x-6rwh",
+        "modified": "2026-09-10T03:50:41.746719Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-io:9.4.46.v20220331",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-security:9.4.46.v20220331",
+    "advisories": [
+      {
+        "id": "GHSA-2fvj-hgj9-j2gr",
+        "modified": "2026-09-10T03:51:10.292148Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-server:9.4.46.v20220331",
+    "advisories": [
+      {
+        "id": "GHSA-7p3p-8qv8-m2vh",
+        "modified": "2026-09-10T03:51:11.096731Z"
+      },
+      {
+        "id": "GHSA-g8m5-722r-8whq",
+        "modified": "2026-09-10T03:50:19.917500Z"
+      },
+      {
+        "id": "GHSA-p26g-97m4-6q7c",
+        "modified": "2026-09-10T03:50:01.307364Z"
+      },
+      {
+        "id": "GHSA-q4rv-gq96-w7c5",
+        "modified": "2026-09-10T03:50:24.634051Z"
+      },
+      {
+        "id": "GHSA-qw69-rqj8-6qw8",
+        "modified": "2026-09-10T03:50:01.303184Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-servlet:9.4.46.v20220331",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-util-ajax:9.4.46.v20220331",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-util:9.4.46.v20220331",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-webapp:9.4.46.v20220331",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-xml:9.4.46.v20220331",
+    "advisories": [
+      {
+        "id": "GHSA-58qw-p7qm-5rvh",
+        "modified": "2026-09-10T03:50:08.640067Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.eclipse.sisu:org.eclipse.sisu.inject:0.3.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.eclipse.sisu:org.eclipse.sisu.plexus:0.3.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.hamcrest:hamcrest:2.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.iq80.snappy:snappy:0.4",
+    "advisories": [
+      {
+        "id": "GHSA-8wh2-6qhj-h7j9",
+        "modified": "2026-09-10T03:50:15.013963Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.jdom:jdom2:2.0.6.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.jsoup:jsoup:1.10.2",
+    "advisories": [
+      {
+        "id": "GHSA-65r4-943x-97jj",
+        "modified": "2026-10-05T22:45:05.710363Z"
+      },
+      {
+        "id": "GHSA-gp7f-rwcx-9369",
+        "modified": "2026-09-10T03:49:45.687546Z"
+      },
+      {
+        "id": "GHSA-m72m-mhq2-9p6c",
+        "modified": "2026-09-10T03:49:08.139637Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "org.junit.jupiter:junit-jupiter-api:5.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.junit.jupiter:junit-jupiter-engine:5.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.junit.jupiter:junit-jupiter-params:5.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.junit.jupiter:junit-jupiter:5.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.junit.platform:junit-platform-commons:1.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.junit.platform:junit-platform-engine:1.10.2",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.mockito:mockito-core:5.7.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.mockito:mockito-junit-jupiter:5.7.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.nibor.autolink:autolink:0.6.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.objenesis:objenesis:3.3",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.opentest4j:opentest4j:1.3.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.ow2.asm:asm-commons:9.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.ow2.asm:asm-tree:9.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.ow2.asm:asm:9.4",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.ow2.asm:asm:9.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.ow2.asm:asm:9.6",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.skyscreamer:jsonassert:1.5.1",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.slf4j:slf4j-api:1.7.36",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.sonatype.plexus:plexus-build-api:0.0.7",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.sonatype.plexus:plexus-cipher:1.4",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.sonatype.plexus:plexus-sec-dispatcher:1.3",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-buildpack-platform:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-jarmode-layertools:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-loader-tools:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-maven-plugin:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-starter-test:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-test-autoconfigure:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework.boot:spring-boot-test:3.2.5",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.springframework:spring-test:6.1.6",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.tomlj:tomlj:1.0.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.tukaani:xz:1.9",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.vafer:jdependency:2.8.0",
+    "advisories": []
+  },
+  {
+    "coordinate": "org.xmlunit:xmlunit-core:2.9.1",
+    "advisories": [
+      {
+        "id": "GHSA-chfm-68vv-pvw5",
+        "modified": "2024-12-05T05:28:04.518630Z"
+      }
+    ]
+  },
+  {
+    "coordinate": "oro:oro:2.0.8",
+    "advisories": []
+  }
+]

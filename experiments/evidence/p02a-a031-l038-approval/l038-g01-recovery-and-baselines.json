@@ -1,0 +1,21 @@
+{
+  "schema": "p02a-a031-l038-g01-and-baselines-v1",
+  "verified_date": "2026-12-12",
+  "repository": "zoujunh/OA-Knowledge-Lab",
+  "fixed_baselines": {
+    "l035_formal_archive": "dabf6ad632089ddd0a9d443e12ed8774bf3a595a",
+    "l036_formal_archive": "7bec88f75cd86e25f9655bf43108c0ea0bfae371",
+    "l037_formal_archive": "59f53b9ef746c2409fda7787f504ed4934676235",
+    "a031_implementation_branch_head": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+    "l038_reviewed_proposal": "1a9df45d60b5c0a1fcab28863116df89344e439e"
+  },
+  "g01_recovery": {
+    "branch": "refs/heads/p02/a03-1-a04-foundations-20261210",
+    "branch_sha": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+    "pr15_head_ref": "refs/pull/15/head",
+    "pr15_head_sha": "d5e0494c0a7a370da290b3948dd4ffbda90f26f3",
+    "consistent": true,
+    "status": "RECOVERED_CONSISTENT",
+    "m1_pre_merge_recheck_required": true
+  }
+}

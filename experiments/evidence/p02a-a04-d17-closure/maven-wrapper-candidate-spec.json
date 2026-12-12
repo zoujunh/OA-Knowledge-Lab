@@ -1,0 +1,39 @@
+{
+  "schema": "a04-d17-maven-wrapper-candidate-v1",
+  "status": "CANDIDATE_DESIGN_ONLY_NOT_IMPLEMENTED",
+  "current_repo_state": {
+    "mvnw_present": false,
+    "mvnw_cmd_present": false,
+    "dot_mvn_wrapper_present": false,
+    "current_maven_install": "[USERPROFILE]\\AppData\\Local\\oa-knowledge-lab-tools\\apache-maven-3.9.9 (SHA-512 verified in A-01)"
+  },
+  "recommended_design": {
+    "wrapper_plugin_version": "org.apache.maven.plugins:maven-wrapper-plugin:3.3.2",
+    "wrapper_type": "only-script",
+    "requires_wrapper_jar": false,
+    "rationale_no_jar": "Maven Wrapper 3.3.2 'only-script' eliminates checking binary maven-wrapper.jar into Git, removes wrapper-JAR checksum/supply-chain surface, and directly verifies the Maven distribution archive SHA-256 in mvnw/mvnw.cmd.",
+    "target_directory": "backend/",
+    "files_to_commit_when_authorized": [
+      "backend/mvnw",
+      "backend/mvnw.cmd",
+      "backend/.mvn/wrapper/maven-wrapper.properties"
+    ],
+    "maven_distribution_version": "3.9.9",
+    "distribution_url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip",
+    "distribution_sha256_sum": "4ec3f26fb1a692473aea0235c300bd20f0f9fe741947c82c1234cefd76ac3a3c",
+    "distribution_sha512_a01_reference": "8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba",
+    "note_verify_before_commit": "Before committing maven-wrapper.properties, Codex MUST verify locally that the SHA-256 of the official archive.apache.org/repo.maven.apache.org apache-maven-3.9.9-bin.zip matches 4ec3f26fb1a692473aea0235c300bd20f0f9fe741947c82c1234cefd76ac3a3c and matches the A-01 SHA-512 archive."
+  },
+  "windows_and_offline_behavior": {
+    "windows_entrypoint": "backend\\mvnw.cmd (uses PowerShell Get-FileHash -Algorithm SHA256 when distributionSha256Sum is set; fail-closed on mismatch)",
+    "java_home_isolation": "Process-scoped $env:JAVA_HOME='C:\\Program Files\\Java\\jdk-17' retained; never modify system/user global JAVA_HOME.",
+    "offline_cache_condition": "First run requires authorized R3 download (or pre-seeding %USERPROFILE%\\.m2\\wrapper\\dists\\apache-maven-3.9.9\\... from already-verified A-01 zip). Subsequent builds run strictly offline with -o -B.",
+    "acceptance_script_compatibility": "scripts/l033-a04-acceptance.ps1 accepts -Maven parameter; passing backend\\mvnw.cmd (or keeping standalone mvn.cmd as fallback) works without breaking existing L-033 invocation. Enforcer [3.9.9] continues to pass identically.",
+    "impact_on_existing_evidence": "Zero change to Java bytecode, pom.xml dependencies, SBOM, or 161 JUnit / 141 three-language vectors. Adding Wrapper requires recording new ENV-05 verification evidence (checksum match + tampered-hash negative test)."
+  },
+  "alternative_option": {
+    "option": "Owner Formal Waiver for Lab Phase",
+    "description": "Owner formally records a Lab-phase exception accepting the SHA-512-verified standalone Maven 3.9.9 + Enforcer [3.9.9] in lieu of checked-in Wrapper until M1 integration or release.",
+    "recommendation": "Adding only-script Wrapper 3.3.2 is low-cost, zero-JAR, and directly satisfies D-17 + WP-06 ENV-05 without weakening governance."
+  }
+}

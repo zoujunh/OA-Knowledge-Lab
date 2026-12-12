@@ -1,0 +1,13 @@
+Upstream Maven Wrapper distribution only-script 3.3.2
+https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper-distribution/3.3.2/maven-wrapper-distribution-3.3.2-only-script.zip
+Central sidecar matched SHA1 50cac9c682ccf97ad12f572677cd2505d19ac20b
+Wrapper distribution SHA256 81f6e5505d44263ef4ebf47935dd552c88de7466a6443d8738406fa8f88e0a03
+Peeled ASF release tag: 629ae27d224af93822164450d365930412ffcf9e
+ASF NOTICE blob: 5eb0ae9ce9be85576a9d08eedc7886bfdb54b1bb
+Apache-2.0 identified by ASF notices and tagged POM plus headers of distributed scripts.
+POSIX exact upstream script SHA256 7e6e5d26712efd78140f2f63dafe8d17028f6c5c97ac1f746a043110b7a1d9ad
+Windows exact upstream script SHA256 3dc8d558cc15e5051a9ef3778099c6a8bcd83320ba0383ece14811194d08d730
+Maven distribution https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
+Maven ZIP SHA256 4ec3f26fb1a692473aea0235c300bd20f0f9fe741947c82c1234cefd76ac3a3c
+Maven ZIP SHA512 8beac8d11ef208f1e2a8df0682b9448a9a363d2ad13ca74af43705549e72e74c9378823bf689287801cbbfc2f6ea9596201d19ccacfdfb682ee8a2ff4c4418ba
+Maven ZIP SHA256 matched L-036; SHA512 matched Apache Central sidecar and A-01 fixed evidence.

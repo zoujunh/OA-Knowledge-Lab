@@ -1,0 +1,71 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< com.oaknowledgelab:lab-backend >-------------------
+[INFO] Building OA Knowledge Lab Backend 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- enforcer:3.4.1:enforce (require-reproducible-toolchain) @ lab-backend ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ lab-backend ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.11.0:compile (default-compile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 23 source files with javac [debug release 17] to target\classes
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ lab-backend ---
+[INFO] Copying 3 resources from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ lab-backend ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 12 source files with javac [debug release 17] to target\test-classes
+[INFO]
+[INFO] --- surefire:3.1.2:test (default-test) @ lab-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.oaknowledgelab.backend.content.L033JcsTest
+L033 pressure in=320003 out=320003 elapsed_ms=305 max_heap=536870912
+L033 pressure in=388891 out=388891 elapsed_ms=189 max_heap=536870912
+L033 pressure in=330006 out=330006 elapsed_ms=104 max_heap=536870912
+[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 5.009 s <<< FAILURE! -- in com.oaknowledgelab.backend.content.L033JcsTest
+[ERROR] com.oaknowledgelab.backend.content.L033JcsTest.exercisesRepeatedAndConcurrentNormalizationOnDifferentInputShapes -- Time elapsed: 0.643 s <<< ERROR!
+com.oaknowledgelab.backend.content.StrictJsonPrevalidator$Rejected: JSON_GRAMMAR
+	at com.oaknowledgelab.backend.content.StrictJsonPrevalidator.validate(StrictJsonPrevalidator.java:201)
+	at com.oaknowledgelab.backend.content.L033JcsTest.canonical(L033JcsTest.java:177)
+	at com.oaknowledgelab.backend.content.L033JcsTest.exercisesRepeatedAndConcurrentNormalizationOnDifferentInputShapes(L033JcsTest.java:131)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Errors:
+[ERROR]   L033JcsTest.exercisesRepeatedAndConcurrentNormalizationOnDifferentInputShapes:131->canonical:177 ? Rejected JSON_GRAMMAR
+[INFO]
+[ERROR] Tests run: 6, Failures: 0, Errors: 1, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.317 s
+[INFO] Finished at: 2026-12-10T16:34:42+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.1.2:test (default-test) on project lab-backend:
+[ERROR]
+[ERROR] Please refer to [WORKTREE]\backend\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

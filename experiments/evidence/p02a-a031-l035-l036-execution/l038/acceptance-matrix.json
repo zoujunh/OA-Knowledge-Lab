@@ -1,0 +1,150 @@
+{
+  "testedSource": "dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa",
+  "status": "READY FOR INDEPENDENT REVIEW",
+  "ownerAcceptance": "PENDING",
+  "gates": {
+    "C1": "PASS",
+    "C2": "PASS",
+    "C3": "PASS"
+  },
+  "liveLog": "live7.log",
+  "cases": {
+    "LIVE-01": {
+      "status": "PASS",
+      "linesAndScope": "28-77 主键计划、同事务逐步锁图"
+    },
+    "LIVE-02A": {
+      "status": "PASS",
+      "linesAndScope": "1275-1427 Policy/Mapping 排他先行、真实等待及提交"
+    },
+    "LIVE-02B": {
+      "status": "PASS",
+      "linesAndScope": "1321-1366,1427-1472 回滚对照"
+    },
+    "LIVE-02C": {
+      "status": "PASS",
+      "linesAndScope": "1492-1751 共享先行、写方阻塞"
+    },
+    "LIVE-03A": {
+      "status": "PASS",
+      "linesAndScope": "721-1098 扩张缩小与第二次发现"
+    },
+    "LIVE-03B": {
+      "status": "PASS",
+      "linesAndScope": "1099-1164 三次回滚耗尽"
+    },
+    "LIVE-04A-I": {
+      "status": "PASS",
+      "linesAndScope": "78-856 字节、JCS、数字、Profile、关系、缺失、多域、可见性、禁用及跨域隔离"
+    },
+    "LIVE-05": {
+      "status": "PASS",
+      "linesAndScope": "1752-2082 摘要、重绑定、撤销与字节输出"
+    },
+    "LIVE-06A": {
+      "status": "PASS",
+      "linesAndScope": "4-20 逐表读取及权限拒绝"
+    },
+    "LIVE-06B": {
+      "status": "PASS",
+      "linesAndScope": "21-27 时区漂移拒绝并替换连接"
+    },
+    "LIVE-07": {
+      "status": "PASS",
+      "linesAndScope": "721-765,1492-1659 绑定幻读与屏障"
+    },
+    "LIVE-08": {
+      "status": "PASS",
+      "linesAndScope": "1473-1492,1660-1751 共享主体、跨域禁用等待、锁超时"
+    },
+    "LIVE-09A": {
+      "status": "PASS",
+      "linesAndScope": "721-765 第二 active"
+    },
+    "LIVE-09B": {
+      "status": "PASS",
+      "linesAndScope": "766-811 第二映射域"
+    },
+    "LIVE-09C": {
+      "status": "PASS",
+      "linesAndScope": "812-856 active 移除"
+    },
+    "LIVE-09D": {
+      "status": "PASS",
+      "linesAndScope": "857-917 成员首插"
+    },
+    "LIVE-09E": {
+      "status": "PASS",
+      "linesAndScope": "766-811 V2 发现前层键，锁图与回滚"
+    },
+    "LIVE-09F": {
+      "status": "PASS",
+      "linesAndScope": "1165-1172 旧快照与新快照"
+    },
+    "LIVE-09G": {
+      "status": "PASS",
+      "linesAndScope": "1492-1700 V1/V2 写屏障"
+    },
+    "LIVE-09H": {
+      "status": "PASS",
+      "linesAndScope": "1701-1751 跨域主体禁用"
+    },
+    "LIVE-09I": {
+      "status": "PASS",
+      "linesAndScope": "2083-2250 双池耗尽与恢复"
+    },
+    "LIVE-09J": {
+      "status": "PASS",
+      "linesAndScope": "1099-1164 持续变化"
+    },
+    "LIVE-09K": {
+      "status": "PASS",
+      "linesAndScope": "1829-2082 撤销前后"
+    },
+    "LIVE-10A": {
+      "status": "PASS",
+      "linesAndScope": "1231-1241 缺失文档主键间隙与释放"
+    },
+    "LIVE-10B": {
+      "status": "PASS",
+      "linesAndScope": "857-1098,1173-1230 成员、Scope、依赖及两种绑定空转非空"
+    },
+    "LIVE-10C": {
+      "status": "PASS",
+      "linesAndScope": "1242-1252 三个非唯一索引范围负对照"
+    },
+    "LIVE-10D": {
+      "status": "PASS",
+      "linesAndScope": "1253-1274 写方外键父锁及既有 X 屏障"
+    },
+    "LIVE-10E": {
+      "status": "PASS",
+      "linesAndScope": "28-77 自动逐行排除计划外键与非主键锁"
+    },
+    "LIVE-10F": {
+      "status": "PASS",
+      "linesAndScope": "28-77 Layer 60 七表顺位及全部前缀"
+    },
+    "LIVE-10G": {
+      "status": "PASS",
+      "linesAndScope": "4-27 JDBC、事务模式、权限、池复位"
+    },
+    "LIVE-10H": {
+      "status": "PASS",
+      "linesAndScope": "1829-2082 六节点与两个提交窗口"
+    }
+  },
+  "other": {
+    "maven": "PASS 167/167",
+    "policyAcl": "PASS 24",
+    "a04": "PASS 141",
+    "numeric": "PASS 41058",
+    "dictionary": "PASS 0 differences",
+    "cleanup": "PASS 63 empty, 3 locked",
+    "deadlock1213": "NOT RUN",
+    "productionHTTP": "NOT RUN",
+    "M1": "BLOCKED",
+    "release": "BLOCKED",
+    "run4": "FAIL test probe, see live4.log"
+  }
+}

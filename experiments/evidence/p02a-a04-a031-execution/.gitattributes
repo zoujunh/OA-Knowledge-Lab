@@ -1,0 +1,6 @@
+# Preserve the exact machine evidence covered by SHA256SUMS.txt.
+*.json -text
+*.jsonl -text
+*.log -text
+*.txt -text
+*.gz -text

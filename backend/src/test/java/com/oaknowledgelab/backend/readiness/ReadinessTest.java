@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.oaknowledgelab.backend.content.PolicyAclSnapshotDecoder.CapabilityProfile.A031_ISOLATED_FIXTURE_4;
 import static com.oaknowledgelab.backend.readiness.DependencyRevalidation.*;
 import static com.oaknowledgelab.backend.readiness.ReadAuthorization.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,7 +23,7 @@ class ReadinessTest {
     private static final Revision DOMAIN_B = new Revision("domain-b", 1, "b".repeat(64));
     private static final Rule APPROVED_FIXTURE = new Rule(Set.of("fixture-reader"), false,
             Set.of("dept-a"), false);
-    private static final Request BODY = new Request("p-a", "doc-a", "fixture-read", true);
+    private static final Request BODY = new Request("p-a", "doc-a", "fixture:op:read-body", true);
     private static final RawContentIdentity.Expected EXPECTED = new RawContentIdentity.Expected(
             "doc-a", "fixture-namespace", "stable", "dv-a", "canonical-text-v1");
     private static final RawContentIdentity.Root ROOT = new RawContentIdentity.Root(
@@ -33,8 +34,8 @@ class ReadinessTest {
     @Test
     void derivedReadRequiresVisibilityOperationAndSeparateBodyRule() {
         var visible = authority("p-a", true, DOMAIN_A, "p-a", Set.of("dept-a"), false);
-        assertEquals(Decision.DENIED, evaluate(BODY, visible));
-        assertEquals(Decision.ALLOW, evaluate(new Request("p-a", "doc-a", "fixture-read", false), visible));
+        assertEquals(Decision.NOT_VISIBLE, evaluate(BODY, visible));
+        assertEquals(Decision.ALLOW, evaluate(new Request("p-a", "doc-a", "fixture:op:read-body", false), visible));
         assertEquals(Decision.DENIED, evaluate(new Request("p-a", "doc-a", "unapproved-operation", false), visible));
         assertEquals(Decision.ALLOW, evaluate(BODY, authority("p-a", true, DOMAIN_A, "p-a", Set.of("dept-a"), true)));
         assertEquals(Decision.NOT_VISIBLE, evaluate(BODY, authority("p-a", true, DOMAIN_A, "p-a", Set.of("dept-b"), true)));
@@ -42,10 +43,43 @@ class ReadinessTest {
 
     @Test
     void disabledUnknownAndWrongDomainOrSubjectFailClosed() {
-        assertEquals(Decision.PRINCIPAL_REQUIRED, evaluate(new Request(null, "doc-a", "fixture-read", true), null));
+        assertEquals(Decision.PRINCIPAL_REQUIRED, evaluate(new Request(null, "doc-a", "fixture:op:read-body", true), null));
         assertEquals(Decision.PRINCIPAL_REQUIRED, evaluate(BODY, authority("p-a", false, DOMAIN_A, "p-a", Set.of("dept-a"), true)));
         assertEquals(Decision.AUTHORITY_UNAVAILABLE, evaluate(BODY, authority("p-a", true, DOMAIN_B, "p-a", Set.of("dept-a"), true)));
         assertEquals(Decision.AUTHORITY_UNAVAILABLE, evaluate(BODY, authority("p-a", true, DOMAIN_A, "p-b", Set.of("dept-a"), true)));
+    }
+
+    @Test
+    void projectsFrozenErrorsAndHonorsScopeDenyEvenWhenAllDimensionsMatch() {
+        assertEquals(new Failure(401, "PRINCIPAL_REQUIRED"), failure(Decision.PRINCIPAL_REQUIRED));
+        assertEquals(new Failure(403, "ACCESS_DENIED"), failure(Decision.DENIED));
+        assertEquals(new Failure(404, "NOT_FOUND_OR_NOT_VISIBLE"), failure(Decision.NOT_VISIBLE));
+        assertEquals(new Failure(503, "DEPENDENCY_UNAVAILABLE"), failure(Decision.AUTHORITY_UNAVAILABLE));
+        assertThrows(IllegalArgumentException.class, () -> failure(Decision.ALLOW));
+        var member = new Membership("p-a", DOMAIN_A, Set.of("fixture-reader"), Set.of("dept-a"));
+        var empty = new Rule(Set.of(), false, Set.of(), true);
+        assertFalse(empty.matches(member));
+        var metadata = new Request("p-a", "doc-a", "fixture:op:read-metadata", false);
+        for (Visibility metadataVisibility : Visibility.values()) {
+            for (Visibility bodyVisibility : Visibility.values()) {
+                var snapshot = new Snapshot("p-a", true, "doc-a", POLICY, POLICY, DOMAIN_A, member,
+                        visibleRule(metadataVisibility, APPROVED_FIXTURE), visibleRule(bodyVisibility, APPROVED_FIXTURE),
+                        fixtureOperations(), A031_ISOLATED_FIXTURE_4);
+                assertEquals(metadataVisibility == Visibility.ALLOW ? Decision.ALLOW : Decision.NOT_VISIBLE,
+                        evaluate(metadata, snapshot));
+                assertEquals(bodyVisibility == Visibility.ALLOW ? Decision.ALLOW : Decision.NOT_VISIBLE,
+                        evaluate(BODY, snapshot));
+            }
+        }
+        var hiddenWithoutOperation = new Snapshot("p-a", true, "doc-a", POLICY, POLICY, DOMAIN_A, member,
+                APPROVED_FIXTURE, null, Map.of(), A031_ISOLATED_FIXTURE_4);
+        assertEquals(Decision.NOT_VISIBLE, evaluate(BODY, hiddenWithoutOperation));
+        for (String onlyCapability : List.of("fixture:op:read-body", "fixture:op:read-content")) {
+            var partial = new Snapshot("p-a", true, "doc-a", POLICY, POLICY, DOMAIN_A, member,
+                    APPROVED_FIXTURE, APPROVED_FIXTURE, Map.of(onlyCapability, APPROVED_FIXTURE),
+                    A031_ISOLATED_FIXTURE_4);
+            assertEquals(Decision.DENIED, evaluate(BODY, partial));
+        }
     }
 
     @Test
@@ -137,7 +171,12 @@ class ReadinessTest {
                                       Set<String> departments, boolean body) {
         return new Snapshot(principal, enabled, "doc-a", POLICY, POLICY, DOMAIN_A,
                 new Membership(memberId, memberDomain, Set.of("fixture-reader"), departments),
-                APPROVED_FIXTURE, body ? APPROVED_FIXTURE : null, Map.of("fixture-read", APPROVED_FIXTURE));
+                APPROVED_FIXTURE, body ? APPROVED_FIXTURE : null, fixtureOperations(), A031_ISOLATED_FIXTURE_4);
+    }
+
+    private static Map<String, Rule> fixtureOperations() {
+        return Map.of("fixture:op:read-body", APPROVED_FIXTURE, "fixture:op:read-content", APPROVED_FIXTURE,
+                "fixture:op:read-metadata", APPROVED_FIXTURE);
     }
 
     private static AuthorizedRawReader.Selection selection(Snapshot authority) {

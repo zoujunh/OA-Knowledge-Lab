@@ -516,3 +516,93 @@
 - **INBOX-09 分项证据**：09A 当前合法同库原子发布、单调代次条件下不可达性（契约不变量与真实数据库证据）；09B 错误未来来源真实DB拒绝、零效果及零收件；09C 受控组件注入未来代次触发RETRY且回滚，不冒充合法实库未来事件；09D 实际发送预算、现行lease/fence、耗尽DEAD_LETTER。保留通用有界RETRY，新增事件类型或改变来源契约须另行裁定。
 - **环境与复验**：仅恢复既有MySQL84Lab（3307），先核对服务身份、配置、指纹及端口；若需Windows管理员，由负责人启动既有服务，不修改服务ACL、不重装、不默认回退。保护MySQL81（3306/33060）、原58表现场、历史63表schema、既有64表实施/恢复目标及数据；按原授权核验物理连接、最小临时权限和收回。最新三个方法 obsoleteReadyIndexIsIneligibleWithoutCommittedInvalidation / differentTopicAuthorityCannotBeReusedThroughACommittedOutbox / distinctKeysAndPersistentReceiptsSurviveLaterTopicAdvancement 必须真实执行；最新全量clean verify，旧目标跳过单列，不复用历史166通过/2跳过或离线144通过/27跳过充当最新实库验证。统一INBOX04总表/细表冲突；所有适用门禁按真实证据登记。保留历史失败、代理注入及限定恢复范围。
 - **状态与保护**：L-032 D01～D05正式批准，尚未实施或验收；A-02.2仍BLOCKED，最终独立复审与负责人验收后才关闭。版本化补充规格与矩阵，不修改冻结原件、不新增DDL或权限扩张、不启用Release/InputReference/正式B07/B08/API10/权威写/跨资源效果/未批角色或模型，不触及正式OA/Gold/Vault/MySQL81；PR13 Draft/Open、不合并、不force push。L-031 C01正式验收及RR01～04完整保留，PR14不改；P02顶层3/29，A02关闭后才可计4/29。
+
+### L-033｜负责人批准 A-04 JCS/Hash 与 A-03.1 只读基础实施决策
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-10
+- **原始负责人决定**：正式批准 L-033 D01～D06。
+- **D01｜JCS 生产候选选型**：批准保留现有 `StrictJsonPrevalidator`、`JcsCanonicalizer`、`ContentSha256` 作为 A-04 首选实施候选，不新增生产 JCS 第三方依赖；P02-D07 须待完整验证、独立复审及负责人确认后关闭。
+- **D02｜严格 JSON 预算**：批准 8 MiB 原始输入、64 层容器深度、128 字节数字词法、1,048,576 Unicode scalar 字符串预算作为当前 Lab 实施与验收候选；必须通过边界及资源压力实测，不改变冻结 Schema。
+- **D03｜三语言参考验证**：批准使用已验收 Node.js 24.24.0、`canonicalize@5.1.0` 候选及固定 Python JCS 参考提交进行独立三语言验证，核验精确环境和制品完整性；不得省略 Python，不启用常驻 Python 服务或模型。
+- **D04｜A-03.1 只读实施范围**：批准 Codex 实施通用 Principal、Guard、Capability、Policy/ACL 只读加载与评估，使用隔离合成夹具及最小 SELECT 权限真实验证；不批准正式角色映射、认证机制、权威写路径或新 DDL。
+- **D05｜独立审查修订约束**：接受 A031-R01～R04、A04-R01～R03、INT-R01 全部八项必要修订，纳入正式实施与验收条件。完整保留 WP-04 待决角色、Policy/ACL 未冻结语义及其他适用专项门禁。
+- **D06｜实施顺序与交付保护**：Codex 优先完成 A-02.2/L-032，再按 A-04 核心、A-03.1 只读基础及集成顺序集中推进；使用独立合规后端实施分支，保护已验收 C-01、PR #13/#14、历史数据库及正式 OA，不自动合并或提前开放下游业务。
+- **状态与约束**：上述是已批准的实施决策，不代表 A-04 或 A-03.1 已实现、构建、测试或验收。P02-D07 仍待完整验证、独立复审和负责人关闭。A-03.1 继续保持只读，不开放角色映射、认证机制及权威写路径。A-02.2 在后续由 L-032 分层验收并由 L-034 正式验收；不改变本决策编号。
+- **依据**：P02A A-03.1/A-04 只读研究报告、实施计划与审批矩阵；WP-05、WP-07 V0.3-R2；负责人明确批准的 D01～D06。
+
+
+### L-034｜A-02.2（L-032 限定范围）正式验收及下一阶段启动
+
+- **批准人**：负责人
+- **批准日期**：2026-12-10
+- **原始负责人决定**：`正式验收，进入下一阶段`。
+- **验收对象**：P02a / A-02.2，PR #13，固定实施 HEAD `1c2c018ba608cf16b11b6a662be9957466648656`；交付报告 `docs/deliveries/P02A_A022_L032_FINAL_ACCEPTANCE_DELIVERY.md`，退出矩阵 `experiments/evidence/p02a-a022-l032-final-closure/GATE_MATRIX.md`。
+- **独立复审依据**：ChatGPT（03）最终独立复审 **PASS WITH CONDITIONS**，GitHub Review #6276123833；复审范围为固定 HEAD 的远端源码、规格、测试结果、实库日志、权限记录及证据归档。该审查不是 ChatGPT 在负责人 Windows 主机上亲自重跑 Maven/MySQL。
+- **负责人验收决定**：正式接受 A-02.2 在 L-032 D01～D05 批准的分层验收范围内通过，并接受独立复审报告所列全部限制与残余条件。174/176 通过、2 个历史目标跳过、0 失败/错误属于开发方实库构建记录；不得改写成独立本机复跑。
+- **验收边界**：
+  1. 本次仅验收完整获准合成共享事务闭包、INBOX-09A～09D、三个新增实库方法及权限收口。
+  2. 正式 Release / EvidenceAnchor / Contribution 及适用生产发布闭包仍为 B-07 和相关业务入口的强制验收门禁。
+  3. 恢复证据覆盖既有 12 表非空恢复点；不宣称本轮最新完整 RACE-15-D fixture 已完成全量备份恢复演练。
+  4. PR #13 保持 Draft/Open，不合并 main；固定验收 SHA 不改写。
+- **阶段计数**：P02 顶层已验收任务由 3/29 更新为 4/29；A-02.1 与 A-02.2 是 A-02 内部验收子项，不增加顶层任务编号。
+- **下一阶段**：按 WP-07 V0.3-R2 §7.1、§8.1、§8.2 及持续有效的 L-025、L-033，启动 P02a/A-03.1 与 A-04 的依赖满足分项。A-03.1 仅限 Principal/Guard/Capability 只读基础；A-04 推进严格输入校验、SHA-256/字节身份及已获批的 JCS 候选实现与三语言验证。L-033 批准的预算仍须通过边界及资源压力实测；P02-D07 须待完整验证、独立复审及负责人确认后关闭。
+- **继续关闭**：A-03.2 权威写路径、角色/capability 实际映射、Policy/ACL/PrincipalMapping 写入、A-05.1 之前的依赖未满足部分、Release/InputReference、正式 B-07/B-08、API-10、外部副作用、Gold/Vault 和所有未满足 AND 依赖的后继任务。
+- **执行分支**：`p02/a03-1-a04-foundations-20261210`，从已验收 A-02.1 基线 `bd6d1e5349d7a6d4084e4c2a31a61fc159ee3181` 创建；不包含未合并 PR #13 的 A-02.2 代码。Codex Plus 主责后端实施，ChatGPT（03）独立审查，负责人最终验收；Antigravity 不接管后端文件。
+- **依据**：WP-07 V0.3-R2 §7.1、§8.1、§8.2；L-025 持续授权；L-032 分层验收决策；L-033 A-04/A-03.1 技术决策。正式 OA、MySQL81、Gold/Vault 及 main 的保护约束不变。
+
+
+### L-035｜A-03.1 剩余契约冻结与隔离实库专项实施授权（按固定 SHA `dabf6ad632089ddd0a9d443e12ed8774bf3a595a` 精确引入）
+
+- **批准人**：项目负责人；**批准日期**：2026-12-10
+- **原件来源**：`research/p02a-a031-remaining-contract-db` @ `dabf6ad632089ddd0a9d443e12ed8774bf3a595a`（经 ChatGPT 03 独立核验；本分支不合并研究分支，仅精确补齐编号记录）
+- **核心批准**：正式批准 `D-A031-01～D-A031-06` 与 `D-01～D-04`（`policy-definition-jcs-v1`、`acl-snapshot-jcs-v1`、单映射域阶段范围、F-01 缺陷整改、`MySQL84Lab` 唯一新库 `oa_knowledge_lab_a031` 专项授权与五账号上限、M1 独立集成分支方向）；持续有效、不重复审批。
+
+
+### L-036｜A-04 构建供应链整改与隔离开发风险控制正式授权（按固定 SHA `7bec88f75cd86e25f9655bf43108c0ea0bfae371` 精确引入）
+
+- **批准人**：项目负责人；**批准日期**：2026-12-10
+- **原件来源**：`research/p02a-a04-d17-closure` @ `7bec88f75cd86e25f9655bf43108c0ea0bfae371`（经 ChatGPT 03 独立核验）
+- **核心批准**：正式批准 `D-D17-01～D-D17-04`（Maven Wrapper `3.3.2` `only-script` + Maven `3.9.9` 实施授权、4 项未执行/未打包许可证阶段性边界、Spring Boot `3.2.5` 隔离开发与 2 待整改/7 未知公告风险控制及未来升级强制门禁、JCS 有界顺序 `Scanner` 技术记录）；全部风险控制与发布门禁继续有效。
+
+
+### L-037｜A-04 正式验收、D-17 限定签收及 A-03.1 Stage B 实施放行
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-11
+- **原始负责人决定**：
+  > 我作为项目负责人，正式批准以下拟登记 L-037 的决策：
+  > D-A04-01：A-04 正式验收。接受实际源码 5df9cc0cf77a98327d98d0c5590d7d1f27eddc24 与证据提交 6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae，正式验收 A-04。
+  > D-A04-02：D-17 限定 Lab 范围签收及 P02-D07 裁定。接受 Wrapper、ENV-05、可复现构建及 JCS 候选方案的当前范围验收，关闭本阶段 P02-D07；保留 L-036 全部风险控制、2项待整改和7项未知公告，正式发布安全门禁继续关闭。
+  > D-A04-03：GitHub 临时交付例外。允许以真实远端实施分支和固定 SHA 作为交付验收依据。G01 保持 OPEN，不阻塞 A-03.1；实际 M1 合并前必须解决引用一致性。禁止破坏性 Git 修复。
+  > D-A04-04：仓库公开状态正式确认。确认 OA Knowledge Lab 由负责人主动公开，用于 Muse 实时数据读取。撤销 G02 未经授权公开的异常判定，继续执行敏感信息保护。
+  > D-A04-05：A-03.1 Stage B 正式放行。在 L-037 正式归档并通过独立核验后，按既有 L-035、L-036 和 V2.0 任务书继续实施，包含已授权隔离数据库及真实权限、并发测试。不授权 M1 合并。
+  > 请安排正式归档、独立核验及后续实施放行。
+- **独立审查依据**：ChatGPT（03）Checkpoint A 结论 `A-04 L-036 CHECKPOINT A: TECHNICAL REVIEW PASSED — PR HEAD CONSISTENCY PENDING`（远端源码、日志与结构化证据审查，不冒充本机重跑）。
+- **P02 顶层验收计数**：由 `4/29` 正式更新为 **`5/29`**（已验收：`A-00`、`A-01`、`A-02`、`A-04`、`C-01`；`A-02.1`/`A-02.2` 不重复计入）。
+- **关键边界与保留风险**：
+  1. `ENV-05`（Windows）PASS，Unix Wrapper 实际执行保留 `NOT RUN`；两清洁目录各 161 项相同测试不计为 322 项不同用例。
+  2. `D-17` 仅限当前 Lab 阶段签收，`P02-D07` 本阶段关闭（不改写 WP-07 冻结原件）；**L-036 全部风险控制、2 项 `REQUIRES REMEDIATION`、7 项 `UNKNOWN`、2 项许可证 `NOT VERIFIED`、不预定未来升级版本及正式发布安全门禁继续有效/关闭**。
+  3. `G01`（`refs/pull/15/head = 365bdd1` vs `refs/heads/p02/a03-1-a04-foundations-20261210 = 6e73df8`）保持 OPEN，不阻塞 A-03.1，实际 M1 合并前须非破坏性解决。
+  4. `G02` 未授权公开异常撤销，Lab 仓库由负责人主动公开以支持 Muse 实时读取；严禁扩展至正式 OA 主仓库，敏感信息与凭据保护继续执行；`docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0 原件（`L-001`）保留不改。
+  5. `A-03.1` Stage B 经本归档通过 ChatGPT（03）独立核验后启动，唯一数据库授权仍限 `MySQL84Lab` 新库 `oa_knowledge_lab_a031`；**不授权 M1 合并**。
+- **正式交付物**：`docs/acceptance/P02A_A04_L037_FINAL_ACCEPTANCE.md`、`docs/tasks/P02A_A031_L037_STAGE_B_RELEASE.md`、`docs/reviews/P02A_A04_L037_ACCEPTANCE_BOUNDARY.md`、`experiments/evidence/p02a-a04-l037-acceptance/`。
+
+
+### L-038｜A-03.1 14 表读取闭包与物理锁序解决方案正式批准及 C1～C3 强制实施门禁
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-12
+- **负责人回复原文**：`“批准，进入下一阶段”`（针对 ChatGPT 03 第二轮独立技术复审结论及关联决策矩阵 `1a9df45d60b5c0a1fcab28863116df89344e439e`；以下条目为关联决策矩阵的范围说明，非负责人逐字回复）
+- **批准范围（对照 `1a9df45d60b5c0a1fcab28863116df89344e439e`）**：
+  1. `D-L038-01`：修订版方案 C（`T_auth` 适合 `FOR SHARE` 的 `READ WRITE` 服务器事务模式 + `T_disc`/`T_ver` `READ ONLY + WITH CONSISTENT SNAPSHOT`、分层新鲜集合复核 V1/V2、冻结 `LockPlan.ORDER` 与 R02 Layer 60 七表顺位、独立复核连接池 `verifierReadOnlyPool`）；零 DDL、零迁移、零新增 `LockPlan` rank、零新增账号或权限。
+  2. `D-L038-02`：仅限 A-03.1 隔离合成测试的写侧排他屏障与外键隐含锁纪律（不批准 A-03.2 或正式权限写路径）。
+  3. `D-L038-03`：输出前重授权线性化边界（按 `C2` 精细区分 6 个时间节点）。
+  4. `D-L038-04`：保留 `LIVE-01～08`，新增 `LIVE-09A～09K` 与 `LIVE-10A～10H` 实库验收。
+  5. `D-L038-05`：正式登记 G01 引用一致性恢复（`refs/heads/p02/a03-1-a04-foundations-20261210` == `refs/pull/15/head` == `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`；M1 合并前仍须复查）。
+- **强制实施与验收条件（`C1～C3`）**：
+  - `C1`：`T_auth` 使用适合 `FOR SHARE` 的服务器事务模式并保留 `oa_a031_readonly` `SELECT`-only 账号，实测验证 JDBC 行为、服务器权限拒绝、`REPEATABLE READ` 与池化连接会话复位；未经实测不得宣称通过。
+  - `C2`：严格区分 `t_eval`、锁内 Receipt 构造、`t_rb`、锁外 Receipt 比较 `t_cmp`、`t_ret` 与 `t_out`，如实记录撤销竞争窗口，不得宣称未接线的正式 HTTP 输出已验证通过。
+  - `C3`：通过真实 SQL 执行序列、同步闩锁、事务身份、`performance_schema.data_locks` 与 `data_lock_waits` 共同核验物理锁序，覆盖计划外锁、隐含 FK 锁及禁止逆序补锁。
+- **状态与边界**：L-038 已批准并完成归档（待 ChatGPT 03 独立核验）；**A-03.1 仍为 `PARTIAL`，全部 `LIVE` 测试保留 `NOT RUN`，P02 顶层验收维持 `5/29`，M1 尚未验收且未授权合并，L-036 正式发布安全门禁继续关闭，A-03.2 及正式权限写路径未获授权，数据库权限严格限定于 L-035 原有专项授权**。
+- **正式交付物**：`docs/acceptance/P02A_A031_L038_OWNER_APPROVAL.md`、`docs/tasks/P02A_A031_L038_STAGE_B_RESUME.md`、`docs/reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md`、`experiments/evidence/p02a-a031-l038-approval/`。

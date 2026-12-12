@@ -1,0 +1,82 @@
+[
+  {
+    "artifact": "lab-backend-0.1.0.jar",
+    "oldSource": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+    "testedSource": "c7d29803e4f6f5775cb80d1242992519a936b821",
+    "oldSha256": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311",
+    "actualSha256": "a22712e6bc9f17b0239bfe640619042cc886ca50910677b04b6897099b9f377a",
+    "nestedJarCount": 32,
+    "added": [
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$1.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Acl.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AclIdentity.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AuthorityError.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AuthorityRejected.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$CapabilityProfile.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Dimension.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Mode.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Policy.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$PolicyIdentity.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Rule.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Visibility.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$CapabilityDecisionReceipt.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Evaluation.class"
+    ],
+    "removed": [],
+    "changed": [
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Current.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$1.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Decision.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Failure.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Membership.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Request.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Revision.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Rule.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Snapshot.class",
+      "BOOT-INF/classes/com/oaknowledgelab/backend/readiness/ReadAuthorization$Visibility.class"
+    ]
+  },
+  {
+    "artifact": "lab-backend-0.1.0.jar.original",
+    "oldSource": "5df9cc0cf77a98327d98d0c5590d7d1f27eddc24",
+    "testedSource": "c7d29803e4f6f5775cb80d1242992519a936b821",
+    "oldSha256": "14445383df99b79a6d111cbcd2fc88fb60ad00d5c343f30af8bf22e01b6af176",
+    "actualSha256": "2626445a747b0da349222b2efa1af645217de2a32553a76695276c7887247d90",
+    "nestedJarCount": 0,
+    "added": [
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$1.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Acl.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AclIdentity.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AuthorityError.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$AuthorityRejected.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$CapabilityProfile.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Dimension.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Mode.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Policy.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$PolicyIdentity.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Rule.class",
+      "com/oaknowledgelab/backend/content/PolicyAclSnapshotDecoder$Visibility.class",
+      "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$CapabilityDecisionReceipt.class",
+      "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Evaluation.class"
+    ],
+    "removed": [],
+    "changed": [
+      "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority.class",
+      "com/oaknowledgelab/backend/readiness/JdbcReadOnlyAuthority$Current.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$1.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Decision.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Failure.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Membership.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Request.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Revision.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Rule.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Snapshot.class",
+      "com/oaknowledgelab/backend/readiness/ReadAuthorization$Visibility.class"
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "schema_version": "model-runtime-identity-jcs-v2",
+  "provider": "local-fixture",
+  "runtime_name": "fixture-runtime",
+  "runtime_version": "1.0.0",
+  "model_repository": "fixtures/embedding",
+  "model_revision": "0123456789abcdef0123456789abcdef01234567",
+  "artifact_kind": "single-file",
+  "artifact_digest": "828952d9cad7a0046f7cc2e721abbd561248a6bdc2bdbd76e4d4553e1cb9c9d3",
+  "weights_digest": "828952d9cad7a0046f7cc2e721abbd561248a6bdc2bdbd76e4d4553e1cb9c9d3",
+  "quantization": null,
+  "tokenizer_identity": {
+    "name": "fixture-tokenizer",
+    "revision": "fedcba9876543210fedcba9876543210fedcba98",
+    "files_sha256": "f6f0a6eeea417634b2977010313db690fa63340100eb651dc8fa90aca422d31f",
+    "implementation": "fixture-tokenizer",
+    "implementation_version": "1.0.0",
+    "normalizer": "none",
+    "special_tokens": "none",
+    "padding": "none",
+    "truncation": "none"
+  },
+  "input_templates": {
+    "query": {
+      "id": "identity-query",
+      "version": "1",
+      "content_sha256": "5e1df29a7d7beef047a35ef479a50051377d9a8e5865c3683667fe66e025c542"
+    },
+    "document": {
+      "id": "identity-document",
+      "version": "1",
+      "content_sha256": "5e1df29a7d7beef047a35ef479a50051377d9a8e5865c3683667fe66e025c542"
+    }
+  },
+  "runtime_input_transform": {
+    "text_wrapper_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "token_wrapper_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "mask_and_position_rules_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "max_input_tokens": 8
+  },
+  "dimension": 2,
+  "query_prefix": "Q: ",
+  "document_prefix": "",
+  "pooling": "mean-v1",
+  "backend_normalization": {
+    "mode": "none",
+    "algorithm": null,
+    "precision": null,
+    "implementation": null,
+    "implementation_version": null
+  },
+  "normalization": "l2-f32-java-v2"
+}

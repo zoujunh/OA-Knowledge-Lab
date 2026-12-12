@@ -1,18 +1,10 @@
 package com.oaknowledgelab.backend.content;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.core.StreamReadConstraints;
-
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +12,9 @@ import java.util.Objects;
 
 /** Offline A-04 candidate. Budgets and profiles are explicit trusted inputs, with no production defaults. */
 public final class StrictJsonPrevalidator {
+    /** L-033 Lab candidate limits from WP-05 §7.4. */
+    public static final Limits LAB_LIMITS = new Limits(8_388_608, 64, 128, 1_048_576);
+
     public enum Category {
         MAX_BYTES, BOM, UTF8_INVALID, JSON_GRAMMAR, DEPTH_LIMIT, NUMBER_TOKEN_LIMIT, STRING_LIMIT,
         UNPAIRED_SURROGATE, NONCHARACTER, DUPLICATE_KEY, SCHEMA_INVALID, INTEGER_NOT_EXACT,
@@ -39,8 +34,8 @@ public final class StrictJsonPrevalidator {
 
     public record Limits(int bytes, int depth, int numberToken, int stringScalars) {
         public Limits {
-            if (bytes < 1 || depth < 1 || numberToken < 1 || stringScalars < 1) {
-                throw new IllegalArgumentException("JSON budgets must be positive");
+            if (bytes < 1 || depth < 1 || depth > 64 || numberToken < 1 || stringScalars < 1) {
+                throw new IllegalArgumentException("JSON budgets must be positive, with at most 64 container levels");
             }
         }
     }
@@ -71,6 +66,8 @@ public final class StrictJsonPrevalidator {
     public enum Literal implements Value { NULL, TRUE, FALSE }
 
     public static final class NumberValue implements Value {
+        private static final NumberValue[] DIGITS = "0123456789".chars()
+                .mapToObj(c -> new NumberValue(Character.toString(c))).toArray(NumberValue[]::new);
         private final String lexical;
 
         private NumberValue(String lexical) { this.lexical = lexical; }
@@ -124,6 +121,7 @@ public final class StrictJsonPrevalidator {
         }
 
         double binary64() {
+            if (lexical.length() == 1) return lexical.charAt(0) - '0';
             double parsed = Double.parseDouble(lexical);
             if (!Double.isFinite(parsed)) throw new Rejected(Category.BINARY64_OVERFLOW);
             return parsed;
@@ -157,16 +155,11 @@ public final class StrictJsonPrevalidator {
     private final Profile profile;
     private final ProfileIdentity identity;
     private final Limits limits;
-    private final JsonFactory factory;
 
-    public StrictJsonPrevalidator(Profile profile, Limits limits) {
+    StrictJsonPrevalidator(Profile profile, Limits limits) {
         this.profile = Objects.requireNonNull(profile);
         this.identity = Objects.requireNonNull(profile.identity());
         this.limits = Objects.requireNonNull(limits);
-        // Token buffers remain bounded by the input snapshot. Apply profile budgets to logical tokens below.
-        this.factory = JsonFactory.builder().streamReadConstraints(StreamReadConstraints.builder()
-                .maxNestingDepth(Integer.MAX_VALUE)
-                .maxNumberLength(limits.bytes()).maxStringLength(limits.bytes()).build()).build();
     }
 
     public ValidatedJson validate(byte[] bytes) {
@@ -187,16 +180,10 @@ public final class StrictJsonPrevalidator {
             throw new Rejected(Category.UTF8_INVALID);
         }
 
-        Value root;
-        var numbers = new ArrayList<NumberValue>();
-        try (JsonParser parser = factory.createParser(decoded)) {
-            root = read(parser, numbers);
-        } catch (IOException invalid) {
-            throw new Rejected(Category.JSON_GRAMMAR);
-        }
+        Value root = new Scanner(decoded).document();
         profile.validate(root);
         verifyProfileSource();
-        for (NumberValue number : numbers) number.binary64();
+        checkFinite(root);
         return new ValidatedJson(owned, identity, root);
     }
 
@@ -204,44 +191,14 @@ public final class StrictJsonPrevalidator {
         if (!identity.equals(profile.identity())) throw new Rejected(Category.INPUT_SOURCE_MISMATCH);
     }
 
-    private Value read(JsonParser parser, List<NumberValue> numbers) throws IOException {
-        Deque<Frame> frames = new ArrayDeque<>();
-        for (JsonToken token = parser.nextToken(); token != null; token = parser.nextToken()) {
-            Value value;
-            switch (token) {
-                case START_OBJECT, START_ARRAY -> {
-                    if (frames.size() >= limits.depth()) throw new Rejected(Category.DEPTH_LIMIT);
-                    frames.push(new Frame(token == JsonToken.START_OBJECT));
-                    continue;
-                }
-                case FIELD_NAME -> {
-                    Frame frame = frames.element();
-                    String name = checkedText(parser.getText());
-                    if (frame.members.containsKey(name)) throw new Rejected(Category.DUPLICATE_KEY);
-                    frame.name = name;
-                    continue;
-                }
-                case END_OBJECT, END_ARRAY -> value = frames.pop().seal();
-                case VALUE_STRING -> value = new TextValue(checkedText(parser.getText()));
-                case VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT -> {
-                    String lexical = parser.getText();
-                    if (lexical.length() > limits.numberToken()) throw new Rejected(Category.NUMBER_TOKEN_LIMIT);
-                    NumberValue number = new NumberValue(lexical);
-                    numbers.add(number);
-                    value = number;
-                }
-                case VALUE_TRUE -> value = Literal.TRUE;
-                case VALUE_FALSE -> value = Literal.FALSE;
-                case VALUE_NULL -> value = Literal.NULL;
-                default -> throw new Rejected(Category.JSON_GRAMMAR);
-            }
-            if (frames.isEmpty()) {
-                if (parser.nextToken() != null) throw new Rejected(Category.JSON_GRAMMAR);
-                return value;
-            }
-            frames.element().add(value);
+    private static void checkFinite(Value value) {
+        if (value instanceof NumberValue number) {
+            number.binary64();
+        } else if (value instanceof ArrayValue array) {
+            array.elements().forEach(StrictJsonPrevalidator::checkFinite);
+        } else if (value instanceof ObjectValue object) {
+            object.members().values().forEach(StrictJsonPrevalidator::checkFinite);
         }
-        throw new Rejected(Category.JSON_GRAMMAR);
     }
 
     private String checkedText(String text) {
@@ -259,23 +216,163 @@ public final class StrictJsonPrevalidator {
         return text;
     }
 
-    private static final class Frame {
-        private final Map<String, Value> members;
-        private final List<Value> elements;
-        private String name;
+    /** Reads each key before its colon or value. A token's grammar precedes its semantic checks. */
+    private final class Scanner {
+        private final String source;
+        private int at;
 
-        private Frame(boolean object) {
-            members = object ? new LinkedHashMap<>() : null;
-            elements = object ? null : new ArrayList<>();
+        Scanner(String source) { this.source = source; }
+
+        Value document() {
+            Value root = value(0);
+            whitespace();
+            if (at != source.length()) throw grammar();
+            return root;
         }
 
-        private void add(Value value) {
-            if (members == null) elements.add(value);
-            else members.put(name, value);
+        Value value(int depth) {
+            whitespace();
+            return switch (peek()) {
+                case '{' -> object(depth + 1);
+                case '[' -> array(depth + 1);
+                case '"' -> new TextValue(string());
+                case 't' -> literal("true", Literal.TRUE);
+                case 'f' -> literal("false", Literal.FALSE);
+                case 'n' -> literal("null", Literal.NULL);
+                default -> number();
+            };
         }
 
-        private Value seal() {
-            return members == null ? new ArrayValue(elements) : new ObjectValue(members);
+        Value object(int depth) {
+            open(depth);
+            if (take('}')) return new ObjectValue(Map.of());
+            var members = new LinkedHashMap<String, Value>();
+            do {
+                whitespace();
+                String key = string();
+                if (members.containsKey(key)) throw new Rejected(Category.DUPLICATE_KEY);
+                whitespace();
+                expect(':');
+                members.put(key, value(depth));
+                whitespace();
+            } while (take(','));
+            expect('}');
+            return new ObjectValue(members);
+        }
+
+        Value array(int depth) {
+            open(depth);
+            if (take(']')) return new ArrayValue(List.of());
+            var elements = new ArrayList<Value>();
+            do {
+                elements.add(value(depth));
+                whitespace();
+            } while (take(','));
+            expect(']');
+            return new ArrayValue(elements);
+        }
+
+        void open(int depth) {
+            if (depth > limits.depth()) throw new Rejected(Category.DEPTH_LIMIT);
+            at++;
+            whitespace();
+        }
+
+        Value literal(String token, Literal value) {
+            if (!source.startsWith(token, at)) throw grammar();
+            at += token.length();
+            return value;
+        }
+
+        Value number() {
+            int start = at;
+            take('-');
+            if (take('0')) {
+                if (digit(peek())) throw grammar();
+            } else {
+                digits();
+            }
+            if (take('.')) digits();
+            if (take('e') || take('E')) {
+                if (!take('-')) take('+');
+                digits();
+            }
+            if (at - start > limits.numberToken()) throw new Rejected(Category.NUMBER_TOKEN_LIMIT);
+            if (at - start == 1) return NumberValue.DIGITS[source.charAt(start) - '0'];
+            return new NumberValue(source.substring(start, at));
+        }
+
+        void digits() {
+            if (!digit(peek())) throw grammar();
+            do { at++; } while (digit(peek()));
+        }
+
+        String string() {
+            expect('"');
+            int start = at;
+            StringBuilder escaped = null;
+            while (at < source.length()) {
+                char ch = source.charAt(at++);
+                if (ch == '"') {
+                    String token = escaped == null ? source.substring(start, at - 1)
+                            : escaped.append(source, start, at - 1).toString();
+                    return checkedText(token);
+                }
+                if (ch < 0x20) throw grammar();
+                if (ch == '\\') {
+                    if (escaped == null) escaped = new StringBuilder();
+                    escaped.append(source, start, at - 1);
+                    escaped.append(escape());
+                    start = at;
+                }
+            }
+            throw grammar();
+        }
+
+        char escape() {
+            if (at == source.length()) throw grammar();
+            return switch (source.charAt(at++)) {
+                case '"', '\\', '/' -> source.charAt(at - 1);
+                case 'b' -> '\b';
+                case 'f' -> '\f';
+                case 'n' -> '\n';
+                case 'r' -> '\r';
+                case 't' -> '\t';
+                case 'u' -> hex();
+                default -> throw grammar();
+            };
+        }
+
+        char hex() {
+            int value = 0;
+            for (int i = 0; i < 4; i++) {
+                char ch = peek();
+                int digit = ch <= 0x7f ? Character.digit(ch, 16) : -1;
+                if (digit < 0) throw grammar();
+                value = value * 16 + digit;
+                at++;
+            }
+            return (char) value;
+        }
+
+        void whitespace() {
+            while (" \r\n\t".indexOf(peek()) >= 0) at++;
+        }
+
+        char peek() { return at == source.length() ? '\0' : source.charAt(at); }
+
+        boolean take(char ch) {
+            if (peek() != ch) return false;
+            at++;
+            return true;
+        }
+
+        void expect(char ch) {
+            if (!take(ch)) throw grammar();
         }
     }
+
+    private static boolean digit(char ch) { return ch >= '0' && ch <= '9'; }
+
+    private static Rejected grammar() { return new Rejected(Category.JSON_GRAMMAR); }
 }

@@ -1,0 +1,25 @@
+{
+  "schema": "p02a-a04-l037-residual-risks-v1",
+  "retained_l036_controls": true,
+  "retained_stack_scope": "Spring Boot 3.2.5 isolated Lab development ONLY",
+  "open_requires_remediation_cves": ["CVE-2026-24880", "CVE-2025-55754"],
+  "open_unknown_cves": [
+    "CVE-2026-24734",
+    "CVE-2026-25854",
+    "CVE-2026-34487",
+    "CVE-2026-55276",
+    "CVE-2026-55956",
+    "CVE-2026-55957",
+    "CVE-2026-65182"
+  ],
+  "license_texts_not_verified": [
+    "org.codehaus.plexus:plexus-i18n:1.0-beta-10",
+    "dom4j:dom4j:1.1"
+  ],
+  "additional_retained_boundaries": [
+    "Unix Wrapper execution NOT RUN",
+    "Maven Wrapper warm-cache trust boundary retained",
+    "Stress test results apply strictly to tested scope",
+    "Formal release security gate remains CLOSED; future security upgrade target version NOT pre-frozen"
+  ]
+}

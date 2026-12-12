@@ -1,0 +1,16 @@
+[
+  {
+    "source": "runtime-osv-results.json",
+    "coordinates": 36,
+    "matched": 11,
+    "distinct_advisories": 86,
+    "version_match_differences": []
+  },
+  {
+    "source": "build-and-packaging-osv-results.json",
+    "coordinates": 223,
+    "matched": 37,
+    "distinct_advisories": 61,
+    "version_match_differences": []
+  }
+]

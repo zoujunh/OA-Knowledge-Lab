@@ -1,0 +1,17 @@
+{
+  "schema": "p02a-a04-l036-jcs-internal-record-v1",
+  "decision_id": "L-036 / D-D17-04",
+  "component": "backend/src/main/java/com/oaknowledgelab/backend/content/StrictJsonPrevalidator.java",
+  "source_sha": "a9f5d35400b58437cf750461536bbf744c4f456d",
+  "confirmed_adjustment": "Internal parser shifted from Jackson streaming to bounded sequential Scanner",
+  "preserved_invariants": [
+    "L-033 approved core components (StrictJsonPrevalidator, JcsCanonicalizer, ContentSha256)",
+    "All 16 frozen rejection Category values",
+    "All 4 candidate budgets (8 MiB, 64 depth, 128B number token, 1,048,576 scalars)",
+    "WP-05 §7.4 strict left-to-right first-error order",
+    "Zero new production third-party JCS dependencies",
+    "Frozen schemas unchanged"
+  ],
+  "wp05_frozen_original_modified": false,
+  "jcs_core_redevelopment_authorized": false
+}

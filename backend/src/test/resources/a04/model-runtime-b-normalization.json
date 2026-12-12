@@ -1,0 +1,11 @@
+{
+  "mode": "l2",
+  "algorithm": "l2-sequential-rne-v1",
+  "precision": {
+    "input": "binary32",
+    "accumulation": "binary64",
+    "output": "binary32"
+  },
+  "implementation": "fixture-backend",
+  "implementation_version": "1.0.0"
+}

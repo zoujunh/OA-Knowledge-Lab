@@ -1,0 +1,38 @@
+{
+  "schema": "p02a-a031-l038-mandatory-gates-v1",
+  "decision_id": "L-038",
+  "all_live_tests_status": "NOT RUN",
+  "mandatory_conditions": [
+    {
+      "id": "C1",
+      "title": "Transaction Access Mode and Database Privileges",
+      "requirement": "T_auth uses a server transaction mode suitable for FOR SHARE (READ WRITE) while retaining the SELECT-only database account (oa_a031_readonly). Must empirically verify JDBC behavior, server DML privilege rejection (MySQL 1142), REPEATABLE READ isolation, and pooled connection session-state reset. Cannot claim PASS without live test evidence.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "C2",
+      "title": "Pre-Output Reauthorization Six-Point Timeline",
+      "timeline": [
+        "1. t_eval (true linearization point t_lin inside T_auth while FOR SHARE locks are held)",
+        "2. in-lock CapabilityDecisionReceipt construction",
+        "3. t_rb (connection.rollback() releases FOR SHARE locks)",
+        "4. t_cmp (out-of-lock Receipt comparison previous.equals(current.receipt()))",
+        "5. t_ret (revalidateBeforeOutput() returns Decision.ALLOW)",
+        "6. t_out (first protected byte output)"
+      ],
+      "requirement": "Must honestly document and test revocation race windows across t_eval and (t_rb, t_ret); must NOT claim un-wired formal HTTP output is verified.",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "C3",
+      "title": "Physical Lock Order Multi-Source Verification",
+      "requirement": "Verify lock order jointly via real SQL execution sequence, synchronization latches, transaction identity (TRX_ID/THREAD_ID), performance_schema.data_locks, and performance_schema.data_lock_waits, covering unplanned locks, implicit FK locks, and prohibition of backward locking.",
+      "status": "NOT RUN"
+    }
+  ],
+  "live_test_sets_not_run": [
+    "LIVE-01 through LIVE-08 (L-035)",
+    "LIVE-09A through LIVE-09K (L-038)",
+    "LIVE-10A through LIVE-10H (L-038 R05)"
+  ]
+}

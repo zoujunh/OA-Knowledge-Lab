@@ -1,0 +1,710 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "lab-backend",
+      "group": "com.oaknowledgelab",
+      "version": "0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff9164a8c1a4a1bbbe102314688570d376611164d503c17a1cf86e82d2469311"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "group": "com.zaxxer",
+      "name": "HikariCP",
+      "version": "5.0.1",
+      "purl": "pkg:maven/com.zaxxer/HikariCP@5.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "26d492397e6775b4296737a8919bf04047afe5827fdd2c08b4557595436b3a2b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-annotations",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f204ebbd552614a22b8531ffe350d47f8fd42c45bb60517c07974dc27a5a1dd3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-core",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8dc9210dd285db366f45f518dd1e6a9ccfeb0f1a8e184a899fe96d29edf1fd94"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-databind",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0f99ff7719eef3ee85608b3dee6ecf3c698003fe9d6e34eabbfabccdc9b5ac2c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.datatype",
+      "name": "jackson-datatype-jdk8",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3efb9d55b62f50e64b11fe00625800285fef8781736b80bd206677fb56040aac"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.datatype",
+      "name": "jackson-datatype-jsr310",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "472498cbba2726012ff82f86fc8feef9593663bda1a695a17db804a63fa733ff"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.module",
+      "name": "jackson-module-parameter-names",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.module/jackson-module-parameter-names@2.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a620ee11f89deae6e2ce6cd5a64d9f2d1480bf08b45ec2f0730bddf9177f37fc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "jakarta.annotation",
+      "name": "jakarta.annotation-api",
+      "version": "2.1.1",
+      "purl": "pkg:maven/jakarta.annotation/jakarta.annotation-api@2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5f65fdaf424eee2b55e1d882ba9bb376be93fb09b37b808be6e22e8851c909fe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "EPL 2.0",
+            "url": "http://www.eclipse.org/legal/epl-2.0"
+          }
+        },
+        {
+          "license": {
+            "name": "GPL2 w/ CPE",
+            "url": "https://www.gnu.org/software/classpath/license.html"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.slf4j",
+      "name": "jul-to-slf4j",
+      "version": "2.0.13",
+      "purl": "pkg:maven/org.slf4j/jul-to-slf4j@2.0.13",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fa5ed8f23df2158d0d4d5c82f85cae289d36cc3cd7b7497deff5a37b0b7d7878"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License",
+            "url": "http://www.opensource.org/licenses/mit-license.php"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.logging.log4j",
+      "name": "log4j-api",
+      "version": "2.21.1",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.21.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1db48e180881bef1deb502022006a025a248d8f6a26186789b0c7ce487c602d6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.logging.log4j",
+      "name": "log4j-to-slf4j",
+      "version": "2.21.1",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.21.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de143c565ba78b0f2c0be58f132c7aec75e6e1a10845ebda5a4f17c2a35d9990"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "ch.qos.logback",
+      "name": "logback-classic",
+      "version": "1.4.14",
+      "purl": "pkg:maven/ch.qos.logback/logback-classic@1.4.14",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e832f7263ca606ae36dabb2d8b24c2f43d82cf634e81dad9d1640fa6ee3c596"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Eclipse Public License - v 1.0",
+            "url": "http://www.eclipse.org/legal/epl-v10.html"
+          }
+        },
+        {
+          "license": {
+            "name": "GNU Lesser General Public License",
+            "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "ch.qos.logback",
+      "name": "logback-core",
+      "version": "1.4.14",
+      "purl": "pkg:maven/ch.qos.logback/logback-core@1.4.14",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8c2f05f42530b1852739507c1792f0080167850ed8f396444c6913d6617a293"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Eclipse Public License - v 1.0",
+            "url": "http://www.eclipse.org/legal/epl-v10.html"
+          }
+        },
+        {
+          "license": {
+            "name": "GNU Lesser General Public License",
+            "url": "http://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "io.micrometer",
+      "name": "micrometer-commons",
+      "version": "1.12.5",
+      "purl": "pkg:maven/io.micrometer/micrometer-commons@1.12.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d5510ea0442638cf09a6b00363ebd73d85e1a408bb3515eb942001d58334dbcb"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "io.micrometer",
+      "name": "micrometer-observation",
+      "version": "1.12.5",
+      "purl": "pkg:maven/io.micrometer/micrometer-observation@1.12.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "888a8dcd3d631257e0c41952f1f5e79f0e77b604c7bee036c098a00eb0d5fab6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The Apache Software License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "com.mysql",
+      "name": "mysql-connector-j",
+      "version": "26.10.0",
+      "purl": "pkg:maven/com.mysql/mysql-connector-j@26.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "The GNU General Public License, v2 with Universal FOSS Exception, v1.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "2.0.13",
+      "purl": "pkg:maven/org.slf4j/slf4j-api@2.0.13",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License",
+            "url": "http://www.opensource.org/licenses/mit-license.php"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.yaml",
+      "name": "snakeyaml",
+      "version": "2.2",
+      "purl": "pkg:maven/org.yaml/snakeyaml@2.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1467931448a0817696ae2805b7b8b20bfb082652bf9c4efaed528930dc49389b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-aop",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-aop@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "32ec3db2653d84e5adbb4aa932c8f825d684d6f588b90a4b8674df419e2375c2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-beans",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-beans@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c3040d1418ef964eb78a39204e04b6685bc840bd010818200f286159be983f30"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot@3.2.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f0149646b350f16911b4525e0c2031abfd43da4b21ebedfe0d94e53aa21f9a7e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-autoconfigure",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@3.2.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2c280b60a726e9b9231cf8c80bb0878c8912a946ccf6d5f8804e30a0de741ac"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-jarmode-layertools",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-jarmode-layertools@3.2.5",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d0e458689395e4679cda483f49bc6fbbfbcfee9a117a21cc92b3c74c6eb5635c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-context",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-context@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "452f82d693ada09ebd54666de9c1ad561cb77a1e9574e2076637c08d0b1393ce"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-core",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-core@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "caf51f3d51c5d95e931f411027688f1dde3986d5f2aad67ff1096ddddac36ac5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-expression",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-expression@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6e53929ab7abda1a43b7d81cefcc441d187eb41aab493d2f61cc6161512c2d97"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-jcl",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-jcl@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bfbd972fbd94dfb40cc2b19de21b769e8157497cf55555523a0e01b468b8e9b8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-web",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-web@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0f33f5530ef848063958b4b437e3df3119c04a92aea58f9e37fc46948cbbde8e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.springframework",
+      "name": "spring-webmvc",
+      "version": "6.1.6",
+      "purl": "pkg:maven/org.springframework/spring-webmvc@6.1.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "22f21b895c1d85d54d2357498b7aa2ea4e0e05646a360b98a1b67515f17666a9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-core",
+      "version": "10.1.20",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.20",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d4b04888ede3a3232dc1798f3ae2ed7265f9b0dcf631b4bf16f50b7ed90ba361"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-el",
+      "version": "10.1.20",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@10.1.20",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cac3dd6fa016dd85f5751438274c2f35955ce3024fec59d6d2fb0fe7c847c2d2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-websocket",
+      "version": "10.1.20",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@10.1.20",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e2ec1b5f17c8ae01dcf9b487221f50217c9a03293c0fa98eecdcecd702b4617a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache License, Version 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+          }
+        }
+      ]
+    }
+  ]
+}
