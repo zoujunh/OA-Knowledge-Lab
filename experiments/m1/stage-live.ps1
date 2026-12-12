@@ -27,16 +27,28 @@ $test = Join-Path $build 'test-classes/com'
 if (!(Test-Path -LiteralPath $main) -or !(Test-Path -LiteralPath $test)) {
     throw 'Run Maven clean verify before staging classes'
 }
-New-Item -Path $stage -ItemType Directory | Out-Null
-Copy-Item -LiteralPath $main -Destination $stage -Recurse
-Copy-Item -LiteralPath $test -Destination $stage -Recurse -Force
-$classPath = (@($stage) + $dependencies) -join [IO.Path]::PathSeparator
-& $javac -encoding UTF-8 -cp $classPath -d $stage (Join-Path $PSScriptRoot 'M1Window.java')
-if ($LASTEXITCODE) { throw 'M1 window compilation failed' }
-foreach ($name in 'persistence/JdbcTransactionalInbox$Domain', 'readiness/M1JointMysqlRuntimeTest') {
-    $path = Join-Path $stage "com/oaknowledgelab/backend/$name.class"
-    if (!(Test-Path -LiteralPath $path)) { throw "Staged class missing: $name" }
+$targetFull = [IO.Path]::GetFullPath($build).TrimEnd('\','/')
+if ($stage.Equals($targetFull, [StringComparison]::OrdinalIgnoreCase) -or
+    $stage.StartsWith($targetFull + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Stage must be outside backend/target'
 }
+New-Item -Path (Join-Path $stage 'classes'), (Join-Path $stage 'lib') -ItemType Directory -Force | Out-Null
+$classes = (Resolve-Path -LiteralPath (Join-Path $stage 'classes')).Path
+$lib = Join-Path $stage 'lib'
+Copy-Item -LiteralPath $main -Destination $classes -Recurse
+Copy-Item -LiteralPath $test -Destination $classes -Recurse -Force
+Copy-Item -LiteralPath $dependencies -Destination $lib
+$stagedJars = @(Get-ChildItem -LiteralPath $lib -File | Sort-Object Name | ForEach-Object FullName)
+$classPath = (@($classes) + $stagedJars) -join [IO.Path]::PathSeparator
+& $javac -encoding UTF-8 -cp $classPath -d $classes (Join-Path $PSScriptRoot 'M1Window.java') (Join-Path $PSScriptRoot 'M1StagedPreflight.java')
+if ($LASTEXITCODE) { throw 'M1 window compilation failed' }
+$manifest = @(Get-ChildItem -LiteralPath $classes,$lib -Recurse -File | Sort-Object FullName | ForEach-Object {
+    $relative = [IO.Path]::GetRelativePath($stage,$_.FullName).Replace('\','/')
+    "$((Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $relative"
+})
+[IO.File]::WriteAllLines((Join-Path $stage 'classpath.sha256'), $manifest)
 [IO.File]::WriteAllText((Join-Path $stage 'classpath.txt'), $classPath)
+$java = Join-Path $JavaHome 'bin/java.exe'
+& $java -cp $classPath com.oaknowledgelab.backend.readiness.M1Window $stage --preflight
+if ($LASTEXITCODE) { throw 'M1 staged process failed offline preflight' }
 git -C $checkout rev-parse HEAD
-Write-Output 'M1 live classes staged outside Maven target. No database connection was opened.'

@@ -36,6 +36,8 @@ public final class M1JointMysqlRuntimeTest {
         var runtime = adapter.physical(USERS[0], credentials.get(USERS[0]));
         var receive = adapter.physical(USERS[1], credentials.get(USERS[1]));
         var readonly = adapter.physical(USERS[2], credentials.get(USERS[2]));
+        var writer = adapter.physical(USERS[3], credentials.get(USERS[3]));
+        var diagnostic = adapter.physical(USERS[4], credentials.get(USERS[4]));
         try (var control = adapter.pool(runtime); var receiver = adapter.pool(receive);
              var primary = adapter.pool(readonly); var verifier = adapter.pool(readonly)) {
             checkPermissions(control, receiver, primary, verifier);
@@ -43,7 +45,9 @@ public final class M1JointMysqlRuntimeTest {
             runJoint(control, receiver, receive, primary, verifier);
             L028InboxPhysicalTest.checkPhysicalShapes(receiver);
             L028InboxPhysicalTest.checkPhysicalKeys(receiver);
-            System.out.println("M1 completed cases=4");
+            L028ReceiverMysqlTest.runM1PublicationCases(writer, receiver, receive);
+            M1AuthorityCases.run(primary, verifier, writer, diagnostic);
+            System.out.println("M1_JOINT_PASS cases=11");
         }
     }
 
@@ -137,7 +141,12 @@ public final class M1JointMysqlRuntimeTest {
                 assertEquals(Result.EXECUTE, reserved.result());
                 plane.succeed(reserved.claim(), DOC, "OK", audit, List.of(event), new BusinessWrite() {
                     @Override public void lockAndRevalidate(Transaction tx) {}
-                    @Override public void write(Transaction tx, String outcomeId) {}
+                    @Override public void write(Transaction tx, String outcomeId) throws SQLException {
+                        try (var statement = tx.businessConnection().prepareStatement("""
+                                UPDATE logical_document SET source_mapping_version=source_mapping_version+1
+                                WHERE logical_document_id='m1-write-document'
+                                """)) { assertEquals(1, statement.executeUpdate()); }
+                    }
                 });
                 assertEquals(Result.REPLAY, plane.reserve(request).result());
             } finally {
@@ -148,8 +157,39 @@ public final class M1JointMysqlRuntimeTest {
             work.shutdownNow();
             assertTrue(work.awaitTermination(15, TimeUnit.SECONDS));
         }
+        try (var c = control.open()) {
+            assertEquals("2", scalar(c, "SELECT source_mapping_version FROM logical_document WHERE logical_document_id='m1-write-document'"));
+        }
+        var failing = new Request(new Scope(PRINCIPAL, "m1_fixture", "m1-rollback"), HASH);
+        var reserved = plane.reserve(failing);
+        assertEquals(Result.EXECUTE, reserved.result());
+        var rejectEvent = OutboxEvent.prepare("m1-rollback-outbox",
+                new OutboxEvent.Identity("m1_fixture", DOMAIN, 1L, "m1-rollback-event"), Map.of(), admission);
+        var failure = assertThrows(SQLException.class, () -> plane.succeed(reserved.claim(), DOC, "OK", audit,
+                List.of(rejectEvent, rejectEvent), new BusinessWrite() {
+                    @Override public void lockAndRevalidate(Transaction tx) {}
+                    @Override public void write(Transaction tx, String outcomeId) throws SQLException {
+                        try (var statement = tx.businessConnection().prepareStatement("""
+                                UPDATE logical_document SET source_mapping_version=3
+                                WHERE logical_document_id='m1-write-document'
+                                """)) { assertEquals(1, statement.executeUpdate()); }
+                    }
+                }));
+        assertEquals(1062, failure.getErrorCode());
+        assertEquals(Result.IN_PROGRESS, plane.reserve(failing).result());
+        try (var c = control.open()) {
+            assertEquals("2", scalar(c, "SELECT source_mapping_version FROM logical_document WHERE logical_document_id='m1-write-document'"));
+            assertEquals("0", scalar(c, "SELECT COUNT(*) FROM transactional_outbox WHERE outbox_event_id='m1-rollback-outbox'"));
+            assertEquals("1", scalar(c, "SELECT COUNT(*) FROM audit_event"));
+        }
+        System.out.println("M1-A022 atomic rollback of business write, outbox insert and audit PASS");
         var lease = store.claim(event.id(), now.plusSeconds(1), now.plusSeconds(20), 3);
         assertNotNull(lease);
+        assertNull(store.claim(event.id(), now.plusSeconds(2), now.plusSeconds(40), 3));
+        var later = store.claim(event.id(), now.plusSeconds(20), now.plusSeconds(40), 3);
+        assertNotNull(later);
+        assertEquals(lease.fence()+1, later.fence());
+        assertFalse(store.finish(lease, now.plusSeconds(20), OutboxDelivery.DeliveryState.DELIVERED, null, null));
         var authorityCalls = new java.util.concurrent.atomic.AtomicInteger();
         var inbox = new JdbcTransactionalInbox(receiver, freshReceiver, JdbcTransactionalInbox.SYNTHETIC_SCOPE,
                 "m1_fixture", admission, new JdbcTransactionalInbox.Domain() {
@@ -162,13 +202,14 @@ public final class M1JointMysqlRuntimeTest {
                         throw new SQLException("The M1 policy fixture exercises stale acknowledgement only");
                     }
                 }, 2);
-        assertEquals(OutboxDelivery.Acknowledgement.STALE, inbox.receiveOnce(lease));
-        assertEquals(OutboxDelivery.Acknowledgement.STALE, inbox.receiveOnce(lease));
+        assertEquals(OutboxDelivery.Acknowledgement.STALE, inbox.receiveOnce(later));
+        assertEquals(OutboxDelivery.Acknowledgement.STALE, inbox.receiveOnce(later));
         assertEquals(1, authorityCalls.get());
+        assertTrue(store.finish(later, now.plusSeconds(21), OutboxDelivery.DeliveryState.DELIVERED, null, null));
         System.out.println("M1 concurrent control-plane commit + 14-table read, sender lease and durable stale receipt PASS");
     }
 
-    private static void await(CountDownLatch latch) throws SQLException {
+    static void await(CountDownLatch latch) throws SQLException {
         try {
             if (!latch.await(15, TimeUnit.SECONDS)) throw new SQLException("M1 latch timed out");
         } catch (InterruptedException failure) {
@@ -177,11 +218,11 @@ public final class M1JointMysqlRuntimeTest {
         }
     }
 
-    private static void execute(Connection c, String sql) throws SQLException {
+    static void execute(Connection c, String sql) throws SQLException {
         try (var s = c.createStatement()) { s.execute(sql); }
     }
 
-    private static String scalar(Connection c, String sql) throws SQLException {
+    static String scalar(Connection c, String sql) throws SQLException {
         try (var s = c.createStatement(); var row = s.executeQuery(sql)) {
             if (!row.next()) throw new SQLException("Expected an authority row");
             return row.getString(1);

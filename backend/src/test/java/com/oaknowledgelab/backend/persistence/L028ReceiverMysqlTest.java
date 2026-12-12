@@ -16,7 +16,7 @@ import static com.oaknowledgelab.backend.persistence.OutboxDelivery.Acknowledgem
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "OA_L028_RUN_FIXTURE", matches = "true")
-class L028ReceiverMysqlTest {
+public class L028ReceiverMysqlTest {
     static final String TYPE = "l028.synthetic-index-cleanup";
     private static final String HASH = "a".repeat(64);
     static final OutboxEvent.Admission ADMISSION = new OutboxEvent.Admission() {
@@ -1086,6 +1086,34 @@ class L028ReceiverMysqlTest {
         }
     }
 
+    /** M1 uses this exact FK fixture and authority logic with independently verified connection sources. */
+    public static void runM1PublicationCases(JdbcControlStore.VerifiedConnections writer,
+                                             JdbcControlStore.VerifiedConnections receiver,
+                                             JdbcControlStore.VerifiedConnections readback) throws Exception {
+        var applied = new Fixture();
+        var current = applied.load(2, false, false, writer);
+        assertEquals(APPLIED, applied.inbox(false, receiver, readback).receiveOnce(current));
+        applied.assertState(current, "applied", "orphan", "ready", readback);
+        assertEquals(DUPLICATE, applied.inbox(false, readback, readback).receiveOnce(current));
+        applied.assertState(current, "applied", "orphan", "ready", readback);
+        System.out.println("M1-L028 applied and physical reconnect dedupe PASS");
+
+        var stale = new Fixture();
+        var historical = stale.load(1, false, false, writer);
+        assertEquals(STALE, stale.inbox(false, receiver, readback).receiveOnce(historical));
+        assertEquals(STALE, stale.inbox(false, readback, readback).receiveOnce(historical));
+        stale.assertState(historical, "stale", "stale", "ready", readback);
+        System.out.println("M1-L028 historical publication stale without effect PASS");
+
+        var rollback = new Fixture();
+        var retry = rollback.load(2, false, false, writer);
+        assertThrows(SQLException.class, () -> rollback.inbox(true, receiver, readback).receiveOnce(retry));
+        rollback.assertState(retry, null, "stale", "ready", readback);
+        assertEquals(APPLIED, rollback.inbox(false, receiver, readback).receiveOnce(retry));
+        rollback.assertState(retry, "applied", "orphan", "ready", readback);
+        System.out.println("M1-L028 failed effect rollback and retry PASS");
+    }
+
     private static final class Fixture {
         final String id = "l028-" + UUID.randomUUID().toString().replace("-", "");
         final String topic = id + "-topic";
@@ -1105,11 +1133,16 @@ class L028ReceiverMysqlTest {
         }
 
         OutboxDelivery.Lease load(long generation, boolean requestActiveIndex, boolean race) throws Exception {
+            return load(generation, requestActiveIndex, race,
+                    L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET"));
+        }
+
+        OutboxDelivery.Lease load(long generation, boolean requestActiveIndex, boolean race,
+                                  JdbcControlStore.VerifiedConnections loading) throws Exception {
             if (race) source = new L028SourceClosure(id, topic, user, policy, scope, mappingDomain);
             byte[] policyBytes = source == null ? "{}".getBytes(StandardCharsets.UTF_8) : source.policyBytes;
             String policyHash = source == null ? HASH : L028SourceClosure.digest(policyBytes);
             String mappingHash = source == null ? HASH : L028SourceClosure.digest(source.mappingBytes);
-            var loading = L028DictionaryTest.verified("oa_l028_fixture", "OA_L028_FIXTURE_SECRET");
             String publication = id + (generation == 1 ? "-old-pub" : "-new-pub");
             var projected = new OutboxEvent.Identity(TYPE, topic, generation, publication);
             var event = OutboxEvent.prepare(id + "-outbox", projected, Map.of("target", requestActiveIndex ? newIndex : oldIndex), ADMISSION);
@@ -1338,7 +1371,12 @@ class L028ReceiverMysqlTest {
         }
 
         void assertState(OutboxDelivery.Lease event, String receipt, String previous, String active) throws Exception {
-            var observer = L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET");
+            assertState(event, receipt, previous, active,
+                    L028DictionaryTest.verified("oa_l028_observer", "OA_L028_OBSERVER_SECRET"));
+        }
+
+        void assertState(OutboxDelivery.Lease event, String receipt, String previous, String active,
+                         JdbcControlStore.VerifiedConnections observer) throws Exception {
             try (var read = observer.open()) {
                 assertEquals(receipt, query(read,
                         "SELECT disposition FROM transactional_inbox WHERE consumer_scope=? AND event_key=?",

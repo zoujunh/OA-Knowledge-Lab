@@ -15,7 +15,8 @@ public class M1Window {
         M="oa_m1_migrator", D="oa_m1_diagnostic", O="oa_m1_observer";
     static final String RUNTIME = "oa_m1_a022_runtime", RECEIVER = "oa_m1_receiver";
     static final List<String> ACCOUNTS = List.of(M, RUNTIME, RECEIVER, R, W, O, D);
-    static final List<String> CLEANUP = List.of("transactional_inbox", "transactional_outbox", "audit_event",
+    static final List<String> CLEANUP = List.of("transactional_inbox", "transactional_outbox", "publication_event", "search_index_generation",
+            "wiki_build", "wiki_page", "topic_generation", "audit_event",
             "idempotency_attempt", "idempotency_record", "policy_binding", "acl_version",
             "access_scope_binding", "access_scope_member", "access_scope", "policy_guard",
             "policy_definition", "policy_version", "principal_membership", "principal_mapping_dependency",
@@ -161,42 +162,62 @@ public class M1Window {
                 "search_index_generation", "topic_generation"));
         for (var t : mutable) grant(a,W,"SELECT, INSERT, UPDATE, DELETE",DB+"."+t);
         for (var t : immutable) grant(a,W,"SELECT, INSERT, DELETE",DB+"."+t);
+        // Proposed D-M1-03 supplement. Only reached by the separately approved live entry.
+        grant(a,W,"INSERT, DELETE",DB+".wiki_page");
+        grant(a,W,"SELECT, INSERT, UPDATE, DELETE",DB+".wiki_build");
         for (var t : List.of("idempotency_record", "idempotency_attempt", "transactional_outbox", "logical_document"))
             grant(a,RUNTIME,"SELECT, INSERT, UPDATE",DB+"."+t);
         grant(a,RUNTIME,"SELECT, INSERT",DB+".audit_event");
         grant(a,RECEIVER,"SELECT, INSERT",DB+".transactional_inbox");
         for (var t : List.of("transactional_outbox", "search_index_generation"))
             grant(a,RECEIVER,"SELECT, UPDATE",DB+"."+t);
-        for (var t : List.of("topic_generation", "publication_event", "policy_guard"))
+        for (var t : List.of("topic_generation", "publication_event", "policy_guard", "principal_mapping_guard", "wiki_build"))
             grant(a,RECEIVER,"SELECT",DB+"."+t);
         grant(a,D,"SELECT","performance_schema.data_locks");
         grant(a,D,"SELECT","performance_schema.data_lock_waits");
         for (var u : ACCOUNTS) grants(a,u);
         empty();
+        Process child = null;
+        Exception liveFailure = null;
         try {
             try (var c = connect(W,secrets.get(W),DB)) {
                 for (var sql : Files.readString(Path.of("experiments/m1/fixture.sql")).split(";"))
                     if (!sql.isBlank()) exec(c,sql);
             }
             var log = work.resolve("joint.log");
-            var child = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
+            child = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
                 "-cp", System.getProperty("java.class.path"),
                 "com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest", trust.toString())
                 .redirectOutput(log.toFile()).redirectErrorStream(true).start();
-            try (var out = new PrintWriter(child.getOutputStream())) {
-                for (var u : List.of(RUNTIME, RECEIVER, R, W, D)) out.println(secrets.get(u));
-                out.println(tp);
-            }
             try {
-                check(child.waitFor(120, TimeUnit.SECONDS));
-                check(child.exitValue() == 0 && Files.readString(log).contains("M1 completed cases=4"));
+                try (var out = new PrintWriter(child.getOutputStream())) {
+                    for (var u : List.of(RUNTIME, RECEIVER, R, W, D)) out.println(secrets.get(u));
+                    out.println(tp);
+                    if (out.checkError()) throw new IOException("Joint child credential handoff failed");
+                }
+                if (!child.waitFor(120, TimeUnit.SECONDS)) throw new IOException("Joint child timed out");
+                long markers = Files.readAllLines(log).stream().filter("M1_JOINT_PASS cases=11"::equals).count();
+                assertChildResult(child.exitValue(), markers);
             } finally {
-                if (child.isAlive()) child.destroyForcibly().waitFor();
+                if (child.isAlive()) {
+                    child.destroyForcibly();
+                    if (!child.waitFor(10, TimeUnit.SECONDS)) throw new IOException("Joint child did not terminate");
+                }
             }
+        } catch (Exception failed) {
+            liveFailure = failed;
+            throw failed;
         } finally {
+            if (child != null && child.isAlive()) {
+                System.out.println("M1 cleanup BLOCKED: joint child did not stop");
+                throw new IOException("Unsafe to clean the schema with a live child", liveFailure);
+            }
+            Exception cleanupFailure = null;
             try (var c = connect(W,secrets.get(W),DB)) {
                 c.setAutoCommit(false);
                 try {
+                    exec(c,"UPDATE topic_generation SET active_build_id=NULL, active_index_generation_id=NULL, availability_state='unavailable'");
+                    exec(c,"UPDATE wiki_build SET candidate_index_generation_id=NULL, candidate_index_hash=NULL");
                     exec(c,"UPDATE idempotency_record SET current_attempt_id=NULL, attempt_count=0, status='processing', lease_expires_at=UTC_TIMESTAMP(6), result_ref=NULL, failure_code=NULL");
                     exec(c,"UPDATE idempotency_attempt SET outcome_audit_event_id=NULL, attempt_status='processing', finished_at=NULL, outcome_code=NULL");
                     for (var table : CLEANUP) exec(c,"DELETE FROM " + table);
@@ -204,10 +225,28 @@ public class M1Window {
                 } finally {
                     c.rollback();
                 }
+            } catch (Exception failed) {
+                cleanupFailure = failed;
             }
-            empty();
+            try {
+                empty();
+            } catch (Exception failed) {
+                if (cleanupFailure == null) cleanupFailure = failed;
+                else cleanupFailure.addSuppressed(failed);
+            }
+            if (cleanupFailure != null) {
+                System.out.println("M1 cleanup or 64-table audit FAIL");
+                if (liveFailure != null) liveFailure.addSuppressed(cleanupFailure);
+                else throw cleanupFailure;
+            }
         }
     }
+    static void assertChildResult(int status, long markers) throws IOException {
+        if (status != 0 || markers != 1) {
+            throw new IOException("Joint child exit=" + status + ", completion records=" + markers);
+        }
+    }
+
     static void auditClosed(Connection admin) throws Exception {
         exec(admin, "USE " + DB);
         try (var statement = admin.createStatement()) {
@@ -232,11 +271,36 @@ public class M1Window {
     }
     static void report(Throwable e){
         System.out.println(e.getClass().getName()+" errno="+(e instanceof SQLException s?s.getErrorCode():0));
+        if (e instanceof IOException) System.out.println(e.getMessage());
         for(var frame:e.getStackTrace())if(frame.getClassName().startsWith("com.oaknowledgelab"))System.out.println(frame);
     }
     public static void main(String[] args){
         try{
-            work=Path.of(args[0]); trust=work.resolve("public.p12");tp=random();
+            if (args.length != 2) throw new IllegalArgumentException("Expected staged directory and explicit mode");
+            boolean cleanProbe = "--preflight-clean-probe".equals(args[1]);
+            if (cleanProbe) {
+                System.out.println("M1 staged JVM waiting for clean");
+                if (!"target removed".equals(new BufferedReader(new InputStreamReader(System.in)).readLine())) {
+                    throw new IOException("Missing offline clean-probe signal");
+                }
+            }
+            work = M1StagedPreflight.verify(Path.of(args[0]));
+            if (cleanProbe || "--preflight".equals(args[1])) {
+                assertChildResult(0, 1);
+                for (long[] failure : new long[][]{{1,1},{0,0},{0,2}}) {
+                    try {
+                        assertChildResult((int) failure[0], failure[1]);
+                        throw new AssertionError("Accepted failed child");
+                    } catch (IOException expected) {
+                        System.out.println(expected.getMessage());
+                    }
+                }
+                System.out.println("M1 staged classpath and child exit assertions PASS");
+                return;
+            }
+            boolean audit = "--audit".equals(args[1]);
+            if (!audit && !"--approved-new-window".equals(args[1])) throw new IllegalArgumentException("Unrecognized window mode");
+            trust=work.resolve("public.p12");tp=random();
             byte[] pem=Files.readAllBytes(Path.of(System.getenv("LOCALAPPDATA"),"OA-A021-Local-Authorization/lab-staging/ca-cert.pem"));
             check(sha(pem).equals("b519b8d48f291ef335e7ef770a6b0d80c73a91bb26d46c81f037de72c2552e31"));
             var store=KeyStore.getInstance("PKCS12");store.load(null,null);
@@ -244,20 +308,13 @@ public class M1Window {
             check(sha(cert.getEncoded()).equals("e79c2cf08355c72dbfb3fa0b42925ab4bf4938890408c8ba48a04f958afce300"));
             store.setCertificateEntry("oa-lab-ca", cert);
             try(var out=Files.newOutputStream(trust)){store.store(out,tp.toCharArray());}
-            var in=new BufferedReader(new InputStreamReader(System.in));
-            String user, pw;
-            boolean audit = args.length == 2 && "--audit".equals(args[1]);
-            if (args.length == 2 && ("--console".equals(args[1]) || audit)) {
-                var console = Objects.requireNonNull(System.console(), "Secure console required");
-                user = console.readLine("MySQL84Lab delegated account: ");
-                char[] entered = console.readPassword("MySQL84Lab delegated password: ");
-                if (entered == null) throw new IllegalStateException("Delegate unavailable");
-                try { pw = new String(entered); }
-                finally { Arrays.fill(entered, '\0'); }
-            } else {
-                user = in.readLine();
-                pw = new String(Base64.getDecoder().decode(in.readLine()), StandardCharsets.UTF_8);
-            }
+            var console = Objects.requireNonNull(System.console(), "Secure console required");
+            String user = console.readLine("MySQL84Lab delegated account: ");
+            char[] entered = console.readPassword("MySQL84Lab delegated password: ");
+            if (entered == null) throw new IllegalStateException("Delegate unavailable");
+            String pw;
+            try { pw = new String(entered); }
+            finally { Arrays.fill(entered, '\0'); }
             try(var a=connect(user,pw,"")){
                 if (audit) {
                     try (var log = new PrintStream(Files.newOutputStream(work.resolve("post-window-audit.log")), true, StandardCharsets.UTF_8)) {
@@ -267,18 +324,19 @@ public class M1Window {
                     }
                     return;
                 }
-                for (var entry : List.of(JdbcTransactionalInbox.class, JdbcReadOnlyAuthority.class)) {
-                    var classes = Path.of(entry.getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
-                    check(classes.startsWith(work.toAbsolutePath()));
-                }
-                Class.forName("com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest");
-                try{run(a);}
+                try { run(a); } catch (Exception failed) { report(failed); throw failed; }
                 finally{
+                    Exception closureFailure = null;
                     for(var u:ACCOUNTS)if(secrets.containsKey(u)){
                         try(var cleanup=connect(user,pw,"")){
                             if("N".equals(scalar(cleanup,"SELECT account_locked FROM mysql.user WHERE user='"+u+"' AND host='127.0.0.1'")))lock(cleanup,u);
-                        }catch(Exception ex){report(ex);}
+                        } catch (Exception ex) {
+                            report(ex);
+                            if (closureFailure == null) closureFailure = ex;
+                            else closureFailure.addSuppressed(ex);
+                        }
                     }
+                    if (closureFailure != null) throw closureFailure;
                 }
             }
         }catch(Throwable e){report(e);System.exit(1);}
