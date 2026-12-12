@@ -20,11 +20,13 @@ public class Live {
         try(var c=source.open()){
             var values=identity(c,R,DB);
             for(int i=0;i<20;i++)expected.put(fields[i],values[i]);
+            expected.put("server_uuid", "sha256:" + UUID_HASH);
+            expected.put("datadir", "sha256:" + DIR);
         }
         var verified=new LabVerifiedConnections(()->{
             var c=source.open();
             try{identity(c,R,DB);return c;}catch(Exception e){c.close();throw e;}
-        },expected,(uuid,id,login)->hash(uuid).equals(UUID_HASH)&&id>0&&login.equals(R+"@localhost"));
+        },expected,(connection,id,login)->id>0&&login.equals(R+"@localhost"));
         return new LabPooledConnections(verified,ds->{
             var config=new HikariConfig();
             config.setPoolName(name);config.setDataSource(ds);

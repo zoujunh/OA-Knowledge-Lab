@@ -10,7 +10,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named = "OA_L028_RUN_MYSQL", matches = "true")
-class L028InboxPhysicalTest {
+public class L028InboxPhysicalTest {
     private static final String SCOPE = JdbcTransactionalInbox.SYNTHETIC_SCOPE;
     private static final String HASH = "a".repeat(64);
     private static final LocalDateTime START = LocalDateTime.of(2026, 12, 10, 0, 0);
@@ -23,7 +23,11 @@ class L028InboxPhysicalTest {
 
     @Test
     void checksRejectIndependentPhysicalShapeMutations() throws Exception {
-        try (var c = receiver().open()) {
+        checkPhysicalShapes(receiver());
+    }
+
+    public static void checkPhysicalShapes(JdbcControlStore.VerifiedConnections source) throws Exception {
+        try (var c = source.open()) {
             String key = "l028-invalid-" + UUID.randomUUID();
             reject(c, "ck_64_4", "A022.synthetic_receiver", key, 1L, HASH, "stale", null, START);
             reject(c, "ck_64_4", SCOPE + " ", key, 1L, HASH, "stale", null, START);
@@ -39,7 +43,10 @@ class L028InboxPhysicalTest {
 
     @Test
     void realUniqueKeyAndPrimaryKeyConflictsAreDistinguishable() throws Exception {
-        var source = receiver();
+        checkPhysicalKeys(receiver());
+    }
+
+    public static void checkPhysicalKeys(JdbcControlStore.VerifiedConnections source) throws Exception {
         String id = UUID.randomUUID().toString();
         String key = "l028-physical-" + id;
         try (var c = source.open()) {
