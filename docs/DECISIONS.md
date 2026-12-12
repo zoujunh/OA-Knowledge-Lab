@@ -481,3 +481,22 @@
   4. `G02` 未授权公开异常撤销，Lab 仓库由负责人主动公开以支持 Muse 实时读取；严禁扩展至正式 OA 主仓库，敏感信息与凭据保护继续执行；`docs/AI_GITHUB_COLLABORATION_PROTOCOL.md` V1.0 原件（`L-001`）保留不改。
   5. `A-03.1` Stage B 经本归档通过 ChatGPT（03）独立核验后启动，唯一数据库授权仍限 `MySQL84Lab` 新库 `oa_knowledge_lab_a031`；**不授权 M1 合并**。
 - **正式交付物**：`docs/acceptance/P02A_A04_L037_FINAL_ACCEPTANCE.md`、`docs/tasks/P02A_A031_L037_STAGE_B_RELEASE.md`、`docs/reviews/P02A_A04_L037_ACCEPTANCE_BOUNDARY.md`、`experiments/evidence/p02a-a04-l037-acceptance/`。
+
+
+### L-038｜A-03.1 14 表读取闭包与物理锁序解决方案正式批准及 C1～C3 强制实施门禁
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-12
+- **负责人回复原文**：`“批准，进入下一阶段”`（针对 ChatGPT 03 第二轮独立技术复审结论及关联决策矩阵 `1a9df45d60b5c0a1fcab28863116df89344e439e`；以下条目为关联决策矩阵的范围说明，非负责人逐字回复）
+- **批准范围（对照 `1a9df45d60b5c0a1fcab28863116df89344e439e`）**：
+  1. `D-L038-01`：修订版方案 C（`T_auth` 适合 `FOR SHARE` 的 `READ WRITE` 服务器事务模式 + `T_disc`/`T_ver` `READ ONLY + WITH CONSISTENT SNAPSHOT`、分层新鲜集合复核 V1/V2、冻结 `LockPlan.ORDER` 与 R02 Layer 60 七表顺位、独立复核连接池 `verifierReadOnlyPool`）；零 DDL、零迁移、零新增 `LockPlan` rank、零新增账号或权限。
+  2. `D-L038-02`：仅限 A-03.1 隔离合成测试的写侧排他屏障与外键隐含锁纪律（不批准 A-03.2 或正式权限写路径）。
+  3. `D-L038-03`：输出前重授权线性化边界（按 `C2` 精细区分 6 个时间节点）。
+  4. `D-L038-04`：保留 `LIVE-01～08`，新增 `LIVE-09A～09K` 与 `LIVE-10A～10H` 实库验收。
+  5. `D-L038-05`：正式登记 G01 引用一致性恢复（`refs/heads/p02/a03-1-a04-foundations-20261210` == `refs/pull/15/head` == `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`；M1 合并前仍须复查）。
+- **强制实施与验收条件（`C1～C3`）**：
+  - `C1`：`T_auth` 使用适合 `FOR SHARE` 的服务器事务模式并保留 `oa_a031_readonly` `SELECT`-only 账号，实测验证 JDBC 行为、服务器权限拒绝、`REPEATABLE READ` 与池化连接会话复位；未经实测不得宣称通过。
+  - `C2`：严格区分 `t_eval`、锁内 Receipt 构造、`t_rb`、锁外 Receipt 比较 `t_cmp`、`t_ret` 与 `t_out`，如实记录撤销竞争窗口，不得宣称未接线的正式 HTTP 输出已验证通过。
+  - `C3`：通过真实 SQL 执行序列、同步闩锁、事务身份、`performance_schema.data_locks` 与 `data_lock_waits` 共同核验物理锁序，覆盖计划外锁、隐含 FK 锁及禁止逆序补锁。
+- **状态与边界**：L-038 已批准并完成归档（待 ChatGPT 03 独立核验）；**A-03.1 仍为 `PARTIAL`，全部 `LIVE` 测试保留 `NOT RUN`，P02 顶层验收维持 `5/29`，M1 尚未验收且未授权合并，L-036 正式发布安全门禁继续关闭，A-03.2 及正式权限写路径未获授权，数据库权限严格限定于 L-035 原有专项授权**。
+- **正式交付物**：`docs/acceptance/P02A_A031_L038_OWNER_APPROVAL.md`、`docs/tasks/P02A_A031_L038_STAGE_B_RESUME.md`、`docs/reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md`、`experiments/evidence/p02a-a031-l038-approval/`。

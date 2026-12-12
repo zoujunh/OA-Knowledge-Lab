@@ -27,10 +27,10 @@ class JdbcReadOnlyAuthorityTest {
     @Test
     void locksPolicyBeforeMappingAndRollsBackBeforeRetryingChangedBinding() throws Exception {
         var verified = mock(LabVerifiedConnections.class);
-        var first = mock(Connection.class);
-        var second = mock(Connection.class);
-        var firstDiscovery = mock(Connection.class);
-        var secondDiscovery = mock(Connection.class);
+        var first = session();
+        var second = session();
+        var firstDiscovery = session();
+        var secondDiscovery = session();
         when(verified.open()).thenReturn(firstDiscovery, first, secondDiscovery, second);
         var policy1 = guard(first, "policy_guard", POLICY);
         var mapping1 = guard(first, "principal_mapping_guard", MAPPING);
@@ -41,9 +41,9 @@ class JdbcReadOnlyAuthorityTest {
         var before = closure("binding-before");
         var after = closure("binding-after");
         when(rows.discover(firstDiscovery, PRINCIPAL, DOCUMENT)).thenReturn(before);
-        when(rows.current(eq(first), eq(PRINCIPAL), eq(DOCUMENT), anyMap())).thenReturn(new Current(after, null, null, null));
+        when(rows.current(eq(first), eq(PRINCIPAL), eq(DOCUMENT), anyMap(), any())).thenReturn(new Current(after, null, null, null));
         when(rows.discover(secondDiscovery, PRINCIPAL, DOCUMENT)).thenReturn(after);
-        when(rows.current(eq(second), eq(PRINCIPAL), eq(DOCUMENT), anyMap())).thenReturn(
+        when(rows.current(eq(second), eq(PRINCIPAL), eq(DOCUMENT), anyMap(), any())).thenReturn(
                 new Current(after, new Snapshot(PRINCIPAL.id(), false, DOCUMENT, POLICY, POLICY,
                         MAPPING, null, null, null, Map.of()), null, null));
         assertEquals(Decision.PRINCIPAL_REQUIRED,
@@ -57,11 +57,11 @@ class JdbcReadOnlyAuthorityTest {
         order.verify(firstDiscovery).rollback();
         order.verify(firstDiscovery).close();
         order.verify(verified).open();
-        order.verify(first).setReadOnly(true);
+        order.verify(first).setReadOnly(false);
         order.verify(first).setAutoCommit(false);
         order.verify(policy1).executeQuery();
         order.verify(mapping1).executeQuery();
-        order.verify(rows).current(eq(first), eq(PRINCIPAL), eq(DOCUMENT), anyMap());
+        order.verify(rows).current(eq(first), eq(PRINCIPAL), eq(DOCUMENT), anyMap(), any());
         order.verify(first).rollback();
         order.verify(first).close();
         order.verify(verified).open();
@@ -71,7 +71,7 @@ class JdbcReadOnlyAuthorityTest {
         order.verify(verified).open();
         order.verify(policy2).executeQuery();
         order.verify(mapping2).executeQuery();
-        order.verify(rows).current(eq(second), eq(PRINCIPAL), eq(DOCUMENT), anyMap());
+        order.verify(rows).current(eq(second), eq(PRINCIPAL), eq(DOCUMENT), anyMap(), any());
         order.verify(second).rollback();
         order.verify(second).close();
         verify(first, never()).commit();
@@ -92,8 +92,8 @@ class JdbcReadOnlyAuthorityTest {
     @Test
     void reauthorizationRejectsAclDriftAfterInitialAllow() throws Exception {
         var verified = mock(LabVerifiedConnections.class);
-        var exploration = mock(Connection.class);
-        var current = mock(Connection.class);
+        var exploration = session();
+        var current = session();
         when(verified.open()).thenReturn(exploration, current, exploration, current);
         guard(current, "policy_guard", POLICY);
         guard(current, "principal_mapping_guard", MAPPING);
@@ -105,7 +105,7 @@ class JdbcReadOnlyAuthorityTest {
         var snapshot = new Snapshot(PRINCIPAL.id(), true, DOCUMENT, POLICY, POLICY, MAPPING, member,
                 capable, null, Map.of(capability, capable));
         when(rows.discover(exploration, PRINCIPAL, DOCUMENT)).thenReturn(plan);
-        when(rows.current(eq(current), eq(PRINCIPAL), eq(DOCUMENT), anyMap())).thenReturn(
+        when(rows.current(eq(current), eq(PRINCIPAL), eq(DOCUMENT), anyMap(), any())).thenReturn(
                 new Current(plan, snapshot, "acl-a", "c".repeat(64)),
                 new Current(plan, snapshot, "acl-b", "d".repeat(64)));
         var service = new JdbcReadOnlyAuthority(verified, rows);
@@ -115,7 +115,13 @@ class JdbcReadOnlyAuthorityTest {
                 POLICY.version(), POLICY.hash(), MAPPING.domain(), MAPPING.version(), MAPPING.hash(),
                 Decision.ALLOW, "acl-a", "c".repeat(64), false), initial.receipt());
         assertEquals(Decision.AUTHORITY_UNAVAILABLE,
-                service.revalidateBeforeOutput(PRINCIPAL, DOCUMENT, capability, false, initial.receipt()));
+                service.revalidateBeforeOutput(PRINCIPAL, DOCUMENT, capability, false, initial));
+    }
+
+    private static Connection session() throws SQLException {
+        var c = mock(Connection.class);
+        when(c.createStatement()).thenReturn(mock(java.sql.Statement.class));
+        return c;
     }
 
     private static Closure closure(String identity) {
