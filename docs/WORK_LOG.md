@@ -184,3 +184,9 @@ MySQL84Lab 恢复后核验连接身份及权限。三个待执行方法、L-032 
 - 完成 `M1` 基础设施集成只读前置核查：验证 `main`、PR #13、PR #14、PR #15 与 `G01` 一致性，`git merge-tree` 仅 3 份管理文档冲突，识别 `experiments/a031/Live.java` `OriginEvidence` 签名冲突及 `DB-06`（64 表 vs 63 表）双口径差异，编制非破坏性集成候选方案。
 - 维持 `A-03.1 = OWNER ACCEPTED`、`A-03.2 = NOT AUTHORIZED`、`A-03 = INCOMPLETE`、P02 `5/29`、`M1 = NOT ACCEPTED`、正式发布门禁 `CLOSED`；零修改 Java 源码、冻结 DDL/迁移、其他分支与数据库。
 - 交付文件：[L-039 正式验收](acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md) · [M1 前置核查](reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md) · [M1 候选执行方案](tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt)。
+
+## 2026-12-12｜M1 V1.1 实施
+
+[Codex Plus / M1 实施与验证] [P02 / M1] [2552974a123fdcd8661d198e2f2be5de27304271]
+
+负责人已授权 D-M1-01～D-M1-04。独立分支已集成 PR #13、PR #15、L-039 和 V1.1。10 份迁移和 64 表字典对账通过。联合实库子进程加载失败，已完成数据清零和 7 个账号撤权锁定，启动器已隔离 Maven 构建目录。M1 当前为 PARTIAL / BLOCKED，正式验收待定。[交付及原始记录](deliveries/P02_M1_INTEGRATION_EXECUTION.md)

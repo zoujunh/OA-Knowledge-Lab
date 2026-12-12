@@ -1,0 +1,6 @@
+100644 blob 5ef6e1dfbc1deae0f3b92b09724837838a82923d	docs/acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md
+100644 blob 92fff95792ba451aa5e6766ac480785e380a3d64	docs/reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md
+100644 blob 7b7e45f2f27210ff056c83af7df18d7d42aa5d90	experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt
+100644 blob ed79cb30e45cca6eb7531f52c648fcd7f548f7ba	experiments/evidence/p02a-a031-l039-m1-readiness/l039-owner-acceptance-record.json
+100644 blob f1b4bfdf04a61c517b382343a328cc57e984219c	experiments/evidence/p02a-a031-l039-m1-readiness/m1-git-refs-and-merge-tree-check.json
+100644 blob d41029e3e79f2b3fcb695e53a32a3720dbadeaca	experiments/evidence/p02a-a031-l039-m1-readiness/m1-prerequisite-and-conflict-matrix.json

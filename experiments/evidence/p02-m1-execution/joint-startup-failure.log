@@ -1,0 +1,2 @@
+错误: 无法初始化主类 com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest
+原因: java.lang.NoClassDefFoundError: com/oaknowledgelab/backend/persistence/JdbcTransactionalInbox$Domain

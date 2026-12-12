@@ -390,3 +390,9 @@ P02a / A-02.2 为 **READY FOR FINAL INDEPENDENT REVIEW**。三个新增实库方
   - **`M1`（系统基础设施联合验收）**：**`NOT ACCEPTED`**（已完成只读前置核查与候选执行方案，确认 PR #13 + PR #15 仅 3 份管理文档文本冲突，但存在 `Live.java` `OriginEvidence` 签名适配及 `DB-06` 64 表口径统一需求，待独立审查与负责人授权合并）。
   - **正式发布安全门禁（L-036）**：**`CLOSED`**（禁止正式业务入口、非回环暴露与对外发布；禁止复用已锁定临时 DB 账号）。
 - **正式交付物**：[L-039 正式验收归档](acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md) · [M1 前置核查](reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md) · [M1 候选执行方案](tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt)。
+
+## 2026-12-12｜M1 V1.1 实施
+
+[Codex Plus / M1 实施与验证] [P02 / M1] [2552974a123fdcd8661d198e2f2be5de27304271]
+
+负责人已授权 D-M1-01～D-M1-04。独立分支已集成 PR #13、PR #15、L-039 和 V1.1。10 份迁移和 64 表字典对账通过。联合实库子进程加载失败，已完成数据清零和 7 个账号撤权锁定，启动器已隔离 Maven 构建目录。M1 当前为 PARTIAL / BLOCKED，正式验收待定。[交付及原始记录](deliveries/P02_M1_INTEGRATION_EXECUTION.md)
