@@ -30,7 +30,7 @@ final class M1StagedPreflight {
             Path value = Path.of(entry).toAbsolutePath().normalize();
             if (!value.equals(value.toRealPath()) || !actual.add(value)) throw new IOException("Aliased classpath");
         }
-        if (!actual.equals(expected) || expected.size() != 8) throw new IOException("Staged classpath differs");
+        if (!actual.equals(expected) || expected.size() != 11) throw new IOException("Staged classpath differs");
         var manifest = new HashMap<Path, String>();
         for (var line : Files.readAllLines(stage.resolve("classpath.sha256"))) {
             String[] parts = line.split("  ", 2);
@@ -54,12 +54,12 @@ final class M1StagedPreflight {
         if (!present.equals(manifest.keySet())) throw new IOException("Staged file missing");
         String root = "com.oaknowledgelab.backend.";
         for (String name : List.of(root+"persistence.JdbcTransactionalInbox$Domain", root+"persistence.M1JdbcAdapter",
-                root+"persistence.L028ReceiverMysqlTest$Fixture", root+"readiness.M1JointMysqlRuntimeTest",
+                root+"persistence.OutboxEvent", root+"persistence.L028ReceiverMysqlTest$Fixture", root+"readiness.M1JointMysqlRuntimeTest",
                 root+"readiness.M1AuthorityCases", root+"readiness.JdbcReadOnlyAuthority",
-                "com.mysql.cj.jdbc.Driver", "com.zaxxer.hikari.HikariDataSource", "org.slf4j.LoggerFactory",
+                "com.fasterxml.jackson.databind.ObjectMapper", "com.mysql.cj.jdbc.Driver", "com.zaxxer.hikari.HikariDataSource", "org.slf4j.LoggerFactory",
                 "org.junit.jupiter.api.Assertions", "org.opentest4j.AssertionFailedError",
                 "org.apiguardian.api.API", "org.junit.platform.commons.JUnitException")) {
-            Class<?> type = Class.forName(name, false, M1StagedPreflight.class.getClassLoader());
+            Class<?> type = Class.forName(name, name.equals(root+"persistence.OutboxEvent"), M1StagedPreflight.class.getClassLoader());
             Path source = Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
             if (!expected.contains(source) || name.startsWith(root) && !source.equals(classes)) {
                 throw new IOException("Unexpected class origin: " + name);
