@@ -91,3 +91,11 @@
 ## 2026-12-11｜L-037 A-03.1 用户身份与权限读取阶段交付
 
 - 开工 SHA `6e73df8d9c30cf2ccd79ecac2c2a9cfe138cb5ae`，实测源码 `c7d29803e4f6f5775cb80d1242992519a936b821`。离线回归与 24 条正式向量三语言对账通过。锁序冲突保留为 BLOCKED，实库权限、并发和清理未运行。 [交付、实库及回归报告](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)
+
+## 2026-12-12｜L-038 正式批准归档（A-03.1 方案 C 与 C1～C3 强制门禁）
+
+`[Antigravity Pro / 正式批准归档] [P02a / A-03.1 / L-038] [起点 1a9df45d60b5c0a1fcab28863116df89344e439e]`
+
+- 在独立归档分支 `docs/p02a-l038-lock-closure-approval` 正式归档负责人回复原文 `“批准，进入下一阶段”` 及关联决策矩阵 `D-L038-01～D-L038-05`、独立审查强制条件 `C1～C3`、G01 恢复一致证据与结构化 `SHA256SUMS.txt`。
+- 保持 A-03.1 `PARTIAL`、全部 `LIVE` 测试 `NOT RUN`、P02 顶层已验收 `5/29`、M1 未授权合并、L-036 发布门禁关闭及 L-035 数据库权限上限不变；零修改 Java 源码、冻结 DDL/迁移、LockPlan、Codex 实施分支与研究原件。
+- 交付文件：[L-038 批准记录](acceptance/P02A_A031_L038_OWNER_APPROVAL.md) · [Stage B 续行任务书](tasks/P02A_A031_L038_STAGE_B_RESUME.md) · [实施门禁矩阵](reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md) · [SHA256SUMS](../experiments/evidence/p02a-a031-l038-approval/SHA256SUMS.txt)。

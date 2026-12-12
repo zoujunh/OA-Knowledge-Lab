@@ -313,3 +313,10 @@ P01-01 原始交付：`verify/p01-env` @ `49131a88e4494b1aa25cdf98d91163b1aa735a
 
 - **A-03.1 PARTIAL / 14 表实际读取 BLOCKED**。固定实测源码 `c7d29803e4f6f5775cb80d1242992519a936b821`。Policy/ACL 与 F-01 离线验证通过。已分离探索事务，验证 13 字段 Receipt 及 ACL 漂移后重授权失败。冻结物理锁序与新闭包发现需要裁定，实库 LIVE 系列未执行。
 - 当前分支 167 项 Maven 测试、141 项 A-04 三语言、24 项 Policy/ACL 三语言、41,058 位型对账通过。P02 顶层已验收维持 5/29。A-03.1 尚未正式验收，M1 未启动。 [阶段交付](deliveries/P02A_A031_L035_L036_FINAL_DELIVERY.md)
+
+### 2026-12-12｜L-038 正式批准归档（A-03.1 锁序冲突裁定与 C1～C3 实施门禁）
+
+- **负责人决定**：原文回复 `“批准，进入下一阶段”`，正式批准 `1a9df45d60b5c0a1fcab28863116df89344e439e` 中的 `D-L038-01～D-L038-05` 及 ChatGPT（03）强制实施条件 `C1～C3`。
+- **G01 状态**：已恢复一致（`refs/heads/p02/a03-1-a04-foundations-20261210` == `refs/pull/15/head` == `d5e0494c0a7a370da290b3948dd4ffbda90f26f3`），不再阻塞 A-03.1；M1 合并前仍须复查。
+- **当前状态不变量**：**A-03.1 仍为 `PARTIAL`**（待本归档通过 ChatGPT 03 独立核验后由 Codex 续行 Stage B 实施与实库验证）；**全部 `LIVE-01～08`、`LIVE-09A～09K`、`LIVE-10A～10H` 均 `NOT RUN`**；**P02 顶层正式验收维持 `5/29`**；M1 尚未验收且未授权合并；L-036 正式发布安全门禁继续关闭；A-03.2 及正式权限写路径未获授权；数据库权限严格限定 L-035 `oa_knowledge_lab_a031`。
+- **正式归档文件**：[L-038 批准记录](acceptance/P02A_A031_L038_OWNER_APPROVAL.md) · [Stage B 续行任务书](tasks/P02A_A031_L038_STAGE_B_RESUME.md) · [实施门禁矩阵](reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md)。
