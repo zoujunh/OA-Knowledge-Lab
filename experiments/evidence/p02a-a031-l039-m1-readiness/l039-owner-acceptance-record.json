@@ -1,0 +1,63 @@
+{
+  "decisionId": "L-039",
+  "archiveDate": "2026-12-12",
+  "repository": "https://github.com/zoujunh/OA-Knowledge-Lab",
+  "archiveBranch": "docs/p02a-l039-a031-final-acceptance",
+  "baseCommit": "f1b68137bbb2888410e9363ea34acbedb10db989",
+  "ownerReplyVerbatim": "全部通过，批准下一阶段",
+  "independentReview": {
+    "reviewer": "ChatGPT (03)",
+    "conclusion": "A-03.1 STAGE B: TECHNICAL REVIEW PASSED WITH RESIDUAL CONDITIONS",
+    "independentlyRecomputedSha256Count": 7,
+    "totalFilesInDeveloperSha256Sums": 38,
+    "localRerunByReviewer": false
+  },
+  "fixedBaselines": {
+    "a031TestedSource": "dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa",
+    "a031FinalEvidence": "f1b68137bbb2888410e9363ea34acbedb10db989",
+    "l035": "dabf6ad632089ddd0a9d443e12ed8774bf3a595a",
+    "l036": "7bec88f75cd86e25f9655bf43108c0ea0bfae371",
+    "l037": "59f53b9ef746c2409fda7787f504ed4934676235",
+    "l038Archive": "e62b5ef926b43f5a410b3ae83550ff09ad794b4e",
+    "l038ApprovedResearch": "1a9df45d60b5c0a1fcab28863116df89344e439e"
+  },
+  "developerReportedVerification": {
+    "executor": "Codex Plus",
+    "mavenCleanVerify": "PASS 167/167 (0 fail, 0 error, 0 skip)",
+    "policyAclThreeLang": "PASS 24/24",
+    "a04JcsThreeLang": "PASS 141/141",
+    "numericBinary64Patterns": "PASS 41058",
+    "dictionaryReconciliation": "PASS 0 differences (63 tables, 604 cols, 258 indexes, 129 FKs, 220 CHECKs)",
+    "liveSuite": "PASS (LIVE-01..08, LIVE-09A..09K, LIVE-10A..10H in live7.log)",
+    "c1ToC3": {
+      "C1": "PASS (T_auth READ WRITE, T_disc/T_ver READ ONLY, errno 1142 enforced, dual-pool reset/active=0)",
+      "C2": "PASS (6-node timeline t_eval..t_out, t_lin=t_eval)",
+      "C3": "PASS (PRIMARY S,REC_NOT_GAP, Layer 60 7-table order, 9 wait edges)"
+    },
+    "run4History": "FAIL preserved in live4.log (test probe assumed 14 record locks after role revocation -> 503); re-verified in live5..live7",
+    "cleanupAndLock": {
+      "schema": "oa_knowledge_lab_a031",
+      "emptyTables": 63,
+      "revokedAndLockedAccounts": ["oa_a031_migrator", "oa_a031_fixture_writer", "oa_a031_diagnostic"],
+      "lockedLoginErrno": 3118,
+      "retainedAccounts": ["oa_a031_readonly", "oa_a031_observer"],
+      "reuseLockedAccountsAllowed": false
+    }
+  },
+  "preservedResidualRisks": [
+    "MySQL 1213 deadlock not actively induced (NOT RUN)",
+    "Formal HTTP restricted content output unwired (NOT RUN)",
+    "M1 cross-branch joint regression not executed (NOT RUN)",
+    "Production throughput and load unverified",
+    "Future formal writers must obey L-038 exclusive barrier and FK implicit-lock protocol",
+    "L-036 formal release security gate remains CLOSED"
+  ],
+  "statusInvariants": {
+    "A-03.1": "OWNER ACCEPTED",
+    "A-03.2": "NOT AUTHORIZED",
+    "A-03": "INCOMPLETE",
+    "P02TopLevelAccepted": "5/29",
+    "M1": "NOT ACCEPTED",
+    "formalReleaseGate": "CLOSED"
+  }
+}

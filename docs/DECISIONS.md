@@ -606,3 +606,21 @@
   - `C3`：通过真实 SQL 执行序列、同步闩锁、事务身份、`performance_schema.data_locks` 与 `data_lock_waits` 共同核验物理锁序，覆盖计划外锁、隐含 FK 锁及禁止逆序补锁。
 - **状态与边界**：L-038 已批准并完成归档（待 ChatGPT 03 独立核验）；**A-03.1 仍为 `PARTIAL`，全部 `LIVE` 测试保留 `NOT RUN`，P02 顶层验收维持 `5/29`，M1 尚未验收且未授权合并，L-036 正式发布安全门禁继续关闭，A-03.2 及正式权限写路径未获授权，数据库权限严格限定于 L-035 原有专项授权**。
 - **正式交付物**：`docs/acceptance/P02A_A031_L038_OWNER_APPROVAL.md`、`docs/tasks/P02A_A031_L038_STAGE_B_RESUME.md`、`docs/reviews/P02A_A031_L038_IMPLEMENTATION_GATES.md`、`experiments/evidence/p02a-a031-l038-approval/`。
+
+
+### L-039｜A-03.1 Stage B 正式验收归档与 M1 基础设施集成前置核查
+
+- **批准人**：项目负责人
+- **批准日期**：2026-12-12
+- **负责人回复原文**：`“全部通过，批准下一阶段”`（针对 ChatGPT 03 独立审查结论 `A-03.1 STAGE B: TECHNICAL REVIEW PASSED WITH RESIDUAL CONDITIONS`；以下范围与边界说明非负责人逐字回复）
+- **固定验收基线**：
+  - 实际测试源码：`dbd08a2e2a527549253bc0b71ee7c5750c7f5cfa`
+  - 最终证据交付：`f1b68137bbb2888410e9363ea34acbedb10db989`
+  - 决策来源：`L-035`（`dabf6ad`）、`L-036`（`7bec88f`）、`L-037`（`59f53b9`）、`L-038`（`e62b5ef`）及已批准研究原件 `1a9df45d60b5c0a1fcab28863116df89344e439e`
+- **独立审查与开发方验证边界**：
+  - ChatGPT（03）对固定 GitHub 源码及证据独立审查并通过（`PASSED WITH RESIDUAL CONDITIONS`），独立复算了 **7 份关键证据文件的 SHA-256**（未复算全部 38 份，且未在本机重跑构建或实库）。
+  - 开发方 Codex Plus 报告：Maven Wrapper `167/167` PASS、Policy/ACL `24/24` 三语言一致、A-04 `141/141`、数值 `41,058` 位型 PASS、`LIVE-01～08`/`09A～09K`/`10A～10H` PASS、`C1～C3` 实库验证通过（63 表清空，3 临时账号撤权并 `ACCOUNT LOCK` 返回 `3118`）；第 4 次探针失败试跑（`live4.log`）完整保留。
+- **保留风险（必须保留）**：MySQL `1213` 死锁 `NOT RUN`；正式 HTTP 受限内容输出未接线（`NOT RUN`）；M1 跨分支联合回归 `NOT RUN`；生产环境吞吐未验证；后续正式写方仍须遵守 `L-038` 排他屏障协议；`L-036` 正式发布安全门禁继续关闭。
+- **M1 前置核查结论**：静态核查确认 `main`（`6e50bbc`）、PR #13（`1c2c018`）、PR #14（`c032405`）、PR #15（`f1b6813`）及 `G01` 引用一致；`git merge-tree` 仅 3 份管理文档存在文本冲突，但发现 `experiments/a031/Live.java` 与 PR #13 `OriginEvidence(Connection, ...)` 签名冲突及 `DB-06`（64 表 vs 63 表）双口径差异；条件性满足授权后非破坏性 M1 集成准备，仍待独立审查与负责人另行授权合并与联合实库窗口。
+- **正式状态不变量**：**`A-03.1 = OWNER ACCEPTED`、`A-03.2 = NOT AUTHORIZED`、`A-03` 顶层任务 = `INCOMPLETE`、P02 顶层已验收计数维持 `5/29`、`M1 = NOT ACCEPTED`、正式发布安全门禁 = `CLOSED`**。
+- **正式交付物**：`docs/acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md`、`docs/reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md`、`docs/tasks/P02_M1_INTEGRATION_EXECUTION_PROPOSAL.md`、`experiments/evidence/p02a-a031-l039-m1-readiness/`。
