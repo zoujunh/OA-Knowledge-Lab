@@ -1,0 +1,64 @@
+{
+  "revision": "M1-R03",
+  "status": "CANDIDATE AUTHORIZATION MATRIX - NOT EXECUTED",
+  "targetInstance": {
+    "name": "MySQL84Lab",
+    "version": "8.4.13",
+    "endpoint": "127.0.0.1:3307",
+    "serverUuidSha256": "26c7505239b19f383389ab11cddd87e528352ba712da09ee8af46a31012b7e8b",
+    "datadirSha256": "fe84ec1f3dd5e7474b54749f3258c067646c8bff18c94d251866fdfc7369de27",
+    "schema": "oa_knowledge_lab_m1",
+    "charset": "utf8mb4",
+    "collation": "utf8mb4_0900_bin"
+  },
+  "temporaryAccountCap": 7,
+  "accounts": [
+    {
+      "user": "oa_m1_migrator@127.0.0.1",
+      "privileges": "CREATE, ALTER, INDEX, REFERENCES, SELECT on oa_knowledge_lab_m1.*",
+      "closure": "REVOKE + ACCOUNT LOCK (3118) immediately after 10 migrations & 64-table dictionary check"
+    },
+    {
+      "user": "oa_m1_a022_runtime@127.0.0.1",
+      "privileges": "SELECT, INSERT, UPDATE on idempotency_record, idempotency_attempt, transactional_outbox, logical_document; SELECT, INSERT on audit_event",
+      "closure": "REVOKE + ACCOUNT LOCK (3118) in bounded window / finally"
+    },
+    {
+      "user": "oa_m1_receiver@127.0.0.1",
+      "privileges": "SELECT, INSERT on transactional_inbox; SELECT, UPDATE on transactional_outbox, search_index_generation; SELECT on topic_generation, publication_event, policy_guard",
+      "closure": "REVOKE + ACCOUNT LOCK (3118) in bounded window / finally"
+    },
+    {
+      "user": "oa_m1_a031_readonly@127.0.0.1",
+      "privileges": "SELECT only on the 14 A-03.1 authority tables",
+      "closure": "REVOKE + ACCOUNT LOCK (3118) in bounded window / finally"
+    },
+    {
+      "user": "oa_m1_fixture_writer@127.0.0.1",
+      "privileges": "SELECT, INSERT, UPDATE, DELETE on mutable test tables; SELECT, INSERT, DELETE (no UPDATE) on immutable history tables (acl_version, policy_version, policy_definition, audit_event, publication_event, transactional_inbox)",
+      "closure": "Cleanup 64 tables -> REVOKE + ACCOUNT LOCK (3118)"
+    },
+    {
+      "user": "oa_m1_observer@127.0.0.1",
+      "privileges": "SELECT on oa_knowledge_lab_m1.*",
+      "closure": "Verify 64 tables COUNT(*)=0 -> REVOKE + ACCOUNT LOCK (3118)"
+    },
+    {
+      "user": "oa_m1_diagnostic@127.0.0.1",
+      "privileges": "SELECT on performance_schema.data_locks, performance_schema.data_lock_waits",
+      "closure": "REVOKE + ACCOUNT LOCK (3118) in bounded window / finally"
+    }
+  ],
+  "protectedObjects": [
+    "MySQL81",
+    "Formal OA repository & database",
+    "oa_knowledge_lab",
+    "oa_knowledge_lab_a021",
+    "oa_knowledge_lab_a021_restore",
+    "oa_knowledge_lab_a022",
+    "oa_knowledge_lab_a022_l028",
+    "oa_knowledge_lab_a022_l028_restore",
+    "oa_knowledge_lab_a031",
+    "L-035 locked accounts"
+  ]
+}
