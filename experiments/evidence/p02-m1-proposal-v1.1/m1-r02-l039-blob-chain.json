@@ -1,0 +1,18 @@
+{
+  "revision": "M1-R02",
+  "integrationBranch": "integration/p02a-m1-joint-regression",
+  "mergeSequence": [
+    {"step": 1, "action": "Create branch from PR #13", "commit": "1c2c018ba608cf16b11b6a662be9957466648656"},
+    {"step": 2, "action": "git merge --no-ff PR #15", "commit": "f1b68137bbb2888410e9363ea34acbedb10db989"},
+    {"step": 3, "action": "git merge --no-ff L-039 archive", "commit": "4e35e584ba25e09bb5b095703438d1bf6c5ab70b"}
+  ],
+  "decisionChainPreserved": "L-001..L-039 verbatim concatenation across docs/DECISIONS.md, docs/PROJECT_STATUS.md, docs/WORK_LOG.md",
+  "frozenL039BlobChecklist": {
+    "docs/acceptance/P02A_A031_L039_FINAL_OWNER_ACCEPTANCE.md": "5ef6e1dfbc1deae0f3b92b09724837838a82923d",
+    "docs/reviews/P02_M1_INTEGRATION_READINESS_REVIEW.md": "92fff95792ba451aa5e6766ac480785e380a3d64",
+    "experiments/evidence/p02a-a031-l039-m1-readiness/l039-owner-acceptance-record.json": "ed79cb30e45cca6eb7531f52c648fcd7f548f7ba",
+    "experiments/evidence/p02a-a031-l039-m1-readiness/m1-git-refs-and-merge-tree-check.json": "f1b4bfdf04a61c517b382343a328cc57e984219c",
+    "experiments/evidence/p02a-a031-l039-m1-readiness/m1-prerequisite-and-conflict-matrix.json": "d41029e3e79f2b3fcb695e53a32a3720dbadeaca",
+    "experiments/evidence/p02a-a031-l039-m1-readiness/SHA256SUMS.txt": "7b7e45f2f27210ff056c83af7df18d7d42aa5d90"
+  }
+}

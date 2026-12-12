@@ -1,0 +1,48 @@
+{
+  "revision": "M1-R01",
+  "targetSchema": "oa_knowledge_lab_m1",
+  "schemaCaliber": "10 migrations (DB-00..DB-06, FK-01..FK-03), 64 tables, 129 FKs",
+  "status": "CANDIDATE PROPOSAL V1.1 - NOT RUN",
+  "existingComponentsAudit": [
+    {
+      "component": "A022JdbcConfiguration.java",
+      "sourcePr": 13,
+      "directReuse": false,
+      "reason": "Hardcodes SCHEMA=oa_knowledge_lab_a022, USER=oa_a022_runtime, OA_A022_* env vars",
+      "reusableParts": ["verifyOriginAndTls(conn,id,login,expectedUser,expectedSchema)", "verifyTrustStore(path)", "fingerprint()", "newPool(ds)"]
+    },
+    {
+      "component": "A022MysqlRuntimeTest.java",
+      "sourcePr": 13,
+      "directReuse": false,
+      "reason": "Gated by OA_A022_RUN_MYSQL and binds A022JdbcConfiguration",
+      "m1Action": "Port scenarios into M1JointMysqlRuntimeTest via M1JdbcAdapter (m1A022Pool)"
+    },
+    {
+      "component": "L028DictionaryTest.java",
+      "sourcePr": 13,
+      "directReuse": "PARTIAL",
+      "reason": "Default SCHEMA=oa_knowledge_lab_a022_l028; 3-arg verified(schema,user,credVar) is reusable",
+      "m1Action": "Call verified(\"oa_knowledge_lab_m1\", \"oa_m1_receiver\", ...) from M1JdbcAdapter"
+    },
+    {
+      "component": "L028InboxPhysicalTest.java & L028ReceiverMysqlTest.java",
+      "sourcePr": 13,
+      "directReuse": false,
+      "reason": "Gated by OA_L028_RUN_* and hardcoded receiver() helper",
+      "m1Action": "Port scenarios into M1JointMysqlRuntimeTest via m1ReceiverPool"
+    },
+    {
+      "component": "experiments/a031/Window.java & Live.java",
+      "sourcePr": 15,
+      "directReuse": false,
+      "reason": "Window.java hardcodes oa_knowledge_lab_a031, oa_a031_* accounts, 9 migrations/63 tables; Live.java:27 breaks on PR #13 OriginEvidence(Connection,long,String)",
+      "m1Action": "Adapt OriginEvidence to Connection signature in M1JdbcAdapter; run C1-C3 & dual-pool tests via M1JointMysqlRuntimeTest"
+    }
+  ],
+  "m1JointEntrypoint": {
+    "adapter": "M1JdbcAdapter (test-scope)",
+    "runner": "M1JointMysqlRuntimeTest (fail-closed execution count > 0, never count skipped tests as PASS)",
+    "pools": ["m1A022Pool", "m1ReceiverPool", "m1A031PrimaryPool", "m1A031VerifierPool"]
+  }
+}
