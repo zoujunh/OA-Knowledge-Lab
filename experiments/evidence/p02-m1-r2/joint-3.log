@@ -1,0 +1,40 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+M1 permissions and pooled drift PASS
+M1-A022 atomic rollback of business write, outbox insert and audit PASS
+M1 concurrent control-plane commit + 14-table read, sender lease and durable stale receipt PASS
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_4 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_6 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_5 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_1 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_3 errno=3819 sqlstate=HY000
+INBOX-CHECK ck_64_9 errno=3819 sqlstate=HY000
+INBOX-UK physical duplicate = 1062 transactional_inbox.uk_1
+INBOX-PK physical duplicate = 1062 transactional_inbox.PRIMARY
+INBOX-PHYSICAL rollback readback = 0
+M1-L028 applied and physical reconnect dedupe PASS
+M1-L028 historical publication stale without effect PASS
+M1-L028 failed effect rollback and retry PASS
+M1-C3 [283878825336464/510] SELECT policy_version, policy_hash FROM policy_guard WHERE policy_domain_key = ? FOR SHARE m1-synthetic-policy
+M1-C3 [283878825336464/510] SELECT mapping_version, mapping_hash FROM principal_mapping_guard WHERE principal_mapping_domain_key = ? FOR SHARE m1-mapping
+M1-C3 [283878825336464/510] SELECT * FROM principal_mapping_domain FORCE INDEX (PRIMARY) WHERE principal_mapping_domain_key=? FOR SHARE [m1-mapping] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM experiment_principal FORCE INDEX (PRIMARY) WHERE principal_id=? FOR SHARE [m1-synthetic-principal] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM principal_membership FORCE INDEX (PRIMARY) WHERE principal_id=? AND domain_key=? AND dimension=? AND member_key=? FOR SHARE [m1-synthetic-principal, m1-mapping, ROLE, reader] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM logical_document FORCE INDEX (PRIMARY) WHERE logical_document_id=? FOR SHARE [m1-synthetic-document] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM access_scope_binding FORCE INDEX (PRIMARY) WHERE binding_id=? FOR SHARE [m1-access-binding] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM access_scope FORCE INDEX (PRIMARY) WHERE access_scope_id=? FOR SHARE [m1-scope] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM access_scope_member FORCE INDEX (PRIMARY) WHERE access_scope_id=? AND dimension=? AND member_key=? FOR SHARE [m1-scope, ROLE, reader] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM policy_binding FORCE INDEX (PRIMARY) WHERE binding_id=? FOR SHARE [m1-policy-binding] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM acl_version FORCE INDEX (PRIMARY) WHERE acl_version_id=? FOR SHARE [m1-acl] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM policy_version FORCE INDEX (PRIMARY) WHERE policy_domain_key=? AND policy_version=? FOR SHARE [m1-synthetic-policy, 2] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM policy_definition FORCE INDEX (PRIMARY) WHERE policy_domain_key=? AND policy_version=? FOR SHARE [m1-synthetic-policy, 2] rows=1
+M1-C3 [283878825336464/510] SELECT * FROM principal_mapping_dependency FORCE INDEX (PRIMARY) WHERE principal_mapping_domain_key=? AND logical_document_id=? FOR SHARE [m1-mapping, m1-synthetic-document] rows=1
+M1-C3 wait requester=42421/538 blocker=283878825336464/510 key='m1-mapping'
+M1-C3 physical PK lock order, writer wait and rollback release PASS
+M1-C2 late=false [revoke committed, t_rb, t_eval NOT_VISIBLE, receipt, t_rb, t_ret NOT_VISIBLE] bytes=0
+M1-C2 late=true [t_eval ALLOW, receipt, t_rb, revoke committed, t_cmp true, t_ret ALLOW, t_out] bytes=1
+M1_JOINT_PASS cases=11

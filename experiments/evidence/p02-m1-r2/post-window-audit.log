@@ -1,0 +1,92 @@
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+oa_m1_migrator locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_migrator`@`127.0.0.1`
+oa_m1_a022_runtime locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_a022_runtime`@`127.0.0.1`
+oa_m1_receiver locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_receiver`@`127.0.0.1`
+oa_m1_a031_readonly locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_a031_readonly`@`127.0.0.1`
+oa_m1_fixture_writer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_fixture_writer`@`127.0.0.1`
+oa_m1_observer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_observer`@`127.0.0.1`
+oa_m1_diagnostic locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_diagnostic`@`127.0.0.1`
+oa_m1r2_a022_runtime locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+oa_m1r2_receiver locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_receiver`@`127.0.0.1`
+oa_m1r2_a031_readonly locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+oa_m1r2_fixture_writer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+oa_m1r2_observer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_observer`@`127.0.0.1`
+oa_m1r2_diagnostic locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_diagnostic`@`127.0.0.1`
+dictionary_export=PASS schema=oa_knowledge_lab_m1 tables=64
+M1 independent post-window audit PASS

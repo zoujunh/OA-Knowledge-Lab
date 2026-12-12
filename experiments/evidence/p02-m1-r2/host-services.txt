@@ -1,0 +1,11 @@
+
+Name        Status
+----        ------
+MySQL81    Running
+MySQL84Lab Running
+
+
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1         3307         21604

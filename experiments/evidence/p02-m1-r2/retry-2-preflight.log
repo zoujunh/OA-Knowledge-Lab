@@ -1,0 +1,4 @@
+Joint child exit=1, completion records=1
+Joint child exit=0, completion records=0
+Joint child exit=0, completion records=2
+M1 staged classpath and child exit assertions PASS

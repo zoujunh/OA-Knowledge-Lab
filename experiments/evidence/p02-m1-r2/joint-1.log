@@ -1,0 +1,14 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+M1 permissions and pooled drift PASS
+Exception in thread "main" java.lang.NoClassDefFoundError: com/fasterxml/jackson/databind/ObjectMapper
+	at com.oaknowledgelab.backend.persistence.OutboxEvent.<clinit>(OutboxEvent.java:25)
+	at com.oaknowledgelab.backend.persistence.OutboxEvent$Identity.<init>(OutboxEvent.java:30)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest.runJoint(M1JointMysqlRuntimeTest.java:122)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest.main(M1JointMysqlRuntimeTest.java:45)
+Caused by: java.lang.ClassNotFoundException: com.fasterxml.jackson.databind.ObjectMapper
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)
+	... 4 more

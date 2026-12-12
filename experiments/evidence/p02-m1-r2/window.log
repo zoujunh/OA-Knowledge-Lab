@@ -1,0 +1,562 @@
+oa_m1_migrator locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_migrator`@`127.0.0.1`
+oa_m1_a022_runtime locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_a022_runtime`@`127.0.0.1`
+oa_m1_receiver locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_receiver`@`127.0.0.1`
+oa_m1_a031_readonly locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_a031_readonly`@`127.0.0.1`
+oa_m1_fixture_writer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_fixture_writer`@`127.0.0.1`
+oa_m1_observer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_observer`@`127.0.0.1`
+oa_m1_diagnostic locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1_diagnostic`@`127.0.0.1`
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+dictionary_export=PASS schema=oa_knowledge_lab_m1 tables=64
+M1 REUSE preflight PASS: 20 fields, pinned TLS, 64 empty tables, dictionary, original accounts
+oa_m1r2_a022_runtime locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+GRANT SELECT, INSERT ON `oa_knowledge_lab_m1`.`audit_event` TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_m1`.`idempotency_attempt` TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_m1`.`idempotency_record` TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_m1`.`logical_document` TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE ON `oa_knowledge_lab_m1`.`transactional_outbox` TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+oa_m1r2_receiver locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`policy_guard` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`principal_mapping_guard` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`publication_event` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT, UPDATE ON `oa_knowledge_lab_m1`.`search_index_generation` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`topic_generation` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT, INSERT ON `oa_knowledge_lab_m1`.`transactional_inbox` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT, UPDATE ON `oa_knowledge_lab_m1`.`transactional_outbox` TO `oa_m1r2_receiver`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`wiki_build` TO `oa_m1r2_receiver`@`127.0.0.1`
+oa_m1r2_a031_readonly locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`access_scope_binding` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`access_scope_member` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`access_scope` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`acl_version` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`experiment_principal` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`logical_document` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`policy_binding` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`policy_definition` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`policy_guard` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`policy_version` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`principal_mapping_dependency` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`principal_mapping_domain` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`principal_mapping_guard` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.`principal_membership` TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+oa_m1r2_fixture_writer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`access_scope_binding` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`access_scope_member` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`access_scope` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`acl_version` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`audit_event` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`experiment_principal` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`idempotency_attempt` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`idempotency_record` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`logical_document` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`policy_binding` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`policy_definition` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`policy_guard` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`policy_version` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`principal_mapping_dependency` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`principal_mapping_domain` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`principal_mapping_guard` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`principal_membership` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`publication_event` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`search_index_generation` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`topic_generation` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, DELETE ON `oa_knowledge_lab_m1`.`transactional_inbox` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`transactional_outbox` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `oa_knowledge_lab_m1`.`wiki_build` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+GRANT INSERT, DELETE ON `oa_knowledge_lab_m1`.`wiki_page` TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+oa_m1r2_observer locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_observer`@`127.0.0.1`
+GRANT SELECT ON `oa_knowledge_lab_m1`.* TO `oa_m1r2_observer`@`127.0.0.1`
+oa_m1r2_diagnostic locked/ssl=N/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_diagnostic`@`127.0.0.1`
+GRANT SELECT ON `performance_schema`.`data_lock_waits` TO `oa_m1r2_diagnostic`@`127.0.0.1`
+GRANT SELECT ON `performance_schema`.`data_locks` TO `oa_m1r2_diagnostic`@`127.0.0.1`
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+java.io.IOException errno=0
+Joint child exit=1, completion records=0
+com.oaknowledgelab.backend.readiness.M1Window.assertChildResult(M1Window.java:272)
+com.oaknowledgelab.backend.readiness.M1Window.executeAttempt(M1Window.java:226)
+com.oaknowledgelab.backend.readiness.M1Window.run(M1Window.java:177)
+com.oaknowledgelab.backend.readiness.M1Window.main(M1Window.java:356)
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+M1 joint attempt 1 ended; waiting for a staged corrective retry or stop
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+java.io.IOException errno=0
+Joint child exit=1, completion records=0
+com.oaknowledgelab.backend.readiness.M1Window.assertChildResult(M1Window.java:272)
+com.oaknowledgelab.backend.readiness.M1Window.executeAttempt(M1Window.java:226)
+com.oaknowledgelab.backend.readiness.M1Window.run(M1Window.java:177)
+com.oaknowledgelab.backend.readiness.M1Window.main(M1Window.java:356)
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+M1 joint attempt 2 ended; waiting for a staged corrective retry or stop
+access_scope count=0
+access_scope_binding count=0
+access_scope_member count=0
+acl_version count=0
+amendment_scope count=0
+amendment_scope_entry count=0
+amendment_scope_evidence_ref count=0
+approved_scenario count=0
+approved_scenario_revocation_event count=0
+audit_event count=0
+build_snapshot_source_version count=0
+build_source_ref count=0
+build_source_snapshot count=0
+build_source_snapshot_entry count=0
+chunk_record count=0
+claim_inventory count=0
+claim_inventory_attestation count=0
+claim_inventory_claim count=0
+claim_inventory_section count=0
+dataset_release count=0
+document_relation count=0
+document_review count=0
+document_version count=0
+embedding_record count=0
+evidence_anchor count=0
+evidence_use count=0
+experiment_config_version count=0
+experiment_principal count=0
+experiment_run count=0
+idempotency_attempt count=0
+idempotency_record count=0
+logical_document count=0
+model_artifact count=0
+policy_binding count=0
+policy_definition count=0
+policy_guard count=0
+policy_version count=0
+principal_mapping_dependency count=0
+principal_mapping_domain count=0
+principal_mapping_guard count=0
+principal_membership count=0
+publication_event count=0
+query_input_reference count=0
+query_run count=0
+raw_lifecycle_event count=0
+release_version_member count=0
+retrieval_candidate count=0
+scope_review_event count=0
+search_index_generation count=0
+section_version count=0
+source_mapping_manifest_snapshot count=0
+source_topic_mapping count=0
+source_topic_mapping_version count=0
+topic_generation count=0
+topic_mapping_manifest count=0
+topic_mapping_manifest_snapshot count=0
+transactional_inbox count=0
+transactional_outbox count=0
+wiki_build count=0
+wiki_build_review_event count=0
+wiki_build_validation_event count=0
+wiki_contribution count=0
+wiki_evidence_reference count=0
+wiki_page count=0
+oa_m1r2_a022_runtime locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a022_runtime`@`127.0.0.1`
+oa_m1r2_a022_runtime login errno=3118
+oa_m1r2_receiver locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_receiver`@`127.0.0.1`
+oa_m1r2_receiver login errno=3118
+oa_m1r2_a031_readonly locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_a031_readonly`@`127.0.0.1`
+oa_m1r2_a031_readonly login errno=3118
+oa_m1r2_fixture_writer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_fixture_writer`@`127.0.0.1`
+oa_m1r2_fixture_writer login errno=3118
+oa_m1r2_observer locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_observer`@`127.0.0.1`
+oa_m1r2_observer login errno=3118
+oa_m1r2_diagnostic locked/ssl=Y/ANY
+GRANT USAGE ON *.* TO `oa_m1r2_diagnostic`@`127.0.0.1`
+oa_m1r2_diagnostic login errno=3118

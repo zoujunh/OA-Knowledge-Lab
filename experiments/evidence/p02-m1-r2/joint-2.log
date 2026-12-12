@@ -1,0 +1,19 @@
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+M1 permissions and pooled drift PASS
+M1-A022 atomic rollback of business write, outbox insert and audit PASS
+Exception in thread "main" java.sql.SQLFeatureNotSupportedException: Business repositories cannot change transaction or physical connection state
+	at com.oaknowledgelab.backend.persistence.JdbcControlStore.lambda$guardedConnection$8(JdbcControlStore.java:435)
+	at jdk.proxy1/jdk.proxy1.$Proxy1.createStatement(Unknown Source)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest.scalar(M1JointMysqlRuntimeTest.java:226)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest$5.lockAuthority(M1JointMysqlRuntimeTest.java:199)
+	at com.oaknowledgelab.backend.persistence.JdbcTransactionalInbox.receive(JdbcTransactionalInbox.java:109)
+	at com.oaknowledgelab.backend.persistence.JdbcTransactionalInbox.lambda$receiveOnce$1(JdbcTransactionalInbox.java:69)
+	at com.oaknowledgelab.backend.persistence.JdbcControlStore.lambda$transaction$0(JdbcControlStore.java:86)
+	at com.oaknowledgelab.backend.persistence.JdbcControlStore.executeTransaction(JdbcControlStore.java:152)
+	at com.oaknowledgelab.backend.persistence.JdbcControlStore.transaction(JdbcControlStore.java:83)
+	at com.oaknowledgelab.backend.persistence.JdbcControlStore.transactionWithIsolation(JdbcControlStore.java:79)
+	at com.oaknowledgelab.backend.persistence.JdbcTransactionalInbox.receiveOnce(JdbcTransactionalInbox.java:69)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest.runJoint(M1JointMysqlRuntimeTest.java:205)
+	at com.oaknowledgelab.backend.readiness.M1JointMysqlRuntimeTest.main(M1JointMysqlRuntimeTest.java:45)

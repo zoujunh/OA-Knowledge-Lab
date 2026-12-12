@@ -1,0 +1,120 @@
+{
+  "status": "READY FOR FINAL INDEPENDENT REVIEW",
+  "ownerAcceptance": "PENDING",
+  "testedSource": "73fd4deb0796b93c13eb045ae336510db5d1287f",
+  "attempts": [
+    {
+      "number": 1,
+      "source": "642dd3ac5e77ab8f597dbf9b962fc7d4a4b2cf48",
+      "status": "FAIL",
+      "evidence": "joint-1.log"
+    },
+    {
+      "number": 2,
+      "source": "8446c1c84fe97c2aa504c99b32824789efacb946",
+      "status": "FAIL",
+      "evidence": "joint-2.log"
+    },
+    {
+      "number": 3,
+      "source": "73fd4deb0796b93c13eb045ae336510db5d1287f",
+      "status": "PASS",
+      "evidence": "joint-3.log"
+    }
+  ],
+  "cases": [
+    {
+      "id": "M1-01",
+      "status": "PASS",
+      "lines": "4",
+      "scope": "verified pools, permissions and drift"
+    },
+    {
+      "id": "M1-02",
+      "status": "PASS",
+      "lines": "6",
+      "scope": "concurrent A-02.2 commit, replay and Outbox fence"
+    },
+    {
+      "id": "M1-03",
+      "status": "PASS",
+      "lines": "5",
+      "scope": "atomic business, Outbox and audit rollback"
+    },
+    {
+      "id": "M1-04",
+      "status": "PASS",
+      "lines": "7-15",
+      "scope": "nine live Inbox CHECK rejections"
+    },
+    {
+      "id": "M1-05",
+      "status": "PASS",
+      "lines": "16-18",
+      "scope": "physical PRIMARY/UK and rollback"
+    },
+    {
+      "id": "M1-06",
+      "status": "PASS",
+      "lines": "19",
+      "scope": "applied and durable duplicate"
+    },
+    {
+      "id": "M1-07",
+      "status": "PASS",
+      "lines": "20",
+      "scope": "historical stale without effect"
+    },
+    {
+      "id": "M1-08",
+      "status": "PASS",
+      "lines": "21",
+      "scope": "fault rollback and retry"
+    },
+    {
+      "id": "M1-09",
+      "status": "PASS",
+      "lines": "22-37",
+      "scope": "14 PK locks and actual wait"
+    },
+    {
+      "id": "M1-10",
+      "status": "PASS",
+      "lines": "38",
+      "scope": "early revocation emitted zero bytes"
+    },
+    {
+      "id": "M1-11",
+      "status": "PASS",
+      "lines": "39",
+      "scope": "post-rollback revocation interval and output"
+    }
+  ],
+  "maven": {
+    "discovered": 203,
+    "passed": 171,
+    "skipped": 32,
+    "errors": 0,
+    "failures": 0
+  },
+  "reference": {
+    "a04": 141,
+    "policyAcl": 24,
+    "binary64": 41058
+  },
+  "db": {
+    "tables": 64,
+    "fks": 129,
+    "checks": 229,
+    "dictionaryDifferences": 0,
+    "rowsAtClosure": 0,
+    "oldLocked": 7,
+    "newLocked": 6,
+    "newLoginErrno": 3118
+  },
+  "notRun": [
+    "production HTTP delivery",
+    "production workload",
+    "deliberate MySQL deadlock"
+  ]
+}

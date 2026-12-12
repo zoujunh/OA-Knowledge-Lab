@@ -190,3 +190,9 @@ MySQL84Lab 恢复后核验连接身份及权限。三个待执行方法、L-032 
 [Codex Plus / M1 实施与验证] [P02 / M1] [2552974a123fdcd8661d198e2f2be5de27304271]
 
 负责人已授权 D-M1-01～D-M1-04。独立分支已集成 PR #13、PR #15、L-039 和 V1.1。10 份迁移和 64 表字典对账通过。联合实库子进程加载失败，已完成数据清零和 7 个账号撤权锁定，启动器已隔离 Maven 构建目录。M1 当前为 PARTIAL / BLOCKED，正式验收待定。[交付及原始记录](deliveries/P02_M1_INTEGRATION_EXECUTION.md)
+
+## 2026-12-12｜M1 第二次受控实库窗口
+
+[Codex Plus / M1 联合实施及开发方复验] [P02 / M1] [73fd4deb0796b93c13eb045ae336510db5d1287f]
+
+M1 既有空库复用，11 项联合实库通过，64 表零行、六个新账号撤权锁定，独立复查前后字典一致及 13 个账号锁定。当前为 READY FOR FINAL INDEPENDENT REVIEW，待 ChatGPT（03）与负责人复核。Maven 171 项通过、32 项跳过，A-04 141 项、Policy/ACL 24 项、数值 41,058 项对账通过。[验收包](deliveries/P02_M1_R2_JOINT_ACCEPTANCE.md)
