@@ -248,8 +248,8 @@ R08/R07 提出的候选规模：
 
 截至本次固定基线：
 - MVP 计划：**有候选方案**；
-- MVP 已实现：**未发现 Wiki/RAG 业务闭环已实现的证据**；
-- MVP 已编译：**未发现 Wiki/RAG MVP 构建证据**；
+- MVP 已实现：**未发现完整 Wiki/RAG 业务闭环已实现的证据**；但 L-040 基线中已存在相关数据库迁移脚本（DB-00～DB-06，其中 DB-03 为 Wiki、DB-04 为 retrieval/run），它们属于源码中的 DDL 工件，不代表已在目标数据库执行或完成实库验收；固定 Java 主源码树包含 config/content/persistence/readiness/web 等基础包，未见 Wiki/Retrieval 业务服务包，亦未见 frontend 目录。
+- MVP 已编译：**未发现 Wiki/RAG 业务闭环的独立构建证据**；M1 基础工程 Maven 构建通过不能替代 Wiki/RAG 业务构建验证；
 - MVP 已运行：**未发现 Wiki/RAG MVP 运行证据**；
 - MVP 已测试：**未发现 Wiki/RAG MVP 业务测试执行证据**；
 - MVP 已验收：**未验收**。
