@@ -60,14 +60,14 @@
 研究报告集中在 main 的 `6e50bbcc`，L-040 是其后继。为保持引用可复现，以下链接固定到研究资料集成 Commit：
 - [R03 Embedding 研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R03_EMBEDDING_RESEARCH.md)
 - [R04 分块研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R04_CHUNKING_RESEARCH.md)
-- [R06 LLM Wiki 研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R06_LLM_WIKI_RESEARCH.md)
+- [R05 向量存储与 Java 技术栈兼容性研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R05_VECTOR_STORAGE_RESEARCH.md)\n- [R06 LLM Wiki 研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R06_LLM_WIKI_RESEARCH.md)
 - [R07 实验设计研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R07_EXPERIMENT_DESIGN_RESEARCH.md)
 - [R08 MVP 架构候选方案](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/OA_AI_R08_MVP_ARCHITECTURE_PROPOSAL.md)
 - [MUSE-002 RAG 评价研究](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/research/muse-002/MUSE_RAG_EVALUATION_RESEARCH.md)
 - [MUSE-002 与 R07 交叉审查](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/reviews/MUSE_002_R07_CROSS_REVIEW.md)
 - [MUSE-001 Wiki 资料独立审查](https://github.com/zoujunh/OA-Knowledge-Lab/blob/6e50bbcc2002dd9b3abd046b39093d3cbe6af429/docs/reviews/MUSE_001_INDEPENDENT_REVIEW.md)
 
-R01 原始独立研究报告在状态记录中注明未找到；不能重写并冒充历史原件。R05 研究报告路径 `docs/research/OA_AI_R05_STORAGE_RESEARCH.md` 在本次核对时未找到；存储候选主要见 R03/R08，不应描述成一份已完成且独立验收的 R05 报告。
+R01 原始独立研究报告在状态记录中注明未找到；不能重写并冒充历史原件。R05 原件实际路径为 `docs/research/OA_AI_R05_VECTOR_STORAGE_RESEARCH.md`，已在 2026-12-21 追加核对；其状态是“公开资料研究及候选验证设计完成，未实施 PoC、未批准技术选型”。因此，R05 研究材料存在，但不代表存储 PoC 已运行或选型已批准。
 
 ---
 
@@ -432,7 +432,7 @@ R06/R08 研究报告也明确指出：新增 Wiki/RAG 需要正式修订 D-013�
 1. D-013 是否以及如何修订，需负责人正式裁定；本次交接不替代该决策。
 2. R09 尚未形成正式收敛结论；R08 仍为候选方案。
 3. 最终 Embedding 模型、推理后端、生成 LLM、存储实现、分块参数、检索排序与 API 尚未批准。
-4. R05 独立存储研究文件在本次指定路径未找到；需后续确认是否有其他文件名/归档位置，不得假装已经读取。
+4. R05 已找到并读取，文件为 `OA_AI_R05_VECTOR_STORAGE_RESEARCH.md`；其 PoC 仍未执行，选型未批准。
 5. 真实目标硬件、模型可达性、许可证、API 费用、模型下载与部署能力尚未完成核验。
 6. MVP 业务代码、构建、运行、测试与验收均没有可引用的完整证据。
 7. Wiki 页面权限交集、检索前过滤、更新失效、直接引用授权及提示注入防护均为候选设计，尚未在真实系统中验证。
@@ -499,7 +499,7 @@ R06/R08 研究报告也明确指出：新增 Wiki/RAG 需要正式修订 D-013�
 - 研究资料集成 Commit：`6e50bbcc2002dd9b3abd046b39093d3cbe6af429)
 - 新分支：`handover/04-wiki-rag-academic-20261221`
 - 新增文件：`docs/handover/04_WIKI_RAG_ACADEMIC_HANDOVER.md`
-- 本次仅新增学术交接 Markdown；不修改业务源码、测试源码、数据库、正式 OA 文件或既有决策；不执行 DDL/DML、模型安装或 MVP 开发。
+- 本次仅新增学术交接 Markdown；不修改业务源码、测试源码、数据库、正式 OA 文件或既有决策；不执行 DDL/DML、模型安装或 MVP 开发。\n- 补充核验发现：L-040 基线的 `AGENTS.md` 与 `PROJECT_STATUS.md` 将仓库标记为公开；协作协议 V1.0 原件仍有“私有仓库”表述，属于文档状态描述不一致。本次不擅自改写已批准协议原件；后续由负责人决定是否版本化修订。
 - 交付 Commit SHA：由本次 GitHub 写入回执及远端复核确认，见交付回执。
 
 **最终状态**：`ACADEMIC HANDOVER DOCUMENT ARCHIVED`；`WIKI/RAG TECHNICAL BASELINE: CANDIDATE / NOT FORMALLY APPROVED`；`MVP IMPLEMENTATION: NOT VERIFIED`；`FORMAL OA D-013 CHANGE: PENDING OWNER DECISION`.
