@@ -7,7 +7,7 @@
 | **CF-01** | **参考文献数量口径冲突** | `THESIS_WRITING_GUIDE.md` §1.2 写 22～25 篇（外文≥5）；§12/§14 写 10～15 篇（外文≥3）；开题报告 V1.2 含 11 篇 | 负责人已裁定：22～25 篇作为准备阶段较高储备目标，**终稿篇数须与导师确认**，不擅自定案 |
 | **CF-02** | **Task 1 V9.2.1 复核状态时间线滞后** | 正式 OA `docs/project-status.md` 仍写“待 Codex 执行最后一次只读定向复核”；但同仓库 `CODEX_DEPARTMENT_MANAGEMENT_REVIEW_V9.2.1.md`（2026-11-27）已给出 **W92-01 PASS / W92-02 PASS / 阶段一 PASS** | 状态文件未同步更新；以独立复核报告原文为最新证据，但仍**不等于**负责人批准或开发授权 |
 | **CF-03** | **正式 OA `D-013` 与 Lab Wiki+RAG 研究路线张力** | 正式 OA `D-013` 排除重型 RAG 与自主审批 Agent；Lab 与开题报告 V1.2 探讨企业 Wiki+RAG 作为研究扩展 | **明确隔离**：V1.2 已整改将 Wiki+RAG 标为“拟研究且待负责人确认的扩展研究内容”，不改 `D-013` |
-| **CF-04** | **`P02_M2_A051_B01_READINESS_PREPARATION.md` §3 表述过宽** | 原文笼统写“body 不可见返回 404”；而冻结 `WP-03 V0.3` `API-14` 要求 `metadata_visibility=ALLOW` 时即使 `body_visibility=DENY` 也必须返回 200 元数据列表 | 仅在正文读入口 (`readsBody=true`) 对 `body_visibility=DENY` 返 404；`API-14` 按 `metadata_visibility` 独立过滤 |
+| **CF-04** | **`P02_M2_A051_B01_READINESS_PREPARATION.md` §3 表述过宽 vs `WP-03 V0.3` `API-14`** | 原文笼统写“body 不可见返回 404”；对照 `1bd1e3b:docs/contracts/P01_API_IMPLEMENTATION_MATRIX_V0.3.md`（已采用版本，`Candidate / Working Draft`）：**只有在接口授权（`lab:document:read-metadata`）、请求参数校验、过滤条件和访问控制等检查通过后，才允许在正文不可读时独立返回有权访问的元数据，不得将候选响应码 `200` 描述为无条件保证** | 明确区分：① 已采用 WP-03 V0.3 版本、② 尚待批准的具体实现细节（DTO 字段、分页默认值、排序参数）、③ 仍未完成的验收条件（独立复审、HTTP 接线与运行验证 `NOT RUN`） |
 | **CF-05** | **正式 OA 工作树存在大量未提交成果** | `git status` 显示 `2dd207b` 之上有多份文档、OpenSpec V9.2.1、开题/答辩材料与前端文件未提交 | **严禁**清理或覆盖；后续操作前须由负责人决定如何归档保护 |
 | **CF-06** | **指南“7～8 张表”建议 vs 任务书“9 张核心表”** | `THESIS_WRITING_GUIDE.md` §15 建议 7～8 张；任务书要求 9 张核心业务与权限表 | 严格服从任务书与 `D-016`，禁止为迎合写作指南删减核心表 |
 | **CF-07** | **Lab `C-00.R` 依赖口径** | 管理准备文件概括性并行表述易被误读为依赖 `B-01`；`WP-07 V0.3-R2` §8.1 明确 `C-00.R` 仅直接依赖 `A-05.1` | 不得擅自把管理分组升级为新技术依赖 |
