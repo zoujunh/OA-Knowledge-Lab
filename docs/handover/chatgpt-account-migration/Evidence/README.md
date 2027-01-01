@@ -16,9 +16,9 @@
 
 ## 二、本地已实际读取的核心资料证据
 
-### 2.1 正式 OA 本地工程（`C:\Users\sakura\Desktop\自动化智能办公系统`，只读核验）
+### 2.1 正式 OA 本地私有隔离仓库（只读核验）
 - 分支 / HEAD：`main` @ `2dd207bd6763696b3a5d3e76314e2f8b1256f87d`（无远端 `remote` 配置；工作树含未提交文档与 OpenSpec V9.2.1）
-- 已读取文件：
+- 已读取文件（仓库相对路径）：
   - `AGENTS.md`
   - `docs/decisions.md`（`D-002`～`D-018` 与候选 `C-000`/`C-002`）
   - `docs/project-status.md`
@@ -29,13 +29,13 @@
   - `docs/research/整体研究/CODEX_DEPARTMENT_MANAGEMENT_REVIEW_V9.2.1.md`
   - `openspec/changes/department-management/tasks.md`（抽样核验前 40 行及尾部工作流）
 
-### 2.2 历史 ChatGPT 项目记忆文件（`C:\Users\sakura\Desktop\GPT项目重要记忆文件\OA办公系统\`，只读核验）
+### 2.2 历史 ChatGPT 项目记忆交接资料（项目负责人本地受限资料，只读核验）
 - `OA_CHAT_MIGRATION_BASELINE.md`
 - `CHAT_HANDOVER_PROTOCOL (1).md`
-- `历史聊天索引/CHAT_INDEX.md`
-- `交接文件/OA_DESIGN_AND_REQUIREMENTS_HANDOVER.md`
-- `交接文件/OA_TECHNICAL_REVIEW_HANDOVER.md`
-- `交接文件/OA_ACADEMIC_MATERIALS_HANDOVER.md`
+- 历史聊天索引：`CHAT_INDEX.md`
+- 交接文件：`OA_DESIGN_AND_REQUIREMENTS_HANDOVER.md`
+- 交接文件：`OA_TECHNICAL_REVIEW_HANDOVER.md`
+- 交接文件：`OA_ACADEMIC_MATERIALS_HANDOVER.md`
 
 ---
 
@@ -44,7 +44,7 @@
 以下资料本轮未能直接读取原始全文，新账号如需针对具体条目作审查结论，请要求用户单独提供：
 
 1. **旧 ChatGPT 账号原始全量聊天导出**：无法访问平台侧全部历史对话轮次，仅通过 `CHAT_INDEX.md` 与交接文档恢复可验证摘要。
-2. **正式 OA 远端 GitHub 仓库**：本地 `自动化智能办公系统` 未配置 Git `remote`，未验证是否存在私有远端仓库。
+2. **正式 OA 远端 GitHub 仓库**：正式 OA 本地私有隔离仓库未配置 Git `remote`，未验证是否存在私有远端仓库。
 3. **学校正式毕业论文 Word 排版模板、中期检查通知及答辩评分细则**：未在本地可访问交接源中找到原件。
 4. **`GRADUATION_TASK_BOOK.docx` 与两份 `OpenSpec 最终负责人审批说明书.docx` 二进制全文**：本轮通过已有交接文档摘录核对，未重新解包提取 DOCX 全部表格。
 5. **正式 OA `backend/src`、`frontend/src` 与 `database/schema_base.sql` 逐行源码**：本轮仅核验目录文件计数与报告摘要，未做新一轮源码级独立审查。

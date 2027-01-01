@@ -7,7 +7,7 @@
 - **定位**：将旧 ChatGPT 账号中的 OA 毕业设计项目知识完整、准确、可追溯地迁移至新 ChatGPT Plus 账号。**本资料包不是重新规划或开发，而是严谨的事实整理与状态快照。**
 
 > **重要隔离声明（请新账号首要牢记）**：
-> 1. **正式 OA 毕业设计工程**（本地 `C:\Users\sakura\Desktop\自动化智能办公系统`，`main` HEAD `2dd207bd6763696b3a5d3e76314e2f8b1256f87d` + 未提交规格/文档）与 **OA Knowledge Lab 研究原型**（GitHub `zoujunh/OA-Knowledge-Lab`）是**两个严格分离的项目空间**。
+> 1. **正式 OA 毕业设计工程**（正式 OA 本地私有隔离仓库，`main` HEAD `2dd207bd6763696b3a5d3e76314e2f8b1256f87d` + 未提交规格/文档）与 **OA Knowledge Lab 研究原型**（GitHub `zoujunh/OA-Knowledge-Lab`）是**两个严格分离的项目空间**。
 > 2. **Wiki + RAG、64 张研究表、L 系列决策**仅属于 OA Knowledge Lab 研究原型，**不是正式 OA 已批准或已实现的功能**。正式 OA 当前仍遵守 `D-013`（轻量级 LLM Service + 单次结构化 Prompt Chaining）。
 > 3. **PersonalMemo 个人备忘录小程序**属于无关课程设计，严禁混入 OA 进度或证据。
 
